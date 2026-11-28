@@ -2,127 +2,47 @@
   "version": 1,
   "visibilitySets": [
     {
-      "id": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01",
+      "id": "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897",
       "name": "Start"
     },
     {
-      "id": "vis-d6162fba-ffe2-445a-8034-5665091f136d",
+      "id": "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a",
       "name": "1. Boxes and arrows"
     },
     {
-      "id": "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8",
-      "name": "1.1 User"
-    },
-    {
-      "id": "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1",
-      "name": "1.2 Immich server"
-    },
-    {
-      "id": "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72",
-      "name": "1.3 Line label"
-    },
-    {
-      "id": "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20",
-      "name": "1.4 Container"
-    },
-    {
-      "id": "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69",
-      "name": "1.5 Text"
-    },
-    {
-      "id": "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667",
-      "name": "1.2 Immich server (this step only)"
-    },
-    {
-      "id": "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46",
+      "id": "vis-d3145c95-0dd9-440c-b0df-1164f3486421",
       "name": "2. Context behind the box"
     },
     {
-      "id": "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd",
-      "name": "2.1 Note"
-    },
-    {
-      "id": "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d",
-      "name": "2.2 Tag"
-    },
-    {
-      "id": "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865",
-      "name": "2.3 Peek"
-    },
-    {
-      "id": "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5",
+      "id": "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9",
       "name": "3. Many at once"
     },
     {
-      "id": "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e",
-      "name": "3.1 Paste"
-    },
-    {
-      "id": "vis-45448f2a-8f51-446e-b74d-b3735802aef6",
-      "name": "3.2 Six entities"
-    },
-    {
-      "id": "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9",
-      "name": "3.3 Into the container"
-    },
-    {
-      "id": "vis-10413996-0e7c-4f04-b0f1-0176fdae0005",
+      "id": "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4",
       "name": "4. Perspectives"
     },
     {
-      "id": "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23",
-      "name": "4.1 Language"
-    },
-    {
-      "id": "vis-0b70dd30-3336-4dcd-8f13-5c4fb351a661",
-      "name": "4.2 Holds"
-    },
-    {
-      "id": "vis-fc54ddf0-0115-4099-ab97-3e31352a9d4d",
-      "name": "4.3 Legend"
-    },
-    {
-      "id": "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3",
+      "id": "vis-e273f775-d340-4267-9e2c-86be51ce848c",
       "name": "5. Tell it in steps"
     },
     {
-      "id": "vis-5d8483f6-c9dd-411c-b643-b09150a80b68",
-      "name": "5.1 A story"
-    },
-    {
-      "id": "vis-3d81a5db-9884-40a6-b71f-0b7712075f0a",
-      "name": "5.2 Stories panel"
-    },
-    {
-      "id": "vis-5a6f17f2-1b9c-4cb5-ab75-6161ecb77400",
-      "name": "5.3 Again"
-    },
-    {
-      "id": "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32",
+      "id": "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44",
       "name": "6. Go deeper"
-    },
-    {
-      "id": "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62",
-      "name": "6.1 Follow a link"
-    },
-    {
-      "id": "vis-066806c7-3889-4f06-97c8-b0645f32e8bf",
-      "name": "6.2 Your own link"
     }
   ],
   "stories": [
     {
-      "id": "story-ued9l7",
+      "id": "story-z5bj5j",
       "name": "Welcome",
       "start": {
         "actions": [
           {
             "action": "show",
-            "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+            "set": "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
           },
           {
             "action": "focus",
-            "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+            "set": "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
           }
         ]
       },
@@ -131,75 +51,15 @@
           "actions": [
             {
               "action": "hide",
-              "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+              "set": "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
             },
             {
               "action": "show",
-              "set": "vis-d6162fba-ffe2-445a-8034-5665091f136d"
-            },
-            {
-              "action": "focus",
-              "set": "vis-d6162fba-ffe2-445a-8034-5665091f136d"
-            },
-            {
-              "action": "show",
-              "set": "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1"
-            },
-            {
-              "action": "show",
-              "set": "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "hide",
-              "set": "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667"
-            },
-            {
-              "action": "show",
-              "set": "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46"
+              "set": "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
             },
             {
               "action": "focus",
-              "set": "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46"
-            },
-            {
-              "action": "show",
-              "set": "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
+              "set": "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
             }
           ]
         },
@@ -207,31 +67,11 @@
           "actions": [
             {
               "action": "show",
-              "set": "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5"
+              "set": "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
             },
             {
               "action": "focus",
-              "set": "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5"
-            },
-            {
-              "action": "show",
-              "set": "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
+              "set": "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
             }
           ]
         },
@@ -239,31 +79,11 @@
           "actions": [
             {
               "action": "show",
-              "set": "vis-45448f2a-8f51-446e-b74d-b3735802aef6"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-10413996-0e7c-4f04-b0f1-0176fdae0005"
+              "set": "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
             },
             {
               "action": "focus",
-              "set": "vis-10413996-0e7c-4f04-b0f1-0176fdae0005"
-            },
-            {
-              "action": "show",
-              "set": "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
+              "set": "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
             }
           ]
         },
@@ -271,31 +91,11 @@
           "actions": [
             {
               "action": "show",
-              "set": "vis-0b70dd30-3336-4dcd-8f13-5c4fb351a661"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-fc54ddf0-0115-4099-ab97-3e31352a9d4d"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3"
+              "set": "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
             },
             {
               "action": "focus",
-              "set": "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3"
-            },
-            {
-              "action": "show",
-              "set": "vis-5d8483f6-c9dd-411c-b643-b09150a80b68"
+              "set": "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
             }
           ]
         },
@@ -303,31 +103,23 @@
           "actions": [
             {
               "action": "show",
-              "set": "vis-3d81a5db-9884-40a6-b71f-0b7712075f0a"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-5a6f17f2-1b9c-4cb5-ab75-6161ecb77400"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32"
+              "set": "vis-e273f775-d340-4267-9e2c-86be51ce848c"
             },
             {
               "action": "focus",
-              "set": "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32"
+              "set": "vis-e273f775-d340-4267-9e2c-86be51ce848c"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44"
             },
             {
-              "action": "show",
-              "set": "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+              "action": "focus",
+              "set": "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44"
             }
           ]
         },
@@ -335,15 +127,7 @@
           "actions": [
             {
               "action": "show",
-              "set": "vis-066806c7-3889-4f06-97c8-b0645f32e8bf"
-            }
-          ]
-        },
-        {
-          "actions": [
-            {
-              "action": "show",
-              "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+              "set": "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
             },
             {
               "action": "focus",
@@ -356,7 +140,7 @@
   ],
   "nodes": [
     {
-      "id": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
+      "id": "container-b309b549-cefa-411a-ab0e-33913d04e6ac",
       "type": "container",
       "position": {
         "x": 0,
@@ -364,11 +148,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1000
+        "height": 1200
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+        "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
       ],
       "style": {
         "fontSize": 40
@@ -378,7 +162,7 @@
       }
     },
     {
-      "id": "text-e9c23c23-0de1-42d7-9da3-330d833976c9",
+      "id": "text-90f542c8-9efb-4cbd-ba2f-a7f80c5b5ed8",
       "type": "text",
       "position": {
         "x": 50,
@@ -388,9 +172,9 @@
         "width": 900,
         "height": 158
       },
-      "parentId": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
+      "parentId": "container-b309b549-cefa-411a-ab0e-33913d04e6ac",
       "visibilitySetIds": [
-        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+        "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
       ],
       "style": {
         "fontSize": 40,
@@ -402,7 +186,7 @@
       }
     },
     {
-      "id": "text-0ddcfd91-51a3-4e09-b0d3-69df98fac6d6",
+      "id": "text-0bfd2378-a721-4d63-8f9c-e98761351ea7",
       "type": "text",
       "position": {
         "x": 50,
@@ -412,9 +196,9 @@
         "width": 900,
         "height": 366
       },
-      "parentId": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
+      "parentId": "container-b309b549-cefa-411a-ab0e-33913d04e6ac",
       "visibilitySetIds": [
-        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+        "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
       ],
       "style": {
         "fontSize": 30,
@@ -425,19 +209,19 @@
       }
     },
     {
-      "id": "text-17610e67-9290-4c25-82c2-b5f9eb10f466",
+      "id": "text-2487b09a-980c-40b7-8698-e46bcfe56c9d",
       "type": "text",
       "position": {
         "x": 50,
-        "y": 880
+        "y": 1080
       },
       "size": {
         "width": 900,
         "height": 88
       },
-      "parentId": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
+      "parentId": "container-b309b549-cefa-411a-ab0e-33913d04e6ac",
       "visibilitySetIds": [
-        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
+        "vis-dc03ff37-18f9-4c39-b5d4-254dabf99897"
       ],
       "style": {
         "fontSize": 18,
@@ -448,7 +232,7 @@
       }
     },
     {
-      "id": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
+      "id": "container-cb9ced64-6877-4202-9c2c-7ca87b9194af",
       "type": "container",
       "position": {
         "x": 1150,
@@ -456,11 +240,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1000
+        "height": 1200
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-d6162fba-ffe2-445a-8034-5665091f136d"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ],
       "style": {
         "fontSize": 26
@@ -470,135 +254,43 @@
       }
     },
     {
-      "id": "text-29da2432-0b5f-4723-8c65-64a52460bd32",
+      "id": "text-252aa0ce-a443-4744-9c2c-e404cebf939a",
       "type": "text",
       "position": {
         "x": 50,
         "y": 90
       },
       "size": {
-        "width": 886,
-        "height": 66
-      },
-      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
-      "visibilitySetIds": [
-        "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Drag an Entity from the palette onto the canvas. Double-click it and type User."
-      }
-    },
-    {
-      "id": "text-476b09a8-0f75-45d5-aa3c-746880de5e81",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 170
-      },
-      "size": {
         "width": 900,
-        "height": 101
+        "height": 491
       },
-      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
+      "parentId": "container-cb9ced64-6877-4202-9c2c-7ca87b9194af",
       "visibilitySetIds": [
-        "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 24,
         "textAlign": "start"
       },
       "data": {
-        "label": "Drag out of its connection point into empty space and let go. A new entity appears. Call it Immich server."
+        "label": "Drag an Entity from the palette onto the canvas. Double-click it and type User.\n\nDrag out of its connection point into empty space and let go. A new entity appears. Call it Immich server.\n\nDouble-click the line between them and write: uploads photos.\n\nDrag a Container from the palette, then drag Immich server into it. Call the container Immich.\n\nAdd a Text element above it and write a note to yourself. Text needs no box."
       }
     },
     {
-      "id": "text-9b9d6881-7ca2-4de7-845e-f87db012f978",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 285
-      },
-      "size": {
-        "width": 691,
-        "height": 66
-      },
-      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
-      "visibilitySetIds": [
-        "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Double-click the line between them and write: uploads photos."
-      }
-    },
-    {
-      "id": "text-59c42f91-f996-4bc7-99cf-0b607a4f58b6",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 365
-      },
-      "size": {
-        "width": 900,
-        "height": 101
-      },
-      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
-      "visibilitySetIds": [
-        "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Drag a Container from the palette, then drag Immich server into it. Call the container Immich."
-      }
-    },
-    {
-      "id": "text-ed66e642-5707-453c-8f93-07a58ef964ae",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 480
-      },
-      "size": {
-        "width": 854,
-        "height": 66
-      },
-      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
-      "visibilitySetIds": [
-        "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Add a Text element above it and write a note to yourself. Text needs no box."
-      }
-    },
-    {
-      "id": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
+      "id": "container-4f9709d7-ecd4-4994-b074-a54b929612ee",
       "type": "container",
       "position": {
         "x": 50,
-        "y": 560
+        "y": 740
       },
       "size": {
         "width": 900,
-        "height": 420
+        "height": 440
       },
-      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
+      "parentId": "container-cb9ced64-6877-4202-9c2c-7ca87b9194af",
       "locked": true,
       "visibilitySetIds": [
-        "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ],
       "style": {
         "fontSize": 18
@@ -608,39 +300,39 @@
       }
     },
     {
-      "id": "entity-8761b2c9-926b-4bc4-ba7c-13f27df46e82",
+      "id": "entity-0fdd2d30-4a36-4f18-a330-53bd5ce42603",
       "type": "entity",
       "position": {
-        "x": 20,
-        "y": 180
+        "x": 115,
+        "y": 40
       },
       "size": {
         "width": 130,
-        "height": 80
+        "height": 50
       },
-      "parentId": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
+      "parentId": "container-4f9709d7-ecd4-4994-b074-a54b929612ee",
       "visibilitySetIds": [
-        "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ],
       "data": {
         "label": "User"
       }
     },
     {
-      "id": "container-dea58a41-67a7-4ba5-97ec-d542d3fa748f",
+      "id": "container-a6fc4699-5bbd-42f6-8b5b-b9d0bdfd3a45",
       "type": "container",
       "position": {
-        "x": 430,
-        "y": 90
+        "x": 40,
+        "y": 210
       },
       "size": {
         "width": 440,
-        "height": 260
+        "height": 200
       },
-      "parentId": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
+      "parentId": "container-4f9709d7-ecd4-4994-b074-a54b929612ee",
       "locked": true,
       "visibilitySetIds": [
-        "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ],
       "style": {
         "fontSize": 22
@@ -650,41 +342,41 @@
       }
     },
     {
-      "id": "entity-ff9429f4-1bd6-47a2-a1b5-259092407c15",
+      "id": "entity-6c7ba984-7d1e-460a-827f-6c5a9fbfec0f",
       "type": "entity",
       "position": {
-        "x": 90,
-        "y": 90
+        "x": 40,
+        "y": 70
       },
       "size": {
         "width": 200,
         "height": 80
       },
-      "parentId": "container-dea58a41-67a7-4ba5-97ec-d542d3fa748f",
+      "parentId": "container-a6fc4699-5bbd-42f6-8b5b-b9d0bdfd3a45",
       "visibilitySetIds": [
-        "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ],
       "data": {
         "label": "Immich server"
       }
     },
     {
-      "id": "text-e22c5a3b-5c9a-4143-97ea-185ef9380b5d",
+      "id": "text-84fd7f35-be58-4ced-ba05-599c749a85ff",
       "type": "text",
       "position": {
-        "x": 430,
-        "y": 30
+        "x": 520,
+        "y": 60
       },
       "size": {
-        "width": 440,
-        "height": 59
+        "width": 380,
+        "height": 94
       },
-      "parentId": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
+      "parentId": "container-4f9709d7-ecd4-4994-b074-a54b929612ee",
       "visibilitySetIds": [
-        "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ],
       "style": {
-        "fontSize": 18,
+        "fontSize": 20,
         "textAlign": "start"
       },
       "data": {
@@ -692,7 +384,7 @@
       }
     },
     {
-      "id": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
+      "id": "container-395eae6f-f57c-477d-a32b-0aff5e3bcd8c",
       "type": "container",
       "position": {
         "x": 2300,
@@ -700,11 +392,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1000
+        "height": 1200
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46"
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
       ],
       "style": {
         "fontSize": 26
@@ -714,7 +406,7 @@
       }
     },
     {
-      "id": "text-2e87a117-7659-4936-b321-dcdf5a577c6e",
+      "id": "text-c2f923fa-e6ae-4204-92d5-fa93f6dbd8c8",
       "type": "text",
       "position": {
         "x": 50,
@@ -722,81 +414,35 @@
       },
       "size": {
         "width": 900,
-        "height": 101
+        "height": 338
       },
-      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
+      "parentId": "container-395eae6f-f57c-477d-a32b-0aff5e3bcd8c",
       "visibilitySetIds": [
-        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 24,
         "textAlign": "start"
       },
       "data": {
-        "label": "Right-click Immich server and choose Open note. Write what it does: it receives the uploads, checks who is asking and queues the background work."
+        "label": "Right-click Immich server and choose Open note. Write what it does: it receives the uploads, checks who is asking and queues the background work.\n\nWith the server selected, find Metadata in the properties panel. Add the tag language with the value TypeScript.\n\nHold Ctrl (Cmd on a Mac) and hover over the server. The note and the tag appear in a card."
       }
     },
     {
-      "id": "text-5e252f95-e40b-413e-9593-ed385c17877d",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 205
-      },
-      "size": {
-        "width": 900,
-        "height": 101
-      },
-      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
-      "visibilitySetIds": [
-        "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "With the server selected, find Metadata in the properties panel. Add the tag language with the value TypeScript."
-      }
-    },
-    {
-      "id": "text-65d12090-eeb4-41fd-a1d6-cd12cd1babd2",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 320
-      },
-      "size": {
-        "width": 900,
-        "height": 101
-      },
-      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
-      "visibilitySetIds": [
-        "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Hold Ctrl (Cmd on a Mac) and hover over the server. The note and the tag appear in a card."
-      }
-    },
-    {
-      "id": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
+      "id": "container-66b51bae-e0fd-489d-a55e-ab947a6b73aa",
       "type": "container",
       "position": {
         "x": 50,
-        "y": 560
+        "y": 740
       },
       "size": {
         "width": 900,
-        "height": 420
+        "height": 440
       },
-      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
+      "parentId": "container-395eae6f-f57c-477d-a32b-0aff5e3bcd8c",
       "locked": true,
       "visibilitySetIds": [
-        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
       ],
       "style": {
         "fontSize": 18
@@ -806,19 +452,61 @@
       }
     },
     {
-      "id": "entity-023db72b-7a5c-486e-a985-c1007d3d2a20",
+      "id": "entity-b5af07fd-a2ab-427c-8b67-cad364677ec8",
+      "type": "entity",
+      "position": {
+        "x": 115,
+        "y": 40
+      },
+      "size": {
+        "width": 130,
+        "height": 50
+      },
+      "parentId": "container-66b51bae-e0fd-489d-a55e-ab947a6b73aa",
+      "visibilitySetIds": [
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
+      ],
+      "data": {
+        "label": "User"
+      }
+    },
+    {
+      "id": "container-4331bba5-2266-414f-abcf-f44198fe0bb4",
+      "type": "container",
+      "position": {
+        "x": 40,
+        "y": 210
+      },
+      "size": {
+        "width": 440,
+        "height": 200
+      },
+      "parentId": "container-66b51bae-e0fd-489d-a55e-ab947a6b73aa",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
+      ],
+      "style": {
+        "fontSize": 22
+      },
+      "data": {
+        "label": "Immich"
+      }
+    },
+    {
+      "id": "entity-6d310f57-3ed8-4d5a-b027-38192f94c706",
       "type": "entity",
       "position": {
         "x": 40,
-        "y": 260
+        "y": 70
       },
       "size": {
         "width": 200,
-        "height": 90
+        "height": 80
       },
-      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
+      "parentId": "container-4331bba5-2266-414f-abcf-f44198fe0bb4",
       "visibilitySetIds": [
-        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
       ],
       "metadata": {
         "language": {
@@ -827,46 +515,46 @@
       },
       "data": {
         "label": "Immich server",
-        "notes": "welcome/notes/Immich server-3d2a20.md"
+        "notes": "welcome/notes/Immich server-94c706.md"
       }
     },
     {
-      "id": "text-ad5ef0f8-bbb1-45e5-98db-74184fd05ccc",
+      "id": "text-0a1c55ed-0f86-4928-97d3-f8a5e0b2de35",
       "type": "text",
       "position": {
-        "x": 20,
-        "y": 190
-      },
-      "size": {
-        "width": 384,
-        "height": 59
-      },
-      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
-      "visibilitySetIds": [
-        "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865"
-      ],
-      "style": {
-        "fontSize": 18,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Hold Ctrl (Cmd) and hover over this box."
-      }
-    },
-    {
-      "id": "text-33ccc0e2-a828-4c26-9361-5fbff934a3b3",
-      "type": "text",
-      "position": {
-        "x": 370,
+        "x": 520,
         "y": 50
       },
       "size": {
-        "width": 500,
+        "width": 380,
         "height": 94
       },
-      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
+      "parentId": "container-66b51bae-e0fd-489d-a55e-ab947a6b73aa",
       "visibilitySetIds": [
-        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
+      ],
+      "style": {
+        "fontSize": 20,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Hold Ctrl (Cmd) and hover over the server."
+      }
+    },
+    {
+      "id": "text-228c151d-161f-41bc-8446-af419b51b67e",
+      "type": "text",
+      "position": {
+        "x": 520,
+        "y": 150
+      },
+      "size": {
+        "width": 380,
+        "height": 126
+      },
+      "parentId": "container-66b51bae-e0fd-489d-a55e-ab947a6b73aa",
+      "visibilitySetIds": [
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
       ],
       "style": {
         "fontSize": 20,
@@ -877,19 +565,19 @@
       }
     },
     {
-      "id": "text-e46ac534-7bcd-4d60-869c-811eafdc574c",
+      "id": "text-3d2cf937-cac9-4534-af09-8415d50ca356",
       "type": "text",
       "position": {
-        "x": 450,
-        "y": 220
+        "x": 520,
+        "y": 300
       },
       "size": {
         "width": 285,
         "height": 62
       },
-      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
+      "parentId": "container-66b51bae-e0fd-489d-a55e-ab947a6b73aa",
       "visibilitySetIds": [
-        "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d"
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
       ],
       "style": {
         "fontSize": 20,
@@ -900,7 +588,7 @@
       }
     },
     {
-      "id": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
+      "id": "container-00458ce8-b7b0-45b1-be5d-316b7734596b",
       "type": "container",
       "position": {
         "x": 3450,
@@ -908,11 +596,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1000
+        "height": 1200
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5"
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
       ],
       "style": {
         "fontSize": 26
@@ -922,7 +610,7 @@
       }
     },
     {
-      "id": "text-f9c67ec2-887e-46fc-b320-fa155b533ec2",
+      "id": "text-348ef583-98ad-40d7-a2d8-79280a9744e6",
       "type": "text",
       "position": {
         "x": 50,
@@ -930,81 +618,58 @@
       },
       "size": {
         "width": 900,
-        "height": 206
+        "height": 338
       },
-      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
+      "parentId": "container-00458ce8-b7b0-45b1-be5d-316b7734596b",
       "visibilitySetIds": [
-        "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 24,
         "textAlign": "start"
       },
       "data": {
-        "label": "Right-click the Entity button in the palette and choose to create several. Paste the table below into the box and read it as a table.\n\nTo copy the table: press Esc, double-click it, select all and copy. Press F5 and step on to here."
+        "label": "Right-click the Entity button in the palette and choose to create several. Paste the table below into the box and read it as a table.\n\nSix entities appear, each with a note and tags. Drag them into the Immich container, then hold Ctrl and hover over any of them.\n\nTo copy the table: press Esc, double-click it, select all and copy. Press F5 and step on to here."
       }
     },
     {
-      "id": "text-8dcc6444-8c4a-4549-9da3-beb990417117",
+      "id": "text-4d97e6e0-ca22-4277-b5c1-9b2b92ae44fa",
       "type": "text",
       "position": {
         "x": 50,
-        "y": 310
+        "y": 448
       },
       "size": {
-        "width": 900,
-        "height": 101
+        "width": 581,
+        "height": 210
       },
-      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
+      "parentId": "container-00458ce8-b7b0-45b1-be5d-316b7734596b",
       "visibilitySetIds": [
-        "vis-45448f2a-8f51-446e-b74d-b3735802aef6"
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 16,
         "textAlign": "start"
       },
       "data": {
-        "label": "Six entities appear. The Description column became each one’s note, and language and holds became tags."
+        "label": "Name,Description,language,holds\nWeb app,The browser interface to Immich.,TypeScript,None\nMobile app,The phone app that backs photos up.,Dart,None\nPostgreSQL,Keeps the record of every photo and album.,N/A,Metadata\nValkey,Holds the queue of background jobs.,N/A,Job queue\nimmich-machine-learning,Finds faces and makes search work.,Python,None\nFile storage,Where the photo files themselves are kept.,N/A,Media"
       }
     },
     {
-      "id": "text-9d3e00bb-bf74-4f36-89b6-0c9b3af4bf7a",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 425
-      },
-      "size": {
-        "width": 832,
-        "height": 66
-      },
-      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
-      "visibilitySetIds": [
-        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Drag them into the Immich container. Hold Ctrl and hover over any of them."
-      }
-    },
-    {
-      "id": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
+      "id": "container-634add88-dffb-48a5-a08d-e5af48c42c6a",
       "type": "container",
       "position": {
         "x": 50,
-        "y": 560
+        "y": 740
       },
       "size": {
         "width": 900,
-        "height": 420
+        "height": 440
       },
-      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
+      "parentId": "container-00458ce8-b7b0-45b1-be5d-316b7734596b",
       "locked": true,
       "visibilitySetIds": [
-        "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
       ],
       "style": {
         "fontSize": 18
@@ -1014,42 +679,277 @@
       }
     },
     {
-      "id": "text-2b32c0b0-4a8f-4465-8145-ea4e027d6f66",
-      "type": "text",
+      "id": "entity-94a0d47c-07ff-41f9-a2cb-9cb8f5327678",
+      "type": "entity",
       "position": {
-        "x": 20,
+        "x": 85,
         "y": 40
       },
       "size": {
-        "width": 650,
-        "height": 232
+        "width": 130,
+        "height": 50
       },
-      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
+      "parentId": "container-634add88-dffb-48a5-a08d-e5af48c42c6a",
       "visibilitySetIds": [
-        "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
       ],
-      "style": {
-        "fontSize": 18,
-        "textAlign": "start"
-      },
       "data": {
-        "label": "Name,Description,language,holds\nWeb app,The browser interface to Immich.,TypeScript,None\nMobile app,The phone app that backs photos up.,Dart,None\nPostgreSQL,Keeps the record of every photo and album.,N/A,Metadata\nValkey,Holds the queue of background jobs.,N/A,Job queue\nimmich-machine-learning,Finds faces and makes search work.,Python,None\nFile storage,Where the photo files themselves are kept.,N/A,Media"
+        "label": "User"
       }
     },
     {
-      "id": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "id": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "type": "container",
+      "position": {
+        "x": 40,
+        "y": 190
+      },
+      "size": {
+        "width": 860,
+        "height": 230
+      },
+      "parentId": "container-634add88-dffb-48a5-a08d-e5af48c42c6a",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "style": {
+        "fontSize": 22
+      },
+      "data": {
+        "label": "Immich"
+      }
+    },
+    {
+      "id": "entity-eef040a0-fbcf-4060-b32b-a44557a8a1d5",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "metadata": {
+        "language": {
+          "value": "TypeScript"
+        }
+      },
+      "data": {
+        "label": "Immich server",
+        "notes": "welcome/notes/Immich server-a8a1d5.md"
+      }
+    },
+    {
+      "id": "entity-a3aaca65-bf8d-4230-9836-b89236cddb63",
+      "type": "entity",
+      "position": {
+        "x": 220,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "TypeScript"
+        }
+      },
+      "data": {
+        "label": "Web app",
+        "notes": "welcome/notes/Web app-cddb63.md"
+      }
+    },
+    {
+      "id": "entity-dbca059e-5900-48b8-80bc-f9c0394a3b7a",
+      "type": "entity",
+      "position": {
+        "x": 420,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "Dart"
+        }
+      },
+      "data": {
+        "label": "Mobile app",
+        "notes": "welcome/notes/Mobile app-4a3b7a.md"
+      }
+    },
+    {
+      "id": "entity-c531e328-7f34-44c7-98d4-0d52e4f1d64d",
+      "type": "entity",
+      "position": {
+        "x": 620,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Metadata"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "PostgreSQL",
+        "notes": "welcome/notes/PostgreSQL-f1d64d.md"
+      }
+    },
+    {
+      "id": "entity-0b7fca4f-cf82-4256-baa0-7b46164277b8",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Job queue"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "Valkey",
+        "notes": "welcome/notes/Valkey-4277b8.md"
+      }
+    },
+    {
+      "id": "entity-12941e85-075d-4e8e-b57e-cec02ab53edc",
+      "type": "entity",
+      "position": {
+        "x": 220,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "Python"
+        }
+      },
+      "data": {
+        "label": "immich-machine-learning",
+        "notes": "welcome/notes/immich-machine-learning-b53edc.md"
+      }
+    },
+    {
+      "id": "entity-2384f6a9-f290-4161-b6b6-291165a233f0",
+      "type": "entity",
+      "position": {
+        "x": 420,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-9ddb7835-8c4f-4ba2-8800-701a4703ec3d",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Media"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "File storage",
+        "notes": "welcome/notes/File storage-a233f0.md"
+      }
+    },
+    {
+      "id": "text-6b87321a-5c04-4520-9f85-de71e9b18abf",
+      "type": "text",
+      "position": {
+        "x": 260,
+        "y": 50
+      },
+      "size": {
+        "width": 453,
+        "height": 62
+      },
+      "parentId": "container-634add88-dffb-48a5-a08d-e5af48c42c6a",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ],
+      "style": {
+        "fontSize": 20,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Hold Ctrl (Cmd) and hover over any of them."
+      }
+    },
+    {
+      "id": "container-cb94ea40-a076-4927-aa3a-b26623fd3c66",
       "type": "container",
       "position": {
         "x": 0,
-        "y": 1150
+        "y": 1350
       },
       "size": {
         "width": 1000,
-        "height": 1000
+        "height": 1200
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-10413996-0e7c-4f04-b0f1-0176fdae0005"
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
       ],
       "style": {
         "fontSize": 26
@@ -1059,7 +959,7 @@
       }
     },
     {
-      "id": "text-f757f487-0e53-40ac-be81-f759ca60b005",
+      "id": "text-7829b868-4296-4333-b43f-e407f0571be9",
       "type": "text",
       "position": {
         "x": 50,
@@ -1067,80 +967,324 @@
       },
       "size": {
         "width": 900,
-        "height": 101
+        "height": 338
       },
-      "parentId": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "parentId": "container-cb94ea40-a076-4927-aa3a-b26623fd3c66",
       "visibilitySetIds": [
-        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 24,
         "textAlign": "start"
       },
       "data": {
-        "label": "Click the Highlights button in the bottom left corner of the canvas. Add a group highlight on the tag language. Give each value a distinct colour."
+        "label": "Click the Highlights button in the bottom left corner of the canvas. Add a group highlight on the tag language. Give each value a distinct colour.\n\nAdd a second group highlight on holds. Switch between them to read the same diagram two ways.\n\nClick the Legend button next to it and add an entry that says what a line means: uploads photos."
       }
     },
     {
-      "id": "text-5b8c65ad-d771-4208-8175-bcd2f8df4d7f",
-      "type": "text",
+      "id": "container-17483a85-f39f-438b-9cb0-861b85cba48a",
+      "type": "container",
       "position": {
         "x": 50,
-        "y": 205
+        "y": 740
       },
       "size": {
         "width": 900,
-        "height": 101
+        "height": 440
       },
-      "parentId": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "parentId": "container-cb94ea40-a076-4927-aa3a-b26623fd3c66",
+      "locked": true,
       "visibilitySetIds": [
-        "vis-0b70dd30-3336-4dcd-8f13-5c4fb351a661"
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
       ],
       "style": {
-        "fontSize": 22,
-        "textAlign": "start"
+        "fontSize": 18
       },
       "data": {
-        "label": "Add a second group highlight on holds. Switch between them to read the same diagram two ways."
+        "label": "Yours should look like this"
       }
     },
     {
-      "id": "text-977bd5a8-1bdb-45d8-b1b2-3f44b4e32904",
-      "type": "text",
+      "id": "entity-eb7d4e9b-d810-4e75-8d77-08cde273a9b3",
+      "type": "entity",
       "position": {
-        "x": 50,
-        "y": 320
+        "x": 85,
+        "y": 40
       },
       "size": {
-        "width": 900,
-        "height": 101
+        "width": 130,
+        "height": 50
       },
-      "parentId": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "parentId": "container-17483a85-f39f-438b-9cb0-861b85cba48a",
       "visibilitySetIds": [
-        "vis-fc54ddf0-0115-4099-ab97-3e31352a9d4d"
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
       ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
       "data": {
-        "label": "Click the Legend button next to it and add an entry that says what a line means: uploads photos."
+        "label": "User"
       }
     },
     {
-      "id": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
+      "id": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "type": "container",
+      "position": {
+        "x": 40,
+        "y": 190
+      },
+      "size": {
+        "width": 860,
+        "height": 230
+      },
+      "parentId": "container-17483a85-f39f-438b-9cb0-861b85cba48a",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "style": {
+        "fontSize": 22
+      },
+      "data": {
+        "label": "Immich"
+      }
+    },
+    {
+      "id": "entity-f20d79a7-f5d3-4a93-a3f5-5cf75b4a39dc",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "style": {
+        "fill": "#3b82f6",
+        "fillOpacity": 55
+      },
+      "metadata": {
+        "language": {
+          "value": "TypeScript"
+        }
+      },
+      "data": {
+        "label": "Immich server"
+      }
+    },
+    {
+      "id": "entity-8735d637-712b-4e73-ab09-f69f0f01bf59",
+      "type": "entity",
+      "position": {
+        "x": 220,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "style": {
+        "fill": "#3b82f6",
+        "fillOpacity": 55
+      },
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "TypeScript"
+        }
+      },
+      "data": {
+        "label": "Web app"
+      }
+    },
+    {
+      "id": "entity-6cdd2275-ef2a-41c8-9a9e-13849afe7e67",
+      "type": "entity",
+      "position": {
+        "x": 420,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "style": {
+        "fill": "#14b8a6",
+        "fillOpacity": 55
+      },
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "Dart"
+        }
+      },
+      "data": {
+        "label": "Mobile app"
+      }
+    },
+    {
+      "id": "entity-14133129-474f-4a5c-9062-7f607effc192",
+      "type": "entity",
+      "position": {
+        "x": 620,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Metadata"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "PostgreSQL"
+      }
+    },
+    {
+      "id": "entity-575b9057-f97c-434a-802a-236e97e6a342",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Job queue"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "Valkey"
+      }
+    },
+    {
+      "id": "entity-5cb9b14d-af1b-44c4-a2ef-57b77a21a9b1",
+      "type": "entity",
+      "position": {
+        "x": 220,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "style": {
+        "fill": "#f59e0b",
+        "fillOpacity": 55
+      },
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "Python"
+        }
+      },
+      "data": {
+        "label": "immich-machine-learning"
+      }
+    },
+    {
+      "id": "entity-2f430775-c6bf-4d24-8704-27ff2aa6ceef",
+      "type": "entity",
+      "position": {
+        "x": 420,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-2a5b4b00-a3f0-4226-9f71-28b7c87b4217",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Media"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "File storage"
+      }
+    },
+    {
+      "id": "text-e806faa1-1725-4e88-a58b-db02d3e7a0e0",
+      "type": "text",
+      "position": {
+        "x": 260,
+        "y": 50
+      },
+      "size": {
+        "width": 600,
+        "height": 94
+      },
+      "parentId": "container-17483a85-f39f-438b-9cb0-861b85cba48a",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
+      ],
+      "style": {
+        "fontSize": 20,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Colour shows the tag language: blue TypeScript, teal Dart, amber Python."
+      }
+    },
+    {
+      "id": "container-e18a84de-2190-422a-b295-e1d007e24f5d",
       "type": "container",
       "position": {
         "x": 1150,
-        "y": 1150
+        "y": 1350
       },
       "size": {
         "width": 1000,
-        "height": 1000
+        "height": 1200
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3"
+        "vis-e273f775-d340-4267-9e2c-86be51ce848c"
       ],
       "style": {
         "fontSize": 26
@@ -1150,7 +1294,7 @@
       }
     },
     {
-      "id": "text-f604b00d-b892-40ce-86cc-8acbad4bec2f",
+      "id": "text-1a98b476-4015-43b2-86a0-e13614d25fed",
       "type": "text",
       "position": {
         "x": 50,
@@ -1158,80 +1302,34 @@
       },
       "size": {
         "width": 900,
-        "height": 101
+        "height": 338
       },
-      "parentId": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
+      "parentId": "container-e18a84de-2190-422a-b295-e1d007e24f5d",
       "visibilitySetIds": [
-        "vis-5d8483f6-c9dd-411c-b643-b09150a80b68"
+        "vis-e273f775-d340-4267-9e2c-86be51ce848c"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 24,
         "textAlign": "start"
       },
       "data": {
-        "label": "This guide is a story. Its stages are sets, and each step shows one and moves the view to it."
+        "label": "This guide is a story. Its stages are sets, and each step shows one and moves the view to it.\n\nPress Esc to leave the guide, then open View, Stories. Click through the steps and watch the canvas.\n\nLook and see: you do not need to build one now. Press F5 to start the guide again."
       }
     },
     {
-      "id": "text-49061412-0367-4007-836c-7dd9a8db6e82",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 205
-      },
-      "size": {
-        "width": 900,
-        "height": 101
-      },
-      "parentId": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
-      "visibilitySetIds": [
-        "vis-3d81a5db-9884-40a6-b71f-0b7712075f0a"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Press Esc to leave the guide, then open View, Stories. Click through the steps and watch the canvas."
-      }
-    },
-    {
-      "id": "text-1dc53d56-1a53-427e-b212-f5caf2ff4689",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 320
-      },
-      "size": {
-        "width": 900,
-        "height": 66
-      },
-      "parentId": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
-      "visibilitySetIds": [
-        "vis-5a6f17f2-1b9c-4cb5-ab75-6161ecb77400"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Look and see: you do not need to build one now. Press F5 to start the guide again."
-      }
-    },
-    {
-      "id": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "id": "container-542bb145-a125-471f-82ce-88527edc639c",
       "type": "container",
       "position": {
         "x": 2300,
-        "y": 1150
+        "y": 1350
       },
       "size": {
         "width": 1000,
-        "height": 1000
+        "height": 1200
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32"
+        "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44"
       ],
       "style": {
         "fontSize": 26
@@ -1241,7 +1339,7 @@
       }
     },
     {
-      "id": "text-1fef0232-b5a1-4fbf-8ab0-e186a7e54d7b",
+      "id": "text-3cd80871-4682-4059-97a4-3863d6b1b5f1",
       "type": "text",
       "position": {
         "x": 50,
@@ -1249,57 +1347,34 @@
       },
       "size": {
         "width": 900,
-        "height": 66
+        "height": 222
       },
-      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "parentId": "container-542bb145-a125-471f-82ce-88527edc639c",
       "visibilitySetIds": [
-        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+        "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 24,
         "textAlign": "start"
       },
       "data": {
-        "label": "Press Esc, then hold Ctrl (Cmd) and click a box below to open the diagram behind it."
+        "label": "Press Esc, then hold Ctrl (Cmd) and click a box below to open the diagram behind it.\n\nTo link your own: save your diagram, right-click an element and choose Link to diagram."
       }
     },
     {
-      "id": "text-ed009c39-701d-4d91-873d-4b8eb6461b78",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 170
-      },
-      "size": {
-        "width": 900,
-        "height": 101
-      },
-      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
-      "visibilitySetIds": [
-        "vis-066806c7-3889-4f06-97c8-b0645f32e8bf"
-      ],
-      "style": {
-        "fontSize": 22,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "To link your own: save your diagram, right-click an element and choose Link to diagram."
-      }
-    },
-    {
-      "id": "entity-8237f4aa-2502-41b7-bde1-dcf40072c9e9",
+      "id": "entity-9784af0f-ba51-4503-901c-d2e33a7d820f",
       "type": "entity",
       "position": {
         "x": 80,
-        "y": 305
+        "y": 352
       },
       "size": {
         "width": 400,
         "height": 110
       },
-      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "parentId": "container-542bb145-a125-471f-82ce-88527edc639c",
       "visibilitySetIds": [
-        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+        "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44"
       ],
       "data": {
         "label": "Immich: how it is built",
@@ -1307,19 +1382,19 @@
       }
     },
     {
-      "id": "entity-d84f638e-3397-4e2c-854c-ef7dd48a3d16",
+      "id": "entity-fab8669c-1a5e-41fd-a5d6-ee904af17f64",
       "type": "entity",
       "position": {
         "x": 530,
-        "y": 305
+        "y": 352
       },
       "size": {
         "width": 400,
         "height": 110
       },
-      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "parentId": "container-542bb145-a125-471f-82ce-88527edc639c",
       "visibilitySetIds": [
-        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+        "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44"
       ],
       "data": {
         "label": "Immich: uploading a photo",
@@ -1327,22 +1402,22 @@
       }
     },
     {
-      "id": "text-85a9029f-57d6-422d-ae27-6949df80190f",
+      "id": "text-32b3218b-7a40-4608-9329-cccda0180051",
       "type": "text",
       "position": {
         "x": 50,
-        "y": 435
+        "y": 492
       },
       "size": {
         "width": 900,
-        "height": 101
+        "height": 107
       },
-      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "parentId": "container-542bb145-a125-471f-82ce-88527edc639c",
       "visibilitySetIds": [
-        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+        "vis-1ce6e745-aa1a-4085-8f68-a13501d1ac44"
       ],
       "style": {
-        "fontSize": 22,
+        "fontSize": 24,
         "textAlign": "start"
       },
       "data": {
@@ -1352,26 +1427,51 @@
   ],
   "edges": [
     {
-      "id": "edge-92e66a04-a0f5-48db-9743-42e35b294286",
+      "id": "edge-c37f3a8e-68b0-452d-8809-d09caf85d973",
       "type": "labeled",
-      "source": "entity-8761b2c9-926b-4bc4-ba7c-13f27df46e82",
-      "target": "entity-ff9429f4-1bd6-47a2-a1b5-259092407c15",
-      "sourceHandle": "right",
-      "targetHandle": "left",
+      "source": "entity-0fdd2d30-4a36-4f18-a330-53bd5ce42603",
+      "target": "entity-6c7ba984-7d1e-460a-827f-6c5a9fbfec0f",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "uploads photos",
       "visibilitySetIds": [
-        "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667"
+        "vis-34c80aa1-6147-435a-aa72-fcaa039ef01a"
       ]
     },
     {
-      "id": "edge-f66477ca-4ff8-45f5-a487-694ab0fffea6",
+      "id": "edge-84892fd3-0d35-42c9-9f66-3f516902d38a",
       "type": "labeled",
-      "source": "entity-8761b2c9-926b-4bc4-ba7c-13f27df46e82",
-      "target": "entity-ff9429f4-1bd6-47a2-a1b5-259092407c15",
-      "sourceHandle": "right",
-      "targetHandle": "left",
+      "source": "entity-b5af07fd-a2ab-427c-8b67-cad364677ec8",
+      "target": "entity-6d310f57-3ed8-4d5a-b027-38192f94c706",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
       "label": "uploads photos",
       "visibilitySetIds": [
-        "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72"
+        "vis-d3145c95-0dd9-440c-b0df-1164f3486421"
+      ]
+    },
+    {
+      "id": "edge-70333139-a987-45fb-b298-64954147978d",
+      "type": "labeled",
+      "source": "entity-94a0d47c-07ff-41f9-a2cb-9cb8f5327678",
+      "target": "entity-eef040a0-fbcf-4060-b32b-a44557a8a1d5",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "uploads photos",
+      "visibilitySetIds": [
+        "vis-2f8b77ce-8312-4710-a46e-7deef0c7eef9"
+      ]
+    },
+    {
+      "id": "edge-2f01cc10-2716-42a5-a86e-827730326477",
+      "type": "labeled",
+      "source": "entity-eb7d4e9b-d810-4e75-8d77-08cde273a9b3",
+      "target": "entity-f20d79a7-f5d3-4a93-a3f5-5cf75b4a39dc",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "uploads photos",
+      "visibilitySetIds": [
+        "vis-ffe3f5ff-f20f-428b-a422-43feac7d3aa4"
       ]
     }
   ]
