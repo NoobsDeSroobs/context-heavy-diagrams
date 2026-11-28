@@ -31,7 +31,7 @@ Levels that alternate. A flow diagram at one level points, from a step, to a tec
 - Which assistant surfaces change (`add_behaviour`, the CLI, the MCP tools, the skill files, `docs/file-format.md`), and does any part need a beta first?
 
 ## Tasks
-- [x] Draw the Immich upload flow with the current tools and list what the steps lack (found below; `examples-next/immich-upload.chd`, 25 behaviours in four lanes). A second real flow (Grayjay) is still to draw, with the maintainer.
+- [x] Draw the Immich upload flow with the current tools and list what the steps lack (found below; `examples-next/immich-upload-flow.chd`, 25 behaviours in four lanes). A second real flow (Grayjay) is still to draw, with the maintainer.
 - [ ] Choose between the options, or a mix, with the worry above as the test for each field.
 - [ ] If a field or a tag is added: schema in `src/shared/`, file-format spec, editor, peek card, assistant surfaces, an example, and the changelog. An ADR only if the maintainer agrees one is warranted.
 - [ ] If the answer is option C: make the drill-down between flows and technical diagrams visible and easy (and show it in an example), and write down why a step carries no context itself.
