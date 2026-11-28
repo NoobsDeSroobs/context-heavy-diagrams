@@ -56,20 +56,11 @@
   "edgeDirectionSets": [
     {
       "id": "set-1",
-      "name": "Data flow",
-      "style": {
-        "stroke": "#3b82f6",
-        "endMarker": "arrowClosed"
-      }
+      "name": "Sends data to"
     },
     {
       "id": "set-2",
-      "name": "Who triggers whom",
-      "style": {
-        "stroke": "#f59e0b",
-        "lineStyle": "dashed",
-        "endMarker": "arrowClosed"
-      }
+      "name": "Who triggers whom"
     }
   ],
   "activeEdgeDirectionSetId": "set-1",
