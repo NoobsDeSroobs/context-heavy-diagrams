@@ -1,1 +1,0 @@
-The Grayjay process tree on the person’s own computer: the window, the server it runs inside itself (listening on the loopback address only, unless started in server mode) and the stored data. Mark crossings puts a gate wherever a flow leaves it.

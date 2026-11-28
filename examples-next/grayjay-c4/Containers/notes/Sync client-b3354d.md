@@ -1,1 +1,0 @@
-Keeps the library the same on several devices: it talks to another Grayjay device directly or through FUTO's relay, encrypted. The sync code is a separate repository (a submodule) and was not in the clone; drawn as a black box.

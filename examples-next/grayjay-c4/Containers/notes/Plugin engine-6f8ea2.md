@@ -1,1 +1,0 @@
-Runs the plugins: each plugin is a JavaScript script in its own V8 engine (through ClearScript). A plugin's config says what it may reach (addresses, packages, headers), and the engine checks the script's signature. This is a separate repository, read from its own clone.

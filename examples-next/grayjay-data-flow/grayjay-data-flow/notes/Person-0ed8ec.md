@@ -1,1 +1,0 @@
-Whoever uses the app.
