@@ -1,0 +1,1 @@
+Pairs with other Grayjay devices and keeps subscriptions, history, playlists and settings the same. Directly on the network, or through FUTO’s relay, which is on by default; each relay use has its own switch in the settings.

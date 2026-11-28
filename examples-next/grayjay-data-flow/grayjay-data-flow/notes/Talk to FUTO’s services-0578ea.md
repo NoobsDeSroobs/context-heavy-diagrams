@@ -1,0 +1,1 @@
+Start-up report (StateTelemetry.Upload, to logs.grayjay.app): a random id, the app version and the platform; we found no switch for it in the code we read. Licence prices and activation (spayment.grayjay.app) and a country lookup (freeipapi.com) when buying or activating. The subscriptions exchange (exchange.grayjay.app) when it is switched on.
