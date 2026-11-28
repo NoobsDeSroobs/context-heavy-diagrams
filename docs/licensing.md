@@ -14,7 +14,7 @@ The obviously most useful built-in icons for IT architecture diagrams would be t
 
 The example diagrams draw real products by FUTO: Immich (AGPL-3.0) and Grayjay. The rules the examples keep: names only, no logos, no code, text or images of a product in the repository, nothing that suggests FUTO endorses this tool, and each set says it is our reading of the product, drawn on a date from a version, not the product's documentation.
 
-**FUTO's go-ahead:** the maintainer has FUTO's go-ahead to publish diagrams of Immich and Grayjay. Recorded here on 2026-11-28 at the maintainer's instruction; the message itself is the maintainer's to keep.
+**What FUTO said** (recorded 2026-11-28, as the maintainer relayed it): they have no objection to this kind of research use. Immich is AGPL, and this is allowed. Grayjay is under FUTO's own licence, which allows non-commercial research use: as long as their software is not resold, analysing the code and publishing the analysis is within the maintainer's rights. The examples are such an analysis, and they stay non-commercial and contain none of either product's code. The message itself is the maintainer's to keep.
 
 ## AI-written code and copyright
 
