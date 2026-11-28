@@ -195,6 +195,7 @@
         "width": 3000,
         "height": 260
       },
+      "locked": true,
       "metadata": {
         "system": {
           "value": "Mobile app"
@@ -217,6 +218,7 @@
         "width": 3000,
         "height": 200
       },
+      "locked": true,
       "metadata": {
         "system": {
           "value": "immich-server"
@@ -239,6 +241,7 @@
         "width": 3000,
         "height": 200
       },
+      "locked": true,
       "metadata": {
         "system": {
           "value": "File storage, PostgreSQL, Valkey"
@@ -261,6 +264,7 @@
         "width": 3000,
         "height": 300
       },
+      "locked": true,
       "metadata": {
         "system": {
           "value": "immich-server, immich-machine-learning"

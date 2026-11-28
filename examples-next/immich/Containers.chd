@@ -227,6 +227,7 @@
         "width": 1250,
         "height": 600
       },
+      "locked": true,
       "metadata": {
         "holds": {
           "value": "N/A",
