@@ -33,6 +33,11 @@
       "key": "internet",
       "value": "N/A",
       "color": "transparent"
+    },
+    {
+      "key": "internet",
+      "value": null,
+      "color": "#ffffff"
     }
   ],
   "legend": [

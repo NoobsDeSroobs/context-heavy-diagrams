@@ -45,6 +45,11 @@
       "key": "layer",
       "value": "N/A",
       "color": "transparent"
+    },
+    {
+      "key": "layer",
+      "value": null,
+      "color": "#ffffff"
     }
   ],
   "legend": [
