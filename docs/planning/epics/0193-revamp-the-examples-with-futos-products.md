@@ -206,6 +206,13 @@ Dropped: the security rollup (the matrix has no example until it is complete and
 
 **Gaps in the tool** are in the list below. Besides 0211 and 0210 there are none. The tutorial's blank window is not one: File → New (Ctrl+N) always opens a new window and never replaces the open diagram ([ADR 0023](../../decisions/0023-multi-window-diagram-model.md)).
 
+## Step 7 progress
+Working in `examples-next/` on the branch `epic/0193-examples-step-7`. Drawn from the Immich clone in the MCP folder (source 3.4.0-rc.0; the release is 3.4.2 of 2026-11-18), with the compose file as the authority for the containers.
+- **Done, awaiting the maintainer's review:** `immich/Containers.chd` (the C4 containers diagram: eight elements in the Immich boundary and three outside it, 12 edges, required tags `language` and `holds` with highlights as perspectives, notes, legend, four sets and a tour story) and `immich-upload.chd` (the flow: 25 behaviours in four lanes, three steps link down to the containers diagram, six sets and a seven-step story). Both pass the layout check and the validator.
+- **Found:** the first draft followed the architecture page and had an `immich-microservices` container; the 3.4 compose file has none (the server runs the jobs), so it was redrawn.
+- **Found, for 0211 (not built):** the story's `focus` on a small set frames it very tightly (step 3 of the flow shows four boxes at a high zoom, with the lanes and their labels out of sight). This is the need for the padding the epic anticipated; the room round a frame is a fixed 15 percent today.
+- **Found, for 0210:** see its notes.
+
 ## Needed from the tool (collected as the steps go)
 The examples are where a missing feature shows up. They are collected here and built together after step 6, not one at a time.
 - [0211](../completed-epics.md#0211-the-presenter-allows-reading-and-a-story-can-focus-the-view) (done): hover works in the presenter (the peek card, the Ctrl-hover on an edge) and a story can focus the view. The tutorial needs both.

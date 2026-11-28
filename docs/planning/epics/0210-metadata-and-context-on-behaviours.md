@@ -31,10 +31,18 @@ Levels that alternate. A flow diagram at one level points, from a step, to a tec
 - Which assistant surfaces change (`add_behaviour`, the CLI, the MCP tools, the skill files, `docs/file-format.md`), and does any part need a beta first?
 
 ## Tasks
-- [ ] Draw the Immich upload flow (and one other real flow) with the current tools and list what the steps lack, with the maintainer.
+- [x] Draw the Immich upload flow with the current tools and list what the steps lack (found below; `examples-next/immich-upload.chd`, 25 behaviours in four lanes). A second real flow (Grayjay) is still to draw, with the maintainer.
 - [ ] Choose between the options, or a mix, with the worry above as the test for each field.
 - [ ] If a field or a tag is added: schema in `src/shared/`, file-format spec, editor, peek card, assistant surfaces, an example, and the changelog. An ADR only if the maintainer agrees one is warranted.
 - [ ] If the answer is option C: make the drill-down between flows and technical diagrams visible and easy (and show it in an example), and write down why a step carries no context itself.
+
+## What drawing the Immich upload flow showed (2026-11-28)
+The flow has 25 behaviours in four lanes (phone, server, storage, background work), each with a kind and a label and nothing else.
+- **The peek card of a step is empty** unless it links somewhere, and a step with a link shows only the file name. Ctrl-hover on "Check the login" or "Queue the jobs" says nothing, while the same hover on an entity of the containers diagram shows a note and tags. The context a reader wants (which request, which job, what happens when it fails) went into the lane notes and the subtitle instead, which is one level too coarse.
+- **What a step wanted to say that an entity cannot** (the maintainer's test): the request it makes (`POST /assets`, `bulk-upload-check`), the job it queues (`AssetExtractMetadata`, then thumbnails, then search, faces and duplicates) and that it runs later. These are not tags on a thing; they are about the step. This points to option B (fields of a step's own) more than to A.
+- **Who does it** was covered by the lane, tagged `system` on the container, which works and needs nothing new. A perspective by it (highlight by `system`) cannot colour the steps, since a step has no tags.
+- **A link is to a whole diagram.** Three steps link to the containers diagram, but "Index for search" means one container in it (the machine-learning one). Nothing says which, and the reader who follows the link lands on the whole picture.
+- **No gaps were found in the shapes themselves:** the kinds, lanes, an end with an outcome, the crossings between lanes and the story over six sets worked as they are.
 
 ## Notes
 Raised while sorting the feature list for the examples revamp: behaviours are Good for now, and "how behaviours and entities fit together" is the candidate for a defining feature if they come to share more than they do.

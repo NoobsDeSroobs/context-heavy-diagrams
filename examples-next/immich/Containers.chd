@@ -1,0 +1,1006 @@
+{
+  "version": 1,
+  "requiredTags": [
+    {
+      "key": "language",
+      "allowedValues": [
+        "TypeScript",
+        "Dart",
+        "Python",
+        "N/A"
+      ],
+      "defaultValue": "N/A",
+      "lock": "lockedEditable"
+    },
+    {
+      "key": "holds",
+      "allowedValues": [
+        "Metadata",
+        "Media",
+        "Job queue",
+        "None",
+        "N/A"
+      ],
+      "defaultValue": "N/A",
+      "lock": "lockedEditable"
+    }
+  ],
+  "highlights": [
+    {
+      "key": "language",
+      "value": "TypeScript",
+      "color": "#3b82f6"
+    },
+    {
+      "key": "language",
+      "value": "Dart",
+      "color": "#14b8a6"
+    },
+    {
+      "key": "language",
+      "value": "Python",
+      "color": "#f59e0b"
+    },
+    {
+      "key": "language",
+      "value": "N/A",
+      "color": "transparent"
+    },
+    {
+      "key": "holds",
+      "value": "Metadata",
+      "color": "#8b5cf6"
+    },
+    {
+      "key": "holds",
+      "value": "Media",
+      "color": "#22c55e"
+    },
+    {
+      "key": "holds",
+      "value": "Job queue",
+      "color": "#f97316"
+    },
+    {
+      "key": "holds",
+      "value": "None",
+      "color": "transparent"
+    },
+    {
+      "key": "holds",
+      "value": "N/A",
+      "color": "transparent"
+    }
+  ],
+  "legend": [
+    {
+      "id": "legend-570cb2f3-9a42-4e52-b4e2-a21aa94a618c",
+      "kind": "line",
+      "label": "Request and response"
+    },
+    {
+      "id": "legend-0216c2df-884d-4594-96e8-c497733c62e2",
+      "kind": "line",
+      "label": "Queued job, done later",
+      "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-82df83e8-cdca-4073-a9a5-8715ba78174b",
+      "name": "People and clients"
+    },
+    {
+      "id": "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de",
+      "name": "The server"
+    },
+    {
+      "id": "vis-f15160b7-a5c8-488f-b427-415f3b00ed51",
+      "name": "Storage"
+    },
+    {
+      "id": "vis-fee7f2dc-a594-49e2-bb54-29886b664c46",
+      "name": "Background work"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story-c26q0w",
+      "name": "Tour",
+      "steps": [
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+            },
+            {
+              "action": "focus",
+              "set": "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-f15160b7-a5c8-488f-b427-415f3b00ed51"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text-14109c0a-f5e0-4ff4-b4f5-8cd55400388f",
+      "type": "text",
+      "position": {
+        "x": -200,
+        "y": -170
+      },
+      "size": {
+        "width": 740,
+        "height": 40
+      },
+      "style": {
+        "fontSize": 24,
+        "fontWeight": "bold",
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Immich: containers"
+      }
+    },
+    {
+      "id": "text-2ce816bf-cc76-4c49-a9f8-f7ae4a94d21b",
+      "type": "text",
+      "position": {
+        "x": -200,
+        "y": -120
+      },
+      "size": {
+        "width": 740,
+        "height": 60
+      },
+      "style": {
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "What Immich is made of, and who talks to whom. Drawn from Immich 3.4 (source 3.4.0-rc.0, release 3.4.2 of 2026-11-18, AGPL-3.0): its compose file and its architecture page. A simplified picture, not a specification."
+      }
+    },
+    {
+      "id": "text-753a4696-ded3-4ef7-b609-dbe9e92151fd",
+      "type": "text",
+      "position": {
+        "x": -200,
+        "y": 800
+      },
+      "size": {
+        "width": 760,
+        "height": 60
+      },
+      "style": {
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Tip: hold Ctrl (Cmd) over an element for its note and tags, and press F5 for the tour. View, Display, Mark crossings shows where an edge crosses the Immich boundary."
+      }
+    },
+    {
+      "id": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "type": "container",
+      "position": {
+        "x": 200,
+        "y": 0
+      },
+      "size": {
+        "width": 1250,
+        "height": 600
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Immich",
+        "notes": "Containers/notes/Immich-d4761f.md"
+      }
+    },
+    {
+      "id": "entity-89ea7357-5b1b-4221-b7c0-fbb37bbc22d4",
+      "type": "entity",
+      "position": {
+        "x": -200,
+        "y": 230
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "connectionPoints": [
+        {
+          "id": "cp-1",
+          "side": "right",
+          "offset": 0.25
+        },
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.5
+        },
+        {
+          "id": "cp-2",
+          "side": "right",
+          "offset": 0.75
+        }
+      ],
+      "visibilitySetIds": [
+        "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "person"
+        },
+        "technology": {
+          "value": "A person with a phone, a browser or a terminal"
+        }
+      },
+      "data": {
+        "label": "User",
+        "notes": "Containers/notes/User-bc22d4.md"
+      }
+    },
+    {
+      "id": "entity-7822f703-3c34-4948-9fd6-926976fc9972",
+      "type": "entity",
+      "position": {
+        "x": 640,
+        "y": -160
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        },
+        "technology": {
+          "value": "Any OpenID Connect provider (optional)"
+        }
+      },
+      "data": {
+        "label": "OIDC provider",
+        "notes": "Containers/notes/OIDC provider-fc9972.md"
+      }
+    },
+    {
+      "id": "entity-79877d09-51de-4216-a015-9d9924bd756b",
+      "type": "entity",
+      "position": {
+        "x": 640,
+        "y": 700
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Media",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        },
+        "technology": {
+          "value": "Existing photo folders on disk"
+        }
+      },
+      "data": {
+        "label": "External libraries",
+        "notes": "Containers/notes/External libraries-bd756b.md"
+      }
+    },
+    {
+      "id": "entity-559c4c12-d345-4036-b6d6-cab4cae4445c",
+      "type": "entity",
+      "position": {
+        "x": 60,
+        "y": 70
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "Dart",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "container"
+        },
+        "technology": {
+          "value": "Flutter, SQLite (Drift)"
+        }
+      },
+      "data": {
+        "label": "Mobile app",
+        "notes": "Containers/notes/Mobile app-e4445c.md"
+      }
+    },
+    {
+      "id": "entity-a44cc871-bc04-444a-bab6-2a12ded8a962",
+      "type": "entity",
+      "position": {
+        "x": 60,
+        "y": 230
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "TypeScript",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "container"
+        },
+        "technology": {
+          "value": "SvelteKit, Tailwind CSS"
+        }
+      },
+      "data": {
+        "label": "Web app",
+        "notes": "Containers/notes/Web app-d8a962.md"
+      }
+    },
+    {
+      "id": "entity-583f619c-e86c-4a0e-ad20-171fdd7ee5ed",
+      "type": "entity",
+      "position": {
+        "x": 60,
+        "y": 390
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "TypeScript",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "container"
+        },
+        "technology": {
+          "value": "npm package"
+        }
+      },
+      "data": {
+        "label": "CLI",
+        "notes": "Containers/notes/CLI-7ee5ed.md"
+      }
+    },
+    {
+      "id": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "type": "entity",
+      "position": {
+        "x": 360,
+        "y": 230
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "connectionPoints": [
+        {
+          "id": "cp-2",
+          "side": "left",
+          "offset": 0.75
+        },
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.5
+        },
+        {
+          "id": "cp-1",
+          "side": "left",
+          "offset": 0.25
+        },
+        {
+          "id": "cp-4",
+          "side": "right",
+          "offset": 0.2
+        },
+        {
+          "id": "cp-3",
+          "side": "right",
+          "offset": 0.4
+        },
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.6
+        },
+        {
+          "id": "cp-5",
+          "side": "right",
+          "offset": 0.8
+        }
+      ],
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "TypeScript",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "container"
+        },
+        "technology": {
+          "value": "NestJS, Express, Kysely"
+        }
+      },
+      "data": {
+        "label": "immich-server",
+        "notes": "Containers/notes/immich-server-ebec70.md"
+      }
+    },
+    {
+      "id": "entity-9fc2323b-d3b0-48fe-aae0-5ab725faf838",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 40
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-f15160b7-a5c8-488f-b427-415f3b00ed51"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Metadata",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "container"
+        },
+        "technology": {
+          "value": "PostgreSQL 14 with the VectorChord and pgvecto.rs extensions"
+        }
+      },
+      "data": {
+        "label": "PostgreSQL",
+        "notes": "Containers/notes/PostgreSQL-faf838.md"
+      }
+    },
+    {
+      "id": "entity-394a2c7a-36fb-49b5-8e72-4e86617c1450",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 170
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-f15160b7-a5c8-488f-b427-415f3b00ed51"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Media",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "volume"
+        },
+        "technology": {
+          "value": "A folder on the server's disk, mounted into the container"
+        }
+      },
+      "data": {
+        "label": "File storage",
+        "notes": "Containers/notes/File storage-7c1450.md"
+      }
+    },
+    {
+      "id": "entity-1b344aa9-0a7e-4f8f-9036-288cec70a9de",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 300
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Job queue",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "container"
+        },
+        "technology": {
+          "value": "Valkey (Redis-compatible), BullMQ queues"
+        }
+      },
+      "data": {
+        "label": "Valkey",
+        "notes": "Containers/notes/Valkey-70a9de.md"
+      }
+    },
+    {
+      "id": "entity-5d120963-c165-4a06-8281-72de7991b061",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 430
+      },
+      "size": {
+        "width": 210,
+        "height": 80
+      },
+      "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
+      "visibilitySetIds": [
+        "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "Python",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "container"
+        },
+        "technology": {
+          "value": "FastAPI, ONNX models"
+        }
+      },
+      "data": {
+        "label": "immich-machine-learning",
+        "notes": "Containers/notes/immich-machine-learning-91b061.md"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-d2293c63-c824-4c4c-a49f-3f097bfe91ed",
+      "type": "labeled",
+      "source": "entity-89ea7357-5b1b-4221-b7c0-fbb37bbc22d4",
+      "target": "entity-559c4c12-d345-4036-b6d6-cab4cae4445c",
+      "sourceHandle": "cp-1",
+      "targetHandle": "left",
+      "label": "uses",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "touch"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+      ]
+    },
+    {
+      "id": "edge-e02545c5-e841-4daf-a022-5efb74f97898",
+      "type": "labeled",
+      "source": "entity-89ea7357-5b1b-4221-b7c0-fbb37bbc22d4",
+      "target": "entity-a44cc871-bc04-444a-bab6-2a12ded8a962",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "uses",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "browser"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+      ]
+    },
+    {
+      "id": "edge-b31dc9f9-aa19-4440-b1b7-7057202e816f",
+      "type": "labeled",
+      "source": "entity-89ea7357-5b1b-4221-b7c0-fbb37bbc22d4",
+      "target": "entity-583f619c-e86c-4a0e-ad20-171fdd7ee5ed",
+      "sourceHandle": "cp-2",
+      "targetHandle": "left",
+      "label": "runs",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "terminal"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
+      ]
+    },
+    {
+      "id": "edge-c5da4925-9148-4ba1-83d7-016adbee44ef",
+      "type": "labeled",
+      "source": "entity-559c4c12-d345-4036-b6d6-cab4cae4445c",
+      "target": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "sourceHandle": "right",
+      "targetHandle": "cp-1",
+      "label": "REST API",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS REST"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
+      ]
+    },
+    {
+      "id": "edge-01914018-e8d6-4973-97d3-6c206c3ce0db",
+      "type": "labeled",
+      "source": "entity-a44cc871-bc04-444a-bab6-2a12ded8a962",
+      "target": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "REST API",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS REST"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
+      ]
+    },
+    {
+      "id": "edge-5bc98cc9-d42c-4c97-8416-c365827d2fbe",
+      "type": "labeled",
+      "source": "entity-583f619c-e86c-4a0e-ad20-171fdd7ee5ed",
+      "target": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "sourceHandle": "right",
+      "targetHandle": "cp-2",
+      "label": "REST API",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS REST"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
+      ]
+    },
+    {
+      "id": "edge-837deee2-8e36-4ec4-915a-981d8f6f6da0",
+      "type": "labeled",
+      "source": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "target": "entity-7822f703-3c34-4948-9fd6-926976fc9972",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "signs users in",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "OAuth / OIDC"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
+      ]
+    },
+    {
+      "id": "edge-31164aa0-2201-4580-b3de-68238515a0bf",
+      "type": "labeled",
+      "source": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "target": "entity-9fc2323b-d3b0-48fe-aae0-5ab725faf838",
+      "sourceHandle": "cp-4",
+      "targetHandle": "left",
+      "label": "queries",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "SQL"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-f15160b7-a5c8-488f-b427-415f3b00ed51"
+      ]
+    },
+    {
+      "id": "edge-c229bef8-6b88-40a2-9bfa-4d81ad039882",
+      "type": "labeled",
+      "source": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "target": "entity-394a2c7a-36fb-49b5-8e72-4e86617c1450",
+      "sourceHandle": "cp-3",
+      "targetHandle": "left",
+      "label": "stores uploads",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "file I/O"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-f15160b7-a5c8-488f-b427-415f3b00ed51"
+      ]
+    },
+    {
+      "id": "edge-b35303a8-82fd-4a8b-82a1-8212936d5560",
+      "type": "labeled",
+      "source": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "target": "entity-1b344aa9-0a7e-4f8f-9036-288cec70a9de",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "queues and takes jobs",
+      "style": {
+        "lineStyle": "dashed",
+        "startMarker": "arrowClosed",
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "BullMQ"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
+      ]
+    },
+    {
+      "id": "edge-52393d8a-310e-4230-bd84-70c0f70cf467",
+      "type": "labeled",
+      "source": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "target": "entity-5d120963-c165-4a06-8281-72de7991b061",
+      "sourceHandle": "cp-5",
+      "targetHandle": "left",
+      "label": "asks for inference",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTP"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
+      ]
+    },
+    {
+      "id": "edge-291a3160-5230-4ca9-a64a-21e24f622b46",
+      "type": "labeled",
+      "source": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
+      "target": "entity-79877d09-51de-4216-a015-9d9924bd756b",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "scans",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "file I/O"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
+      ]
+    }
+  ]
+}

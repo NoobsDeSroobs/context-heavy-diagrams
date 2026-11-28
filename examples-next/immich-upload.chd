@@ -1,0 +1,1121 @@
+{
+  "version": 1,
+  "legend": [
+    {
+      "id": "legend-d30cd8e5-df1b-4589-9544-94dd919c03a5",
+      "kind": "line",
+      "label": "Next step"
+    },
+    {
+      "id": "legend-6458da2e-d5ab-42f0-b119-99b6e18f5871",
+      "kind": "line",
+      "label": "Done later, in the background",
+      "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-884dbec3-af0c-4557-9bab-07da0a57d044",
+      "name": "Phone looks for new photos"
+    },
+    {
+      "id": "vis-46570ece-8cd3-4012-ba07-701417963c63",
+      "name": "Server checks the login"
+    },
+    {
+      "id": "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf",
+      "name": "Photo is saved"
+    },
+    {
+      "id": "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4",
+      "name": "Phone is told"
+    },
+    {
+      "id": "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7",
+      "name": "Metadata and thumbnails"
+    },
+    {
+      "id": "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4",
+      "name": "Search, faces and duplicates"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story-mlhjvt",
+      "name": "Upload a photo",
+      "steps": [
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+            },
+            {
+              "action": "focus",
+              "set": "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-46570ece-8cd3-4012-ba07-701417963c63"
+            },
+            {
+              "action": "focus",
+              "set": "vis-46570ece-8cd3-4012-ba07-701417963c63"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+            },
+            {
+              "action": "focus",
+              "set": "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+            },
+            {
+              "action": "focus",
+              "set": "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+            },
+            {
+              "action": "focus",
+              "set": "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+            },
+            {
+              "action": "focus",
+              "set": "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text-4d9c3e67-dde6-4f20-9dba-e7bb4dedf0e7",
+      "type": "text",
+      "position": {
+        "x": 100,
+        "y": -10
+      },
+      "size": {
+        "width": 800,
+        "height": 40
+      },
+      "style": {
+        "fontSize": 24,
+        "fontWeight": "bold",
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Immich: uploading a photo"
+      }
+    },
+    {
+      "id": "text-01f367c0-9b9a-4582-9694-357b4cd16503",
+      "type": "text",
+      "position": {
+        "x": 100,
+        "y": 30
+      },
+      "size": {
+        "width": 1100,
+        "height": 56
+      },
+      "style": {
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "What happens to one photo, from the phone to a backed-up, searchable photo. Drawn from the source of Immich 3.4 (3.4.0-rc.0, AGPL-3.0); a simplified picture, not a specification. A step with a link opens the containers diagram that does the work."
+      }
+    },
+    {
+      "id": "text-5e0d937e-8673-46ac-b43c-ed347d530fc4",
+      "type": "text",
+      "position": {
+        "x": 100,
+        "y": 1290
+      },
+      "size": {
+        "width": 1000,
+        "height": 48
+      },
+      "style": {
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Tip: View, Display, Mark crossings puts a gate where an edge passes from one lane to the next. Press F5 to have the story told, one stage at a time."
+      }
+    },
+    {
+      "id": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "size": {
+        "width": 3000,
+        "height": 260
+      },
+      "metadata": {
+        "system": {
+          "value": "Mobile app"
+        }
+      },
+      "data": {
+        "label": "Phone",
+        "notes": "immich-upload/notes/Phone-b8893f.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "container-acd1b72f-87ac-4112-8e0b-854e15631599",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 420
+      },
+      "size": {
+        "width": 3000,
+        "height": 200
+      },
+      "metadata": {
+        "system": {
+          "value": "immich-server"
+        }
+      },
+      "data": {
+        "label": "Server",
+        "notes": "immich-upload/notes/Server-631599.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "container-c9de4e22-7546-4fb1-aca5-16b72ee3f294",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 680
+      },
+      "size": {
+        "width": 3000,
+        "height": 200
+      },
+      "metadata": {
+        "system": {
+          "value": "File storage, PostgreSQL, Valkey"
+        }
+      },
+      "data": {
+        "label": "Storage",
+        "notes": "immich-upload/notes/Storage-e3f294.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 940
+      },
+      "size": {
+        "width": 3000,
+        "height": 300
+      },
+      "metadata": {
+        "system": {
+          "value": "immich-server, immich-machine-learning"
+        }
+      },
+      "data": {
+        "label": "Background work",
+        "notes": "immich-upload/notes/Background work-2d8051.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "behaviour-41002925-9c9a-44a3-a7fa-0d91c8a1df62",
+      "type": "stencil",
+      "position": {
+        "x": 80,
+        "y": 150
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ],
+      "data": {
+        "label": "Backup is on",
+        "kind": "event-human"
+      }
+    },
+    {
+      "id": "behaviour-4b5b90c5-9391-4feb-adaf-ef815ccd45f9",
+      "type": "stencil",
+      "position": {
+        "x": 185,
+        "y": 142
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ],
+      "data": {
+        "label": "Find new photos",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-43b3a640-f76d-455d-8ca8-ce41c256dbeb",
+      "type": "stencil",
+      "position": {
+        "x": 415,
+        "y": 142
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ],
+      "data": {
+        "label": "Ask what is saved",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-c9ebf807-2818-4e7f-9c6c-1394a95a1885",
+      "type": "stencil",
+      "position": {
+        "x": 666,
+        "y": 146
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ],
+      "data": {
+        "label": "New photos?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-ea3e8cbf-5e3c-41ad-8184-f5959e685012",
+      "type": "stencil",
+      "position": {
+        "x": 670,
+        "y": 50
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ],
+      "data": {
+        "label": "Everything is saved",
+        "kind": "event-end",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-9d58fc91-9a1b-4cf5-a21f-24ca9ff24013",
+      "type": "stencil",
+      "position": {
+        "x": 805,
+        "y": 142
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ],
+      "data": {
+        "label": "Upload each new photo",
+        "kind": "step-repeat"
+      }
+    },
+    {
+      "id": "behaviour-cd14b540-8cbf-43c6-8e16-6288844615d0",
+      "type": "stencil",
+      "position": {
+        "x": 1030,
+        "y": 150
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-46570ece-8cd3-4012-ba07-701417963c63"
+      ],
+      "data": {
+        "label": "Upload refused",
+        "kind": "event-end",
+        "outcome": "failed",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-5a4e19e6-24af-47aa-ac44-28d6ef6fabee",
+      "type": "stencil",
+      "position": {
+        "x": 1860,
+        "y": 150
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-ed8b9729-3f9f-4f06-968a-7d2902b8893f",
+      "visibilitySetIds": [
+        "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+      ],
+      "data": {
+        "label": "Photo is backed up",
+        "kind": "event-end",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-ae493c64-8a50-4a8c-ab64-21a9afc99149",
+      "type": "stencil",
+      "position": {
+        "x": 805,
+        "y": 72
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-acd1b72f-87ac-4112-8e0b-854e15631599",
+      "visibilitySetIds": [
+        "vis-46570ece-8cd3-4012-ba07-701417963c63"
+      ],
+      "data": {
+        "label": "Check the login",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-c98586ab-4d84-43c1-a190-5f6eb097d9b3",
+      "type": "stencil",
+      "position": {
+        "x": 1026,
+        "y": 76
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-acd1b72f-87ac-4112-8e0b-854e15631599",
+      "visibilitySetIds": [
+        "vis-46570ece-8cd3-4012-ba07-701417963c63"
+      ],
+      "data": {
+        "label": "Login valid?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-4397021e-184e-4919-aa79-6f8090f03d82",
+      "type": "stencil",
+      "position": {
+        "x": 1155,
+        "y": 72
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-acd1b72f-87ac-4112-8e0b-854e15631599",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ],
+      "data": {
+        "label": "Receive the file",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-06690a02-be24-472b-b472-9de586514792",
+      "type": "stencil",
+      "position": {
+        "x": 1805,
+        "y": 72
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-acd1b72f-87ac-4112-8e0b-854e15631599",
+      "visibilitySetIds": [
+        "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+      ],
+      "data": {
+        "label": "Answer: created",
+        "kind": "step"
+      }
+    },
+    {
+      "id": "behaviour-be567af4-ef40-44e6-93c8-1c7325907ae4",
+      "type": "stencil",
+      "position": {
+        "x": 1155,
+        "y": 72
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-c9de4e22-7546-4fb1-aca5-16b72ee3f294",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ],
+      "data": {
+        "label": "Write the file to disk",
+        "linkedDiagram": "immich/Containers.chd",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-e47ccdf5-08b5-4849-8930-b5fce7aa9f26",
+      "type": "stencil",
+      "position": {
+        "x": 1385,
+        "y": 72
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-c9de4e22-7546-4fb1-aca5-16b72ee3f294",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ],
+      "data": {
+        "label": "Add it to the library",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-dec00a06-5cc4-4f3e-a3bd-1ded70925194",
+      "type": "stencil",
+      "position": {
+        "x": 1615,
+        "y": 72
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-c9de4e22-7546-4fb1-aca5-16b72ee3f294",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ],
+      "data": {
+        "label": "Queue the jobs",
+        "linkedDiagram": "immich/Containers.chd",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-3bc2027a-b586-43fa-9d4b-f661ff2443d5",
+      "type": "stencil",
+      "position": {
+        "x": 1856,
+        "y": 76
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-c9de4e22-7546-4fb1-aca5-16b72ee3f294",
+      "visibilitySetIds": [
+        "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+      ],
+      "data": {
+        "label": "At the same time",
+        "kind": "branch-parallel",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-438014dc-09ef-4ad8-9a9b-feec70d9ff2b",
+      "type": "stencil",
+      "position": {
+        "x": 1860,
+        "y": 130
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+      ],
+      "data": {
+        "label": "Jobs arrive",
+        "kind": "event-message",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "behaviour-9f3c9d00-c55c-4a1d-b589-d075382a5ed6",
+      "type": "stencil",
+      "position": {
+        "x": 1970,
+        "y": 122
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+      ],
+      "data": {
+        "label": "Read the metadata",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-4a4a7e94-e6d7-4396-a451-110e102a317d",
+      "type": "stencil",
+      "position": {
+        "x": 2190,
+        "y": 122
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+      ],
+      "data": {
+        "label": "Make thumbnails",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-f67f59fb-7723-455f-8c9f-6110a9e8d0ef",
+      "type": "stencil",
+      "position": {
+        "x": 2400,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "connectionPoints": [
+        {
+          "id": "cp-1",
+          "side": "right",
+          "offset": 0.25
+        },
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.5
+        },
+        {
+          "id": "cp-2",
+          "side": "right",
+          "offset": 0.75
+        }
+      ],
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ],
+      "data": {
+        "label": "Then, at the same time",
+        "kind": "branch-parallel",
+        "labelPosition": "above"
+      }
+    },
+    {
+      "id": "behaviour-c379aa49-8672-4320-8915-b7e20152457f",
+      "type": "stencil",
+      "position": {
+        "x": 2510,
+        "y": 42
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ],
+      "data": {
+        "label": "Index for search",
+        "linkedDiagram": "immich/Containers.chd",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-f42fff53-d4cd-46e6-b083-42030ebe522f",
+      "type": "stencil",
+      "position": {
+        "x": 2510,
+        "y": 122
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ],
+      "data": {
+        "label": "Find faces",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-8b458e5d-1aee-4431-96ed-cc5d5060451c",
+      "type": "stencil",
+      "position": {
+        "x": 2510,
+        "y": 202
+      },
+      "size": {
+        "width": 150,
+        "height": 56
+      },
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ],
+      "data": {
+        "label": "Find duplicates",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-fd77e6fb-88ba-4e4a-950b-328beaa4e13f",
+      "type": "stencil",
+      "position": {
+        "x": 2710,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "connectionPoints": [
+        {
+          "id": "cp-2",
+          "side": "left",
+          "offset": 0.75
+        },
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.5
+        },
+        {
+          "id": "cp-1",
+          "side": "left",
+          "offset": 0.25
+        }
+      ],
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ],
+      "data": {
+        "label": "All done",
+        "kind": "branch-all",
+        "labelPosition": "above"
+      }
+    },
+    {
+      "id": "behaviour-d8b0e182-8b2c-4954-aa4b-dbe8b83aac44",
+      "type": "stencil",
+      "position": {
+        "x": 2820,
+        "y": 130
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-902724ce-4ac4-4c0f-b537-2e0da72d8051",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ],
+      "data": {
+        "label": "Photo is searchable",
+        "kind": "event-end"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-c52d282b-367d-47c5-88b5-7863bd2560bb",
+      "type": "labeled",
+      "source": "behaviour-41002925-9c9a-44a3-a7fa-0d91c8a1df62",
+      "target": "behaviour-4b5b90c5-9391-4feb-adaf-ef815ccd45f9",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ]
+    },
+    {
+      "id": "edge-edad0d75-8208-47d1-b83d-b28487da68d2",
+      "type": "labeled",
+      "source": "behaviour-4b5b90c5-9391-4feb-adaf-ef815ccd45f9",
+      "target": "behaviour-43b3a640-f76d-455d-8ca8-ce41c256dbeb",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ]
+    },
+    {
+      "id": "edge-5d03378d-47ae-4a59-b3f6-69baf6c3efd4",
+      "type": "labeled",
+      "source": "behaviour-43b3a640-f76d-455d-8ca8-ce41c256dbeb",
+      "target": "behaviour-c9ebf807-2818-4e7f-9c6c-1394a95a1885",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ]
+    },
+    {
+      "id": "edge-1473049c-7211-42fa-8d62-a435fbdb1f83",
+      "type": "labeled",
+      "source": "behaviour-c9ebf807-2818-4e7f-9c6c-1394a95a1885",
+      "target": "behaviour-ea3e8cbf-5e3c-41ad-8184-f5959e685012",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ]
+    },
+    {
+      "id": "edge-fa3c184b-54ac-4b25-8e85-2f47e63ecb03",
+      "type": "labeled",
+      "source": "behaviour-c9ebf807-2818-4e7f-9c6c-1394a95a1885",
+      "target": "behaviour-9d58fc91-9a1b-4cf5-a21f-24ca9ff24013",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "yes",
+      "visibilitySetIds": [
+        "vis-884dbec3-af0c-4557-9bab-07da0a57d044"
+      ]
+    },
+    {
+      "id": "edge-7627cb82-9bb4-4619-84f7-9c77b829e010",
+      "type": "labeled",
+      "source": "behaviour-9d58fc91-9a1b-4cf5-a21f-24ca9ff24013",
+      "target": "behaviour-ae493c64-8a50-4a8c-ab64-21a9afc99149",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "one photo",
+      "visibilitySetIds": [
+        "vis-46570ece-8cd3-4012-ba07-701417963c63"
+      ]
+    },
+    {
+      "id": "edge-da4542f4-9162-4aa6-be0c-7db580819fde",
+      "type": "labeled",
+      "source": "behaviour-ae493c64-8a50-4a8c-ab64-21a9afc99149",
+      "target": "behaviour-c98586ab-4d84-43c1-a190-5f6eb097d9b3",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-46570ece-8cd3-4012-ba07-701417963c63"
+      ]
+    },
+    {
+      "id": "edge-633af8d5-f289-4234-a6b8-41b0f80d333d",
+      "type": "labeled",
+      "source": "behaviour-c98586ab-4d84-43c1-a190-5f6eb097d9b3",
+      "target": "behaviour-cd14b540-8cbf-43c6-8e16-6288844615d0",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-46570ece-8cd3-4012-ba07-701417963c63"
+      ]
+    },
+    {
+      "id": "edge-fcf0380f-cb91-4c07-a90d-78301b132ced",
+      "type": "labeled",
+      "source": "behaviour-c98586ab-4d84-43c1-a190-5f6eb097d9b3",
+      "target": "behaviour-4397021e-184e-4919-aa79-6f8090f03d82",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "yes",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ]
+    },
+    {
+      "id": "edge-3d7ee312-b9fe-45df-ada1-7285fc64b5c3",
+      "type": "labeled",
+      "source": "behaviour-4397021e-184e-4919-aa79-6f8090f03d82",
+      "target": "behaviour-be567af4-ef40-44e6-93c8-1c7325907ae4",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "the file",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ]
+    },
+    {
+      "id": "edge-e88e05b4-c0d6-4c38-8d0b-d185f6575860",
+      "type": "labeled",
+      "source": "behaviour-be567af4-ef40-44e6-93c8-1c7325907ae4",
+      "target": "behaviour-e47ccdf5-08b5-4849-8930-b5fce7aa9f26",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ]
+    },
+    {
+      "id": "edge-fd3a40c8-ff0c-478d-acec-362f14f6accc",
+      "type": "labeled",
+      "source": "behaviour-e47ccdf5-08b5-4849-8930-b5fce7aa9f26",
+      "target": "behaviour-dec00a06-5cc4-4f3e-a3bd-1ded70925194",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-4fa49800-bde0-4744-81c9-ae5a7283c3bf"
+      ]
+    },
+    {
+      "id": "edge-14229cee-7436-4a35-9715-15021f94fbfb",
+      "type": "labeled",
+      "source": "behaviour-dec00a06-5cc4-4f3e-a3bd-1ded70925194",
+      "target": "behaviour-3bc2027a-b586-43fa-9d4b-f661ff2443d5",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+      ]
+    },
+    {
+      "id": "edge-26543f0b-63f1-4e6a-880a-d4a97be9133e",
+      "type": "labeled",
+      "source": "behaviour-3bc2027a-b586-43fa-9d4b-f661ff2443d5",
+      "target": "behaviour-06690a02-be24-472b-b472-9de586514792",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "visibilitySetIds": [
+        "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+      ]
+    },
+    {
+      "id": "edge-c874b4f6-01d7-49a2-b9d1-50c1aba40582",
+      "type": "labeled",
+      "source": "behaviour-06690a02-be24-472b-b472-9de586514792",
+      "target": "behaviour-5a4e19e6-24af-47aa-ac44-28d6ef6fabee",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "created",
+      "visibilitySetIds": [
+        "vis-6c3ed0b8-43a1-4d14-bd25-561001b6fbd4"
+      ]
+    },
+    {
+      "id": "edge-f695506c-fc5e-4f1d-b0cf-3202bcbcd4cd",
+      "type": "labeled",
+      "source": "behaviour-3bc2027a-b586-43fa-9d4b-f661ff2443d5",
+      "target": "behaviour-438014dc-09ef-4ad8-9a9b-feec70d9ff2b",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "queued jobs",
+      "style": {
+        "lineStyle": "dashed",
+        "labelPosition": 0.7
+      },
+      "visibilitySetIds": [
+        "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+      ]
+    },
+    {
+      "id": "edge-6eb1269d-4522-430b-b136-9139b0442a08",
+      "type": "labeled",
+      "source": "behaviour-438014dc-09ef-4ad8-9a9b-feec70d9ff2b",
+      "target": "behaviour-9f3c9d00-c55c-4a1d-b589-d075382a5ed6",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+      ]
+    },
+    {
+      "id": "edge-49e8ae97-7c59-49e5-ba22-4be06f7b9d44",
+      "type": "labeled",
+      "source": "behaviour-9f3c9d00-c55c-4a1d-b589-d075382a5ed6",
+      "target": "behaviour-4a4a7e94-e6d7-4396-a451-110e102a317d",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-f435d115-1496-45d3-9be9-14f7ff7bd4f7"
+      ]
+    },
+    {
+      "id": "edge-0f7964aa-3a5e-4288-bab8-3d8e19c4e8e9",
+      "type": "labeled",
+      "source": "behaviour-4a4a7e94-e6d7-4396-a451-110e102a317d",
+      "target": "behaviour-f67f59fb-7723-455f-8c9f-6110a9e8d0ef",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    },
+    {
+      "id": "edge-6dbc2648-098d-4052-a744-bed8632677cf",
+      "type": "labeled",
+      "source": "behaviour-f67f59fb-7723-455f-8c9f-6110a9e8d0ef",
+      "target": "behaviour-c379aa49-8672-4320-8915-b7e20152457f",
+      "sourceHandle": "cp-1",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    },
+    {
+      "id": "edge-21d0d91a-e558-47fa-bccc-8965b59c515a",
+      "type": "labeled",
+      "source": "behaviour-f67f59fb-7723-455f-8c9f-6110a9e8d0ef",
+      "target": "behaviour-f42fff53-d4cd-46e6-b083-42030ebe522f",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    },
+    {
+      "id": "edge-23ccf35b-1d35-42c2-921d-1d0572215211",
+      "type": "labeled",
+      "source": "behaviour-f67f59fb-7723-455f-8c9f-6110a9e8d0ef",
+      "target": "behaviour-8b458e5d-1aee-4431-96ed-cc5d5060451c",
+      "sourceHandle": "cp-2",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    },
+    {
+      "id": "edge-38e88362-5144-4537-be33-cd48b6e02cb4",
+      "type": "labeled",
+      "source": "behaviour-c379aa49-8672-4320-8915-b7e20152457f",
+      "target": "behaviour-fd77e6fb-88ba-4e4a-950b-328beaa4e13f",
+      "sourceHandle": "right",
+      "targetHandle": "cp-1",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    },
+    {
+      "id": "edge-d3430c15-15a7-4d86-a485-10dc64360df9",
+      "type": "labeled",
+      "source": "behaviour-f42fff53-d4cd-46e6-b083-42030ebe522f",
+      "target": "behaviour-fd77e6fb-88ba-4e4a-950b-328beaa4e13f",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    },
+    {
+      "id": "edge-9c016670-d482-41c9-a7de-ea16651dc54e",
+      "type": "labeled",
+      "source": "behaviour-8b458e5d-1aee-4431-96ed-cc5d5060451c",
+      "target": "behaviour-fd77e6fb-88ba-4e4a-950b-328beaa4e13f",
+      "sourceHandle": "right",
+      "targetHandle": "cp-2",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    },
+    {
+      "id": "edge-13a64037-db01-4089-b1a3-bcf003345df0",
+      "type": "labeled",
+      "source": "behaviour-fd77e6fb-88ba-4e4a-950b-328beaa4e13f",
+      "target": "behaviour-d8b0e182-8b2c-4954-aa4b-dbe8b83aac44",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-1cf5c440-758f-4ad5-9c16-c11662b0f7f4"
+      ]
+    }
+  ]
+}

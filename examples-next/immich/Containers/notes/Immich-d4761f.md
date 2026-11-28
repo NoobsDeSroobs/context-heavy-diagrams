@@ -1,0 +1,1 @@
+The Immich system: the apps people use, the server, and what the server keeps its data and its work in. Everything inside this box is one installation, which the project's compose file starts as four containers.
