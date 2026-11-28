@@ -1,0 +1,1243 @@
+{
+  "version": 1,
+  "legend": [
+    {
+      "id": "legend-e93efddf-fc43-4468-a7a8-8de2c0aae42b",
+      "kind": "line",
+      "label": "Next step"
+    },
+    {
+      "id": "legend-fb1908d1-2640-455b-b855-54c5a7f8747d",
+      "kind": "line",
+      "label": "Asks the author’s site",
+      "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-7268270d-7898-43eb-9477-eea218dea877",
+      "name": "Ask for the source"
+    },
+    {
+      "id": "vis-72932060-609e-4003-9ff0-666f3c4d0a24",
+      "name": "Checks before anything runs"
+    },
+    {
+      "id": "vis-ae05c13d-981b-459d-968e-8751a0bb7d18",
+      "name": "The test in a throwaway engine"
+    },
+    {
+      "id": "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc",
+      "name": "Save and enable"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story-vr5rn1",
+      "name": "Add a source",
+      "steps": [
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-7268270d-7898-43eb-9477-eea218dea877"
+            },
+            {
+              "action": "focus",
+              "set": "vis-7268270d-7898-43eb-9477-eea218dea877"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+            },
+            {
+              "action": "focus",
+              "set": "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+            },
+            {
+              "action": "focus",
+              "set": "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+            },
+            {
+              "action": "focus",
+              "set": "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text-f59e9140-7c35-4698-a346-a48c06221564",
+      "type": "text",
+      "position": {
+        "x": 100,
+        "y": -90
+      },
+      "size": {
+        "width": 900,
+        "height": 40
+      },
+      "style": {
+        "fontSize": 24,
+        "textAlign": "start",
+        "fontWeight": "bold"
+      },
+      "data": {
+        "label": "Grayjay: adding a source"
+      }
+    },
+    {
+      "id": "text-74a14d72-4058-43ea-ac8e-e539a5b5ff51",
+      "type": "text",
+      "position": {
+        "x": 100,
+        "y": -45
+      },
+      "size": {
+        "width": 1500,
+        "height": 90
+      },
+      "style": {
+        "fontSize": 18,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "What happens from the moment a person adds a plugin (a source) to the moment it can be used, and where it can be refused. Drawn from Grayjay Desktop (app version 20, commit 8d662d757) and the Grayjay engine, as cloned on 2026-11-28; Source First License 1.1. A simplified picture of our own reading, not documentation."
+      }
+    },
+    {
+      "id": "text-680d8945-58cc-4f2e-b309-e956ab7d7f9f",
+      "type": "text",
+      "position": {
+        "x": 100,
+        "y": 1500
+      },
+      "size": {
+        "width": 1400,
+        "height": 60
+      },
+      "style": {
+        "fontSize": 18,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Tip: View, Display, Mark crossings puts a gate where an edge passes from one lane to the next. Press F5 for the story, one stage at a time. A refused install ends in a cross."
+      }
+    },
+    {
+      "id": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "size": {
+        "width": 5600,
+        "height": 300
+      },
+      "locked": true,
+      "data": {
+        "label": "Person",
+        "notes": "grayjay-plugin-flow/notes/Person-735aa4.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 440
+      },
+      "size": {
+        "width": 5600,
+        "height": 300
+      },
+      "locked": true,
+      "data": {
+        "label": "Desktop app",
+        "notes": "grayjay-plugin-flow/notes/Desktop app-fdbfc9.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 780
+      },
+      "size": {
+        "width": 5600,
+        "height": 300
+      },
+      "locked": true,
+      "data": {
+        "label": "Engine (V8)",
+        "notes": "grayjay-plugin-flow/notes/Engine (V8)-fc9931.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "container-089dc7d0-3c5a-4c65-89b0-dffbb37bfa32",
+      "type": "container",
+      "position": {
+        "x": 100,
+        "y": 1120
+      },
+      "size": {
+        "width": 5600,
+        "height": 300
+      },
+      "locked": true,
+      "data": {
+        "label": "Author’s site",
+        "notes": "grayjay-plugin-flow/notes/Author’s site-7bfa32.md",
+        "labelPosition": "left"
+      }
+    },
+    {
+      "id": "behaviour-cd27bf98-18bd-428d-906b-328af70e07ad",
+      "type": "stencil",
+      "position": {
+        "x": 155,
+        "y": 130
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ],
+      "data": {
+        "label": "Add a source",
+        "kind": "event-human",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-3201cba6-78bc-4492-ab33-56f652fef283",
+      "type": "stencil",
+      "position": {
+        "x": 820,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ],
+      "data": {
+        "label": "Read the warnings",
+        "kind": "step-human"
+      }
+    },
+    {
+      "id": "behaviour-a8781f35-bd61-4a37-addf-c559480144b3",
+      "type": "stencil",
+      "position": {
+        "x": 1115,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ],
+      "data": {
+        "label": "Confirmed?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-ee408d98-005d-4dbb-aad0-fc69367fe118",
+      "type": "stencil",
+      "position": {
+        "x": 1115,
+        "y": 10
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ],
+      "data": {
+        "label": "Not installed",
+        "kind": "event-end",
+        "outcome": "aborted",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
+      "type": "stencil",
+      "position": {
+        "x": 4475,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ],
+      "data": {
+        "label": "Enable it now?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-88de225c-0722-4d03-843a-273e69e28ce3",
+      "type": "stencil",
+      "position": {
+        "x": 4475,
+        "y": 10
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ],
+      "data": {
+        "label": "Installed, left disabled",
+        "kind": "event-end",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-9a45f076-3666-46c1-92d1-e2526c8ae1e1",
+      "type": "stencil",
+      "position": {
+        "x": 340,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ],
+      "data": {
+        "label": "Fetch the config",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-1286a5b5-d526-4297-81a7-ffcaa0309d86",
+      "type": "stencil",
+      "position": {
+        "x": 1300,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Fetch the script",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-af5b8da2-3bdb-416d-9487-3efe6b3a556f",
+      "type": "stencil",
+      "position": {
+        "x": 1595,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Developer plugin?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-0ceccccf-48b1-4576-852e-308661a0ed8e",
+      "type": "stencil",
+      "position": {
+        "x": 1595,
+        "y": 10
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Refused: developer plugin",
+        "kind": "event-end",
+        "outcome": "failed",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-86454401-b28a-4ef3-b583-c274a7d97611",
+      "type": "stencil",
+      "position": {
+        "x": 1835,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Author’s key changed?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-c4b77011-2bcc-4b88-b854-94e8c3911f24",
+      "type": "stencil",
+      "position": {
+        "x": 1835,
+        "y": 10
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Refused: key changed",
+        "kind": "event-end",
+        "outcome": "failed",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-996fdc2f-ae5f-45ae-b401-05ef0fd43cd1",
+      "type": "stencil",
+      "position": {
+        "x": 3940,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ],
+      "data": {
+        "label": "Save the source and its script",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-4ebf398a-439c-4eb1-9df0-493cd6d8ee3f",
+      "type": "stencil",
+      "position": {
+        "x": 4180,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ],
+      "data": {
+        "label": "Reload the sources",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114",
+      "type": "stencil",
+      "position": {
+        "x": 4900,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ],
+      "data": {
+        "label": "Check for a newer version",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-4ca4272f-5003-4091-b0ca-054f85d7c270",
+      "type": "stencil",
+      "position": {
+        "x": 5195,
+        "y": 130
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ],
+      "data": {
+        "label": "Source ready",
+        "kind": "event-end",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-c420b676-91d4-4458-95f1-072031093f68",
+      "type": "stencil",
+      "position": {
+        "x": 580,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ],
+      "data": {
+        "label": "List the warnings",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-25a58bc9-ebe8-45b8-8334-a3e56a3b29a6",
+      "type": "stencil",
+      "position": {
+        "x": 2075,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Script matches its signature?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-b0f7235e-90a6-430e-9780-d124293036a6",
+      "type": "stencil",
+      "position": {
+        "x": 2075,
+        "y": 250
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Refused: tampered",
+        "kind": "event-end",
+        "outcome": "failed",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-30b5e0ac-490b-48d0-8cd8-c4dc7b960419",
+      "type": "stencil",
+      "position": {
+        "x": 2260,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Start a throwaway V8 engine",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-e5a69a23-5a40-4b75-97dd-cbdb77b29d0d",
+      "type": "stencil",
+      "position": {
+        "x": 2500,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Load the base script and the packages",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-29e9ff73-54c8-4054-8f0a-aa4740dc3319",
+      "type": "stencil",
+      "position": {
+        "x": 2795,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "All packages allowed?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-3e84ad76-6c78-484e-9974-b2010b6f8104",
+      "type": "stencil",
+      "position": {
+        "x": 2795,
+        "y": 250
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Refused: package",
+        "kind": "event-end",
+        "outcome": "failed",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-f170640b-3157-485d-a9a3-34af9b2dccce",
+      "type": "stencil",
+      "position": {
+        "x": 2980,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Run the plugin script",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-958e94f8-637b-4c5d-bb84-914e21b62f93",
+      "type": "stencil",
+      "position": {
+        "x": 3220,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Probe the 21 capabilities",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-aedb44e1-5e84-4079-adb6-af1f1572f029",
+      "type": "stencil",
+      "position": {
+        "x": 3460,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Call source.enable",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-d67816d7-2ab2-4648-8ce0-2d69e6f35110",
+      "type": "stencil",
+      "position": {
+        "x": 3755,
+        "y": 126
+      },
+      "size": {
+        "width": 48,
+        "height": 48
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Test passed?",
+        "kind": "branch-exclusive"
+      }
+    },
+    {
+      "id": "behaviour-ddaba658-dfa8-419b-ab07-592d31f6819c",
+      "type": "stencil",
+      "position": {
+        "x": 3755,
+        "y": 250
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ],
+      "data": {
+        "label": "Refused: failed its test",
+        "kind": "event-end",
+        "outcome": "failed",
+        "labelPosition": "right"
+      }
+    },
+    {
+      "id": "behaviour-bad38433-3212-4d8d-8405-1063c2f75570",
+      "type": "stencil",
+      "position": {
+        "x": 4660,
+        "y": 114
+      },
+      "size": {
+        "width": 170,
+        "height": 72
+      },
+      "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ],
+      "data": {
+        "label": "Enable it",
+        "kind": "step-automatic"
+      }
+    },
+    {
+      "id": "behaviour-4e43c183-f387-4882-b200-055cf5bcbfe0",
+      "type": "stencil",
+      "position": {
+        "x": 395,
+        "y": 130
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-089dc7d0-3c5a-4c65-89b0-dffbb37bfa32",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ],
+      "data": {
+        "label": "Config served",
+        "kind": "event-message"
+      }
+    },
+    {
+      "id": "behaviour-66bee3e6-4a15-4ddc-8953-8da3ac00441b",
+      "type": "stencil",
+      "position": {
+        "x": 1355,
+        "y": 130
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "parentId": "container-089dc7d0-3c5a-4c65-89b0-dffbb37bfa32",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ],
+      "data": {
+        "label": "Script served",
+        "kind": "event-message"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-37ff45c5-544d-4226-b71d-1e2eed1e87e4",
+      "type": "labeled",
+      "source": "behaviour-cd27bf98-18bd-428d-906b-328af70e07ad",
+      "target": "behaviour-9a45f076-3666-46c1-92d1-e2526c8ae1e1",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ]
+    },
+    {
+      "id": "edge-b3c0cbeb-014d-492a-b1d6-602cf1e46f1c",
+      "type": "labeled",
+      "source": "behaviour-9a45f076-3666-46c1-92d1-e2526c8ae1e1",
+      "target": "behaviour-4e43c183-f387-4882-b200-055cf5bcbfe0",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "asks",
+      "style": {
+        "labelPosition": 0.08,
+        "lineStyle": "dashed"
+      },
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ]
+    },
+    {
+      "id": "edge-a234b93a-2fe3-445d-950e-566f723f89c2",
+      "type": "labeled",
+      "source": "behaviour-4e43c183-f387-4882-b200-055cf5bcbfe0",
+      "target": "behaviour-c420b676-91d4-4458-95f1-072031093f68",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": "the config",
+      "style": {
+        "labelPosition": 0.2,
+        "lineStyle": "dashed"
+      },
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ]
+    },
+    {
+      "id": "edge-3c829460-09f9-45ce-9eaf-845112286f04",
+      "type": "labeled",
+      "source": "behaviour-c420b676-91d4-4458-95f1-072031093f68",
+      "target": "behaviour-3201cba6-78bc-4492-ab33-56f652fef283",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ]
+    },
+    {
+      "id": "edge-439d8e8c-3916-4690-bb67-449911b33098",
+      "type": "labeled",
+      "source": "behaviour-3201cba6-78bc-4492-ab33-56f652fef283",
+      "target": "behaviour-a8781f35-bd61-4a37-addf-c559480144b3",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ]
+    },
+    {
+      "id": "edge-003715aa-a73a-40ee-919f-4d49289e13e3",
+      "type": "labeled",
+      "source": "behaviour-a8781f35-bd61-4a37-addf-c559480144b3",
+      "target": "behaviour-ee408d98-005d-4dbb-aad0-fc69367fe118",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-7268270d-7898-43eb-9477-eea218dea877"
+      ]
+    },
+    {
+      "id": "edge-1306aaf4-e2d9-4746-9bc2-a9948cca28ce",
+      "type": "labeled",
+      "source": "behaviour-a8781f35-bd61-4a37-addf-c559480144b3",
+      "target": "behaviour-1286a5b5-d526-4297-81a7-ffcaa0309d86",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "yes",
+      "style": {
+        "labelPosition": 0.2
+      },
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-43d78887-9dcb-4d44-8f6f-511a17eafdc4",
+      "type": "labeled",
+      "source": "behaviour-1286a5b5-d526-4297-81a7-ffcaa0309d86",
+      "target": "behaviour-66bee3e6-4a15-4ddc-8953-8da3ac00441b",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "asks",
+      "style": {
+        "labelPosition": 0.08,
+        "lineStyle": "dashed"
+      },
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-0a115427-c7b8-48e5-8a41-87e96d983b82",
+      "type": "labeled",
+      "source": "behaviour-66bee3e6-4a15-4ddc-8953-8da3ac00441b",
+      "target": "behaviour-af5b8da2-3bdb-416d-9487-3efe6b3a556f",
+      "sourceHandle": "right",
+      "targetHandle": "bottom",
+      "label": "the script",
+      "style": {
+        "labelPosition": 0.08,
+        "lineStyle": "dashed"
+      },
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-6d1debbd-3dff-4397-bb38-6d6a6b15a864",
+      "type": "labeled",
+      "source": "behaviour-af5b8da2-3bdb-416d-9487-3efe6b3a556f",
+      "target": "behaviour-0ceccccf-48b1-4576-852e-308661a0ed8e",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "yes",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-16390e85-f7c4-4226-82c4-b8a9fa1697a4",
+      "type": "labeled",
+      "source": "behaviour-af5b8da2-3bdb-416d-9487-3efe6b3a556f",
+      "target": "behaviour-86454401-b28a-4ef3-b583-c274a7d97611",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-80b43b20-a0fd-4d25-9ba1-1d05e6fb5984",
+      "type": "labeled",
+      "source": "behaviour-86454401-b28a-4ef3-b583-c274a7d97611",
+      "target": "behaviour-c4b77011-2bcc-4b88-b854-94e8c3911f24",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "yes",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-ba04437e-76a7-45b6-94e6-75ca6ff6718a",
+      "type": "labeled",
+      "source": "behaviour-86454401-b28a-4ef3-b583-c274a7d97611",
+      "target": "behaviour-25a58bc9-ebe8-45b8-8334-a3e56a3b29a6",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "no",
+      "style": {
+        "labelPosition": 0.2
+      },
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-71446455-75a3-4306-8917-4539cc52b37c",
+      "type": "labeled",
+      "source": "behaviour-25a58bc9-ebe8-45b8-8334-a3e56a3b29a6",
+      "target": "behaviour-b0f7235e-90a6-430e-9780-d124293036a6",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
+      ]
+    },
+    {
+      "id": "edge-0540f06f-f4fa-4117-ab40-e7ec644b2a3b",
+      "type": "labeled",
+      "source": "behaviour-25a58bc9-ebe8-45b8-8334-a3e56a3b29a6",
+      "target": "behaviour-30b5e0ac-490b-48d0-8cd8-c4dc7b960419",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "yes",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-77ee2dc2-c3fe-4308-84e4-8b81cd2f12ff",
+      "type": "labeled",
+      "source": "behaviour-30b5e0ac-490b-48d0-8cd8-c4dc7b960419",
+      "target": "behaviour-e5a69a23-5a40-4b75-97dd-cbdb77b29d0d",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-aaaa9afd-7b49-4f61-bf51-48ce61bd7b62",
+      "type": "labeled",
+      "source": "behaviour-e5a69a23-5a40-4b75-97dd-cbdb77b29d0d",
+      "target": "behaviour-29e9ff73-54c8-4054-8f0a-aa4740dc3319",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-0accd8c0-3265-428b-9821-26eae66e7a8f",
+      "type": "labeled",
+      "source": "behaviour-29e9ff73-54c8-4054-8f0a-aa4740dc3319",
+      "target": "behaviour-3e84ad76-6c78-484e-9974-b2010b6f8104",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-268d1df4-0e8a-4dad-b29d-dd79c5acae83",
+      "type": "labeled",
+      "source": "behaviour-29e9ff73-54c8-4054-8f0a-aa4740dc3319",
+      "target": "behaviour-f170640b-3157-485d-a9a3-34af9b2dccce",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "yes",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-ca3b53b7-393a-4812-b5cb-6a784881d067",
+      "type": "labeled",
+      "source": "behaviour-f170640b-3157-485d-a9a3-34af9b2dccce",
+      "target": "behaviour-958e94f8-637b-4c5d-bb84-914e21b62f93",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-afdb1201-0103-49e1-b107-a2a9614dc234",
+      "type": "labeled",
+      "source": "behaviour-958e94f8-637b-4c5d-bb84-914e21b62f93",
+      "target": "behaviour-aedb44e1-5e84-4079-adb6-af1f1572f029",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-85fba08a-2d34-4634-bf51-e4e44c302c24",
+      "type": "labeled",
+      "source": "behaviour-aedb44e1-5e84-4079-adb6-af1f1572f029",
+      "target": "behaviour-d67816d7-2ab2-4648-8ce0-2d69e6f35110",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-c66f377a-cab9-4821-870c-2f71ec81dfe3",
+      "type": "labeled",
+      "source": "behaviour-d67816d7-2ab2-4648-8ce0-2d69e6f35110",
+      "target": "behaviour-ddaba658-dfa8-419b-ab07-592d31f6819c",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
+      ]
+    },
+    {
+      "id": "edge-6b7e42e1-602e-489e-9623-00418ebcb352",
+      "type": "labeled",
+      "source": "behaviour-d67816d7-2ab2-4648-8ce0-2d69e6f35110",
+      "target": "behaviour-996fdc2f-ae5f-45ae-b401-05ef0fd43cd1",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "yes",
+      "style": {
+        "labelPosition": 0.2
+      },
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "edge-33cd5eaa-9019-4f85-b6f5-2f225965f4c7",
+      "type": "labeled",
+      "source": "behaviour-996fdc2f-ae5f-45ae-b401-05ef0fd43cd1",
+      "target": "behaviour-4ebf398a-439c-4eb1-9df0-493cd6d8ee3f",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "edge-f5fc10a3-8c0e-43bb-b865-b756728551cb",
+      "type": "labeled",
+      "source": "behaviour-4ebf398a-439c-4eb1-9df0-493cd6d8ee3f",
+      "target": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "edge-82899399-c672-4782-85dc-85ee169ae294",
+      "type": "labeled",
+      "source": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
+      "target": "behaviour-88de225c-0722-4d03-843a-273e69e28ce3",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "no",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "edge-ff66bbda-4ff3-4289-8748-879b5aa44f7b",
+      "type": "labeled",
+      "source": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
+      "target": "behaviour-bad38433-3212-4d8d-8405-1063c2f75570",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "yes",
+      "style": {
+        "labelPosition": 0.9
+      },
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "edge-0c2088af-4728-41b3-9fd4-4dbfb7eef088",
+      "type": "labeled",
+      "source": "behaviour-bad38433-3212-4d8d-8405-1063c2f75570",
+      "target": "behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "edge-8592a4de-d64a-414a-bba8-fe00aac52c5b",
+      "type": "labeled",
+      "source": "behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114",
+      "target": "behaviour-4ca4272f-5003-4091-b0ca-054f85d7c270",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    }
+  ]
+}
