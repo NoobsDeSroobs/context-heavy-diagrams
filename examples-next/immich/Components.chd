@@ -1,0 +1,1851 @@
+{
+  "version": 1,
+  "requiredTags": [
+    {
+      "key": "layer",
+      "allowedValues": [
+        "Entry point",
+        "Service",
+        "Plumbing",
+        "Adapter",
+        "Outside",
+        "N/A"
+      ],
+      "defaultValue": "N/A",
+      "lock": "lockedEditable"
+    }
+  ],
+  "highlights": [
+    {
+      "key": "layer",
+      "value": "Entry point",
+      "color": "#3b82f6"
+    },
+    {
+      "key": "layer",
+      "value": "Service",
+      "color": "#14b8a6"
+    },
+    {
+      "key": "layer",
+      "value": "Plumbing",
+      "color": "#8b5cf6"
+    },
+    {
+      "key": "layer",
+      "value": "Adapter",
+      "color": "#f59e0b"
+    },
+    {
+      "key": "layer",
+      "value": "Outside",
+      "color": "#22c55e"
+    },
+    {
+      "key": "layer",
+      "value": "N/A",
+      "color": "transparent"
+    }
+  ],
+  "legend": [
+    {
+      "id": "legend-4f25e4a2-ee48-404d-9636-bbf343b5b0e7",
+      "kind": "line",
+      "label": "Call or request"
+    },
+    {
+      "id": "legend-d27eb52c-4478-4dbb-960d-fd7a273f86ee",
+      "kind": "line",
+      "label": "Queued job, done later",
+      "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c",
+      "name": "Clients and entry points"
+    },
+    {
+      "id": "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b",
+      "name": "Requests"
+    },
+    {
+      "id": "vis-1f2ad401-c202-4aa1-952b-535585c0719e",
+      "name": "Jobs and plumbing"
+    },
+    {
+      "id": "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344",
+      "name": "Adapters and the outside"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story-eauj20",
+      "name": "Tour",
+      "steps": [
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+            },
+            {
+              "action": "focus",
+              "set": "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text-699722ed-9c08-4941-b6a2-4f08e06b71bc",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": -170
+      },
+      "size": {
+        "width": 1200,
+        "height": 40
+      },
+      "style": {
+        "fontSize": 24,
+        "textAlign": "start",
+        "fontWeight": "bold"
+      },
+      "data": {
+        "label": "Immich: what the server is made of"
+      }
+    },
+    {
+      "id": "text-981ad975-b155-44e0-b369-4fdd0d5a3a04",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": -125
+      },
+      "size": {
+        "width": 1400,
+        "height": 90
+      },
+      "style": {
+        "fontSize": 18,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "The components of the immich-server container: who calls whom inside it, and what it reaches outside. Drawn from Immich 3.4 (source 3.4.0-rc.0, release 3.4.2 of 2026-11-18, AGPL-3.0). A simplified picture of our own reading, not a specification. In the source a service can both answer requests and run jobs; they are grouped here by what they mostly do."
+      }
+    },
+    {
+      "id": "text-9bbbb4e6-1d6b-496f-b5fe-4765aab1a29d",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": 1260
+      },
+      "size": {
+        "width": 1400,
+        "height": 64
+      },
+      "style": {
+        "fontSize": 18,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Tip: switch on Highlights, then layer, to see the four kinds of component. Hold Ctrl (Cmd) over an element for its note and the class names behind it, and press F5 for the tour."
+      }
+    },
+    {
+      "id": "entity-a98661a9-a0f2-4b36-a7f3-7df623e71bf4",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 110
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Mobile app"
+      }
+    },
+    {
+      "id": "entity-030fba86-b366-4d60-a367-e7ee8ad974e5",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 230
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Web app"
+      }
+    },
+    {
+      "id": "entity-e289ec4f-eb51-4643-ac38-684a5cc3c8ef",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 350
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "CLI"
+      }
+    },
+    {
+      "id": "entity-c77e2a15-4efc-4392-aa9e-d0b95aa11448",
+      "type": "entity",
+      "position": {
+        "x": 2400,
+        "y": 160
+      },
+      "size": {
+        "width": 200,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "OIDC provider",
+        "notes": "Components/notes/OIDC provider-a11448.md"
+      }
+    },
+    {
+      "id": "entity-68425644-e6cd-4f21-abb5-aa40aace3444",
+      "type": "entity",
+      "position": {
+        "x": 2400,
+        "y": 290
+      },
+      "size": {
+        "width": 200,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "PostgreSQL",
+        "notes": "Components/notes/PostgreSQL-ce3444.md"
+      }
+    },
+    {
+      "id": "entity-72680dac-5116-47de-9065-2e85e63796e2",
+      "type": "entity",
+      "position": {
+        "x": 2400,
+        "y": 390
+      },
+      "size": {
+        "width": 200,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "File storage",
+        "notes": "Components/notes/File storage-3796e2.md"
+      }
+    },
+    {
+      "id": "entity-62db740b-b0be-4ec7-968e-b2f28c549fbd",
+      "type": "entity",
+      "position": {
+        "x": 2400,
+        "y": 500
+      },
+      "size": {
+        "width": 200,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "External libraries",
+        "notes": "Components/notes/External libraries-549fbd.md"
+      }
+    },
+    {
+      "id": "entity-a07f3945-58f9-48d4-9386-3a636cd6245b",
+      "type": "entity",
+      "position": {
+        "x": 2400,
+        "y": 620
+      },
+      "size": {
+        "width": 200,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Valkey",
+        "notes": "Components/notes/Valkey-d6245b.md"
+      }
+    },
+    {
+      "id": "entity-839a870a-0780-4a71-a736-30ed7b11b38a",
+      "type": "entity",
+      "position": {
+        "x": 2400,
+        "y": 830
+      },
+      "size": {
+        "width": 200,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "immich-machine-learning",
+        "notes": "Components/notes/immich-machine-learning-11b38a.md"
+      }
+    },
+    {
+      "id": "entity-e3201974-af9b-4aae-af5a-9d70e547719c",
+      "type": "entity",
+      "position": {
+        "x": 2400,
+        "y": 960
+      },
+      "size": {
+        "width": 200,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "layer": {
+          "value": "Outside",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Email server",
+        "notes": "Components/notes/Email server-47719c.md"
+      }
+    },
+    {
+      "id": "container-7c60f3a1-f7df-48ef-8a59-58918c6f192b",
+      "type": "container",
+      "position": {
+        "x": 330,
+        "y": 0
+      },
+      "size": {
+        "width": 1750,
+        "height": 1200
+      },
+      "locked": true,
+      "style": {
+        "fontSize": 24
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "immich-server",
+        "notes": "Components/notes/immich-server-6f192b.md"
+      }
+    },
+    {
+      "id": "container-e87937b6-8224-4791-a927-693443a8ae3c",
+      "type": "container",
+      "position": {
+        "x": 30,
+        "y": 100
+      },
+      "size": {
+        "width": 260,
+        "height": 900
+      },
+      "parentId": "container-7c60f3a1-f7df-48ef-8a59-58918c6f192b",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ],
+      "style": {
+        "fontSize": 20
+      },
+      "metadata": {
+        "layer": {
+          "value": "Entry point",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Entry points",
+        "notes": "Components/notes/Entry points-a8ae3c.md"
+      }
+    },
+    {
+      "id": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "type": "container",
+      "position": {
+        "x": 550,
+        "y": 100
+      },
+      "size": {
+        "width": 440,
+        "height": 360
+      },
+      "connectionPoints": [
+        {
+          "id": "rq1",
+          "side": "right",
+          "offset": 0.2
+        },
+        {
+          "id": "rq2",
+          "side": "right",
+          "offset": 0.4
+        },
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.6
+        },
+        {
+          "id": "rq3",
+          "side": "right",
+          "offset": 0.8
+        },
+        {
+          "id": "rb2",
+          "side": "bottom",
+          "offset": 0.75
+        },
+        {
+          "id": "bottom",
+          "side": "bottom",
+          "offset": 0.5
+        },
+        {
+          "id": "rb1",
+          "side": "bottom",
+          "offset": 0.25
+        }
+      ],
+      "parentId": "container-7c60f3a1-f7df-48ef-8a59-58918c6f192b",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+      ],
+      "style": {
+        "fontSize": 20
+      },
+      "metadata": {
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Services that answer requests",
+        "notes": "Components/notes/Services that answer requests-e522fe.md"
+      }
+    },
+    {
+      "id": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "type": "container",
+      "position": {
+        "x": 550,
+        "y": 760
+      },
+      "size": {
+        "width": 440,
+        "height": 360
+      },
+      "connectionPoints": [
+        {
+          "id": "jr2",
+          "side": "right",
+          "offset": 0.14285714285714285
+        },
+        {
+          "id": "jr1",
+          "side": "right",
+          "offset": 0.2857142857142857
+        },
+        {
+          "id": "jr3",
+          "side": "right",
+          "offset": 0.42857142857142855
+        },
+        {
+          "id": "jr4",
+          "side": "right",
+          "offset": 0.5714285714285714
+        },
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.7142857142857143
+        },
+        {
+          "id": "jr5",
+          "side": "right",
+          "offset": 0.8571428571428571
+        },
+        {
+          "id": "jt1",
+          "side": "top",
+          "offset": 0.25
+        },
+        {
+          "id": "top",
+          "side": "top",
+          "offset": 0.5
+        },
+        {
+          "id": "jt2",
+          "side": "top",
+          "offset": 0.75
+        }
+      ],
+      "parentId": "container-7c60f3a1-f7df-48ef-8a59-58918c6f192b",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "style": {
+        "fontSize": 20
+      },
+      "metadata": {
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Services that run jobs",
+        "notes": "Components/notes/Services that run jobs-933dbe.md"
+      }
+    },
+    {
+      "id": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "type": "container",
+      "position": {
+        "x": 1410,
+        "y": 100
+      },
+      "size": {
+        "width": 260,
+        "height": 960
+      },
+      "connectionPoints": [
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.6666666666666666
+        },
+        {
+          "id": "al1",
+          "side": "left",
+          "offset": 0.3333333333333333
+        }
+      ],
+      "parentId": "container-7c60f3a1-f7df-48ef-8a59-58918c6f192b",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "style": {
+        "fontSize": 20
+      },
+      "metadata": {
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Adapters",
+        "notes": "Components/notes/Adapters-0c2e61.md"
+      }
+    },
+    {
+      "id": "entity-854017cf-2d7a-4bbd-b38a-9dc832cacf9c",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 50
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "connectionPoints": [
+        {
+          "id": "gl3",
+          "side": "left",
+          "offset": 0.75
+        },
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.5
+        },
+        {
+          "id": "gl2",
+          "side": "left",
+          "offset": 0.25
+        }
+      ],
+      "parentId": "container-e87937b6-8224-4791-a927-693443a8ae3c",
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ],
+      "metadata": {
+        "class": {
+          "value": "AuthGuard, LoggingInterceptor, ErrorInterceptor, FileUploadInterceptor"
+        },
+        "layer": {
+          "value": "Entry point",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Auth guard and interceptors",
+        "notes": "Components/notes/Auth guard and interceptors-cacf9c.md"
+      }
+    },
+    {
+      "id": "entity-d968a634-67d0-404e-8381-d39744e9a895",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 230
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-e87937b6-8224-4791-a927-693443a8ae3c",
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ],
+      "metadata": {
+        "class": {
+          "value": "the controllers folder: one per kind of thing"
+        },
+        "layer": {
+          "value": "Entry point",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Controllers",
+        "notes": "Components/notes/Controllers-e9a895.md"
+      }
+    },
+    {
+      "id": "entity-1325fece-f5a9-4681-9036-fbcd82488319",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 800
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-e87937b6-8224-4791-a927-693443a8ae3c",
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ],
+      "metadata": {
+        "class": {
+          "value": "WebsocketRepository (socket.io)"
+        },
+        "layer": {
+          "value": "Entry point",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Websocket gateway",
+        "notes": "Components/notes/Websocket gateway-488319.md"
+      }
+    },
+    {
+      "id": "entity-da37ceb8-2533-4b6e-9834-ac3c88f36eab",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 60
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "visibilitySetIds": [
+        "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+      ],
+      "metadata": {
+        "class": {
+          "value": "AssetService, AssetMediaService, AssetFileService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Assets",
+        "notes": "Components/notes/Assets-f36eab.md"
+      }
+    },
+    {
+      "id": "entity-184ca5a8-3f30-482c-b3df-d42ddb0f2329",
+      "type": "entity",
+      "position": {
+        "x": 230,
+        "y": 60
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "visibilitySetIds": [
+        "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+      ],
+      "metadata": {
+        "class": {
+          "value": "AlbumService, SharedLinkService, PartnerService, ActivityService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Albums and sharing",
+        "notes": "Components/notes/Albums and sharing-0f2329.md"
+      }
+    },
+    {
+      "id": "entity-84d74867-1289-488b-abae-6683a465cf7d",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 160
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "visibilitySetIds": [
+        "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+      ],
+      "metadata": {
+        "class": {
+          "value": "SearchService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Search",
+        "notes": "Components/notes/Search-65cf7d.md"
+      }
+    },
+    {
+      "id": "entity-537ea1c2-9cb7-4dd8-ad63-c50ce8b80b7d",
+      "type": "entity",
+      "position": {
+        "x": 230,
+        "y": 160
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "visibilitySetIds": [
+        "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+      ],
+      "metadata": {
+        "class": {
+          "value": "AuthService, UserService, SessionService, ApiKeyService, PasskeyService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Users and sign-in",
+        "notes": "Components/notes/Users and sign-in-b80b7d.md"
+      }
+    },
+    {
+      "id": "entity-fe0eee95-1db3-4a7c-8ca4-59589b481e1a",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 260
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "visibilitySetIds": [
+        "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+      ],
+      "metadata": {
+        "class": {
+          "value": "TimelineService, SyncService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Timeline and sync",
+        "notes": "Components/notes/Timeline and sync-481e1a.md"
+      }
+    },
+    {
+      "id": "entity-165f2b4e-c3d6-4655-aafb-2e282eda1564",
+      "type": "entity",
+      "position": {
+        "x": 570,
+        "y": 560
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-7c60f3a1-f7df-48ef-8a59-58918c6f192b",
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "metadata": {
+        "class": {
+          "value": "EventRepository"
+        },
+        "layer": {
+          "value": "Plumbing",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Event bus",
+        "notes": "Components/notes/Event bus-da1564.md"
+      }
+    },
+    {
+      "id": "entity-8b97a47d-92dc-47fc-b1ad-87a8dc888976",
+      "type": "entity",
+      "position": {
+        "x": 780,
+        "y": 560
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-7c60f3a1-f7df-48ef-8a59-58918c6f192b",
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "metadata": {
+        "class": {
+          "value": "QueueService, JobService"
+        },
+        "layer": {
+          "value": "Plumbing",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Queue and jobs",
+        "notes": "Components/notes/Queue and jobs-888976.md"
+      }
+    },
+    {
+      "id": "entity-68084ef3-60ed-4e49-a069-9368b78d56af",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 60
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "metadata": {
+        "class": {
+          "value": "MetadataService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Metadata extraction",
+        "notes": "Components/notes/Metadata extraction-8d56af.md"
+      }
+    },
+    {
+      "id": "entity-bd03844a-3ad4-4cdd-8002-af223b15b346",
+      "type": "entity",
+      "position": {
+        "x": 230,
+        "y": 60
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "metadata": {
+        "class": {
+          "value": "MediaService, TranscodingService, HlsService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Thumbnails and video",
+        "notes": "Components/notes/Thumbnails and video-15b346.md"
+      }
+    },
+    {
+      "id": "entity-db47cb0f-f3b8-4697-a96d-9b897e2ddce1",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 160
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "metadata": {
+        "class": {
+          "value": "SmartInfoService, PersonService, OcrService, DuplicateService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Machine-learning jobs",
+        "notes": "Components/notes/Machine-learning jobs-2ddce1.md"
+      }
+    },
+    {
+      "id": "entity-7850ac9c-5466-4e7d-99a4-40b9f86839dd",
+      "type": "entity",
+      "position": {
+        "x": 230,
+        "y": 160
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "metadata": {
+        "class": {
+          "value": "LibraryService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Library scanning",
+        "notes": "Components/notes/Library scanning-6839dd.md"
+      }
+    },
+    {
+      "id": "entity-fc4221fa-7cd8-4b62-a4e1-099f79a4a2d8",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 260
+      },
+      "size": {
+        "width": 190,
+        "height": 70
+      },
+      "parentId": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ],
+      "metadata": {
+        "class": {
+          "value": "NotificationService"
+        },
+        "layer": {
+          "value": "Service",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Notifications",
+        "notes": "Components/notes/Notifications-a4a2d8.md"
+      }
+    },
+    {
+      "id": "entity-7012fc4e-26e8-4b48-984b-9832bf392420",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 60
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "class": {
+          "value": "OAuthRepository (openid-client)"
+        },
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "OAuth client",
+        "notes": "Components/notes/OAuth client-392420.md"
+      }
+    },
+    {
+      "id": "entity-d76fc7ac-3cdd-4f73-b8ed-63dd6460bcad",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 190
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "class": {
+          "value": "about sixty repositories on Kysely"
+        },
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Database repositories",
+        "notes": "Components/notes/Database repositories-60bcad.md"
+      }
+    },
+    {
+      "id": "entity-10cb30c0-4b58-403c-93fe-32d439f6f906",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 320
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "class": {
+          "value": "StorageRepository (files, chokidar)"
+        },
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Storage adapter",
+        "notes": "Components/notes/Storage adapter-f6f906.md"
+      }
+    },
+    {
+      "id": "entity-f1624274-d352-482d-920b-8cc0d4ce15b9",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 460
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "class": {
+          "value": "JobRepository (BullMQ)"
+        },
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Job queue adapter",
+        "notes": "Components/notes/Job queue adapter-ce15b9.md"
+      }
+    },
+    {
+      "id": "entity-b8dddfb4-f215-4360-87ae-0c738d1daf40",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 600
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "class": {
+          "value": "MediaRepository, MetadataRepository (sharp, FFmpeg, exiftool)"
+        },
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Media tools",
+        "notes": "Components/notes/Media tools-1daf40.md"
+      }
+    },
+    {
+      "id": "entity-1395d89c-ceda-48b6-a23e-47cdedbecf80",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 730
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "class": {
+          "value": "MachineLearningRepository (HTTP)"
+        },
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Machine-learning client",
+        "notes": "Components/notes/Machine-learning client-becf80.md"
+      }
+    },
+    {
+      "id": "entity-60e44026-ffea-4d92-83fa-67f701cc77d5",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 860
+      },
+      "size": {
+        "width": 220,
+        "height": 80
+      },
+      "parentId": "container-8c18dce4-c329-49c7-944d-318ac70c2e61",
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ],
+      "metadata": {
+        "class": {
+          "value": "EmailRepository (nodemailer)"
+        },
+        "layer": {
+          "value": "Adapter",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Mail transport",
+        "notes": "Components/notes/Mail transport-cc77d5.md"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-6604bee9-3229-47f4-a3e4-5678e1f22cc4",
+      "type": "labeled",
+      "source": "entity-a98661a9-a0f2-4b36-a7f3-7df623e71bf4",
+      "target": "entity-854017cf-2d7a-4bbd-b38a-9dc832cacf9c",
+      "sourceHandle": "right",
+      "targetHandle": "gl2",
+      "label": "REST API",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ]
+    },
+    {
+      "id": "edge-87c156d6-2065-47f5-91f0-25d21e9a087a",
+      "type": "labeled",
+      "source": "entity-030fba86-b366-4d60-a367-e7ee8ad974e5",
+      "target": "entity-854017cf-2d7a-4bbd-b38a-9dc832cacf9c",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "REST API",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ]
+    },
+    {
+      "id": "edge-05ba8eb7-5945-4800-92df-fdf4a3311be5",
+      "type": "labeled",
+      "source": "entity-e289ec4f-eb51-4643-ac38-684a5cc3c8ef",
+      "target": "entity-854017cf-2d7a-4bbd-b38a-9dc832cacf9c",
+      "sourceHandle": "right",
+      "targetHandle": "gl3",
+      "label": "REST API",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ]
+    },
+    {
+      "id": "edge-f25a13ab-65b5-46dd-8711-729dd8890d43",
+      "type": "labeled",
+      "source": "entity-854017cf-2d7a-4bbd-b38a-9dc832cacf9c",
+      "target": "entity-d968a634-67d0-404e-8381-d39744e9a895",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "authenticated requests",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
+      ]
+    },
+    {
+      "id": "edge-eddede06-0748-4fb8-a203-2c77390662d3",
+      "type": "labeled",
+      "source": "entity-d968a634-67d0-404e-8381-d39744e9a895",
+      "target": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "calls",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-09db994f-1b6d-425b-a3a1-ae784e78b87b"
+      ]
+    },
+    {
+      "id": "edge-8832c516-2db1-4bbc-8c06-2bcc8a7312f8",
+      "type": "labeled",
+      "source": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "target": "entity-8b97a47d-92dc-47fc-b1ad-87a8dc888976",
+      "sourceHandle": "rb2",
+      "targetHandle": "top",
+      "label": "queues work",
+      "style": {
+        "lineStyle": "dashed"
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ]
+    },
+    {
+      "id": "edge-b5534b24-af10-4479-b8a9-d10a1de949b1",
+      "type": "labeled",
+      "source": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "target": "entity-165f2b4e-c3d6-4655-aafb-2e282eda1564",
+      "sourceHandle": "rb1",
+      "targetHandle": "top",
+      "label": "emits events",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ]
+    },
+    {
+      "id": "edge-ef877ef9-f777-4b22-a389-8492e2069509",
+      "type": "labeled",
+      "source": "entity-8b97a47d-92dc-47fc-b1ad-87a8dc888976",
+      "target": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "sourceHandle": "bottom",
+      "targetHandle": "jt2",
+      "label": "hands out jobs",
+      "style": {
+        "lineStyle": "dashed"
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ]
+    },
+    {
+      "id": "edge-900c6fe8-6284-4e37-ba67-d0140834b6f7",
+      "type": "labeled",
+      "source": "entity-165f2b4e-c3d6-4655-aafb-2e282eda1564",
+      "target": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "sourceHandle": "bottom",
+      "targetHandle": "jt1",
+      "label": "tells",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ]
+    },
+    {
+      "id": "edge-1e46faa0-86a6-49cf-a7b1-ea0fe737cd47",
+      "type": "labeled",
+      "source": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "target": "entity-1325fece-f5a9-4681-9036-fbcd82488319",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "label": "pushes updates",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-1f2ad401-c202-4aa1-952b-535585c0719e"
+      ]
+    },
+    {
+      "id": "edge-e2cdee64-40ec-4c55-a3ef-c1f010b4babf",
+      "type": "labeled",
+      "source": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "target": "entity-7012fc4e-26e8-4b48-984b-9832bf392420",
+      "sourceHandle": "rq1",
+      "targetHandle": "left",
+      "label": "signs users in",
+      "style": {
+        "labelPosition": 0.3
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-2f1d9ad7-d8fd-4110-868b-be11953d9d6a",
+      "type": "labeled",
+      "source": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "target": "entity-d76fc7ac-3cdd-4f73-b8ed-63dd6460bcad",
+      "sourceHandle": "rq2",
+      "targetHandle": "left",
+      "label": "reads and writes",
+      "style": {
+        "labelPosition": 0.3
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-9e9a7c53-c51f-4f97-bb1b-a55f16c429ff",
+      "type": "labeled",
+      "source": "container-e4d29ab0-ce21-4df8-a5d5-d9b981e522fe",
+      "target": "entity-10cb30c0-4b58-403c-93fe-32d439f6f906",
+      "sourceHandle": "rq3",
+      "targetHandle": "left",
+      "label": "files",
+      "style": {
+        "labelPosition": 0.3
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-c9514a52-aa1d-4bd1-bf7a-6566d588916d",
+      "type": "labeled",
+      "source": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "target": "entity-d76fc7ac-3cdd-4f73-b8ed-63dd6460bcad",
+      "sourceHandle": "jr2",
+      "targetHandle": "left",
+      "label": "reads and writes",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-f9e7b522-0d0f-4c4a-bc58-4b3bb5bdc473",
+      "type": "labeled",
+      "source": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "target": "entity-10cb30c0-4b58-403c-93fe-32d439f6f906",
+      "sourceHandle": "jr1",
+      "targetHandle": "left",
+      "label": "files",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-76582229-c1a7-43cb-b7dd-7ceb5044465a",
+      "type": "labeled",
+      "source": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "target": "entity-b8dddfb4-f215-4360-87ae-0c738d1daf40",
+      "sourceHandle": "jr3",
+      "targetHandle": "left",
+      "label": "media work",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-3a21b19e-bfa2-4fa2-b061-0bc584c2c70f",
+      "type": "labeled",
+      "source": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "target": "entity-1395d89c-ceda-48b6-a23e-47cdedbecf80",
+      "sourceHandle": "jr4",
+      "targetHandle": "left",
+      "label": "asks for inference",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-38bb8ada-7abd-4724-8693-98e6e541ab42",
+      "type": "labeled",
+      "source": "container-6cb3266f-883b-49ea-90af-1fa961933dbe",
+      "target": "entity-60e44026-ffea-4d92-83fa-67f701cc77d5",
+      "sourceHandle": "jr5",
+      "targetHandle": "left",
+      "label": "sends mail",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-04478e65-8530-4a6e-ab7f-d3794820bc32",
+      "type": "labeled",
+      "source": "entity-8b97a47d-92dc-47fc-b1ad-87a8dc888976",
+      "target": "entity-f1624274-d352-482d-920b-8cc0d4ce15b9",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "BullMQ",
+      "style": {
+        "lineStyle": "dashed",
+        "labelPosition": 0.15
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-ff8730d1-7192-42c8-87a7-3b930d4691f8",
+      "type": "labeled",
+      "source": "entity-7012fc4e-26e8-4b48-984b-9832bf392420",
+      "target": "entity-c77e2a15-4efc-4392-aa9e-d0b95aa11448",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "OIDC",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-bf5619a1-e4c7-4c49-8bfb-962df14f114e",
+      "type": "labeled",
+      "source": "entity-d76fc7ac-3cdd-4f73-b8ed-63dd6460bcad",
+      "target": "entity-68425644-e6cd-4f21-abb5-aa40aace3444",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "SQL",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-582f6dc5-bdd2-4d99-ad99-d916be4d47da",
+      "type": "labeled",
+      "source": "entity-10cb30c0-4b58-403c-93fe-32d439f6f906",
+      "target": "entity-72680dac-5116-47de-9065-2e85e63796e2",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "file I/O",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-ecaabfc5-c2ba-4796-807c-430e2955e982",
+      "type": "labeled",
+      "source": "entity-10cb30c0-4b58-403c-93fe-32d439f6f906",
+      "target": "entity-62db740b-b0be-4ec7-968e-b2f28c549fbd",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "scans and watches",
+      "style": {
+        "lineStyle": "dashed"
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-811801b9-dcc3-48b5-97c5-8e50aab1de95",
+      "type": "labeled",
+      "source": "entity-f1624274-d352-482d-920b-8cc0d4ce15b9",
+      "target": "entity-a07f3945-58f9-48d4-9386-3a636cd6245b",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "queues",
+      "style": {
+        "lineStyle": "dashed"
+      },
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-06dfa51a-d460-41ec-9e5b-69326c9cc03d",
+      "type": "labeled",
+      "source": "entity-1395d89c-ceda-48b6-a23e-47cdedbecf80",
+      "target": "entity-839a870a-0780-4a71-a736-30ed7b11b38a",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "HTTP",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    },
+    {
+      "id": "edge-5d44ae9d-4619-4ccb-8aca-601d7ead7b16",
+      "type": "labeled",
+      "source": "entity-60e44026-ffea-4d92-83fa-67f701cc77d5",
+      "target": "entity-e3201974-af9b-4aae-af5a-9d70e547719c",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "SMTP",
+      "metadata": {
+        "layer": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-7e67509d-1153-41b5-b597-7a3dd0e6c344"
+      ]
+    }
+  ]
+}

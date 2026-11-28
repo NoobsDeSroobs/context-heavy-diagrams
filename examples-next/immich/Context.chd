@@ -1,0 +1,629 @@
+{
+  "version": 1,
+  "requiredTags": [
+    {
+      "key": "internet",
+      "allowedValues": [
+        "By default",
+        "If you set it up",
+        "No",
+        "N/A"
+      ],
+      "defaultValue": "N/A",
+      "lock": "lockedEditable"
+    }
+  ],
+  "highlights": [
+    {
+      "key": "internet",
+      "value": "By default",
+      "color": "#ef4444"
+    },
+    {
+      "key": "internet",
+      "value": "If you set it up",
+      "color": "#f59e0b"
+    },
+    {
+      "key": "internet",
+      "value": "No",
+      "color": "#22c55e"
+    },
+    {
+      "key": "internet",
+      "value": "N/A",
+      "color": "transparent"
+    }
+  ],
+  "legend": [
+    {
+      "id": "legend-3e60ceb9-d073-48f7-ad89-3155db7dd010",
+      "kind": "line",
+      "label": "Used by default"
+    },
+    {
+      "id": "legend-82e9fe55-6b44-40bb-a10a-1c2eb73857be",
+      "kind": "line",
+      "label": "Only if you set it up",
+      "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-eba8469c-7dae-4a31-b599-11176cd6011f",
+      "name": "Immich and its people"
+    },
+    {
+      "id": "vis-f9e10da3-41c7-4b47-b043-f7410ff47378",
+      "name": "Reached by default"
+    },
+    {
+      "id": "vis-ef900913-c305-4384-b1f8-948525e2ec27",
+      "name": "Only if you set it up"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story-yp7z4e",
+      "name": "Around Immich",
+      "steps": [
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-eba8469c-7dae-4a31-b599-11176cd6011f"
+            },
+            {
+              "action": "focus",
+              "set": "vis-eba8469c-7dae-4a31-b599-11176cd6011f"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-f9e10da3-41c7-4b47-b043-f7410ff47378"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-ef900913-c305-4384-b1f8-948525e2ec27"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text-63a42875-06cf-4853-9cb3-fc64c9c3495f",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": -170
+      },
+      "size": {
+        "width": 900,
+        "height": 40
+      },
+      "style": {
+        "fontSize": 24,
+        "fontWeight": "bold",
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Immich: who and what is around it"
+      }
+    },
+    {
+      "id": "text-0b6bcfe9-27a6-40b5-bd4f-6bdd4495afea",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": -125
+      },
+      "size": {
+        "width": 900,
+        "height": 60
+      },
+      "style": {
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "The people who use Immich and the systems it talks to. Drawn from Immich 3.4 (source 3.4.0-rc.0, release 3.4.2 of 2026-11-18, AGPL-3.0). A simplified picture of our own reading, not a specification."
+      }
+    },
+    {
+      "id": "text-20fa84bb-e04a-4ff1-9a2b-546922b6969d",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": 790
+      },
+      "size": {
+        "width": 900,
+        "height": 60
+      },
+      "style": {
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Tip: switch on Highlights, then internet, to see what Immich reaches out to by default. Hold Ctrl (Cmd) over an element for its note, press F5 for the story, and Ctrl-click Immich to open the diagram of what it is made of."
+      }
+    },
+    {
+      "id": "entity-22e44416-8721-4cc4-ab19-e1d1758fa3e1",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 160
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-eba8469c-7dae-4a31-b599-11176cd6011f"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "person"
+        }
+      },
+      "data": {
+        "label": "User",
+        "notes": "Context/notes/User-8fa3e1.md"
+      }
+    },
+    {
+      "id": "entity-5778955c-805e-4866-8f52-0848aac0f946",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 420
+      },
+      "size": {
+        "width": 150,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-eba8469c-7dae-4a31-b599-11176cd6011f"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "person"
+        }
+      },
+      "data": {
+        "label": "Administrator",
+        "notes": "Context/notes/Administrator-c0f946.md"
+      }
+    },
+    {
+      "id": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "type": "entity",
+      "position": {
+        "x": 450,
+        "y": 270
+      },
+      "size": {
+        "width": 260,
+        "height": 140
+      },
+      "connectionPoints": [
+        {
+          "id": "r3",
+          "side": "right",
+          "offset": 0.14285714285714285
+        },
+        {
+          "id": "r2",
+          "side": "right",
+          "offset": 0.2857142857142857
+        },
+        {
+          "id": "r4",
+          "side": "right",
+          "offset": 0.42857142857142855
+        },
+        {
+          "id": "r5",
+          "side": "right",
+          "offset": 0.5714285714285714
+        },
+        {
+          "id": "r6",
+          "side": "right",
+          "offset": 0.7142857142857143
+        },
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.8571428571428571
+        },
+        {
+          "id": "l2",
+          "side": "left",
+          "offset": 0.6666666666666666
+        },
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.3333333333333333
+        }
+      ],
+      "visibilitySetIds": [
+        "vis-eba8469c-7dae-4a31-b599-11176cd6011f"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "software system"
+        }
+      },
+      "data": {
+        "label": "Immich",
+        "notes": "Context/notes/Immich-22add7.md",
+        "linkedDiagram": "Containers.chd"
+      }
+    },
+    {
+      "id": "entity-a8ab69fe-d59b-4437-ae38-874c47d1ce91",
+      "type": "entity",
+      "position": {
+        "x": 1060,
+        "y": 0
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-ef900913-c305-4384-b1f8-948525e2ec27"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "If you set it up",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        }
+      },
+      "data": {
+        "label": "OIDC provider",
+        "notes": "Context/notes/OIDC provider-d1ce91.md"
+      }
+    },
+    {
+      "id": "entity-34357351-b89e-452d-aa2c-0c12715f9d1d",
+      "type": "entity",
+      "position": {
+        "x": 1060,
+        "y": 130
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-ef900913-c305-4384-b1f8-948525e2ec27"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "If you set it up",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        }
+      },
+      "data": {
+        "label": "Email server",
+        "notes": "Context/notes/Email server-5f9d1d.md"
+      }
+    },
+    {
+      "id": "entity-3a61c021-8f5b-41bb-8a02-75ca59e97a06",
+      "type": "entity",
+      "position": {
+        "x": 1060,
+        "y": 260
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-ef900913-c305-4384-b1f8-948525e2ec27"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "No",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        }
+      },
+      "data": {
+        "label": "External libraries",
+        "notes": "Context/notes/External libraries-e97a06.md"
+      }
+    },
+    {
+      "id": "entity-ff3b676d-60d6-44ca-bf1e-dac035605686",
+      "type": "entity",
+      "position": {
+        "x": 1060,
+        "y": 390
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-f9e10da3-41c7-4b47-b043-f7410ff47378"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "By default",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        }
+      },
+      "data": {
+        "label": "Model hub (Hugging Face)",
+        "notes": "Context/notes/Model hub (Hugging Face)-605686.md"
+      }
+    },
+    {
+      "id": "entity-624f94f5-b360-4e71-adae-17c59daa0208",
+      "type": "entity",
+      "position": {
+        "x": 1060,
+        "y": 520
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-f9e10da3-41c7-4b47-b043-f7410ff47378"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "By default",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        }
+      },
+      "data": {
+        "label": "Map tile service",
+        "notes": "Context/notes/Map tile service-aa0208.md"
+      }
+    },
+    {
+      "id": "entity-07411d92-6afe-4c8f-83c2-ab29d5395a51",
+      "type": "entity",
+      "position": {
+        "x": 1060,
+        "y": 650
+      },
+      "size": {
+        "width": 190,
+        "height": 80
+      },
+      "visibilitySetIds": [
+        "vis-f9e10da3-41c7-4b47-b043-f7410ff47378"
+      ],
+      "metadata": {
+        "internet": {
+          "value": "By default",
+          "lock": "lockedEditable"
+        },
+        "role": {
+          "value": "external system"
+        }
+      },
+      "data": {
+        "label": "Version service",
+        "notes": "Context/notes/Version service-395a51.md"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-7226ccfa-c5b8-42aa-8020-6f51ceba08d4",
+      "type": "labeled",
+      "source": "entity-22e44416-8721-4cc4-ab19-e1d1758fa3e1",
+      "target": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "keeps photos in",
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-eba8469c-7dae-4a31-b599-11176cd6011f"
+      ]
+    },
+    {
+      "id": "edge-84203c3a-f215-435b-bdf7-4fd134987345",
+      "type": "labeled",
+      "source": "entity-5778955c-805e-4866-8f52-0848aac0f946",
+      "target": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "sourceHandle": "right",
+      "targetHandle": "l2",
+      "label": "runs and configures",
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-eba8469c-7dae-4a31-b599-11176cd6011f"
+      ]
+    },
+    {
+      "id": "edge-d1daee73-c69d-41fc-ae2f-4bf6820e1ab2",
+      "type": "labeled",
+      "source": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "target": "entity-a8ab69fe-d59b-4437-ae38-874c47d1ce91",
+      "sourceHandle": "r3",
+      "targetHandle": "left",
+      "label": "signs users in",
+      "style": {
+        "lineStyle": "dashed",
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-ef900913-c305-4384-b1f8-948525e2ec27"
+      ]
+    },
+    {
+      "id": "edge-29e70cd8-3665-4a15-99fa-7f75506591a9",
+      "type": "labeled",
+      "source": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "target": "entity-34357351-b89e-452d-aa2c-0c12715f9d1d",
+      "sourceHandle": "r2",
+      "targetHandle": "left",
+      "label": "sends mail through",
+      "style": {
+        "lineStyle": "dashed",
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-ef900913-c305-4384-b1f8-948525e2ec27"
+      ]
+    },
+    {
+      "id": "edge-f51e44d9-b830-4ba6-bca8-dc830cc5fe73",
+      "type": "labeled",
+      "source": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "target": "entity-3a61c021-8f5b-41bb-8a02-75ca59e97a06",
+      "sourceHandle": "r4",
+      "targetHandle": "left",
+      "label": "scans",
+      "style": {
+        "lineStyle": "dashed",
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-ef900913-c305-4384-b1f8-948525e2ec27"
+      ]
+    },
+    {
+      "id": "edge-c23915d7-22af-4dd5-80bd-e36b8deb12c7",
+      "type": "labeled",
+      "source": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "target": "entity-ff3b676d-60d6-44ca-bf1e-dac035605686",
+      "sourceHandle": "r5",
+      "targetHandle": "left",
+      "label": "downloads models",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-f9e10da3-41c7-4b47-b043-f7410ff47378"
+      ]
+    },
+    {
+      "id": "edge-12561a7e-31d2-422a-af23-f851b9a65818",
+      "type": "labeled",
+      "source": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "target": "entity-624f94f5-b360-4e71-adae-17c59daa0208",
+      "sourceHandle": "r6",
+      "targetHandle": "left",
+      "label": "loads map tiles",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-f9e10da3-41c7-4b47-b043-f7410ff47378"
+      ]
+    },
+    {
+      "id": "edge-2a0426b9-8bbf-478b-8d7c-95f81f7cec2c",
+      "type": "labeled",
+      "source": "entity-2284c17d-dc1c-4be1-a278-277b5a22add7",
+      "target": "entity-07411d92-6afe-4c8f-83c2-ab29d5395a51",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "checks for updates",
+      "style": {
+        "labelPosition": 0.78
+      },
+      "metadata": {
+        "internet": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-f9e10da3-41c7-4b47-b043-f7410ff47378"
+      ]
+    }
+  ]
+}

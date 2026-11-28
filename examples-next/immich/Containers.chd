@@ -565,7 +565,8 @@
       },
       "data": {
         "label": "immich-server",
-        "notes": "Containers/notes/immich-server-ebec70.md"
+        "notes": "Containers/notes/immich-server-ebec70.md",
+        "linkedDiagram": "Components.chd"
       }
     },
     {
