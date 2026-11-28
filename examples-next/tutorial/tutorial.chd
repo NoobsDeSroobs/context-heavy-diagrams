@@ -33,7 +33,7 @@
   "stories": [
     {
       "id": "story-oxi7ve",
-      "name": "Welcome",
+      "name": "Tutorial",
       "start": {
         "actions": [
           {
