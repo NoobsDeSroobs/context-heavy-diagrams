@@ -13,7 +13,7 @@ Measured on the features sheet (172 elements, four edges with bend points), pann
 
 ## Tasks
 - [ ] Decide the approach with the maintainer: draw every edge but only the elements in view; or keep what was mounted for longer so the switch is not one big mount; or cull edges ourselves with the real path. Check what React Flow offers first.
-- [ ] Build it, with a test for the culling decision, and measure on `examples-next/features.chd` before and after: frames with everything drawn, and the worst frame.
+- [ ] Build it, with a test for the culling decision, and measure on `examples-next/features/features.chd` before and after: frames with everything drawn, and the worst frame.
 - [ ] Update the known-issues entry (it says everything is drawn while the workaround holds), and the changelog.
 
 ## Notes

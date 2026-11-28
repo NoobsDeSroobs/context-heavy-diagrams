@@ -537,7 +537,7 @@
       ],
       "data": {
         "label": "Write the file to disk",
-        "linkedDiagram": "immich-c4/Containers.chd",
+        "linkedDiagram": "../immich-c4/Containers.chd",
         "kind": "step-automatic"
       }
     },
@@ -578,7 +578,7 @@
       ],
       "data": {
         "label": "Queue the jobs",
-        "linkedDiagram": "immich-c4/Containers.chd",
+        "linkedDiagram": "../immich-c4/Containers.chd",
         "kind": "step-automatic"
       }
     },
@@ -719,7 +719,7 @@
       ],
       "data": {
         "label": "Index for search",
-        "linkedDiagram": "immich-c4/Containers.chd",
+        "linkedDiagram": "../immich-c4/Containers.chd",
         "kind": "step-automatic"
       }
     },

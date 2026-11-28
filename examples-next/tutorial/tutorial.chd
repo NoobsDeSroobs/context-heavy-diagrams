@@ -515,7 +515,7 @@
       },
       "data": {
         "label": "Immich server",
-        "notes": "welcome/notes/Immich server-e3dba4.md"
+        "notes": "tutorial/notes/Immich server-e3dba4.md"
       }
     },
     {
@@ -742,7 +742,7 @@
       },
       "data": {
         "label": "Immich server",
-        "notes": "welcome/notes/Immich server-0666e8.md"
+        "notes": "tutorial/notes/Immich server-0666e8.md"
       }
     },
     {
@@ -770,7 +770,7 @@
       },
       "data": {
         "label": "Web app",
-        "notes": "welcome/notes/Web app-c6b840.md"
+        "notes": "tutorial/notes/Web app-c6b840.md"
       }
     },
     {
@@ -798,7 +798,7 @@
       },
       "data": {
         "label": "Mobile app",
-        "notes": "welcome/notes/Mobile app-32da07.md"
+        "notes": "tutorial/notes/Mobile app-32da07.md"
       }
     },
     {
@@ -826,7 +826,7 @@
       },
       "data": {
         "label": "PostgreSQL",
-        "notes": "welcome/notes/PostgreSQL-2f44de.md"
+        "notes": "tutorial/notes/PostgreSQL-2f44de.md"
       }
     },
     {
@@ -854,7 +854,7 @@
       },
       "data": {
         "label": "Valkey",
-        "notes": "welcome/notes/Valkey-463d60.md"
+        "notes": "tutorial/notes/Valkey-463d60.md"
       }
     },
     {
@@ -882,7 +882,7 @@
       },
       "data": {
         "label": "immich-machine-learning",
-        "notes": "welcome/notes/immich-machine-learning-9b5725.md"
+        "notes": "tutorial/notes/immich-machine-learning-9b5725.md"
       }
     },
     {
@@ -910,7 +910,7 @@
       },
       "data": {
         "label": "File storage",
-        "notes": "welcome/notes/File storage-3a6dfc.md"
+        "notes": "tutorial/notes/File storage-3a6dfc.md"
       }
     },
     {
@@ -1378,7 +1378,7 @@
       ],
       "data": {
         "label": "Immich: how it is built",
-        "linkedDiagram": "immich-c4/Containers.chd"
+        "linkedDiagram": "../immich-c4/Containers.chd"
       }
     },
     {
@@ -1398,7 +1398,7 @@
       ],
       "data": {
         "label": "Immich: uploading a photo",
-        "linkedDiagram": "immich-upload-flow.chd"
+        "linkedDiagram": "../immich-upload-flow/immich-upload-flow.chd"
       }
     },
     {
