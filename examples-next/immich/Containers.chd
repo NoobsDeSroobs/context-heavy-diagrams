@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "savedWith": "0.16.0",
   "requiredTags": [
     {
       "key": "language",
@@ -70,6 +71,16 @@
       "key": "holds",
       "value": "N/A",
       "color": "transparent"
+    },
+    {
+      "key": "language",
+      "value": null,
+      "color": "#ffffff"
+    },
+    {
+      "key": "holds",
+      "value": null,
+      "color": "#ffffff"
     }
   ],
   "legend": [
@@ -171,6 +182,7 @@
         "width": 740,
         "height": 40
       },
+      "zIndex": 200010,
       "style": {
         "fontSize": 24,
         "fontWeight": "bold",
@@ -191,6 +203,7 @@
         "width": 740,
         "height": 60
       },
+      "zIndex": 200020,
       "style": {
         "textAlign": "start"
       },
@@ -209,6 +222,7 @@
         "width": 760,
         "height": 60
       },
+      "zIndex": 200030,
       "style": {
         "textAlign": "start"
       },
@@ -227,6 +241,7 @@
         "width": 1250,
         "height": 600
       },
+      "zIndex": 20,
       "locked": true,
       "metadata": {
         "holds": {
@@ -254,6 +269,7 @@
         "width": 120,
         "height": 80
       },
+      "zIndex": 100010,
       "connectionPoints": [
         {
           "id": "cp-1",
@@ -306,6 +322,7 @@
         "width": 150,
         "height": 80
       },
+      "zIndex": 100020,
       "visibilitySetIds": [
         "vis-81e6fbc4-7564-4c7a-8257-30dc0096e1de"
       ],
@@ -341,6 +358,7 @@
         "width": 150,
         "height": 80
       },
+      "zIndex": 100030,
       "visibilitySetIds": [
         "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
       ],
@@ -369,13 +387,14 @@
       "id": "entity-559c4c12-d345-4036-b6d6-cab4cae4445c",
       "type": "entity",
       "position": {
-        "x": 60,
+        "x": 140,
         "y": 70
       },
       "size": {
         "width": 120,
         "height": 80
       },
+      "zIndex": 100040,
       "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
       "visibilitySetIds": [
         "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
@@ -405,13 +424,14 @@
       "id": "entity-a44cc871-bc04-444a-bab6-2a12ded8a962",
       "type": "entity",
       "position": {
-        "x": 60,
+        "x": 140,
         "y": 230
       },
       "size": {
         "width": 120,
         "height": 80
       },
+      "zIndex": 100050,
       "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
       "visibilitySetIds": [
         "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
@@ -441,13 +461,14 @@
       "id": "entity-583f619c-e86c-4a0e-ad20-171fdd7ee5ed",
       "type": "entity",
       "position": {
-        "x": 60,
+        "x": 140,
         "y": 390
       },
       "size": {
         "width": 120,
         "height": 80
       },
+      "zIndex": 100060,
       "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
       "visibilitySetIds": [
         "vis-82df83e8-cdca-4073-a9a5-8715ba78174b"
@@ -477,13 +498,14 @@
       "id": "entity-aba3a65e-c876-4a49-b8ae-bd26d4ebec70",
       "type": "entity",
       "position": {
-        "x": 360,
+        "x": 440,
         "y": 230
       },
       "size": {
         "width": 150,
         "height": 80
       },
+      "zIndex": 100070,
       "connectionPoints": [
         {
           "id": "cp-2",
@@ -550,13 +572,14 @@
       "id": "entity-9fc2323b-d3b0-48fe-aae0-5ab725faf838",
       "type": "entity",
       "position": {
-        "x": 900,
+        "x": 979.9999999999999,
         "y": 40
       },
       "size": {
         "width": 120,
         "height": 80
       },
+      "zIndex": 100080,
       "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
       "visibilitySetIds": [
         "vis-f15160b7-a5c8-488f-b427-415f3b00ed51"
@@ -586,13 +609,14 @@
       "id": "entity-394a2c7a-36fb-49b5-8e72-4e86617c1450",
       "type": "entity",
       "position": {
-        "x": 900,
+        "x": 979.9999999999999,
         "y": 170
       },
       "size": {
         "width": 120,
         "height": 80
       },
+      "zIndex": 100090,
       "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
       "visibilitySetIds": [
         "vis-f15160b7-a5c8-488f-b427-415f3b00ed51"
@@ -622,13 +646,14 @@
       "id": "entity-1b344aa9-0a7e-4f8f-9036-288cec70a9de",
       "type": "entity",
       "position": {
-        "x": 900,
+        "x": 979.9999999999999,
         "y": 300
       },
       "size": {
         "width": 120,
         "height": 80
       },
+      "zIndex": 100100,
       "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
       "visibilitySetIds": [
         "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
@@ -658,13 +683,14 @@
       "id": "entity-5d120963-c165-4a06-8281-72de7991b061",
       "type": "entity",
       "position": {
-        "x": 900,
+        "x": 979.9999999999999,
         "y": 430
       },
       "size": {
         "width": 210,
         "height": 80
       },
+      "zIndex": 100110,
       "parentId": "container-318d0f1f-c45a-4705-8c17-fc9619d4761f",
       "visibilitySetIds": [
         "vis-fee7f2dc-a594-49e2-bb54-29886b664c46"
