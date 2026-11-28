@@ -1,0 +1,1 @@
+The program that starts everything: it starts the server, opens a window with Chromium Embedded Framework (through JustCef) and loads the web interface from the server. A thin layer; it holds no data.

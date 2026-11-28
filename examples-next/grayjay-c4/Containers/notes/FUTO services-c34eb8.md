@@ -1,0 +1,1 @@
+FUTO's own servers: the start-up report (app version, platform, a random id), update information, licence checks and the subscriptions exchange. Which of these are on by default is shown in the data-flow diagram.

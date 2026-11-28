@@ -1,0 +1,1406 @@
+{
+  "version": 1,
+  "requiredTags": [
+    {
+      "key": "language",
+      "allowedValues": [
+        "C#",
+        "TypeScript",
+        "N/A"
+      ],
+      "defaultValue": "N/A",
+      "lock": "lockedEditable"
+    },
+    {
+      "key": "holds",
+      "allowedValues": [
+        "Library data",
+        "Downloads and plugins",
+        "Secrets",
+        "None",
+        "N/A"
+      ],
+      "defaultValue": "N/A",
+      "lock": "lockedEditable"
+    }
+  ],
+  "highlights": [
+    {
+      "key": "language",
+      "value": "C#",
+      "color": "#8b5cf6"
+    },
+    {
+      "key": "language",
+      "value": "TypeScript",
+      "color": "#3b82f6"
+    },
+    {
+      "key": "language",
+      "value": "N/A",
+      "color": "transparent"
+    },
+    {
+      "key": "holds",
+      "value": "Library data",
+      "color": "#f59e0b"
+    },
+    {
+      "key": "holds",
+      "value": "Downloads and plugins",
+      "color": "#22c55e"
+    },
+    {
+      "key": "holds",
+      "value": "Secrets",
+      "color": "#ef4444"
+    },
+    {
+      "key": "holds",
+      "value": "None",
+      "color": "transparent"
+    },
+    {
+      "key": "holds",
+      "value": "N/A",
+      "color": "transparent"
+    },
+    {
+      "key": "language",
+      "value": null,
+      "color": "#ffffff"
+    },
+    {
+      "key": "holds",
+      "value": null,
+      "color": "#ffffff"
+    }
+  ],
+  "legend": [
+    {
+      "id": "legend-827cd3eb-3de7-499b-b219-29d42400bec9",
+      "kind": "line",
+      "label": "Request and response"
+    },
+    {
+      "id": "legend-4ea619c7-e907-47b4-b2ec-3cac6dbd292a",
+      "kind": "line",
+      "label": "Media stream",
+      "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40",
+      "name": "The app you see"
+    },
+    {
+      "id": "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed",
+      "name": "The server and its engine"
+    },
+    {
+      "id": "vis-46e6fe16-da99-4463-be8d-101f60cdc915",
+      "name": "Storage and secrets"
+    },
+    {
+      "id": "vis-45ab26c7-908c-40a7-852c-6019e96557a5",
+      "name": "Leaving the computer"
+    }
+  ],
+  "stories": [
+    {
+      "id": "story-i32buc",
+      "name": "Tour",
+      "steps": [
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40"
+            },
+            {
+              "action": "focus",
+              "set": "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-46e6fe16-da99-4463-be8d-101f60cdc915"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+            },
+            {
+              "action": "focus",
+              "set": "*"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text-2cfadf42-0519-46a0-936e-ed880f33d88e",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": -520
+      },
+      "size": {
+        "width": 800,
+        "height": 56
+      },
+      "style": {
+        "fontSize": 28,
+        "fontWeight": "bold"
+      },
+      "data": {
+        "label": "Grayjay Desktop: containers"
+      }
+    },
+    {
+      "id": "text-3f92b7ef-478a-474e-a297-1eb1bd76e329",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": -450
+      },
+      "size": {
+        "width": 1700,
+        "height": 70
+      },
+      "data": {
+        "label": "What Grayjay Desktop is made of, and who talks to whom. Drawn from Grayjay Desktop (app version 20, commit 8d662d757) and the Grayjay engine, as cloned on 2026-11-28; Source First License 1.1. The shell, the server and the engine run as one program; they are drawn apart because they are separate parts of the code. A simplified picture of our own reading, not documentation."
+      }
+    },
+    {
+      "id": "text-207f00d0-393b-4b24-8719-a9ccc770b97a",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": 1210
+      },
+      "size": {
+        "width": 1700,
+        "height": 60
+      },
+      "data": {
+        "label": "Tip: hold Ctrl (Cmd) over an element for its note and tags, and press F5 for the tour. View, Display, Mark crossings shows where an edge crosses the Grayjay boundary."
+      }
+    },
+    {
+      "id": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "type": "container",
+      "position": {
+        "x": 260,
+        "y": 0
+      },
+      "size": {
+        "width": 1560,
+        "height": 1130
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Grayjay Desktop",
+        "notes": "Containers/notes/Grayjay Desktop-f0b58c.md"
+      }
+    },
+    {
+      "id": "entity-77d21da7-4ae0-4707-8c1d-c67d2f62c240",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 390
+      },
+      "size": {
+        "width": 160,
+        "height": 100
+      },
+      "visibilitySetIds": [
+        "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Person",
+        "notes": "Containers/notes/Person-62c240.md"
+      }
+    },
+    {
+      "id": "entity-c2172e77-2d52-4c8d-ab92-3d0c387029c6",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 580
+      },
+      "size": {
+        "width": 160,
+        "height": 100
+      },
+      "visibilitySetIds": [
+        "vis-46e6fe16-da99-4463-be8d-101f60cdc915"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Secrets",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "OS keyring",
+        "notes": "Containers/notes/OS keyring-7029c6.md"
+      }
+    },
+    {
+      "id": "entity-11a96bd0-5f85-4b77-bba0-187325c34eb8",
+      "type": "entity",
+      "position": {
+        "x": 400,
+        "y": -280
+      },
+      "size": {
+        "width": 300,
+        "height": 100
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "FUTO services",
+        "notes": "Containers/notes/FUTO services-c34eb8.md"
+      }
+    },
+    {
+      "id": "entity-efc6fa30-64c2-4323-b8b7-469b15cc7a4e",
+      "type": "entity",
+      "position": {
+        "x": 1100,
+        "y": -280
+      },
+      "size": {
+        "width": 280,
+        "height": 100
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Country lookup (freeipapi.com)",
+        "notes": "Containers/notes/Country lookup (freeipapi.com)-cc7a4e.md"
+      }
+    },
+    {
+      "id": "entity-63f4d77d-ef01-4819-8534-e6efc276d052",
+      "type": "entity",
+      "position": {
+        "x": 40,
+        "y": 200
+      },
+      "size": {
+        "width": 220,
+        "height": 100
+      },
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "C#",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Desktop shell",
+        "notes": "Containers/notes/Desktop shell-76d052.md"
+      }
+    },
+    {
+      "id": "entity-de65f9aa-2d4e-4a45-963a-d1a1a618213e",
+      "type": "entity",
+      "position": {
+        "x": 40,
+        "y": 390
+      },
+      "size": {
+        "width": 200,
+        "height": 100
+      },
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "TypeScript",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Web UI",
+        "notes": "Containers/notes/Web UI-18213e.md"
+      }
+    },
+    {
+      "id": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "type": "entity",
+      "position": {
+        "x": 440,
+        "y": 60
+      },
+      "size": {
+        "width": 240,
+        "height": 760
+      },
+      "connectionPoints": [
+        {
+          "id": "s-keyring",
+          "side": "left",
+          "offset": 0.75
+        },
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.5
+        },
+        {
+          "id": "s-shell",
+          "side": "left",
+          "offset": 0.25
+        },
+        {
+          "id": "s-engine",
+          "side": "right",
+          "offset": 0.14285714285714285
+        },
+        {
+          "id": "s-proxy",
+          "side": "right",
+          "offset": 0.2857142857142857
+        },
+        {
+          "id": "s-hosts",
+          "side": "right",
+          "offset": 0.42857142857142855
+        },
+        {
+          "id": "s-cast",
+          "side": "right",
+          "offset": 0.5714285714285714
+        },
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.7142857142857143
+        },
+        {
+          "id": "s-sync",
+          "side": "right",
+          "offset": 0.8571428571428571
+        },
+        {
+          "id": "top",
+          "side": "top",
+          "offset": 0.3333333333333333
+        },
+        {
+          "id": "s-country",
+          "side": "top",
+          "offset": 0.6666666666666666
+        },
+        {
+          "id": "s-files",
+          "side": "bottom",
+          "offset": 0.6666666666666666
+        },
+        {
+          "id": "bottom",
+          "side": "bottom",
+          "offset": 0.3333333333333333
+        }
+      ],
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "C#",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Local server",
+        "notes": "Containers/notes/Local server-09a067.md"
+      }
+    },
+    {
+      "id": "entity-a70594ab-5cf9-4d33-8c46-ff166e6f8ea2",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 80
+      },
+      "size": {
+        "width": 240,
+        "height": 100
+      },
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "C#",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Plugin engine",
+        "notes": "Containers/notes/Plugin engine-6f8ea2.md"
+      }
+    },
+    {
+      "id": "entity-e81519cd-3191-4e72-b93c-c0e33ecc88a7",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 240
+      },
+      "size": {
+        "width": 240,
+        "height": 100
+      },
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "C#",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Media proxy",
+        "notes": "Containers/notes/Media proxy-cc88a7.md"
+      }
+    },
+    {
+      "id": "entity-9e83681c-7836-46e0-90cd-633020ecae5d",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 560
+      },
+      "size": {
+        "width": 240,
+        "height": 100
+      },
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "C#",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Casting server",
+        "notes": "Containers/notes/Casting server-ecae5d.md"
+      }
+    },
+    {
+      "id": "entity-59f05d14-e515-48cd-bc35-75e184b3354d",
+      "type": "entity",
+      "position": {
+        "x": 900,
+        "y": 780
+      },
+      "size": {
+        "width": 240,
+        "height": 100
+      },
+      "connectionPoints": [
+        {
+          "id": "right",
+          "side": "right",
+          "offset": 0.3333333333333333
+        },
+        {
+          "id": "sy-relay",
+          "side": "right",
+          "offset": 0.6666666666666666
+        }
+      ],
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "C#",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Sync client",
+        "notes": "Containers/notes/Sync client-b3354d.md"
+      }
+    },
+    {
+      "id": "entity-caf70e86-d5f8-4afa-a75d-3246946abcb5",
+      "type": "entity",
+      "position": {
+        "x": 160,
+        "y": 940
+      },
+      "size": {
+        "width": 240,
+        "height": 90
+      },
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-46e6fe16-da99-4463-be8d-101f60cdc915"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Library data",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Database (SQLite)",
+        "notes": "Containers/notes/Database (SQLite)-6abcb5.md"
+      }
+    },
+    {
+      "id": "entity-67687e9b-a40c-49ff-a6b5-53954cee96a0",
+      "type": "entity",
+      "position": {
+        "x": 720,
+        "y": 940
+      },
+      "size": {
+        "width": 240,
+        "height": 90
+      },
+      "parentId": "container-af016ddb-f03b-4df9-a44b-735de3f0b58c",
+      "visibilitySetIds": [
+        "vis-46e6fe16-da99-4463-be8d-101f60cdc915"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Downloads and plugins",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Files on disk",
+        "notes": "Containers/notes/Files on disk-ee96a0.md"
+      }
+    },
+    {
+      "id": "entity-dba9be93-caf7-4bb0-baa2-830dd2fce6ce",
+      "type": "entity",
+      "position": {
+        "x": 2060,
+        "y": 60
+      },
+      "size": {
+        "width": 240,
+        "height": 280
+      },
+      "connectionPoints": [
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.6666666666666666
+        },
+        {
+          "id": "p-engine",
+          "side": "left",
+          "offset": 0.3333333333333333
+        }
+      ],
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Video platforms",
+        "notes": "Containers/notes/Video platforms-fce6ce.md"
+      }
+    },
+    {
+      "id": "entity-64b4b651-2e23-454f-9ed7-31767069aeac",
+      "type": "entity",
+      "position": {
+        "x": 2060,
+        "y": 360
+      },
+      "size": {
+        "width": 240,
+        "height": 90
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Plugin hosts",
+        "notes": "Containers/notes/Plugin hosts-69aeac.md"
+      }
+    },
+    {
+      "id": "entity-68d4c258-4f6f-40fa-aafa-c2bf81781920",
+      "type": "entity",
+      "position": {
+        "x": 2060,
+        "y": 470
+      },
+      "size": {
+        "width": 240,
+        "height": 170
+      },
+      "connectionPoints": [
+        {
+          "id": "left",
+          "side": "left",
+          "offset": 0.6666666666666666
+        },
+        {
+          "id": "c-ctl",
+          "side": "left",
+          "offset": 0.3333333333333333
+        }
+      ],
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Cast device",
+        "notes": "Containers/notes/Cast device-781920.md"
+      }
+    },
+    {
+      "id": "entity-817da31a-4632-42be-a0c1-7e73e17ea548",
+      "type": "entity",
+      "position": {
+        "x": 2060,
+        "y": 740
+      },
+      "size": {
+        "width": 240,
+        "height": 90
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Other Grayjay device",
+        "notes": "Containers/notes/Other Grayjay device-7ea548.md"
+      }
+    },
+    {
+      "id": "entity-a2ec46f0-6417-4448-8d22-b57790234e37",
+      "type": "entity",
+      "position": {
+        "x": 2060,
+        "y": 900
+      },
+      "size": {
+        "width": 240,
+        "height": 90
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "FUTO sync relay",
+        "notes": "Containers/notes/FUTO sync relay-234e37.md"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-17e10e2d-0fc0-46ae-bf90-4a9ccdf21e24",
+      "type": "labeled",
+      "source": "entity-77d21da7-4ae0-4707-8c1d-c67d2f62c240",
+      "target": "entity-de65f9aa-2d4e-4a45-963a-d1a1a618213e",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "uses",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "mouse and keyboard"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40"
+      ]
+    },
+    {
+      "id": "edge-5a7362b5-6422-454c-9cab-63433d00b682",
+      "type": "labeled",
+      "source": "entity-63f4d77d-ef01-4819-8534-e6efc276d052",
+      "target": "entity-de65f9aa-2d4e-4a45-963a-d1a1a618213e",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "opens in a window",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "Chromium (CEF)"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-69c3c9f0-cd10-411d-b38d-335a3ea54a40"
+      ]
+    },
+    {
+      "id": "edge-8fc62829-741c-454c-ba7d-149bf4dae3ca",
+      "type": "labeled",
+      "source": "entity-63f4d77d-ef01-4819-8534-e6efc276d052",
+      "target": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "sourceHandle": "right",
+      "targetHandle": "s-shell",
+      "label": "starts, loads the UI from",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "in-process"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ]
+    },
+    {
+      "id": "edge-2c0e7515-6468-46b4-93bd-52fb417057ff",
+      "type": "labeled",
+      "source": "entity-de65f9aa-2d4e-4a45-963a-d1a1a618213e",
+      "target": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "pages, searches, commands",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTP and WebSocket on 127.0.0.1"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ]
+    },
+    {
+      "id": "edge-ca9de635-18b4-4168-b8ed-658d47999e5f",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-a70594ab-5cf9-4d33-8c46-ff166e6f8ea2",
+      "sourceHandle": "s-engine",
+      "targetHandle": "left",
+      "label": "calls the plugin scripts",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "in-process (V8)"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ]
+    },
+    {
+      "id": "edge-8e7675a9-fb71-454b-8c14-209a7a13531b",
+      "type": "labeled",
+      "source": "entity-a70594ab-5cf9-4d33-8c46-ff166e6f8ea2",
+      "target": "entity-dba9be93-caf7-4bb0-baa2-830dd2fce6ce",
+      "sourceHandle": "right",
+      "targetHandle": "p-engine",
+      "label": "requests, with the account’s cookies",
+      "style": {
+        "labelPosition": 0.3
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ]
+    },
+    {
+      "id": "edge-d667cba6-f141-442c-a50a-3b52a4d63eaf",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-e81519cd-3191-4e72-b93c-c0e33ecc88a7",
+      "sourceHandle": "s-proxy",
+      "targetHandle": "left",
+      "label": "hands over the streams",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "in-process"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ]
+    },
+    {
+      "id": "edge-78114bbe-9af6-40eb-8d74-dbaf57beb6f6",
+      "type": "labeled",
+      "source": "entity-e81519cd-3191-4e72-b93c-c0e33ecc88a7",
+      "target": "entity-dba9be93-caf7-4bb0-baa2-830dd2fce6ce",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "fetches video and audio",
+      "style": {
+        "lineStyle": "dashed"
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ]
+    },
+    {
+      "id": "edge-51907857-90e4-477f-b719-4b1248bb987a",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-64b4b651-2e23-454f-9ed7-31767069aeac",
+      "sourceHandle": "s-hosts",
+      "targetHandle": "left",
+      "label": "fetches plugin configs and scripts",
+      "style": {
+        "labelPosition": 0.65
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-76f8cfaf-0279-4f54-a855-cb479ac8b0ed"
+      ]
+    },
+    {
+      "id": "edge-f73b61bf-30ce-42c2-a2a5-5fb15c0088de",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-9e83681c-7836-46e0-90cd-633020ecae5d",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "queues media to serve",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "in-process"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    },
+    {
+      "id": "edge-4bdc06c4-0d8f-451a-93ab-bfbcc83262a8",
+      "type": "labeled",
+      "source": "entity-68d4c258-4f6f-40fa-aafa-c2bf81781920",
+      "target": "entity-9e83681c-7836-46e0-90cd-633020ecae5d",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "label": "fetches the stream",
+      "style": {
+        "lineStyle": "dashed"
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTP on the home network"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    },
+    {
+      "id": "edge-8108f671-11f3-4d18-8aff-19fb5636446d",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-68d4c258-4f6f-40fa-aafa-c2bf81781920",
+      "sourceHandle": "s-cast",
+      "targetHandle": "c-ctl",
+      "label": "play, pause, seek",
+      "style": {
+        "labelPosition": 0.65
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "Chromecast, AirPlay or FCast"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    },
+    {
+      "id": "edge-968001bc-8ae5-41d5-b392-67ea424aabba",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-59f05d14-e515-48cd-bc35-75e184b3354d",
+      "sourceHandle": "s-sync",
+      "targetHandle": "left",
+      "label": "starts, hands over the library",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "in-process"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    },
+    {
+      "id": "edge-b1c34603-0212-4e1d-86ea-ac0dce9a5463",
+      "type": "labeled",
+      "source": "entity-59f05d14-e515-48cd-bc35-75e184b3354d",
+      "target": "entity-817da31a-4632-42be-a0c1-7e73e17ea548",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "your library, encrypted",
+      "style": {
+        "labelPosition": 0.3
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "direct, on the home network"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    },
+    {
+      "id": "edge-1ad6faf3-f09e-47c0-8b90-c97b2f3df532",
+      "type": "labeled",
+      "source": "entity-59f05d14-e515-48cd-bc35-75e184b3354d",
+      "target": "entity-a2ec46f0-6417-4448-8d22-b57790234e37",
+      "sourceHandle": "sy-relay",
+      "targetHandle": "left",
+      "label": "encrypted traffic",
+      "style": {
+        "labelPosition": 0.3
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    },
+    {
+      "id": "edge-801f5a45-a9bf-4014-afd8-a7b21a064f06",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-caf70e86-d5f8-4afa-a75d-3246946abcb5",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "history, subscriptions, playlists",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "SQLite file"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-46e6fe16-da99-4463-be8d-101f60cdc915"
+      ]
+    },
+    {
+      "id": "edge-59f1daaf-5a5f-4c70-b0d7-943a944a0314",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-67687e9b-a40c-49ff-a6b5-53954cee96a0",
+      "sourceHandle": "s-files",
+      "targetHandle": "top",
+      "label": "downloads, plugin scripts, settings",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "file system"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-46e6fe16-da99-4463-be8d-101f60cdc915"
+      ]
+    },
+    {
+      "id": "edge-dd6723d2-0f3f-4b59-b0f1-0833729b5a5b",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-c2172e77-2d52-4c8d-ab92-3d0c387029c6",
+      "sourceHandle": "s-keyring",
+      "targetHandle": "right",
+      "label": "asks for the key",
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "operating system API"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-46e6fe16-da99-4463-be8d-101f60cdc915"
+      ]
+    },
+    {
+      "id": "edge-b8b55f6d-5f4b-4f2c-ad7d-df42f3cae094",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-11a96bd0-5f85-4b77-bba0-187325c34eb8",
+      "sourceHandle": "top",
+      "targetHandle": "bottom",
+      "label": "start-up report, licence, updates",
+      "style": {
+        "labelPosition": 0.7
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    },
+    {
+      "id": "edge-cc015595-d045-48f4-964e-68ce486b1657",
+      "type": "labeled",
+      "source": "entity-4eb9b82b-c1c1-4dd0-8094-6c481209a067",
+      "target": "entity-efc6fa30-64c2-4323-b8b7-469b15cc7a4e",
+      "sourceHandle": "s-country",
+      "targetHandle": "bottom",
+      "label": "a request for the country",
+      "style": {
+        "labelPosition": 0.7
+      },
+      "metadata": {
+        "holds": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "language": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        },
+        "protocol": {
+          "value": "HTTPS"
+        }
+      },
+      "visibilitySetIds": [
+        "vis-45ab26c7-908c-40a7-852c-6019e96557a5"
+      ]
+    }
+  ]
+}

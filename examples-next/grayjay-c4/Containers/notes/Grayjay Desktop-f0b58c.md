@@ -1,0 +1,1 @@
+Grayjay Desktop as one program: a shell that shows a Chromium window, a web interface, and a local server with the plugin engine, media proxy, casting server and sync client in it. They run in one process; the picture separates them because the code does.

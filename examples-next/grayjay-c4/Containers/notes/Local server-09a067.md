@@ -1,0 +1,1 @@
+An ASP.NET server that listens only on the loopback address, on a free port, while the app is open. About two dozen controllers and the app's state objects (subscriptions, history, playlists, downloads, casting, sync) live here. The biggest file is the controller for the video page.

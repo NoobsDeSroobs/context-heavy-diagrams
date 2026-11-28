@@ -50,6 +50,7 @@
       "name": "Flows To"
     }
   ],
+  "activeEdgeDirectionSetId": "flows-to",
   "visibilitySets": [
     {
       "id": "vis-4cf72725-b683-4290-abf9-b82c5c3667ec",

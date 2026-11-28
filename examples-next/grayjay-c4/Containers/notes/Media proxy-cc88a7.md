@@ -1,0 +1,1 @@
+Serves streams to the player through the local server, so a plugin's headers and cookies can be added and DASH or HLS manifests can be rewritten. Part of the server's code (the proxy, UMP and SABR clients).
