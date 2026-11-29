@@ -26,6 +26,15 @@ describe('the size of the diagram in Diagnostics', () => {
     expect(screen.queryByText('Animated edges')).toBeNull()
   })
 
+  it('keeps the list of kinds closed until asked for', () => {
+    render(<SizeSection size={size} drawnWhole />)
+    const list = screen.getByText('Entities').closest('details')
+    expect(list).not.toBeNull()
+    expect(list?.open).toBe(false)
+    // the total is in the summary, so it shows while the list is closed
+    expect(list?.querySelector('summary')?.textContent).toContain('4')
+  })
+
   it('counts what a visibility set hides apart, and shows the weights', () => {
     render(<SizeSection size={size} drawnWhole />)
     expect(screen.getByText('Hidden by a visibility set').nextSibling?.textContent).toBe('1')
@@ -36,7 +45,7 @@ describe('the size of the diagram in Diagnostics', () => {
   it('says how the diagram is drawn', () => {
     // In the tooltip of the Elements row, not in the panel.
     const { container, rerender } = render(<SizeSection size={size} drawnWhole />)
-    const row = (): string => screen.getByText('Elements').closest('tr')?.title ?? ''
+    const row = (): string => screen.getByText('Elements').closest('summary')?.title ?? ''
     expect(row()).toContain('Every element is drawn.')
     expect(container.textContent).not.toContain('Every element is drawn.')
     rerender(<SizeSection size={size} drawnWhole={false} />)

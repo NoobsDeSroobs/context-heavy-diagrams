@@ -36,13 +36,40 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The total is the summary of a closed list of the kinds; its tooltip explains the count. */
 .diagnostics-size-total {
-  cursor: help;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  list-style: none;
 }
 
-.diagnostics-size-total th,
-.diagnostics-size-total td {
-  font-weight: 600;
+.diagnostics-size-total::before {
+  content: '▸';
+  flex: 0 0 auto;
+  width: 1em;
+  color: var(--ev-c-text-3);
+}
+
+.diagnostics-size-total span:first-child {
+  flex: 1;
+}
+
+.diagnostics-size-total span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostics-size-kinds[open] > .diagnostics-size-total::before {
+  content: '▾';
+}
+
+.diagnostics-size-kinds .diagnostics-size-table {
+  margin: 2px 0 6px 1em;
 }
 
 .diagnostics-panel-list {

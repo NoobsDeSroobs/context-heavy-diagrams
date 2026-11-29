@@ -49,24 +49,27 @@ export default function SizeSection({
   return (
     <div className="diagnostics-size">
       <p className="diagnostics-section-title">Size</p>
-      <table className="diagnostics-size-table">
-        <tbody>
-          <tr className="diagnostics-size-total" title={explanation}>
-            <th scope="row">Elements</th>
-            <td>{size.elements}</td>
-          </tr>
-          {rows(parts)}
-          {size.hidden > 0 && (
-            <tr>
-              <th scope="row">Hidden by a visibility set</th>
-              <td>{size.hidden}</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-      {weightRows.length > 0 && (
+      {/* The kinds are folded away until asked for: the total is what most people look at. */}
+      <details className="diagnostics-size-kinds">
+        <summary className="diagnostics-size-total" title={explanation}>
+          <span>Elements</span>
+          <span>{size.elements}</span>
+        </summary>
         <table className="diagnostics-size-table">
-          <tbody>{weightRows}</tbody>
+          <tbody>{rows(parts)}</tbody>
+        </table>
+      </details>
+      {(size.hidden > 0 || weightRows.length > 0) && (
+        <table className="diagnostics-size-table">
+          <tbody>
+            {size.hidden > 0 && (
+              <tr>
+                <th scope="row">Hidden by a visibility set</th>
+                <td>{size.hidden}</td>
+              </tr>
+            )}
+            {weightRows}
+          </tbody>
         </table>
       )}
     </div>
