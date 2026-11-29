@@ -2,7 +2,7 @@
 
 What changed for people using the tool, one entry per minor or major release. The reasons are in [docs/decisions/](docs/decisions/); the full history is in `git log`.
 
-## 0.16.0 (unreleased)
+## 0.16.0 (2026-11-29)
 
 ### Added
 
@@ -16,14 +16,14 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **New examples.** `examples/` is rebuilt around real products and the features: a tutorial that is also a story, a features sheet, the Immich diagrams from context down to components and an upload flow, a Grayjay plugin flow, and a few made-up cases for other kinds of diagram. The old one-feature files and the Meridian Rail gallery are gone (they are in the git history). `hello-world.chd` and `paste-a-table.csv` moved into folders of their own.
 - **Windows open maximized.** Each diagram window fills the screen when it opens; un-maximizing gives the old size. Remembering the size you left it at is a later change.
 - **Hovering works in the presenter.** Ctrl (Cmd) and hover shows the peek card on an element, and an edge reacts to the pointer again (which containers it crosses, its animation). Clicking, dragging, selecting, double-clicking, right-clicking and following links still do nothing there, and a drag still pans.
+- **Moving around a diagram with bend points no longer stutters.** A diagram of up to 400 elements is now drawn whole, so panning and zooming never wait for things to be drawn; the price is a start of a few seconds near 400 elements. Above 400 only what is in the window is drawn, as before, and an edge bent far outside its ends can disappear while both its ends are off screen. The old workaround for that froze large diagrams for seconds and is gone. What to expect at 100, 500 and 1,000 elements, and how to build large things in layers, is in [docs/architecture/performance.md](docs/architecture/performance.md).
+- **An edge dropped on empty canvas attaches to the new entity by itself.** Drag an edge from an element, or the end of an existing edge, and let go on empty canvas: the new entity's end now attaches to the side that faces the other element and follows it as it moves, instead of always the left point. The end you dragged from keeps its point.
 
 ### File format
 
 - A container no longer carries `data.icons` or `data.linkedDiagram`, documented in [docs/file-format.md](docs/file-format.md). The app never offered either on a container; it now drops them when it reads one and never writes them, and the validator and the assistants' tools say so. A container keeps its note, tags and reference images. Not a `version` bump: an earlier build still reads such a file.
 - A story action may be `focus` (with `set`, a set id or `"*"`), documented in [docs/file-format.md](docs/file-format.md). An older app ignores the action, keeps it, and plays the story without moving the view.
 - A story step may have a `name`, documented in [docs/file-format.md](docs/file-format.md). An older app ignores it and drops it the next time it saves the file.
-
-- **An edge dropped on empty canvas attaches to the new entity by itself.** Drag an edge from an element, or the end of an existing edge, and let go on empty canvas: the new entity's end now attaches to the side that faces the other element and follows it as it moves, instead of always the left point. The end you dragged from keeps its point.
 
 ## 0.15.1 (2026-11-26)
 
