@@ -11,6 +11,69 @@
   margin: 0;
 }
 
+/* Size: a small table of counts, the total first, then the weight. */
+.diagnostics-size {
+  margin-bottom: 14px;
+}
+
+.diagnostics-size-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.diagnostics-size-table th {
+  text-align: left;
+  font-weight: normal;
+  padding: 1px 0;
+}
+
+.diagnostics-size-table td {
+  text-align: right;
+  padding: 1px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The total is the summary of a closed list of the kinds; its tooltip explains the count. */
+.diagnostics-size-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.diagnostics-size-total::before {
+  content: '▸';
+  flex: 0 0 auto;
+  width: 1em;
+  color: var(--ev-c-text-3);
+}
+
+.diagnostics-size-total span:first-child {
+  flex: 1;
+}
+
+.diagnostics-size-total span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostics-size-kinds[open] > .diagnostics-size-total::before {
+  content: '▾';
+}
+
+/* Indented, and narrower by the indent: a full-width table plus a left margin ran past the panel. */
+.diagnostics-size-kinds .diagnostics-size-table {
+  width: calc(100% - 1em);
+  margin: 2px 0 6px 1em;
+}
+
 .diagnostics-panel-list {
   margin: 0;
   padding-left: 1.2em;

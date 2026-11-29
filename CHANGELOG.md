@@ -4,6 +4,10 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ## 0.17.0 (unreleased)
 
+### Added
+
+- **Diagnostics shows how big the diagram is.** A new **Size** block at the top of the panel counts the elements (the number the canvas uses for the limit at which it draws only the window), with a list of entities, containers, text, lines, stencils and edges that starts closed, what a visibility set hides, and how many edges have bend points or animation and how many elements carry a note, a link to another diagram, icons or reference images. Hovering the element count says whether everything is drawn. It follows the diagram as it changes. See [the performance notes](docs/architecture/performance.md).
+
 ### Changed
 
 - **Moving an element or a container stays smooth in a large diagram.** Every element was drawn again on each step of a drag, so a diagram of a few hundred elements dragged at 15 to 20 frames per second; now only what moves is drawn again, and 340 elements drag at about 200 (measured in a production build). See [the performance notes](docs/architecture/performance.md).
