@@ -13,7 +13,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ## Open and worked-around at a glance
 
-- [Dragging gets heavier in a diagram of more than about 200 drawn elements](#dragging-gets-heavier-in-a-diagram-of-more-than-about-200-drawn-elements) — Open, acceptable for now (the cost is React rendering on every move; the dev server is far worse).
+- [Dragging got heavier in a diagram of more than about 200 drawn elements](#dragging-got-heavier-in-a-diagram-of-more-than-about-200-drawn-elements) — Solved (every node and edge was drawn again on each move because a prop or a context value changed identity).
 - [An edge that names a connection point its node does not have is not drawn](#an-edge-that-names-a-connection-point-its-node-does-not-have-is-not-drawn) — Worked around (the validator reports it; the compare window works around it for its own copy).
 - [The installer's PATH step waits for every window that does not answer](#the-installers-path-step-waits-for-every-window-that-does-not-answer) — Open, measured in the test only.
 - [Alt+drag duplicate may be swallowed by Linux window managers](#alt-drag-duplicate-may-be-swallowed-by-linux-window-managers) — Open, untested on Linux.
@@ -26,16 +26,16 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ---
 
-## Dragging gets heavier in a diagram of more than about 200 drawn elements
+## Dragging got heavier in a diagram of more than about 200 drawn elements
 
-**Status:** Open, acceptable for now (2026-11-29)
+**Status:** Solved (2026-11-30)
 **Found:** 2026-11-29, dragging containers in a generated diagram of 342 elements in the dev server (4 fps; React's development build is much slower than the production one)
 
-**Symptom:** moving a container or an element gets less smooth as the diagram grows. In the production build it is 15 to 18 fps at 342 elements and acceptable in an installed app; in the dev server it is unusable. Panning and zooming are fast.
+**Symptom:** moving a container or an element got less smooth as the diagram grew. In the production build it was 15 to 18 fps at 342 elements and acceptable in an installed app; in the dev server it was unusable. Panning and zooming were fast.
 
-**Cause:** every move updates the nodes and edges, and the canvas renders and commits what is drawn each time. Measured with real mouse events on a production build: 211 fps at 92 elements, 193 at 154, 60 at 216, 22 to 33 at 247 and 15 to 18 at 342, a cost that grows faster than the number of elements. About 15% of the time at 342 elements is one selector: every edge's `EdgeLabelRenderer` runs `domNode.querySelector(...)` on every store update. Drawing only the window (30 nodes) drags at 240 fps, but a diagram of up to 400 elements is drawn whole, and the zoomed-out overview mounts everything anyway.
+**Cause:** on every step of a drag every node and every edge rendered about twice, not only the ones that moved. React Flow hands some props straight to each node and edge, and a context reaches each of them, so a prop or a context value that is a new function or object on every render of the canvas defeats `memo` for all of them. Four of them were: the two node mouse handlers (inline arrows), the edge context-menu handler (a `useCallback` over `nodes` and `edges`), the delete-key array (a literal) and the `peekBindings` object in `DiagramContext` (a new object on each render of `useNotesPeek`). Counted with a stand-in for the React DevTools hook (which components render per step) and a spy on the `<ReactFlow>` props and the context value (which keys changed identity). Before: about 390 edge and 255 entity renders per step at 342 elements; after: 22 edge renders and a few entities, the ones that moved. Measured with real mouse events on a production build before the fix: Measured with real mouse events on a production build: 211 fps at 92 elements, 193 at 154, 60 at 216, 22 to 33 at 247 and 15 to 18 at 342, a cost that grows faster than the number of elements. About 15% of the time at 342 elements is one selector: every edge's `EdgeLabelRenderer` runs `domNode.querySelector(...)` on every store update. Drawing only the window (30 nodes) drags at 240 fps, but a diagram of up to 400 elements is drawn whole, and the zoomed-out overview mounts everything anyway.
 
-**Direction:** count what renders on each move, stop the per-edge `querySelector`, memoise the node and edge components, then move the limit in `culling.ts` to match. If it turns out to be a complaint, the limit can be lowered to about 150 meanwhile.
+**Resolution:** the handlers are stable (`useEventCallback`, `useCallback`), the delete keys a constant, `useNotesPeek` returns one memoised `bindings` object, and the edge labels are drawn through one shared target (`edges/EdgeLabels.tsx`) instead of one `querySelector` per edge. At 342 elements a drag is now about 200 fps (from 15 to 18), at 533 about 110 to 130, and at 1,043 about 20 to 27 (everything drawn). When a drag gets slow again, look first for a prop or a context value that changes identity on every render.
 
 **References:** `src/renderer/src/canvas/culling.ts`, `src/renderer/src/canvas/Canvas.tsx` (`onNodeDrag`), `docs/architecture/performance.md`; the measurements and the harness are on the branch `perf/0215-harness` (`.perf/drag-results.md`)
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 
 export interface PeekTarget {
   nodeId: string
@@ -120,5 +120,11 @@ export function useNotesPeek(): { peek: PeekTarget | null; bindings: NotesPeekBi
     [recompute]
   )
 
-  return { peek, bindings: { onNodeMouseEnter, onNodeMouseLeave } }
+  // One object for the life of the hook: it goes into DiagramContext, and a new one on every render
+  // would draw every node and edge again.
+  const bindings = useMemo(
+    () => ({ onNodeMouseEnter, onNodeMouseLeave }),
+    [onNodeMouseEnter, onNodeMouseLeave]
+  )
+  return { peek, bindings }
 }

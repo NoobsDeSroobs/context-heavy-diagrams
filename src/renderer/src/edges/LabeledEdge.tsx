@@ -9,7 +9,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent
 } from 'react'
-import { BaseEdge, EdgeLabelRenderer, useReactFlow, type EdgeProps } from '@xyflow/react'
+import { BaseEdge, useReactFlow, type EdgeProps } from '@xyflow/react'
+import { EdgeLabels } from './EdgeLabels'
 import type { EdgeStyle, LinePoint, MetadataEntry } from '@shared/diagram'
 import { GATE_COLOR, GATE_HALF, GATE_WIDTH } from '@shared/crossings/crossings'
 import { buildEdgePath } from '@shared/geometry/edgePath'
@@ -755,7 +756,7 @@ function LabeledEdge({
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
       />
-      <EdgeLabelRenderer>
+      <EdgeLabels>
         <div
           ref={labelRef}
           className={`edge-label${data?.compareClass ? ` ${data.compareClass}` : ''}${data?.fadeClass ? ` ${data.fadeClass}` : ''}`}
@@ -833,7 +834,7 @@ function LabeledEdge({
               onContextMenu={(event) => onBendPointContextMenu(event, index)}
             />
           ))}
-      </EdgeLabelRenderer>
+      </EdgeLabels>
     </>
   )
 }
