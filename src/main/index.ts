@@ -9,6 +9,7 @@ import { registerLinkHandlers } from './links/links'
 import {
   createWindow,
   focusLastUsedWindow,
+  loadWindowState,
   openExternalPaths,
   registerWindowHandlers
 } from './windows'
@@ -112,6 +113,8 @@ app.whenReady().then(async () => {
   // Installer-chosen first-run defaults must be in place before any window
   // reads the preferences.
   await seedPreferencesFromInstallOptions()
+  // How the last window was left, for the first one to open with.
+  await loadWindowState()
 
   // Files the OS launched us with (double-click on Windows/Linux, or
   // open-file queued on macOS) open instead of the blank window; with none, the

@@ -1,10 +1,19 @@
-import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { BrowserWindow, dialog, ipcMain, screen, shell } from 'electron'
 import { access } from 'fs/promises'
 import { basename, join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { deleteRecoverySnapshot, newSessionId } from './document/recovery'
-import { readPreferences, updatePreferences } from './preferences/appPreferences'
+import {
+  readPreferences,
+  updatePreferences,
+  updatePreferencesSync
+} from './preferences/appPreferences'
+import {
+  normalizeWindowState,
+  windowOpening,
+  type WindowState
+} from '@shared/preferences/windowState'
 import { resolveLinkPath } from './links/linkPaths'
 import { isSafeExternalUrl, isSameDocument } from './navigationGuard'
 import { offerDefaultPacks } from './icons/packManager'
@@ -72,6 +81,26 @@ function blankWindowUrl(baseUrl: string, sessionId: string): string {
   return `${baseUrl}${separator}session=${encodeURIComponent(sessionId)}`
 }
 
+// The windows that show a diagram (not the compare or icon pack windows): the last of them to close
+// decides what is remembered about how a window opens.
+const diagramWindows = new Set<BrowserWindow>()
+
+// How the last window was left, read once at startup (createWindow is synchronous and preferences are
+// read asynchronously); a window opened later in the run opens the same way.
+let rememberedWindowState: WindowState | undefined
+
+export async function loadWindowState(): Promise<void> {
+  rememberedWindowState = (await readPreferences())?.windowState
+}
+
+// Its size without the maximize, since un-maximizing must give a size a person chose, and whether it
+// was maximized.
+function rememberWindowState(win: BrowserWindow): void {
+  const { width, height } = win.getNormalBounds()
+  const state = normalizeWindowState({ width, height, maximized: win.isMaximized() })
+  if (state) updatePreferencesSync({ windowState: state })
+}
+
 // Real OS close (close button, Alt+F4) is intercepted so the renderer gets
 // a chance to check its own dirty state and, if needed, drive a
 // Save/Discard/Cancel prompt before the window actually goes away — see
@@ -107,9 +136,13 @@ function offerDefaultIconPacksOnce(win: BrowserWindow): void {
 // it through the existing diagram:openPath IPC, reusing tested code
 // instead of duplicating file-read logic in main.
 export function createWindow(initialPath?: string): BrowserWindow {
+  const opening = windowOpening(
+    rememberedWindowState,
+    screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workAreaSize
+  )
   const win = new BrowserWindow({
-    width: 900,
-    height: 670,
+    width: opening.width,
+    height: opening.height,
     show: false,
     // Not autoHideMenuBar: that only hides the native menu until Alt is pressed,
     // and Alt is the duplicate-drag modifier. The app draws its own
@@ -126,15 +159,19 @@ export function createWindow(initialPath?: string): BrowserWindow {
   })
 
   win.setMenuBarVisibility(false)
-  // Every diagram window opens maximized; the size above is what un-maximizing gives. Remembering the
-  // last size and state instead is a later change. A few Linux window managers ignore the request.
-  // maximize() also shows a hidden window, so it waits for the first paint: called earlier it shows
-  // a blank window while the page loads.
+  // A window opens the way the last one was left: maximized, or at its size. With nothing saved it
+  // opens maximized, and the size above is what un-maximizing gives. A few Linux window managers
+  // ignore the request. maximize() also shows a hidden window, so it waits for the first paint:
+  // called earlier it shows a blank window while the page loads.
   win.on('ready-to-show', () => {
-    win.maximize()
+    if (opening.maximize) win.maximize()
     win.show()
   })
-  win.on('closed', () => unregisterWindow(win))
+  diagramWindows.add(win)
+  win.on('closed', () => {
+    diagramWindows.delete(win)
+    unregisterWindow(win)
+  })
   win.on('focus', () => {
     lastFocusedWindow = win
   })
@@ -441,6 +478,7 @@ export function registerWindowHandlers(): void {
     const win = BrowserWindow.fromWebContents(event.sender)
     await deleteRecoverySnapshot(path, sessionId)
     if (win) {
+      if (diagramWindows.size === 1 && diagramWindows.has(win)) rememberWindowState(win)
       closeApproved.add(win)
       win.close()
     }

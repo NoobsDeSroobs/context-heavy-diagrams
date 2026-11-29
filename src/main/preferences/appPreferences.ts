@@ -1,4 +1,5 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { readFileSync, writeFileSync } from 'fs'
 import { access, readFile, writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
 import {
@@ -73,6 +74,25 @@ export async function updatePreferences(patch: Partial<AppPreferences>): Promise
   await writeFile(preferencesFile(), JSON.stringify(next), 'utf-8')
   for (const win of BrowserWindow.getAllWindows()) {
     win.webContents.send('preferences:changed', next)
+  }
+}
+
+// Like updatePreferences, but synchronous and with no broadcast: for the one write made while the app
+// is closing its last window, which an async write could lose when the process exits. Nothing is left
+// to tell, and a failed write only means the next window opens as it would have.
+export function updatePreferencesSync(patch: Partial<AppPreferences>): void {
+  try {
+    let current = DEFAULT_PREFERENCES
+    try {
+      current = normalizePreferences(
+        JSON.parse(readFileSync(preferencesFile(), 'utf-8')) as Partial<AppPreferences>
+      )
+    } catch {
+      // No file yet, or one that does not parse: start from the defaults, as updatePreferences does.
+    }
+    writeFileSync(preferencesFile(), JSON.stringify({ ...current, ...patch }), 'utf-8')
+  } catch {
+    // Not writable: nothing to do at this point.
   }
 }
 
