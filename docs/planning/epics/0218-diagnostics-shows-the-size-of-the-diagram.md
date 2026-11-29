@@ -19,7 +19,7 @@ A section at the top of the panel, always shown, also when there are no notices.
 ## Tasks
 - [x] A pure function that counts a diagram's elements by kind, with tests: `src/shared/canvas/diagramSize.ts`. The canvas takes its limit count from it, so the two cannot differ.
 - [x] The block in `SizeSection.tsx`, shown by `DiagnosticsPanel.tsx`; `empty` stays about notices only.
-- [x] Warning near the limit: not built. The block states the numbers and one quiet line on how the diagram is drawn and where the limit lies. A warning is the maintainer's call.
+- [x] Warning near the limit: not built. The block states the numbers; how the diagram is drawn and where the limit lies are in the tooltip of the Elements row. A warning is the maintainer's call.
 - [x] `docs/architecture/performance.md` (where to see the count) and the changelog.
 - [x] An example: nothing new, the features sheet shows it.
 

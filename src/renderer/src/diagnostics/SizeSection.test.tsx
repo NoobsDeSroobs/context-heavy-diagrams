@@ -34,10 +34,13 @@ describe('the size of the diagram in Diagnostics', () => {
   })
 
   it('says how the diagram is drawn', () => {
+    // In the tooltip of the Elements row, not in the panel.
     const { container, rerender } = render(<SizeSection size={size} drawnWhole />)
-    expect(container.textContent).toContain('Every element is drawn.')
+    const row = (): string => screen.getByText('Elements').closest('tr')?.title ?? ''
+    expect(row()).toContain('Every element is drawn.')
+    expect(container.textContent).not.toContain('Every element is drawn.')
     rerender(<SizeSection size={size} drawnWhole={false} />)
-    expect(container.textContent).toContain('Only the window is drawn.')
+    expect(row()).toContain('Only the window is drawn.')
   })
 
   it('is there for an empty diagram too', () => {

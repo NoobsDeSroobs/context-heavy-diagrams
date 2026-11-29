@@ -39,13 +39,19 @@ export default function SizeSection({
         </tr>
       ))
   const weightRows = rows(weights)
+  // Said on hover, not in the panel: most people do not need it.
+  const explanation = `${
+    drawnWhole
+      ? `Every element is drawn. Above ${CULL_ABOVE} elements only the window is drawn.`
+      : `Only the window is drawn. Every element is drawn again below ${DRAW_ALL_BELOW} elements.`
+  } Elements are the entities, containers, text, lines, stencils and edges that are not hidden.`
 
   return (
     <div className="diagnostics-size">
       <p className="diagnostics-section-title">Size</p>
       <table className="diagnostics-size-table">
         <tbody>
-          <tr className="diagnostics-size-total">
+          <tr className="diagnostics-size-total" title={explanation}>
             <th scope="row">Elements</th>
             <td>{size.elements}</td>
           </tr>
@@ -63,12 +69,6 @@ export default function SizeSection({
           <tbody>{weightRows}</tbody>
         </table>
       )}
-      <p className="diagnostics-panel-hint">
-        {drawnWhole
-          ? `Every element is drawn. Above ${CULL_ABOVE} elements only the window is drawn.`
-          : `Only the window is drawn. Every element is drawn again below ${DRAW_ALL_BELOW} elements.`}{' '}
-        Elements are the entities, containers, text, lines, stencils and edges that are not hidden.
-      </p>
     </div>
   )
 }

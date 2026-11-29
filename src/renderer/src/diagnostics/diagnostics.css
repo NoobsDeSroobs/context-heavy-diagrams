@@ -36,6 +36,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.diagnostics-size-total {
+  cursor: help;
+}
+
 .diagnostics-size-total th,
 .diagnostics-size-total td {
   font-weight: 600;
