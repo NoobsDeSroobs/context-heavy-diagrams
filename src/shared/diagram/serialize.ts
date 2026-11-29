@@ -8,6 +8,7 @@ import type { JsonValue, MetadataEntry } from '../tagging/schema.ts'
 import type { DiagramSecurity, RiskCell } from '../threat-matrix/schema.ts'
 import type { StoryAction } from '../visibility/schema.ts'
 import { stepNameOf } from '../visibility/story.ts'
+import { carriesIconsAndLink } from '../nodes/containerFields.ts'
 import type { DiagramFile } from './file.ts'
 
 // Recursively sorts object keys alphabetically — applied to metadata dicts
@@ -268,9 +269,12 @@ export function serializeDiagram(diagram: DiagramFile): string {
       metadata: sortedMetadata(n.metadata),
       data: {
         label: n.data.label,
-        icons: n.data.icons && Object.keys(n.data.icons).length > 0 ? n.data.icons : undefined,
+        icons:
+          carriesIconsAndLink(n.type) && n.data.icons && Object.keys(n.data.icons).length > 0
+            ? n.data.icons
+            : undefined,
         notes: n.data.notes,
-        linkedDiagram: n.data.linkedDiagram,
+        linkedDiagram: carriesIconsAndLink(n.type) ? n.data.linkedDiagram : undefined,
         kind: n.data.kind,
         outcome: n.data.outcome,
         reach: n.data.reach,

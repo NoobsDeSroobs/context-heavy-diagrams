@@ -2,6 +2,7 @@ import type { DiagramSecurity } from '../threat-matrix/schema.ts'
 import type { DiagramNode } from '../nodes/schema.ts'
 import type { DiagramFile } from './file.ts'
 import { LEGACY_KIND_IDS } from '../stencils/kinds.ts'
+import { withoutUncarriedFields } from '../nodes/containerFields.ts'
 
 // Legacy field/value names from before the Shape -> Entity rename — accepted on
 // load so a file saved before the rename keeps opening
@@ -99,5 +100,9 @@ export function parseDiagram(raw: string): DiagramFile {
   ) {
     throw new Error('Not a recognized diagram.json (expected { version: 1, nodes, edges, ... })')
   }
-  return normalizeLegacyFields(parsed as DiagramFile)
+  const diagram = normalizeLegacyFields(parsed as DiagramFile)
+  // A container takes no icons and no link (see containerFields.ts): what an earlier version
+  // wrote is dropped here, so no reader sees it.
+  const nodes = diagram.nodes.map(withoutUncarriedFields)
+  return nodes.some((n, i) => n !== diagram.nodes[i]) ? { ...diagram, nodes } : diagram
 }

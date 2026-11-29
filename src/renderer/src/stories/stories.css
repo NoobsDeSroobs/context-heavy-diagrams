@@ -245,6 +245,16 @@
   pointer-events: auto !important;
 }
 
+/* A container shows its peek card over its label band only, not over its whole body, so a drag over
+   the body pans and the card does not cover what the container holds. */
+.app-shell.is-presenting .react-flow__node.react-flow__node-container:not(.react-flow__node-line) {
+  pointer-events: none !important;
+}
+
+.app-shell.is-presenting .react-flow__node-container .container-node-label-box {
+  pointer-events: auto !important;
+}
+
 /* the fade between steps (ADR 0194); the time is STORY_FADE_MS in useStoryFade.ts. An edge's label is
    outside the edge's own element and carries the class itself. */
 @keyframes story-fade-in {

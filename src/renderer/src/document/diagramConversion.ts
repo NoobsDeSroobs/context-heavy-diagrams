@@ -27,6 +27,7 @@ import {
   switchActiveDirectionSet
 } from '../edges/edgeDirectionSets'
 import { offsetOf } from '@shared/stencils/labelPlacement'
+import { carriesIconsAndLink } from '@shared/nodes/containerFields'
 import { applyZIndexBackfill, nodeMetadataEligible } from '../canvas/nodeFields'
 import { sortNodesForHierarchy, healHierarchy } from '../canvas/hierarchy'
 
@@ -112,10 +113,14 @@ export function toDiagramFile(
         : undefined,
       data: {
         label: String(n.data?.label ?? ''),
-        icons: n.data?.icons as Partial<Record<IconSlot, IconRef>> | undefined,
+        icons: carriesIconsAndLink(n.type)
+          ? (n.data?.icons as Partial<Record<IconSlot, IconRef>> | undefined)
+          : undefined,
         notes: typeof n.data?.notes === 'string' ? (n.data.notes as string) : undefined,
         linkedDiagram:
-          typeof n.data?.linkedDiagram === 'string' ? (n.data.linkedDiagram as string) : undefined,
+          carriesIconsAndLink(n.type) && typeof n.data?.linkedDiagram === 'string'
+            ? (n.data.linkedDiagram as string)
+            : undefined,
         kind:
           n.type === 'stencil' && typeof n.data?.kind === 'string'
             ? (n.data.kind as string)
@@ -212,9 +217,11 @@ export function fromDiagramFile(diagram: DiagramFile): {
         ...(n.connectionPoints && n.connectionPoints.length > 0
           ? { connectionPoints: n.connectionPoints }
           : {}),
-        ...(n.data.icons ? { icons: n.data.icons } : {}),
+        ...(carriesIconsAndLink(n.type) && n.data.icons ? { icons: n.data.icons } : {}),
         ...(n.data.notes ? { notes: n.data.notes } : {}),
-        ...(n.data.linkedDiagram ? { linkedDiagram: n.data.linkedDiagram } : {}),
+        ...(carriesIconsAndLink(n.type) && n.data.linkedDiagram
+          ? { linkedDiagram: n.data.linkedDiagram }
+          : {}),
         ...(n.type === 'stencil' && n.data.kind ? { kind: n.data.kind } : {}),
         ...(n.type === 'stencil' && n.data.outcome ? { outcome: n.data.outcome } : {}),
         ...(n.type === 'stencil' && n.data.reach ? { reach: n.data.reach } : {}),

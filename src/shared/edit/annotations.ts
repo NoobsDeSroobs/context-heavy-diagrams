@@ -409,13 +409,19 @@ function named(target: Tagged): string {
   return !isEdge(target) && target.type === 'stencil' ? 'behaviour' : (target.type ?? 'text')
 }
 
-// A behaviour (a stencil) takes a link but no note (ADR 0080).
+// A behaviour (a stencil) takes a link but no note (ADR 0080); a container takes a note but no link
+// (a container groups, an entity describes).
 function linkable(model: Model, reader: Reader, note = false): DiagramNode {
   const id = reader.string('id')
   const node = model.node(id)
   if (!node) reader.fail(`"${id}" is not an element of this diagram`)
   if (node.type === 'text' || node.type === 'line') {
     reader.fail(`"${id}" is a ${node.type}; only entities and containers take a link or a note`)
+  }
+  if (!note && node.type === 'container') {
+    reader.fail(
+      `"${id}" is a container; it takes a note but no link to another diagram (a container groups, an entity describes: link from an entity inside it)`
+    )
   }
   if (note && node.type === 'stencil') {
     reader.fail(

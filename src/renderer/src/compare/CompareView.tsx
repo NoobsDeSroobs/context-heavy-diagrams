@@ -85,7 +85,8 @@ function useReadOnlyContext(
       portalNumbers: portalNumberMap,
       selectAllOfType: noop,
       pendingLabelEditId: null,
-      clearPendingLabelEdit: noop
+      clearPendingLabelEdit: noop,
+      peekBindings: { onNodeMouseEnter: noop, onNodeMouseLeave: noop }
     }),
     [diagramPath, preferences, theme, palette, portalNumberMap]
   )
