@@ -8,6 +8,7 @@ import {
   resolveAutoHandles
 } from '../nodes/pointSlideStore'
 import { pointSlides } from '@shared/geometry/springPoints'
+import { diagramSize } from '@shared/canvas/diagramSize'
 import { effectiveDiagramFont } from '@shared/styling/fontStack'
 import { checkDiagram } from '@shared/conformance/check'
 import { hiddenLabels } from '@shared/layout/labelClearance'
@@ -3450,13 +3451,11 @@ function CanvasInner(): React.JSX.Element {
   // A small diagram is drawn whole, a large one only where the window is (culling.ts). The elements a
   // visibility set hides are not drawn either way, so they do not count.
   const [culling, setCulling] = useState(false)
-  const shownElements = useMemo(
-    () =>
-      nodesWithVisibility.filter((n) => !n.hidden).length +
-      edgesWithVisibility.filter((e) => !e.hidden).length,
+  const sizeOfDiagram = useMemo(
+    () => diagramSize(nodesWithVisibility, edgesWithVisibility),
     [nodesWithVisibility, edgesWithVisibility]
   )
-  const nextCulling = cullsOffScreen(culling, shownElements)
+  const nextCulling = cullsOffScreen(culling, sizeOfDiagram.elements)
   if (nextCulling !== culling) setCulling(nextCulling)
 
   // An edge has no zIndex of its own (only Entity/Container/Text have one): it sits at
@@ -4550,6 +4549,8 @@ function CanvasInner(): React.JSX.Element {
           )}
           {diagnosticsPanelOpen && (
             <DiagnosticsPanel
+              size={sizeOfDiagram}
+              drawnWhole={!culling}
               entries={displayedDiagnostics}
               missingFiles={visibleMissingFiles}
               stagedRemovals={stagedFileRemovals}

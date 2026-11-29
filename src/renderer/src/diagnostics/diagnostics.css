@@ -11,6 +11,36 @@
   margin: 0;
 }
 
+/* Size: a small table of counts, the total first, then the weight. */
+.diagnostics-size {
+  margin-bottom: 14px;
+}
+
+.diagnostics-size-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.diagnostics-size-table th {
+  text-align: left;
+  font-weight: normal;
+  padding: 1px 0;
+}
+
+.diagnostics-size-table td {
+  text-align: right;
+  padding: 1px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostics-size-total th,
+.diagnostics-size-total td {
+  font-weight: 600;
+}
+
 .diagnostics-panel-list {
   margin: 0;
   padding-left: 1.2em;

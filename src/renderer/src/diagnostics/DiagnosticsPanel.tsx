@@ -6,6 +6,8 @@ import type { OrphanedNoteEdit } from '@shared/document/documentSave'
 import OrphanedNotesSection from './OrphanedNotesSection'
 import IconPacksSection from './IconPacksSection'
 import type { IconPackProblems } from './iconPackProblems'
+import SizeSection from './SizeSection'
+import type { DiagramSize } from '@shared/canvas/diagramSize'
 
 // One diagram element (node, or a legend entry) that references a file on
 // disk which no longer resolves — a linked diagram, a custom icon, a
@@ -41,6 +43,9 @@ const RESOURCE_LABEL: Record<MissingFileEntry['resourceKind'], string> = {
 const RELINKABLE = new Set<MissingFileEntry['resourceKind']>(['linkedDiagram', 'icon'])
 
 interface DiagnosticsPanelProps {
+  // How big the open diagram is, and whether the canvas draws all of it (always shown, notices or not).
+  size: DiagramSize
+  drawnWhole: boolean
   entries: string[]
   // Still-broken references the user hasn't decided on (dismissed ones are
   // already filtered out by Canvas).
@@ -95,6 +100,8 @@ function OwnerLabel({ mf }: { mf: MissingFileEntry }): React.JSX.Element {
 // only when the diagram is saved. Session-only and recomputed, not logged: `entries` is rebuilt
 // every render; `missingFiles`/`stagedRemovals` refresh on load and on "Recheck".
 export default function DiagnosticsPanel({
+  size,
+  drawnWhole,
   entries,
   missingFiles,
   stagedRemovals,
@@ -137,6 +144,8 @@ export default function DiagnosticsPanel({
         </button>
       </div>
       <div className="diagnostics-panel-body">
+        <SizeSection size={size} drawnWhole={drawnWhole} />
+
         {empty && <p className="diagnostics-panel-empty">No notices.</p>}
 
         {(missingFiles.length > 0 || stagedRemovals.length > 0) && (

@@ -1,7 +1,7 @@
 # 0218: Diagnostics shows the size of the diagram
 
 ## Status
-Not Started. Logged 2026-11-29.
+Built 2026-11-30, waiting for the maintainer to confirm.
 
 ## Goal
 Diagnostics tells a person how big the diagram in front of them is, starting with the number of elements, so they can tell when it nears the size where it opens slowly or zooming out stalls ([docs/architecture/performance.md](../../architecture/performance.md)).
@@ -17,11 +17,11 @@ A section at the top of the panel, always shown, also when there are no notices.
 - The file size on disk is not available to the renderer without a new call; leave it out unless it is cheap.
 
 ## Tasks
-- [ ] A pure function that counts a diagram's elements by kind, with tests, in `src/shared/` (no Node, no DOM). The canvas takes its limit count from it, so the two cannot differ.
-- [ ] The section in `DiagnosticsPanel.tsx`, and `empty` stays about notices only.
-- [ ] Decide with the maintainer whether the section warns near the limit (a quiet line such as "Above 400 elements only the window is drawn", with a link to the performance page), or only states the numbers.
-- [ ] Update `docs/architecture/performance.md` (where to see the count) and the changelog.
-- [ ] An example: nothing new, the features sheet shows it.
+- [x] A pure function that counts a diagram's elements by kind, with tests: `src/shared/canvas/diagramSize.ts`. The canvas takes its limit count from it, so the two cannot differ.
+- [x] The block in `SizeSection.tsx`, shown by `DiagnosticsPanel.tsx`; `empty` stays about notices only.
+- [x] Warning near the limit: not built. The block states the numbers and one quiet line on how the diagram is drawn and where the limit lies. A warning is the maintainer's call.
+- [x] `docs/architecture/performance.md` (where to see the count) and the changelog.
+- [x] An example: nothing new, the features sheet shows it.
 
 ## Notes
 - Counts update as the diagram changes, without a Recheck; the notices below keep their own button.

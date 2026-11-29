@@ -8,6 +8,7 @@ How the canvas behaves as a diagram grows, and what to do when it gets big. The 
 - **Above 400** it draws only what is in the window (React Flow's `onlyRenderVisibleElements`). A diagram opens faster and panning stays smooth at any size, but zooming out to an overview stalls for a moment, since everything comes into view at once.
 - The limit has a buffer: a diagram that has gone above 400 goes back to drawing everything only when it is under 350, so adding and removing one element at the limit does not switch each time. The numbers are in `src/renderer/src/canvas/culling.ts`.
 - Drawing everything is also what PNG export does.
+- **Diagnostics shows the count**: the **Size** block of the Diagnostics panel gives the number of elements the limit counts, the parts it is made of, how many carry bend points, notes, links, icons or reference images, and whether everything is drawn or only the window.
 
 ## What to expect
 
