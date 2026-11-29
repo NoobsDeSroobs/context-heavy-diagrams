@@ -1,21 +1,23 @@
 # 0215: Panning stays smooth near edges with bend points
 
 ## Status
-Not Started. Logged 2026-11-28.
+In Progress. Logged 2026-11-28.
 
 ## Goal
-Moving the camera in a diagram with bend-point edges should not stutter when things move in and out of view.
+Moving the camera in a diagram should not stutter when things move in and out of view, also where edges have bend points.
 
-## What is wrong today
-The canvas draws only what is in the window (`onlyRenderVisibleElements`). React Flow drops an edge once both its end elements are outside the window, even while the curve through its bend points is still on screen, so `edgeCulling.ts` and `Canvas.tsx` turn the setting off while such an edge reaches into the window (the Workaround in [known-issues.md](../../known-issues.md), the entry on edges with waypoints). While it is off, every element is mounted.
+## What was wrong
+The canvas draws only what is in the window (`onlyRenderVisibleElements`). React Flow drops an edge once both its end elements are outside the window, even while the curve through its bend points is still on screen, so a workaround turned the setting off while such an edge reached into the window, which mounted every element at once. Measured on the features sheet (172 elements then, four edges with bend points), panning across it in the dev app: the worst frame took 810 ms.
 
-Measured on the features sheet (172 elements, four edges with bend points), panning across it in the dev app: the number of elements drawn went from 23 to 172 and back, with everything drawn in about one frame in four, and the worst frame took 810 ms. With the bend points and the two animated edges taken out, 23 to 67 elements were drawn, never everything, and the worst frame took 30 ms. The maintainer felt the lag as things moving in and out of view.
+## Decided
+Measured with a harness (production build, real Electron window, panning and zooming at a fixed pace; see [docs/architecture/performance.md](../../architecture/performance.md)): drawing everything wins up to a few hundred elements, costs 2 to 3 seconds more at startup around 350 to 400 and far too much beyond it, while drawing only the window stalls on a zoom out (0.3 s at 400 elements, 1 s or more at 500). 400 and 350 are where the cost in seconds is about what the maintainer accepted. So:
+- A diagram of up to 400 elements is drawn whole; above it only the window is drawn. Once above, it takes fewer than 350 to go back, so adding and removing an element at the limit does not switch each time.
+- The workaround is removed. Above the limit an edge bent far outside its ends can vanish; it stays in known-issues as accepted.
+- The performance page tells people what to expect at about 100, 500 and 1,000 elements, with bend points as the worst case, and to build large things in layers.
+- The cost of opening a large diagram is its own epic, [0217](0217-large-diagrams-open-faster.md).
 
 ## Tasks
-- [ ] Decide the approach with the maintainer: draw every edge but only the elements in view; or keep what was mounted for longer so the switch is not one big mount; or cull edges ourselves with the real path. Check what React Flow offers first.
-- [ ] Build it, with a test for the culling decision, and measure on `examples/features/features.chd` before and after: frames with everything drawn, and the worst frame.
-- [ ] Update the known-issues entry (it says everything is drawn while the workaround holds), and the changelog.
-
-## Notes
-- The ordinary cost of mounting what comes into view could not be made to stutter in the measurement; the switch is the part to remove.
-- The sheet stays as it is: it is the stress case, and the measurement above is the baseline.
+- [x] Measure drawing everything against drawing the window, from 3 to 2,100 elements, and between 250 and 450 to place the limit.
+- [x] Build the limit with the buffer, remove the workaround, with a test.
+- [x] Write `docs/architecture/performance.md`, update the known-issues entry and the changelog.
+- [ ] Put the harness on the branch `perf/0215-harness`, off the working tree.

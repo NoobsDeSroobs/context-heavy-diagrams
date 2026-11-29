@@ -39,7 +39,6 @@ import {
   useNodesState,
   useEdgesState,
   useReactFlow,
-  useStore,
   useUpdateNodeInternals,
   type Connection,
   type Edge,
@@ -48,8 +47,7 @@ import {
   type Node,
   type NodeChange,
   type OnBeforeDelete,
-  type OnConnectStartParams,
-  type ReactFlowState
+  type OnConnectStartParams
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import {
@@ -167,7 +165,7 @@ import UtilityDock from '../UtilityDock'
 import AlignmentGuides from '../alignment/AlignmentGuides'
 import { SNAP_THRESHOLD_PX, boundsFrom, computeSnap } from '../alignment/alignment'
 import { buildClipboardPayload, parseClipboardPayload, remapForPaste } from './clipboard'
-import { waypointEdgeHidden } from './edgeCulling'
+import { cullsOffScreen } from './culling'
 import { resolveDeletion } from './containerRemoval'
 import { warnIfSavedWithNewer } from '../document/fileVersionWarning'
 import type { TransformPatch } from '../properties/transformPatch'
@@ -3438,54 +3436,17 @@ function CanvasInner(): React.JSX.Element {
     return storiesPresenting ? lockedForPresenting(visible) : visible
   }, [orderedEdges, isVisibleElement, storyFade, storiesPresenting])
 
-  // React Flow drops an edge when the box round its two ends is off screen, however far the path
-  // between them runs. While an edge with waypoints reaches into the window and its ends do not,
-  // everything is drawn (edgeCulling.ts, docs/known-issues.md).
-  const waypointEdges = useMemo(
+  // A small diagram is drawn whole, a large one only where the window is (culling.ts). The elements a
+  // visibility set hides are not drawn either way, so they do not count.
+  const [culling, setCulling] = useState(false)
+  const shownElements = useMemo(
     () =>
-      edges
-        .map((e) => ({
-          source: e.source,
-          target: e.target,
-          points: (e.data?.points as LinePoint[] | undefined) ?? []
-        }))
-        .filter((e) => e.points.length > 0),
-    [edges]
+      nodesWithVisibility.filter((n) => !n.hidden).length +
+      edgesWithVisibility.filter((e) => !e.hidden).length,
+    [nodesWithVisibility, edgesWithVisibility]
   )
-  const waypointEdgeOffScreen = useStore(
-    useCallback(
-      (state: ReactFlowState): boolean => {
-        if (waypointEdges.length === 0) return false
-        const [tx, ty, zoom] = state.transform
-        const view = {
-          x: -tx / zoom,
-          y: -ty / zoom,
-          x2: (state.width - tx) / zoom,
-          y2: (state.height - ty) / zoom
-        }
-        return waypointEdgeHidden(
-          waypointEdges.map((e) => ({
-            points: e.points,
-            ends: [e.source, e.target].flatMap((id) => {
-              const node = state.nodeLookup.get(id)
-              if (!node) return []
-              const { x, y } = node.internals.positionAbsolute
-              return [
-                {
-                  x,
-                  y,
-                  x2: x + (node.measured.width ?? node.width ?? 0),
-                  y2: y + (node.measured.height ?? node.height ?? 0)
-                }
-              ]
-            })
-          })),
-          view
-        )
-      },
-      [waypointEdges]
-    )
-  )
+  const nextCulling = cullsOffScreen(culling, shownElements)
+  if (nextCulling !== culling) setCulling(nextCulling)
 
   // An edge has no zIndex of its own (only Entity/Container/Text have one): it sits at
   // the midpoint of its endpoints' current stacking, computed here next to orderedEdges and never
@@ -4081,10 +4042,9 @@ function CanvasInner(): React.JSX.Element {
                   proOptions={HIDE_ATTRIBUTION}
                   // Only mount nodes/edges intersecting the viewport — see
                   // Nodes carry width/height (fromDiagramFile) so
-                  // their bounds are known before measurement. Disabled
-                  // during PNG export so the capture sees the whole diagram, and while a
-                  // waypoint edge would be dropped though part of it is in view.
-                  onlyRenderVisibleElements={!isExportingPng && !waypointEdgeOffScreen}
+                  // their bounds are known before measurement. Off for a small diagram
+                  // (culling.ts) and during PNG export so the capture sees the whole diagram.
+                  onlyRenderVisibleElements={culling && !isExportingPng}
                   onNodesChange={onNodesChange}
                   onEdgesChange={onEdgesChange}
                   onBeforeDelete={onBeforeDelete}

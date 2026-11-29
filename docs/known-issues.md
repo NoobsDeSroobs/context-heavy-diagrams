@@ -20,7 +20,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 - [A native confirm() dialog left `<select>` elements unresponsive afterward](#a-native-confirm-dialog-left-select-elements-unresponsive-afterward) — Worked around.
 - [Clicking a container selects a different container that visually encloses it](#clicking-a-container-selects-a-different-container-that-visually-encloses-it) — Worked around.
 - [`validate` and `check` read as the same thing, and are not](#validate-and-check-read-as-the-same-thing-and-are-not) — Worked around (descriptions say which question each answers).
-- [An edge with waypoints vanishes while most of it is in view](#an-edge-with-waypoints-vanishes-while-most-of-it-is-in-view) — Worked around (an edge that swings far outside its ends without waypoints is not covered).
+- [An edge with waypoints vanishes while most of it is in view](#an-edge-with-waypoints-vanishes-while-most-of-it-is-in-view) — Open, accepted above 400 elements (a smaller diagram is drawn whole).
 - [Files made with the assistant tools open as unsaved](#files-made-with-the-assistant-tools-open-as-unsaved) — Open (each new example needed a script).
 
 ---
@@ -918,18 +918,18 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 
 ## An edge with waypoints vanishes while most of it is in view
 
-**Status:** Worked around (2026-11-26)
+**Status:** Open, accepted for large diagrams (2026-11-29). Small diagrams are not affected.
 **Found:** 2026-11-26, on a portalled edge of `examples/life-parallel-selectors.chd`; it is not about portals
 
 **Symptom:** zooming in, or moving the window, makes a whole edge disappear while its middle is still on screen. It happens when the edge runs far from the straight line between its ends, vertically or horizontally, such as an edge bent through a waypoint.
 
 **Cause:** with `onlyRenderVisibleElements` React Flow draws an edge only while the box round its source and target elements overlaps the window (`isEdgeVisible` in `@xyflow/system`). It ignores the path in between, and offers no hook for it. A waypoint 400 units below both ends puts the path outside that box.
 
-**Workaround:** `edgeCulling.ts` and `Canvas.tsx` turn `onlyRenderVisibleElements` off while an edge with waypoints reaches into the window and its end elements do not, using the box of its waypoints and ends, padded by the most a curve can swing past a waypoint (a third of the span between its neighbours times its gravity, at least 100 units). The cost is that everything is drawn for as long as that holds.
+**Resolution:** a diagram of up to 400 elements is drawn whole (`culling.ts`), so the edge cannot vanish, and no edge-by-edge check is needed there. Above that the canvas draws only the window, and the edge can vanish as described. An earlier workaround switched the drawing of only the window off while such an edge reached into it. It made panning stutter on the features sheet (a worst frame of 810 ms, everything mounted at once) and froze large diagrams with bend points for seconds (3.6 s at 533 elements, 28 s at 1,043), so it was removed. The measurements are in [docs/architecture/performance.md](architecture/performance.md).
 
-**Still open:** an edge with no waypoints that swings far outside its ends (a step route that loops round an element) is not covered, and the padded box is an estimate of where a curve goes (the ends are taken at the middle of their boxes, and the straight lead-in at an end is not counted). If either shows up, the next step is to measure the real path of the edges that matter, or to cull edges in the app and leave React Flow's culling to the nodes.
+**Still open:** in a diagram above 400 elements, an edge that runs far outside the box round its ends, bent through a waypoint or looping round an element, goes while both ends are off screen. The need is rare: the case found was contrived. If it shows up, the next step is to cull edges in the app with the real path and leave React Flow's culling to the nodes; a padded box round the waypoints (the earlier workaround) is not enough, since everything it does not draw has to be mounted at once.
 
-**References:** `src/renderer/src/canvas/edgeCulling.ts`, `src/renderer/src/canvas/Canvas.tsx` (`waypointEdgeOffScreen`)
+**References:** `src/renderer/src/canvas/culling.ts`, `src/renderer/src/canvas/Canvas.tsx` (`culling`)
 
 ---
 
