@@ -3,6 +3,7 @@ import { PEEK_CARD_MAX_HEIGHT, PEEK_CARD_WIDTH, clampPeekSize } from './peekCard
 import { UTILITY_DOCK_WIDTH, clampDockWidth } from './panelWidth.ts'
 import type { PortalMarkKind } from '../portals/portals.ts'
 import { normalizeFeatures } from '../features/features.ts'
+import { normalizeWindowState, type WindowState } from './windowState.ts'
 
 // The app-wide Preferences tier — per-installation, every-diagram (see the
 // glossary and ADR 0052's addendum for the "Settings" -> "Preferences"
@@ -157,6 +158,10 @@ export interface AppPreferences {
   // (windows.ts/diagram.ts), never edited through PreferencesPanel: a silent backend preference,
   // not UI.
   lastOpenedDirectory?: string
+  // The size and state the last window was left in, so the next one opens that way (windowState.ts).
+  // Written by main when the last diagram window closes, never edited through PreferencesPanel.
+  // Absent means nothing saved yet: a window opens maximized.
+  windowState?: WindowState
   // Absolute paths of recently opened or saved diagrams, most recent first, feeding File -> Recent
   // Diagrams. Every path that lands in a window funnels through diagram:openPath, so
   // "opened" covers File -> Open, drag-and-drop and following a linked diagram; a repeat Save
@@ -308,6 +313,9 @@ export function normalizePreferences(
   merged.utilityDockWidth = clampDockWidth(merged.utilityDockWidth)
   merged.showMinimap = merged.showMinimap !== false
   merged.showZoomControls = merged.showZoomControls === true
+  const windowState = normalizeWindowState(merged.windowState)
+  if (windowState) merged.windowState = windowState
+  else delete merged.windowState
   if (raw.defaultStyles?.shape && !raw.defaultStyles.entity) {
     merged.defaultStyles = { ...merged.defaultStyles, entity: raw.defaultStyles.shape }
   }
