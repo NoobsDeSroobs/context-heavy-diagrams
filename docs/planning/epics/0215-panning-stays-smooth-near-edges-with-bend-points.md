@@ -20,4 +20,5 @@ Measured with a harness (production build, real Electron window, panning and zoo
 - [x] Measure drawing everything against drawing the window, from 3 to 2,100 elements, and between 250 and 450 to place the limit.
 - [x] Build the limit with the buffer, remove the workaround, with a test.
 - [x] Write `docs/architecture/performance.md`, update the known-issues entry and the changelog.
-- [ ] Put the harness on the branch `perf/0215-harness`, off the working tree.
+- [ ] Move the limit down. Dragging a container in 342 drawn elements ran at about 4 fps on the maintainer's machine (smooth to about 150 elements, from 200 not; measured in [0219](0219-dragging-stays-smooth-in-larger-diagrams.md)), so drawing everything up to 400 is too many until the drag is cheaper. Set `CULL_ABOVE` and `DRAW_ALL_BELOW` in `culling.ts` with the maintainer, and correct `docs/architecture/performance.md` and the changelog.
+- [x] Put the harness on the branch `perf/0215-harness`, off the working tree.
