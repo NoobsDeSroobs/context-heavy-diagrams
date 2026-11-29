@@ -4,7 +4,7 @@ How the canvas behaves as a diagram grows, and what to do when it gets big. The 
 
 ## What the canvas does
 
-- **Up to 400 elements** (entities, containers, text and edges that are not hidden by a visibility set) the canvas draws everything. Panning and zooming are as smooth as it gets. You pay once, when the diagram opens. **Dragging is the exception**: it re-renders what is drawn, so it is smooth to about 150 elements and gets slow from about 200 (below).
+- **Up to 400 elements** (entities, containers, text and edges that are not hidden by a visibility set) the canvas draws everything. Panning and zooming are as smooth as it gets. You pay once, when the diagram opens. **Dragging is the exception**: it re-renders what is drawn, so it is lightest up to about 150 elements and gets heavier from about 200 (below); in an installed app it is still acceptable at 340.
 - **Above 400** it draws only what is in the window (React Flow's `onlyRenderVisibleElements`). A diagram opens faster and panning stays smooth at any size, but zooming out to an overview stalls for a moment, since everything comes into view at once.
 - The limit has a buffer: a diagram that has gone above 400 goes back to drawing everything only when it is under 350, so adding and removing one element at the limit does not switch each time. The numbers are in `src/renderer/src/canvas/culling.ts`.
 - Drawing everything is also what PNG export does.
@@ -26,7 +26,7 @@ A diagram with bend points on about every seventh edge, a few animated edges, co
 
 What it means:
 
-- **Up to about 400 elements panning and zooming are smooth, with a start of a few seconds; dragging is smooth only to about 150.** A drag at 342 elements ran at 4 fps on a slower machine. Dragging at the overview zoom of a diagram drawn by the window is as slow, since everything is then in the window.
+- **Up to about 400 elements panning and zooming are smooth, with a start of a few seconds; dragging is lightest to about 150.** In a dev server a drag at 342 elements ran at 4 fps; the production build is much better (15 to 18 fps in the measurement, acceptable in the installed app). Dragging at the overview zoom of a diagram drawn by the window costs the same as drawing everything, since everything is then in the window.
 - **The start grows faster than the diagram does:** 1.0 s more than drawing only the window at 250 elements, 2.5 s more at 374.
 - **Above 400 panning stays smooth**, and the zoom out to an overview stalls for about half a second at 450 elements, a second or more at 500 and over.
 - **Bend points cost little in use**: panning is as smooth with them, and they add up to a third to the opening. They used to freeze large diagrams for seconds; they no longer do.
@@ -41,6 +41,6 @@ Build in layers. A diagram of 1,000 elements is rarely read at once, and one of 
 
 ## Known limits
 
-- Dragging an element or a container in a diagram of more than about 200 drawn elements is slow ([known-issues.md](../known-issues.md)). The limit above is not lowered for it yet.
+- Dragging an element or a container in a diagram of more than about 200 drawn elements gets heavier ([known-issues.md](../known-issues.md)). The limit above is not lowered for it.
 - Above 400 elements an edge bent far outside its end elements can vanish while both ends are off screen. It is the cost of React Flow's culling and is in [known-issues.md](../known-issues.md).
 - The time to open a large diagram is not only drawing: with the window drawn, a diagram of 1,043 elements still takes 9 s without bend points and 44 s at 2,127. Part of it is in loading, and fixing that would move the limit up.

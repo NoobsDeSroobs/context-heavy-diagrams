@@ -13,7 +13,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ## Open and worked-around at a glance
 
-- [Dragging stalls in a diagram of more than about 200 drawn elements](#dragging-stalls-in-a-diagram-of-more-than-about-200-drawn-elements) — Open (measured; the cost is React rendering on every move).
+- [Dragging gets heavier in a diagram of more than about 200 drawn elements](#dragging-gets-heavier-in-a-diagram-of-more-than-about-200-drawn-elements) — Open, acceptable for now (the cost is React rendering on every move; the dev server is far worse).
 - [An edge that names a connection point its node does not have is not drawn](#an-edge-that-names-a-connection-point-its-node-does-not-have-is-not-drawn) — Worked around (the validator reports it; the compare window works around it for its own copy).
 - [The installer's PATH step waits for every window that does not answer](#the-installers-path-step-waits-for-every-window-that-does-not-answer) — Open, measured in the test only.
 - [Alt+drag duplicate may be swallowed by Linux window managers](#alt-drag-duplicate-may-be-swallowed-by-linux-window-managers) — Open, untested on Linux.
@@ -26,16 +26,16 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ---
 
-## Dragging stalls in a diagram of more than about 200 drawn elements
+## Dragging gets heavier in a diagram of more than about 200 drawn elements
 
-**Status:** Open (2026-11-29)
-**Found:** 2026-11-29, dragging containers in a generated diagram of 342 elements
+**Status:** Open, acceptable for now (2026-11-29)
+**Found:** 2026-11-29, dragging containers in a generated diagram of 342 elements in the dev server (4 fps; React's development build is much slower than the production one)
 
-**Symptom:** moving a container or an element runs at a few frames per second and feels unresponsive (4 fps on the maintainer's machine at 342 elements). Panning and zooming are fast.
+**Symptom:** moving a container or an element gets less smooth as the diagram grows. In the production build it is 15 to 18 fps at 342 elements and acceptable in an installed app; in the dev server it is unusable. Panning and zooming are fast.
 
 **Cause:** every move updates the nodes and edges, and the canvas renders and commits what is drawn each time. Measured with real mouse events on a production build: 211 fps at 92 elements, 193 at 154, 60 at 216, 22 to 33 at 247 and 15 to 18 at 342, a cost that grows faster than the number of elements. About 15% of the time at 342 elements is one selector: every edge's `EdgeLabelRenderer` runs `domNode.querySelector(...)` on every store update. Drawing only the window (30 nodes) drags at 240 fps, but a diagram of up to 400 elements is drawn whole, and the zoomed-out overview mounts everything anyway.
 
-**Direction:** count what renders on each move, stop the per-edge `querySelector`, memoise the node and edge components, then move the limit in `culling.ts` to match. Until then the limit could be lowered to about 150.
+**Direction:** count what renders on each move, stop the per-edge `querySelector`, memoise the node and edge components, then move the limit in `culling.ts` to match. If it turns out to be a complaint, the limit can be lowered to about 150 meanwhile.
 
 **References:** `src/renderer/src/canvas/culling.ts`, `src/renderer/src/canvas/Canvas.tsx` (`onNodeDrag`), `docs/architecture/performance.md`; the measurements and the harness are on the branch `perf/0215-harness` (`.perf/drag-results.md`)
 

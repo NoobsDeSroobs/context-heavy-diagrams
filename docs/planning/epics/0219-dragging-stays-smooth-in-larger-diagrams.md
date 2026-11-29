@@ -7,7 +7,7 @@ Not Started. Logged 2026-11-29.
 Dragging an element or a container keeps up with the pointer in a diagram of a few hundred elements, as panning already does.
 
 ## What is wrong today
-Reported by the maintainer: moving containers in a generated diagram of 342 elements ran at about 4 frames per second and felt unresponsive. Measured with real mouse events on a faster window (the harness on the branch `perf/0215-harness`, `.perf/drag-results.md`), one container with 12 entities dragged:
+Found by the maintainer in the dev server: moving containers in a generated diagram of 342 elements ran at about 4 frames per second. An installed app is far better and was acceptable; the production build measures as below. Measured with real mouse events (the harness on the branch `perf/0215-harness`, `.perf/drag-results.md`), one container with 12 entities dragged:
 
 | Elements drawn | Average fps | Median frame |
 |---|---|---|
@@ -30,5 +30,6 @@ The profile of the 342-element drag (about 55 ms a move): nearly all of it is Re
 - [ ] Look at the other gestures that change every node on each step (resizing a container, a multi-select drag, moving a bend point) with the same harness.
 
 ## Notes
-- Until this is done the limit for drawing everything has to be low (about 150 elements): above it a drag stalls even though panning is smooth. See [0215](0215-panning-stays-smooth-near-edges-with-bend-points.md).
+- The limit for drawing everything stays at 400 ([0215](../completed-epics.md#0215-panning-stays-smooth-near-edges-with-bend-points)): a drag is acceptable there in an installed app. If it becomes a complaint before this is done, lowering the limit to about 150 is the stopgap.
+- The dev server is not a fair test of canvas speed: React's development build is several times slower.
 - Snapping is a separate matter: [0220](0220-snapping-looks-at-fewer-elements.md).
