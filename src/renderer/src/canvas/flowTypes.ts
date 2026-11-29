@@ -37,3 +37,6 @@ export const DEFAULT_EDGE_OPTIONS = {
 // Hides the "React Flow" link React Flow draws in the corner; the library is credited in the About
 // dialog and the third-party notices instead (ADR 0179).
 export const HIDE_ATTRIBUTION: ProOptions = { hideAttribution: true }
+
+// A constant, since a new array on each render would count as a changed prop.
+export const DELETE_KEYS = ['Delete', 'Backspace']

@@ -4,6 +4,10 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ## 0.17.0 (unreleased)
 
+### Changed
+
+- **Moving an element or a container stays smooth in a large diagram.** Every element was drawn again on each step of a drag, so a diagram of a few hundred elements dragged at 15 to 20 frames per second; now only what moves is drawn again, and 340 elements drag at about 200 (measured in a production build). See [the performance notes](docs/architecture/performance.md).
+
 ## 0.16.0 (2026-11-29)
 
 ### Added

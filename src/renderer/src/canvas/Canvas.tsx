@@ -75,11 +75,18 @@ import { TEXT_MIN_WIDTH, TEXT_MIN_HEIGHT } from '../nodes/TextNode'
 import { CONTAINER_MIN_WIDTH, CONTAINER_MIN_HEIGHT } from '../nodes/ContainerNode'
 import { scaleGroupMembers, type GroupResizeMember } from './groupResize'
 import { LINE_BOUNDS_PADDING } from '../nodes/LineNode'
-import { nodeTypes, edgeTypes, DEFAULT_EDGE_OPTIONS, HIDE_ATTRIBUTION } from './flowTypes'
+import {
+  nodeTypes,
+  edgeTypes,
+  DEFAULT_EDGE_OPTIONS,
+  DELETE_KEYS,
+  HIDE_ATTRIBUTION
+} from './flowTypes'
 import DiagramSettingsPanel from '../diagram-settings/DiagramSettingsPanel'
 import { effectiveGravityPresets } from '../nodes/lineGravityPresets'
 import EdgeMarkerDefs from '../edges/edgeMarkers'
 import CrossingPeekOf from '../edges/CrossingPeekOf'
+import { EdgeLabelTargetProvider } from '../edges/EdgeLabels'
 import { useModifierHeldClass } from '../edges/useModifierHeldClass'
 import { useCarryEdgePoints } from '../edges/useCarryEdgePoints'
 import { usePrefersReducedMotion } from '../edges/usePrefersReducedMotion'
@@ -805,218 +812,222 @@ function CanvasInner(): React.JSX.Element {
   // nodes do — anchor the popup at the click point instead (RF's
   // onEdgeContextMenu gives us the DOM event directly, no per-edge ref
   // needed).
-  const onEdgeContextMenu = useCallback(
-    (event: React.MouseEvent, edge: Edge) => {
-      event.preventDefault()
-      const clickPoint = rfInstance.screenToFlowPosition({ x: event.clientX, y: event.clientY })
-      // Right-clicking an edge that's part of a multi-selection reverses the
-      // whole selection; right-clicking an unselected edge acts on just that
-      // one and leaves the selection alone.
-      const reverseTargetIds =
-        edge.selected && edges.some((e) => e.selected && e.id !== edge.id)
-          ? edges.filter((e) => e.selected).map((e) => e.id)
-          : [edge.id]
-      // A right-angled edge shows no dot on its points, so a point is removed by right-clicking
-      // close to it.
-      const edgeRouting = (edge.data?.style as EdgeStyle | undefined)?.routingStyle
-      const edgePoints = (edge.data?.points as LinePoint[] | undefined) ?? []
-      const reach = 14 / rfInstance.getViewport().zoom
-      const nearIndex =
-        edgeRouting === 'step' || edgeRouting === 'smoothstep'
-          ? edgePoints.findIndex((p) => Math.hypot(p.x - clickPoint.x, p.y - clickPoint.y) <= reach)
-          : -1
-      const removePointItems =
-        nearIndex >= 0
-          ? [
-              {
-                label: 'Remove point',
-                onSelect: () => {
-                  pushSnapshot()
-                  setEdges((eds) =>
-                    eds.map((e) =>
-                      e.id === edge.id
-                        ? {
-                            ...e,
-                            data: {
-                              ...e.data,
-                              points: edgePoints.filter((_, i) => i !== nearIndex)
-                            }
+  // An event callback, not a useCallback over nodes and edges: this prop reaches every edge, so a new
+  // identity on each drag step would draw them all again.
+  const onEdgeContextMenu = useEventCallback((event: React.MouseEvent, edge: Edge) => {
+    event.preventDefault()
+    const clickPoint = rfInstance.screenToFlowPosition({ x: event.clientX, y: event.clientY })
+    // Right-clicking an edge that's part of a multi-selection reverses the
+    // whole selection; right-clicking an unselected edge acts on just that
+    // one and leaves the selection alone.
+    const reverseTargetIds =
+      edge.selected && edges.some((e) => e.selected && e.id !== edge.id)
+        ? edges.filter((e) => e.selected).map((e) => e.id)
+        : [edge.id]
+    // A right-angled edge shows no dot on its points, so a point is removed by right-clicking
+    // close to it.
+    const edgeRouting = (edge.data?.style as EdgeStyle | undefined)?.routingStyle
+    const edgePoints = (edge.data?.points as LinePoint[] | undefined) ?? []
+    const reach = 14 / rfInstance.getViewport().zoom
+    const nearIndex =
+      edgeRouting === 'step' || edgeRouting === 'smoothstep'
+        ? edgePoints.findIndex((p) => Math.hypot(p.x - clickPoint.x, p.y - clickPoint.y) <= reach)
+        : -1
+    const removePointItems =
+      nearIndex >= 0
+        ? [
+            {
+              label: 'Remove point',
+              onSelect: () => {
+                pushSnapshot()
+                setEdges((eds) =>
+                  eds.map((e) =>
+                    e.id === edge.id
+                      ? {
+                          ...e,
+                          data: {
+                            ...e.data,
+                            points: edgePoints.filter((_, i) => i !== nearIndex)
                           }
-                        : e
-                    )
-                  )
-                }
-              }
-            ]
-          : []
-      openContextMenu(event.clientX, event.clientY, [
-        {
-          label: 'Line style…',
-          onSelect: () =>
-            setLinePicker({
-              edgeId: edge.id,
-              anchorRect: new DOMRect(event.clientX, event.clientY, 0, 0)
-            })
-        },
-        { label: 'Select all edges', onSelect: () => selectAllOfType('edge') },
-        {
-          label: 'Attach automatically',
-          onSelect: () => {
-            pushSnapshot()
-            setEdges((eds) =>
-              eds.map((e) =>
-                e.id === edge.id ? { ...e, sourceHandle: null, targetHandle: null } : e
-              )
-            )
-          }
-        },
-        {
-          label: 'Fix to current points',
-          onSelect: () => {
-            const picked = currentAutoHandles().get(edge.id)
-            if (!picked) return
-            pushSnapshot()
-            setEdges((eds) =>
-              eds.map((e) =>
-                e.id === edge.id
-                  ? {
-                      ...e,
-                      sourceHandle: e.sourceHandle || picked.sourceHandle || null,
-                      targetHandle: e.targetHandle || picked.targetHandle || null
-                    }
-                  : e
-              )
-            )
-          }
-        },
-        {
-          label:
-            reverseTargetIds.length > 1
-              ? `Reverse direction (${reverseTargetIds.length})`
-              : 'Reverse direction',
-          onSelect: () => reverseEdges(reverseTargetIds)
-        },
-        {
-          label: 'Add point here',
-          separatorBefore: true,
-          onSelect: () => {
-            const points = (edge.data?.points as LinePoint[] | undefined) ?? []
-            const routingStyle = (edge.data?.style as EdgeStyle | undefined)?.routingStyle
-            const nodeById = new Map(nodes.map((n) => [n.id, n]))
-            const picked = currentAutoHandles().get(edge.id)
-            const source = resolveEndpointPosition(
-              edge.source,
-              edge.sourceHandle || picked?.sourceHandle,
-              nodeById,
-              currentPointSlides()
-            )
-            const target = resolveEndpointPosition(
-              edge.target,
-              edge.targetHandle || picked?.targetHandle,
-              nodeById,
-              currentPointSlides()
-            )
-            const newPoint: LinePoint = { x: clickPoint.x, y: clickPoint.y }
-
-            let newPoints: LinePoint[]
-            let newRoutingStyle: EdgeStyle['routingStyle']
-            if (routingStyle === 'step' || routingStyle === 'smoothstep') {
-              // Keep the right-angled routing; the new waypoint just gets
-              // forced into the orthogonal path. Insert it in the
-              // gap of [source, ...points, target] it's nearest to.
-              //
-              // The point goes onto the drawn route, not where the pointer happened to be a few
-              // units beside it, which would give the stubs at each end a jog.
-              const sideOf = (d: { x: number; y: number } | undefined): Side =>
-                !d ? 'left' : d.x > 0 ? 'right' : d.x < 0 ? 'left' : d.y > 0 ? 'bottom' : 'top'
-              const onRoute = nearestPointOnRoute(
-                orthogonalRouteVertices(
-                  source,
-                  sideOf(source.direction),
-                  points,
-                  target,
-                  sideOf(target.direction)
-                ),
-                clickPoint
-              )
-              newPoint.x = onRoute.x
-              newPoint.y = onRoute.y
-              const gap = nearestWaypointGap(source, points, target, onRoute)
-              newPoints = [...points]
-              newPoints.splice(gap, 0, newPoint)
-              newRoutingStyle = routingStyle
-            } else if (routingStyle === 'catmullRom' && points.length > 0) {
-              const pathPoints: PathPoint[] = [source, ...points, target]
-              const segmentIndex = nearestSegmentIndex(pathPoints, clickPoint)
-              newPoints = [...points]
-              // No explicit gravity — falls back to bendablePath's own
-              // default (0.5), same "absent means the standard value"
-              // convention as the rest of this schema.
-              newPoints.splice(segmentIndex, 0, newPoint)
-              newRoutingStyle = 'catmullRom'
-            } else {
-              // straight / bezier / absent, or catmull-rom with no points
-              // yet: only one segment exists, so the new point is trivially
-              // the only entry. Adding it is what opts the edge into
-              // catmull-rom routing in the first place — no prior
-              // trip to the property panel required.
-              newPoints = [newPoint]
-              newRoutingStyle = 'catmullRom'
-            }
-            pushSnapshot()
-            setEdges((eds) =>
-              eds.map((e) =>
-                e.id === edge.id
-                  ? {
-                      ...e,
-                      data: {
-                        ...e.data,
-                        points: newPoints,
-                        style: {
-                          ...(e.data?.style as EdgeStyle | undefined),
-                          routingStyle: newRoutingStyle
                         }
+                      : e
+                  )
+                )
+              }
+            }
+          ]
+        : []
+    openContextMenu(event.clientX, event.clientY, [
+      {
+        label: 'Line style…',
+        onSelect: () =>
+          setLinePicker({
+            edgeId: edge.id,
+            anchorRect: new DOMRect(event.clientX, event.clientY, 0, 0)
+          })
+      },
+      { label: 'Select all edges', onSelect: () => selectAllOfType('edge') },
+      {
+        label: 'Attach automatically',
+        onSelect: () => {
+          pushSnapshot()
+          setEdges((eds) =>
+            eds.map((e) =>
+              e.id === edge.id ? { ...e, sourceHandle: null, targetHandle: null } : e
+            )
+          )
+        }
+      },
+      {
+        label: 'Fix to current points',
+        onSelect: () => {
+          const picked = currentAutoHandles().get(edge.id)
+          if (!picked) return
+          pushSnapshot()
+          setEdges((eds) =>
+            eds.map((e) =>
+              e.id === edge.id
+                ? {
+                    ...e,
+                    sourceHandle: e.sourceHandle || picked.sourceHandle || null,
+                    targetHandle: e.targetHandle || picked.targetHandle || null
+                  }
+                : e
+            )
+          )
+        }
+      },
+      {
+        label:
+          reverseTargetIds.length > 1
+            ? `Reverse direction (${reverseTargetIds.length})`
+            : 'Reverse direction',
+        onSelect: () => reverseEdges(reverseTargetIds)
+      },
+      {
+        label: 'Add point here',
+        separatorBefore: true,
+        onSelect: () => {
+          const points = (edge.data?.points as LinePoint[] | undefined) ?? []
+          const routingStyle = (edge.data?.style as EdgeStyle | undefined)?.routingStyle
+          const nodeById = new Map(nodes.map((n) => [n.id, n]))
+          const picked = currentAutoHandles().get(edge.id)
+          const source = resolveEndpointPosition(
+            edge.source,
+            edge.sourceHandle || picked?.sourceHandle,
+            nodeById,
+            currentPointSlides()
+          )
+          const target = resolveEndpointPosition(
+            edge.target,
+            edge.targetHandle || picked?.targetHandle,
+            nodeById,
+            currentPointSlides()
+          )
+          const newPoint: LinePoint = { x: clickPoint.x, y: clickPoint.y }
+
+          let newPoints: LinePoint[]
+          let newRoutingStyle: EdgeStyle['routingStyle']
+          if (routingStyle === 'step' || routingStyle === 'smoothstep') {
+            // Keep the right-angled routing; the new waypoint just gets
+            // forced into the orthogonal path. Insert it in the
+            // gap of [source, ...points, target] it's nearest to.
+            //
+            // The point goes onto the drawn route, not where the pointer happened to be a few
+            // units beside it, which would give the stubs at each end a jog.
+            const sideOf = (d: { x: number; y: number } | undefined): Side =>
+              !d ? 'left' : d.x > 0 ? 'right' : d.x < 0 ? 'left' : d.y > 0 ? 'bottom' : 'top'
+            const onRoute = nearestPointOnRoute(
+              orthogonalRouteVertices(
+                source,
+                sideOf(source.direction),
+                points,
+                target,
+                sideOf(target.direction)
+              ),
+              clickPoint
+            )
+            newPoint.x = onRoute.x
+            newPoint.y = onRoute.y
+            const gap = nearestWaypointGap(source, points, target, onRoute)
+            newPoints = [...points]
+            newPoints.splice(gap, 0, newPoint)
+            newRoutingStyle = routingStyle
+          } else if (routingStyle === 'catmullRom' && points.length > 0) {
+            const pathPoints: PathPoint[] = [source, ...points, target]
+            const segmentIndex = nearestSegmentIndex(pathPoints, clickPoint)
+            newPoints = [...points]
+            // No explicit gravity — falls back to bendablePath's own
+            // default (0.5), same "absent means the standard value"
+            // convention as the rest of this schema.
+            newPoints.splice(segmentIndex, 0, newPoint)
+            newRoutingStyle = 'catmullRom'
+          } else {
+            // straight / bezier / absent, or catmull-rom with no points
+            // yet: only one segment exists, so the new point is trivially
+            // the only entry. Adding it is what opts the edge into
+            // catmull-rom routing in the first place — no prior
+            // trip to the property panel required.
+            newPoints = [newPoint]
+            newRoutingStyle = 'catmullRom'
+          }
+          pushSnapshot()
+          setEdges((eds) =>
+            eds.map((e) =>
+              e.id === edge.id
+                ? {
+                    ...e,
+                    data: {
+                      ...e.data,
+                      points: newPoints,
+                      style: {
+                        ...(e.data?.style as EdgeStyle | undefined),
+                        routingStyle: newRoutingStyle
                       }
                     }
-                  : e
-              )
+                  }
+                : e
             )
-          }
-        },
-        ...removePointItems,
-        {
-          // Back to the routing's own default: every point (from "Add point here" or from dragging a
-          // segment) and the label's slide along the line go; the routing style, the connection
-          // points and the look stay.
-          label:
-            reverseTargetIds.length > 1
-              ? `Reset route (${reverseTargetIds.length})`
-              : 'Reset route',
-          onSelect: () => {
-            const ids = new Set(reverseTargetIds)
-            pushSnapshot()
-            setEdges((eds) =>
-              eds.map((e) => {
-                if (!ids.has(e.id)) return e
-                const style = { ...(e.data?.style as EdgeStyle | undefined) }
-                delete style.labelPosition
-                return { ...e, data: { ...e.data, points: [], style } }
-              })
-            )
-          }
+          )
         }
-      ])
+      },
+      ...removePointItems,
+      {
+        // Back to the routing's own default: every point (from "Add point here" or from dragging a
+        // segment) and the label's slide along the line go; the routing style, the connection
+        // points and the look stay.
+        label:
+          reverseTargetIds.length > 1 ? `Reset route (${reverseTargetIds.length})` : 'Reset route',
+        onSelect: () => {
+          const ids = new Set(reverseTargetIds)
+          pushSnapshot()
+          setEdges((eds) =>
+            eds.map((e) => {
+              if (!ids.has(e.id)) return e
+              const style = { ...(e.data?.style as EdgeStyle | undefined) }
+              delete style.labelPosition
+              return { ...e, data: { ...e.data, points: [], style } }
+            })
+          )
+        }
+      }
+    ])
+  })
+
+  // A container raises the peek card from its label band, which binds the hook itself. Stable, since
+  // a new identity reaches every node.
+  const { onNodeMouseEnter: peekEnter, onNodeMouseLeave: peekLeave } = peekBindings
+  const onNodeMouseEnterExceptContainer = useCallback(
+    (event: React.MouseEvent, node: Node) => {
+      if (node.type !== 'container') peekEnter(event, node)
     },
-    [
-      openContextMenu,
-      rfInstance,
-      nodes,
-      edges,
-      pushSnapshot,
-      setEdges,
-      reverseEdges,
-      selectAllOfType
-    ]
+    [peekEnter]
+  )
+  const onNodeMouseLeaveExceptContainer = useCallback(
+    (event: React.MouseEvent, node: Node) => {
+      if (node.type !== 'container') peekLeave(event, node)
+    },
+    [peekLeave]
   )
 
   // Recomputes the disk-vs-memory diff — a
@@ -4058,13 +4069,8 @@ function CanvasInner(): React.JSX.Element {
                   onEdgeDoubleClick={onLabelDoubleClick}
                   onEdgeMouseEnter={edgePeekBindings.onNodeMouseEnter}
                   onEdgeMouseLeave={edgePeekBindings.onNodeMouseLeave}
-                  // A container raises the peek card from its label band, which binds the hook itself.
-                  onNodeMouseEnter={(event, node) => {
-                    if (node.type !== 'container') peekBindings.onNodeMouseEnter(event, node)
-                  }}
-                  onNodeMouseLeave={(event, node) => {
-                    if (node.type !== 'container') peekBindings.onNodeMouseLeave(event, node)
-                  }}
+                  onNodeMouseEnter={onNodeMouseEnterExceptContainer}
+                  onNodeMouseLeave={onNodeMouseLeaveExceptContainer}
                   onConnect={onConnect}
                   onConnectStart={onConnectStart}
                   onConnectEnd={onConnectEnd}
@@ -4100,7 +4106,7 @@ function CanvasInner(): React.JSX.Element {
                       ? SelectionMode.Full
                       : SelectionMode.Partial
                   }
-                  deleteKeyCode={storiesPresenting ? null : ['Delete', 'Backspace']}
+                  deleteKeyCode={storiesPresenting ? null : DELETE_KEYS}
                   multiSelectionKeyCode="Shift" // frees Ctrl/Cmd+click for linked-diagram navigation
                   colorMode={theme}
                   // Overrides React Flow's light/dark default background. Plain
@@ -4790,7 +4796,9 @@ function CanvasInner(): React.JSX.Element {
 export default function Canvas(): React.JSX.Element {
   return (
     <ReactFlowProvider>
-      <CanvasInner />
+      <EdgeLabelTargetProvider>
+        <CanvasInner />
+      </EdgeLabelTargetProvider>
     </ReactFlowProvider>
   )
 }
