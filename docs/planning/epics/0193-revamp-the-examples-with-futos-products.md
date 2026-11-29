@@ -1,7 +1,7 @@
 # 0193: Revamp the examples, with FUTO's products as real examples
 
 ## Status
-Not Started. Logged 2026-11-17, rewritten 2026-11-27. FUTO replied to the maintainer (received 2026-11-13) that they have no objection: Immich is AGPL, which allows it, and Grayjay is under FUTO's own licence, which allows non-commercial research, so analysing the code and publishing the analysis is within the licence as long as their software is not resold. The work starts once the branch holding 0124 is merged.
+Done, awaiting the maintainer's confirmation (the examples were replaced 2026-11-29; the beta review is done, with no beta open). Logged 2026-11-17, rewritten 2026-11-27. FUTO replied to the maintainer (received 2026-11-13) that they have no objection: Immich is AGPL, which allows it, and Grayjay is under FUTO's own licence, which allows non-commercial research, so analysing the code and publishing the analysis is within the licence as long as their software is not resold. The work starts once the branch holding 0124 is merged.
 
 ## Goal
 Examples that are good and current: a few strong diagrams that show what the tool can do and what a medium-sized project looks like when it is readable, and a way for a new person to get going. The current ones are bloated, outdated and uneven.
@@ -237,9 +237,9 @@ Tests read `examples/conformance/` by name (`checkCommand`, `parity`), `Canvas.t
 - [x] **5. Decide each:** delete, rework, update or keep. Decided: the Needed rows are copied, the Noise rows go, and the Uncertain rows are settled in the table (the order-to-delivery flow, `crossings`, `with-metadata`, `life-parallel-selectors` and the security rollup go; the three other-kinds diagrams move to `synthetic-cases/`). The work folder is `examples-next/` at the repo root; nothing is copied or deleted until step 7, when the old `examples/` is replaced by it. The five walking test suites are pointed at the work folder in step 7, with one shared setting.
 - [x] **6. Map the survivors onto the list from 3** and find the gaps, in the diagrams and in the tool. Done above: the diagram gaps are the step-7 work, the tool gaps are the list "Needed from the tool". Whatever the tool lacks is built before step 7, all at once.
 - [x] **6b. Build what the tool lacks:** 0211 is done and tested in the app. 0210 is a decision, not a build: it is taken after the Immich flow is drawn with today's tools (step 7), so it does not hold the diagrams back.
-- [ ] **7. Make the diagrams that fill the gaps,** the real-product sets among them (Immich first; two or three products to start; each names the version and date it was drawn from). Each set: a context diagram, a drill-down by container and component through linked diagrams, one flow with behaviour in lanes (for Immich, an upload to a backed-up photo), tags with a highlight, visibility sets and a story, a short note per element.
+- [x] **7. Make the diagrams that fill the gaps,** the real-product sets among them (Immich first; two or three products to start; each names the version and date it was drawn from). Each set: a context diagram, a drill-down by container and component through linked diagrams, one flow with behaviour in lanes (for Immich, an upload to a backed-up photo), tags with a highlight, visibility sets and a story, a short note per element.
 - [x] **Record the go-ahead in the repo** (`docs/licensing.md`): the date and what the reply covers (analysis and publication of the analysis, no reselling), paraphrased, with no names or contact details; and how the examples credit the products. Before the first real-product set is published.
-- [ ] **Update the indexes:** `examples/README.md`, the gallery README, the root README and [docs/comparison.md](../../comparison.md) where they name examples; every example validates and opens in the app.
+- [x] **Update the indexes:** `examples/README.md`, the gallery README, the root README and [docs/comparison.md](../../comparison.md) where they name examples; every example validates and opens in the app.
 
 ## Notes
 - The same drawings can serve as the tool's first honest test of drill-down at a realistic size.

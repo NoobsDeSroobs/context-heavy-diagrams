@@ -71,7 +71,7 @@ A classification/risk tag (GDPR sensitivity is the clearest example) describes d
 
 This compounds with the previous section: an edge's tag is exactly as inert as a node's without a matching highlight, and it's exactly as unexplained without a legend entry for what the edge itself represents.
 
-*(Both lessons came from the same real pass, 2026-09-05, authoring `examples/gallery/landscape/meridian-rail-landscape-layered/` in this app's own repo — every edge had been left at its auto-backfilled tag default, and neither new file had `highlights` or a `legend` set up, both caught by the user opening the files in-app.)*
+*(Both lessons came from the same real pass, 2026-09-05, authoring a layered landscape diagram of a fictional rail operator in this app's own repo (since removed from the examples) — every edge had been left at its auto-backfilled tag default, and neither new file had `highlights` or a `legend` set up, both caught by the user opening the files in-app.)*
 
 ## Recording which file an element came from
 

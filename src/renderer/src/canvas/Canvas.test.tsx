@@ -51,7 +51,7 @@ describe('Canvas', () => {
 
 describe('closing the window', () => {
   it('closes without asking when nothing was changed', async () => {
-    const { api, requestClose } = renderCanvas(example('hello-world.chd'))
+    const { api, requestClose } = renderCanvas(example('hello-world/hello-world.chd'))
     await screen.findAllByText(/./, { selector: '.entity-node-label' })
     await requestClose()
     expect(api.closeApproved).toHaveBeenCalled()

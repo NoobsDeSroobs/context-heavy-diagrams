@@ -12,6 +12,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **New examples.** `examples/` is rebuilt around real products and the features: a tutorial that is also a story, a features sheet, the Immich diagrams from context down to components and an upload flow, a Grayjay plugin flow, and a few made-up cases for other kinds of diagram. The old one-feature files and the Meridian Rail gallery are gone (they are in the git history). `hello-world.chd` and `paste-a-table.csv` moved into folders of their own.
 - **Windows open maximized.** Each diagram window fills the screen when it opens; un-maximizing gives the old size. Remembering the size you left it at is a later change.
 - **Hovering works in the presenter.** Ctrl (Cmd) and hover shows the peek card on an element, and an edge reacts to the pointer again (which containers it crosses, its animation). Clicking, dragging, selecting, double-clicking, right-clicking and following links still do nothing there, and a drag still pans.
 

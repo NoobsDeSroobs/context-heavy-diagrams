@@ -1,5 +1,5 @@
 // Run with `npm test`. The SVG export (ADR 0124): geometry shared with the canvas, the colour and
-// text helpers that stand in for a browser, and the renderer over every diagram in the gallery.
+// text helpers that stand in for a browser, and the renderer over every diagram in the examples.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -358,7 +358,7 @@ test('background: transparent has no background rectangle; an explicit colour fi
   assert.ok(render(diagram, { background: { color: '#123456' } }).includes('fill="#123456"'))
 })
 
-// Every diagram in the gallery and the examples renders to a balanced document with no NaN, and
+// Every diagram in the examples renders to a balanced document with no NaN, and
 // every id it references (clip paths) is defined.
 function chdFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>

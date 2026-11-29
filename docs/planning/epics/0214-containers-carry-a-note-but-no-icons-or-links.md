@@ -19,6 +19,6 @@ A container groups; an entity describes. Make that true in the file format and t
 - [ ] Changelog under 0.16.0: Changed (breaking) and File format.
 
 ## Notes
-- No container in `examples/` or `examples-next/` has an icon or a link, and 13 have a note, so no example breaks.
+- No container in `examples/` has an icon or a link, and 13 have a note, so no example breaks.
 - Behaviours do not get the same fields; what a step carries is for 0210.
 - Whether this earns an ADR ("a container groups, an entity describes") is the maintainer's call.

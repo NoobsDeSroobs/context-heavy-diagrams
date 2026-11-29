@@ -567,4 +567,4 @@ A kind or field that is still a beta is marked "(beta)" where this document list
 
 ## Example
 
-See [`examples/hello-world.chd`](../examples/hello-world.chd) for a minimal real file, [`examples/with-metadata.chd`](../examples/with-metadata.chd) for a `requiredTags` template plus a required and a free tag on a node, and [`examples/README.md`](../examples/README.md) for what else is there.
+See [`examples/hello-world/hello-world.chd`](../examples/hello-world/hello-world.chd) for a minimal real file, [`examples/immich-c4/Containers.chd`](../examples/immich-c4/Containers.chd) for `requiredTags` templates, highlights, notes and a story, and [`examples/README.md`](../examples/README.md) for what else is there.
