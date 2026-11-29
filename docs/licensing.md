@@ -10,6 +10,12 @@ The obviously most useful built-in icons for IT architecture diagrams would be t
 
 **Not blocked any more:** packs the person installs from their own files ([epic 0183](planning/completed-epics.md#0183-installable-icon-packs)) distribute nothing. Bundling a vendor pack would still need the vendor's terms.
 
+## Examples that draw real products (Immich, Grayjay)
+
+The example diagrams draw real products by FUTO: Immich (AGPL-3.0) and Grayjay. The rules the examples keep: names only, no logos, no code, text or images of a product in the repository, nothing that suggests FUTO endorses this tool, and each set says it is our reading of the product, drawn on a date from a version, not the product's documentation.
+
+**What FUTO said** (recorded 2026-11-28, as the maintainer relayed it): they have no objection to this kind of research use. Immich is AGPL, and this is allowed. Grayjay is under FUTO's own licence, which allows non-commercial research use: as long as their software is not resold, analysing the code and publishing the analysis is within the maintainer's rights. The examples are such an analysis, and they stay non-commercial and contain none of either product's code. The message itself is the maintainer's to keep.
+
 ## AI-written code and copyright
 
 Not legal advice; a note for a lawyer pass, should one ever be wanted (see [ADR 0011](decisions/0011-software-license-choice.md)).

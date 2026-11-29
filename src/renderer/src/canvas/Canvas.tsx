@@ -190,7 +190,7 @@ import { useStories } from '../stories/useStories'
 import { useStoryFade } from '../stories/useStoryFade'
 import { useStoryFocus } from '../stories/useStoryFocus'
 import { usePresenterActivity } from '../stories/usePresenterActivity'
-import { storyStrayAdvisory } from '@shared/visibility/story'
+import { stepNameOf, storyStrayAdvisory } from '@shared/visibility/story'
 import StoriesPanel from '../stories/StoriesPanel'
 import PresenterBar from '../stories/PresenterBar'
 import { useDiagnostics } from '../diagnostics/useDiagnostics'
@@ -4500,6 +4500,12 @@ function CanvasInner(): React.JSX.Element {
           {storiesPresenting && storiesUi.story && (
             <PresenterBar
               name={storiesUi.story.name}
+              stepName={
+                storiesUi.presentStep >= 1 &&
+                storiesUi.story.steps[storiesUi.presentStep - 1] !== undefined
+                  ? stepNameOf(storiesUi.story.steps[storiesUi.presentStep - 1])
+                  : undefined
+              }
               step={storiesUi.presentStep}
               steps={storiesUi.story.steps.length}
               awake={presenterAwake}
@@ -4642,6 +4648,7 @@ function CanvasInner(): React.JSX.Element {
               onMoveStep={storiesUi.moveStep}
               onAddAction={storiesUi.addAction}
               onChangeAction={storiesUi.changeAction}
+              onRenameStep={storiesUi.renameStep}
               onRemoveAction={storiesUi.removeAction}
               onMoveAction={storiesUi.moveAction}
               onFromSets={storiesUi.fromSets}

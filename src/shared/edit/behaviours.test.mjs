@@ -135,9 +135,9 @@ test('set_label_position moves the label of a small behaviour or a container; th
   let diagram = set(base, 'd', 'right')
   assert.equal(diagram.nodes[0].data.labelPosition, 'right')
   diagram = set(diagram, 'd', 'free')
-  // The label of a decision (48 px) sat to its right, about 4 + 35 px from the centre's edge.
+  // The label of a decision (48 px) sat to its right, about 8 + 35 px from the centre's edge.
   assert.equal(diagram.nodes[0].data.labelPosition, 'free')
-  assert.deepEqual(diagram.nodes[0].data.labelOffset, { x: 63, y: 0 })
+  assert.deepEqual(diagram.nodes[0].data.labelOffset, { x: 67, y: 0 })
   diagram = set(diagram, 'd', 'free', { x: 10, y: -30 })
   assert.deepEqual(diagram.nodes[0].data.labelOffset, { x: 10, y: -30 })
   diagram = set(diagram, 'd', 'below')

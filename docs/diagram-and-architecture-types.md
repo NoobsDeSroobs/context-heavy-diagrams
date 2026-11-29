@@ -12,7 +12,7 @@ The tool is notation-agnostic by design ([ADR 0008](decisions/0008-tool-scope-in
 
 | Type | What it shows | Fit | Notes |
 |---|---|---|---|
-| C4 context, container, component | Systems, containers and components at three zoom levels | Good | Drill-down maps onto linked diagrams; the gallery has the full chain |
+| C4 context, container, component | Systems, containers and components at three zoom levels | Good | Drill-down maps onto linked diagrams; the Immich diagrams in `examples/immich-c4/` have the full chain |
 | Component or module diagram | Modules and their dependencies | Good | |
 | Layered or tier diagram | Layers stacked, with what sits in each | Good | One container per layer |
 | Deployment or infrastructure | Software placed on nodes, environments and zones | Good | Containers for nodes and zones |
@@ -134,4 +134,4 @@ These are not architecture styles but well-formedness rules that a checker could
 
 - Decide which of the styles above ship as built-in metamodels first. Hexagonal and layered are the simplest and exercise the whole mechanism.
 - Add one deliberately wrong example diagram per metamodel, so a rule has something to fail on.
-- Keep this list in step with the gallery: each diagram type marked **Good** should eventually have an example.
+- Keep this list in step with the examples: each diagram type marked **Good** should eventually have an example.

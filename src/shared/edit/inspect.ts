@@ -23,7 +23,7 @@ import { crossingText, edgeCrossing } from '../crossings/crossings.ts'
 import { stencilLabelInsets, stencilLabelOutside } from '../stencils/kinds.ts'
 import { LINE_HEIGHT_EM, measureText, wrapText, type FontSpec } from '../export/textLayout.ts'
 import { NODE_STYLE_DEFAULTS, styledNodeType } from '../styling/styleDefaults.ts'
-import { describeStep } from '../visibility/story.ts'
+import { describeStep, describeStepNamed } from '../visibility/story.ts'
 import { summarizeEdge, summarizeNode, type EdgeSummary, type NodeSummary } from './operations.ts'
 
 export interface DescribedNode extends NodeSummary {
@@ -128,7 +128,7 @@ export function describeDiagram(
             ...(story.start?.actions?.length
               ? { start: describeStep(story.start, setNameById) }
               : {}),
-            steps: story.steps.map((step) => describeStep(step, setNameById))
+            steps: story.steps.map((step) => describeStepNamed(step, setNameById))
           }))
         }
       : {})

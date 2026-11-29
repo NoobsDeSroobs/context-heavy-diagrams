@@ -1,0 +1,1 @@
+Every request goes through these first: the login or API key is checked, shared-link access is resolved, input is validated and uploads are received. A request that fails here never reaches a controller.

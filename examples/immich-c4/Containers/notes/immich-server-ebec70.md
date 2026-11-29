@@ -1,0 +1,1 @@
+The REST API every client talks to, and the owner of the data model. It also runs the background jobs: thumbnails, metadata, transcoding, search and face indexing. The older architecture page shows a separate microservices container for the jobs; the compose file of 3.4 has none.

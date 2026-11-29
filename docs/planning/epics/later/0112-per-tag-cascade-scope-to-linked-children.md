@@ -62,7 +62,7 @@ supposed to match.
 
 ## Notes
 
-Concretely demonstrated in `examples/gallery/landscape/meridian-rail-landscape-layered/ticketing-and-booking/aws-deployment.chd`
+Concretely demonstrated in the AWS deployment diagram of the old Meridian Rail landscape gallery (removed from the examples in the revamp, 0193; it is in the git history)
 (2026-09-05): its `requiredTags` deliberately declares only `gdpr`, not the
 other four tags `ticketing-and-booking.chd` carries — today that's just the
 authoring-convention option above, done by hand, not by any app mechanism.

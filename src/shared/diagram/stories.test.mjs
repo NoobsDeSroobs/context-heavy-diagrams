@@ -45,6 +45,23 @@ test('no stories, and an empty list of actions, are left out of the file', () =>
   assert.deepEqual(out.stories[0].steps, [{}])
 })
 
+test('a step name is written before its actions and read back, and a blank one is left out', () => {
+  const stories = [
+    {
+      id: 's',
+      name: 'S',
+      steps: [{ name: 'Today', actions: [show('vis-1')] }, { name: '  ' }, { name: ' Fix ' }]
+    }
+  ]
+  const text = serializeDiagram(file({ stories }))
+  assert.ok(text.indexOf('"name": "Today"') < text.indexOf('"action": "show"'))
+  assert.deepEqual(parseDiagram(text).stories[0].steps, [
+    { name: 'Today', actions: [show('vis-1')] },
+    {},
+    { name: 'Fix' }
+  ])
+})
+
 test('an action a later version wrote keeps its own fields, in a fixed order', () => {
   const stories = [
     {

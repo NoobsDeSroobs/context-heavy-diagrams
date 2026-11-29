@@ -468,8 +468,8 @@ This is diagram-level data, not an app preference — reproducing the diagram fo
     "id": "story-1",
     "name": "Integration problem",
     "steps": [
-      { "actions": [ { "action": "show", "set": "vis-1" } ] },
-      { "actions": [ { "action": "show", "set": "vis-3" } ] },
+      { "name": "Today", "actions": [ { "action": "show", "set": "vis-1" } ] },
+      { "name": "How it is connected", "actions": [ { "action": "show", "set": "vis-3" } ] },
       { "actions": [ { "action": "hide", "set": "vis-1" }, { "action": "show", "set": "vis-2" } ] }
     ]
   }
@@ -487,6 +487,7 @@ A step:
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
+| `name` | string | no | What the step is for, in a few words: shown in the Stories panel and in the presenter bar. Free text and not unique. Left out when the person gave none, and never written blank. The `start` state has none. A version before this one ignores it. |
 | `actions` | array of Action | no | What the step does, in order. Left out when empty: a step that does nothing is `{}`. |
 
 An action:
@@ -566,4 +567,4 @@ A kind or field that is still a beta is marked "(beta)" where this document list
 
 ## Example
 
-See [`examples/hello-world.chd`](../examples/hello-world.chd) for a minimal real file, [`examples/with-metadata.chd`](../examples/with-metadata.chd) for a `requiredTags` template plus a required and a free tag on a node, and [`examples/README.md`](../examples/README.md) for what else is there.
+See [`examples/hello-world/hello-world.chd`](../examples/hello-world/hello-world.chd) for a minimal real file, [`examples/immich-c4/Containers.chd`](../examples/immich-c4/Containers.chd) for `requiredTags` templates, highlights, notes and a story, and [`examples/README.md`](../examples/README.md) for what else is there.

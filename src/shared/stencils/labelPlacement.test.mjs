@@ -26,13 +26,13 @@ test('a label sits below, above, left or right of its shape, centred on it', () 
     height: 16
   })
   assert.deepEqual(labelBox('left', undefined, shape, block), {
-    x: 36,
+    x: 32,
     y: 112,
     width: 60,
     height: 16
   })
   assert.deepEqual(labelBox('right', undefined, shape, block), {
-    x: 144,
+    x: 148,
     y: 112,
     width: 60,
     height: 16

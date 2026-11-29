@@ -221,9 +221,9 @@ test('the container is kept as a tag under its header, and notes are counted', (
 
 // ---- the example ------------------------------------------------------------------------------
 
-test('examples/paste-a-table.csv reads as a table and merges its repeated row', () => {
+test('examples/paste-a-table/paste-a-table.csv reads as a table and merges its repeated row', () => {
   const text = readFileSync(
-    join(import.meta.dirname, '..', '..', '..', 'examples', 'paste-a-table.csv'),
+    join(import.meta.dirname, '..', '..', '..', 'examples', 'paste-a-table', 'paste-a-table.csv'),
     'utf-8'
   )
   const rows = parseTable(text)

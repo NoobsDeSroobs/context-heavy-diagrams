@@ -17,6 +17,8 @@ export const LABEL_POSITION_NAMES: Record<LabelPosition, string> = {
 // The space between a shape and a label that sits beside it, and the shortest dotted line worth
 // drawing: a free label this close to its shape needs no line.
 export const LABEL_GAP = 4
+// A label to the left or right is flush against the shape's widest point, so it gets a little more.
+export const LABEL_GAP_SIDE = 8
 export const LEADER_MIN = 6
 
 export interface Box {
@@ -42,7 +44,8 @@ export function offsetOf(value: unknown): { x: number; y: number } | undefined {
 }
 
 // The box of a label of `block` size for a shape's box. `gap` is the space between them (more than
-// LABEL_GAP where the shape has a wide border). A free label without an offset sits below.
+// LABEL_GAP where the shape has a wide border; left and right add the difference to
+// LABEL_GAP_SIDE). A free label without an offset sits below.
 export function labelBox(
   position: LabelPosition,
   offset: { x: number; y: number } | undefined,
@@ -54,13 +57,14 @@ export function labelBox(
   const cy = shape.y + shape.height / 2
   const { width, height } = block
   const effective = position === 'free' && !offset ? 'below' : position
+  const side = gap + LABEL_GAP_SIDE - LABEL_GAP
   switch (effective) {
     case 'above':
       return { x: cx - width / 2, y: shape.y - gap - height, width, height }
     case 'left':
-      return { x: shape.x - gap - width, y: cy - height / 2, width, height }
+      return { x: shape.x - side - width, y: cy - height / 2, width, height }
     case 'right':
-      return { x: shape.x + shape.width + gap, y: cy - height / 2, width, height }
+      return { x: shape.x + shape.width + side, y: cy - height / 2, width, height }
     case 'free': {
       const o = offset as { x: number; y: number }
       return { x: cx + o.x - width / 2, y: cy + o.y - height / 2, width, height }

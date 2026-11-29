@@ -6,10 +6,12 @@ import type { Story, StoryAction, StoryStep, VisibilitySet } from '../visibility
 import {
   ALL_SETS,
   describeStep,
+  describeStepNamed,
   newStoryId,
   STORY_ACTIONS,
   withAction,
-  withoutAction
+  withoutAction,
+  withStepName
 } from '../visibility/story.ts'
 import { nameTaken } from '../visibility/visibility.ts'
 import type { Model, OperationResult, Reader } from './model.ts'
@@ -101,7 +103,7 @@ function describe(model: Model, story: Story): { name: string; start?: string; s
   return {
     name: story.name,
     ...(story.start?.actions?.length ? { start: describeStep(story.start, names) } : {}),
-    steps: story.steps.map((step) => describeStep(step, names))
+    steps: story.steps.map((step) => describeStepNamed(step, names))
   }
 }
 
@@ -167,20 +169,45 @@ function removeStory(model: Model, reader: Reader): OperationResult {
   return { op: 'remove_story', removed: [current.id], story: describe(model, current) }
 }
 
+// A step's name from the operation's field: free text, not unique. A blank one means no name.
+function stepNameFrom(reader: Reader): string {
+  return reader.string('name').trim()
+}
+
 // Adds a step at the end, or at `at` (one-based) so the later steps move down. It starts with the
-// actions given, or empty.
+// name and actions given, or empty.
 function addStoryStep(model: Model, reader: Reader): OperationResult {
   const story = storyNamed(model, reader)
   const actions = actionsFrom(model, reader)
   const at = reader.has('at')
     ? numberOf(reader, 'at', story.steps.length + 1, '')
     : story.steps.length + 1
-  const step: StoryStep = actions.length > 0 ? { actions } : {}
+  const named: StoryStep = reader.has('name') ? withStepName({}, stepNameFrom(reader)) : {}
+  const step: StoryStep = actions.length > 0 ? { ...named, actions } : named
   const steps = [...story.steps]
   steps.splice(at - 1, 0, step)
   const changed = { ...story, steps }
   replace(model, changed)
   return { op: 'add_story_step', story: describe(model, changed) }
+}
+
+// Names a step, or takes its name away with a blank one. Steps are numbered from 1; the start state
+// has no name.
+function renameStoryStep(model: Model, reader: Reader): OperationResult {
+  const story = storyNamed(model, reader)
+  const n = numberOf(
+    reader,
+    'step',
+    story.steps.length,
+    `"${story.name}" has no steps yet (add one with add_story_step)`
+  )
+  const name = stepNameFrom(reader)
+  const changed = {
+    ...story,
+    steps: story.steps.map((s, i) => (i === n - 1 ? withStepName(s, name) : s))
+  }
+  replace(model, changed)
+  return { op: 'rename_story_step', story: describe(model, changed) }
 }
 
 function removeStoryStep(model: Model, reader: Reader): OperationResult {
@@ -235,6 +262,7 @@ export const STORY_OPERATIONS: Record<string, (model: Model, reader: Reader) => 
   rename_story: renameStory,
   remove_story: removeStory,
   add_story_step: addStoryStep,
+  rename_story_step: renameStoryStep,
   remove_story_step: removeStoryStep,
   add_story_action: addStoryAction,
   remove_story_action: removeStoryAction

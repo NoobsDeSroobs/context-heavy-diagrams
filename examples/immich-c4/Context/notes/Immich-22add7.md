@@ -1,0 +1,1 @@
+The system in focus: the apps people use, the server and what it keeps its data and its work in. One installation, which the project's compose file starts as four containers. Ctrl-click to open the diagram of what it is made of.

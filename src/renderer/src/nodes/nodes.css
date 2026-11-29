@@ -185,14 +185,14 @@
 }
 
 .stencil-node-label-box--left {
-  right: calc(100% + 4px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   max-width: 140px;
 }
 
 .stencil-node-label-box--right {
-  left: calc(100% + 4px);
+  left: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   max-width: 140px;

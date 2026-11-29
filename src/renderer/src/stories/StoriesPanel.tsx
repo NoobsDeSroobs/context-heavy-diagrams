@@ -1,6 +1,12 @@
 import { useState, type DragEvent } from 'react'
 import type { Story, StoryAction, VisibilitySet } from '@shared/diagram'
-import { ALL_SETS, describeStep, hiddenAtStep, STORY_ACTIONS } from '@shared/visibility/story'
+import {
+  ALL_SETS,
+  describeStep,
+  hiddenAtStep,
+  STORY_ACTIONS,
+  stepNameOf
+} from '@shared/visibility/story'
 
 interface StoriesPanelProps {
   stories: Story[]
@@ -25,6 +31,8 @@ interface StoriesPanelProps {
   onChangeAction: (index: number, at: number, change: Partial<StoryAction>) => void
   onRemoveAction: (index: number, at: number) => void
   onMoveAction: (index: number, from: number, to: number) => void
+  // Names a step (1 is the first); a blank name takes the name away.
+  onRenameStep: (index: number, name: string) => void
   onFromSets: () => void
   onPresent: () => void
   onClose: () => void
@@ -88,6 +96,37 @@ function StoryNameField({
       onChange={(event) => setDraft(event.target.value)}
       onBlur={() => {
         if (draft.trim() !== name && onRename(draft) !== null) setDraft(name)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') event.currentTarget.blur()
+        if (event.key === 'Escape') {
+          setDraft(name)
+          event.currentTarget.blur()
+        }
+      }}
+    />
+  )
+}
+
+// The name of the step picked, edited in place like the story's and kept when the field loses focus
+// or Enter is pressed. It is optional, so blank is fine and takes the name away.
+function StepNameField({
+  name,
+  onRename
+}: {
+  name: string
+  onRename: (name: string) => void
+}): React.JSX.Element {
+  const [draft, setDraft] = useState(name)
+  return (
+    <input
+      className="stories-name"
+      value={draft}
+      placeholder="Name this step, for example Today (optional)"
+      aria-label="Step name"
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => {
+        if (draft.trim() !== name) onRename(draft)
       }}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()
@@ -223,6 +262,7 @@ export default function StoriesPanel({
   onChangeAction,
   onRemoveAction,
   onMoveAction,
+  onRenameStep,
   onFromSets,
   onPresent,
   onClose
@@ -268,14 +308,20 @@ export default function StoriesPanel({
     if (!refused) setNewName('')
   }
 
-  const renderStepButton = (at: number, label: string, text: string): React.JSX.Element => {
+  // `actionsText` is what a named step shows on hover, so its actions stay one look away.
+  const renderStepButton = (
+    at: number,
+    label: string,
+    text: string,
+    actionsText?: string
+  ): React.JSX.Element => {
     const shown = shownAfter(at)
     return (
       <button
         type="button"
         className={clamped === at ? 'stories-step is-current' : 'stories-step'}
         aria-current={clamped === at ? 'step' : undefined}
-        title={shown.title}
+        title={actionsText ? `${actionsText}\n${shown.title}` : shown.title}
         onClick={() => onSelectStep(at)}
       >
         <span className="stories-step-number">{label}</span>
@@ -397,7 +443,12 @@ export default function StoriesPanel({
                   {...stepOrder.target(i)}
                   {...stepOrder.handle(i)}
                 >
-                  {renderStepButton(i + 1, String(i + 1), describeStep(s, names))}
+                  {renderStepButton(
+                    i + 1,
+                    String(i + 1),
+                    stepNameOf(s) ?? describeStep(s, names),
+                    stepNameOf(s) ? describeStep(s, names) : undefined
+                  )}
                 </li>
               ))}
             </ol>
@@ -451,6 +502,15 @@ export default function StoriesPanel({
                   <p className="stories-panel-hint">
                     Run when the presenter opens, before step 1, on top of every set hidden.
                   </p>
+                )}
+                {clamped >= 1 && (
+                  <div className="stories-row">
+                    <StepNameField
+                      key={`${story.id}:${clamped}:${stepNameOf(current ?? {}) ?? ''}`}
+                      name={stepNameOf(current ?? {}) ?? ''}
+                      onRename={(next) => onRenameStep(clamped, next)}
+                    />
+                  </div>
                 )}
                 {actions.length === 0 && <p className="stories-panel-hint">No actions yet.</p>}
                 <ul

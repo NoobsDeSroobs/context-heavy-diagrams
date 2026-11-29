@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { waypointEdgeHidden } from './edgeCulling.ts'
 
 // An edge from a box at the far left to one at the right, dipping to y 650 through a waypoint, as
-// in examples/life-parallel-selectors.chd.
+// in a large diagram with many bend points, such as the features sheet (examples/features/features.chd).
 const dipping = {
   ends: [
     { x: -1677, y: 61, x2: -1527, y2: 117 },
