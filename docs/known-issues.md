@@ -21,6 +21,22 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 - [Clicking a container selects a different container that visually encloses it](#clicking-a-container-selects-a-different-container-that-visually-encloses-it) — Worked around.
 - [`validate` and `check` read as the same thing, and are not](#validate-and-check-read-as-the-same-thing-and-are-not) — Worked around (descriptions say which question each answers).
 - [An edge with waypoints vanishes while most of it is in view](#an-edge-with-waypoints-vanishes-while-most-of-it-is-in-view) — Worked around (an edge that swings far outside its ends without waypoints is not covered).
+- [Files made with the assistant tools open as unsaved](#files-made-with-the-assistant-tools-open-as-unsaved) — Open (each new example needed a script).
+
+---
+
+## Files made with the assistant tools open as unsaved
+
+**Status:** Open (2026-11-28)
+**Found:** 2026-11-28, running the example suite on diagrams made with `chd edit`
+
+**Symptom:** a diagram made with the edit operations opens in the app and asks to be saved, with nothing changed; the "opens without needing to be saved" test names what was added ("49 added" on one file).
+
+**Cause:** the app repairs three things on load that the edit operations do not write: a file with a required tag is repaired unless it also has a highlight for the tag's no-value (`null`); a file with two or more edge direction sets unless every edge has a record for each set; a file with one edge direction set unless it also names the active set (`activeEdgeDirectionSetId`).
+
+**Direction:** either the operations write what the app expects (`set_required_tag` adding the no-value highlight, the direction operations writing a record for every edge and the active set), or the load stops treating those as a change to save. Not decided. Until then a new example is checked with the walking test, and the features sheet needed a script for its direction sets and icons.
+
+**References:** `src/renderer/src/canvas/Canvas.test.tsx` (the walk over `examples/`)
 
 ---
 
