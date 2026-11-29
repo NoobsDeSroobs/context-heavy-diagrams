@@ -126,7 +126,14 @@ export function createWindow(initialPath?: string): BrowserWindow {
   })
 
   win.setMenuBarVisibility(false)
-  win.on('ready-to-show', () => win.show())
+  // Every diagram window opens maximized; the size above is what un-maximizing gives. Remembering the
+  // last size and state instead is a later change. A few Linux window managers ignore the request.
+  // maximize() also shows a hidden window, so it waits for the first paint: called earlier it shows
+  // a blank window while the page loads.
+  win.on('ready-to-show', () => {
+    win.maximize()
+    win.show()
+  })
   win.on('closed', () => unregisterWindow(win))
   win.on('focus', () => {
     lastFocusedWindow = win

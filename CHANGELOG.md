@@ -12,6 +12,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **Windows open maximized.** Each diagram window fills the screen when it opens; un-maximizing gives the old size. Remembering the size you left it at is a later change.
 - **Hovering works in the presenter.** Ctrl (Cmd) and hover shows the peek card on an element, and an edge reacts to the pointer again (which containers it crosses, its animation). Clicking, dragging, selecting, double-clicking, right-clicking and following links still do nothing there, and a drag still pans.
 
 ### File format

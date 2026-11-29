@@ -2,139 +2,380 @@
   "version": 1,
   "visibilitySets": [
     {
-      "id": "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66",
+      "id": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01",
       "name": "Start"
     },
     {
-      "id": "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be",
+      "id": "vis-d6162fba-ffe2-445a-8034-5665091f136d",
       "name": "1. Boxes and arrows"
     },
     {
-      "id": "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750",
+      "id": "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8",
+      "name": "1.1 User"
+    },
+    {
+      "id": "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1",
+      "name": "1.2 Immich server"
+    },
+    {
+      "id": "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72",
+      "name": "1.3 Line label"
+    },
+    {
+      "id": "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20",
+      "name": "1.4 Container"
+    },
+    {
+      "id": "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69",
+      "name": "1.5 Text"
+    },
+    {
+      "id": "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667",
+      "name": "1.2 Immich server (this step only)"
+    },
+    {
+      "id": "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46",
       "name": "2. Context behind the box"
     },
     {
-      "id": "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43",
+      "id": "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd",
+      "name": "2.1 Note"
+    },
+    {
+      "id": "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d",
+      "name": "2.2 Tag"
+    },
+    {
+      "id": "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865",
+      "name": "2.3 Peek"
+    },
+    {
+      "id": "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5",
       "name": "3. Many at once"
     },
     {
-      "id": "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319",
+      "id": "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e",
+      "name": "3.1 Paste"
+    },
+    {
+      "id": "vis-45448f2a-8f51-446e-b74d-b3735802aef6",
+      "name": "3.2 Six entities"
+    },
+    {
+      "id": "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9",
+      "name": "3.3 Into the container"
+    },
+    {
+      "id": "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92",
+      "name": "3.2 Six entities (this step only)"
+    },
+    {
+      "id": "vis-10413996-0e7c-4f04-b0f1-0176fdae0005",
       "name": "4. Perspectives"
     },
     {
-      "id": "vis-5a68edca-8115-4a82-94ce-f9e9a20531ef",
+      "id": "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23",
+      "name": "4.1 Language"
+    },
+    {
+      "id": "vis-0b70dd30-3336-4dcd-8f13-5c4fb351a661",
+      "name": "4.2 Holds"
+    },
+    {
+      "id": "vis-fc54ddf0-0115-4099-ab97-3e31352a9d4d",
+      "name": "4.3 Legend"
+    },
+    {
+      "id": "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3",
       "name": "5. Tell it in steps"
     },
     {
-      "id": "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b",
+      "id": "vis-5d8483f6-c9dd-411c-b643-b09150a80b68",
+      "name": "5.1 A story"
+    },
+    {
+      "id": "vis-3d81a5db-9884-40a6-b71f-0b7712075f0a",
+      "name": "5.2 Stories panel"
+    },
+    {
+      "id": "vis-5a6f17f2-1b9c-4cb5-ab75-6161ecb77400",
+      "name": "5.3 Again"
+    },
+    {
+      "id": "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32",
       "name": "6. Go deeper"
+    },
+    {
+      "id": "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62",
+      "name": "6.1 Follow a link"
+    },
+    {
+      "id": "vis-066806c7-3889-4f06-97c8-b0645f32e8bf",
+      "name": "6.2 Your own link"
     }
   ],
   "stories": [
     {
-      "id": "story-oxi7ve",
+      "id": "story-ued9l7",
       "name": "Tutorial",
       "start": {
         "actions": [
           {
             "action": "show",
-            "set": "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+            "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
           },
           {
             "action": "focus",
-            "set": "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+            "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
           }
         ]
       },
       "steps": [
         {
-          "name": "Boxes and arrows",
+          "name": "Add an entity",
           "actions": [
             {
               "action": "hide",
-              "set": "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+              "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
             },
             {
               "action": "show",
-              "set": "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+              "set": "vis-d6162fba-ffe2-445a-8034-5665091f136d"
             },
             {
               "action": "focus",
-              "set": "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+              "set": "vis-d6162fba-ffe2-445a-8034-5665091f136d"
+            },
+            {
+              "action": "show",
+              "set": "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
             }
           ]
         },
         {
-          "name": "Context behind the box",
+          "name": "Connect it to a second one",
           "actions": [
             {
               "action": "show",
-              "set": "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+              "set": "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1"
             },
             {
-              "action": "focus",
-              "set": "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+              "action": "show",
+              "set": "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667"
             }
           ]
         },
         {
-          "name": "Many at once",
+          "name": "Label the line",
           "actions": [
             {
-              "action": "show",
-              "set": "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+              "action": "hide",
+              "set": "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667"
             },
             {
-              "action": "focus",
-              "set": "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+              "action": "show",
+              "set": "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72"
             }
           ]
         },
         {
-          "name": "Perspectives",
+          "name": "Group in a container",
           "actions": [
             {
               "action": "show",
-              "set": "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
-            },
-            {
-              "action": "focus",
-              "set": "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+              "set": "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20"
             }
           ]
         },
         {
-          "name": "Tell it in steps",
+          "name": "Add a text note",
           "actions": [
             {
               "action": "show",
-              "set": "vis-5a68edca-8115-4a82-94ce-f9e9a20531ef"
-            },
-            {
-              "action": "focus",
-              "set": "vis-5a68edca-8115-4a82-94ce-f9e9a20531ef"
+              "set": "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69"
             }
           ]
         },
         {
-          "name": "Go deeper",
+          "name": "Attach a note",
           "actions": [
             {
               "action": "show",
-              "set": "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b"
+              "set": "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46"
             },
             {
               "action": "focus",
-              "set": "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b"
+              "set": "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46"
+            },
+            {
+              "action": "show",
+              "set": "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
             }
           ]
         },
         {
-          "name": "Back to the start",
+          "name": "Add a tag",
           "actions": [
             {
               "action": "show",
-              "set": "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+              "set": "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d"
+            }
+          ]
+        },
+        {
+          "name": "Peek with Ctrl",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865"
+            }
+          ]
+        },
+        {
+          "name": "Paste a table",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5"
+            },
+            {
+              "action": "focus",
+              "set": "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5"
+            },
+            {
+              "action": "show",
+              "set": "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
+            }
+          ]
+        },
+        {
+          "name": "Six entities appear",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-45448f2a-8f51-446e-b74d-b3735802aef6"
+            },
+            {
+              "action": "show",
+              "set": "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
+            }
+          ]
+        },
+        {
+          "name": "Drag them into the container",
+          "actions": [
+            {
+              "action": "hide",
+              "set": "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
+            },
+            {
+              "action": "show",
+              "set": "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+            }
+          ]
+        },
+        {
+          "name": "Colour by language",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-10413996-0e7c-4f04-b0f1-0176fdae0005"
+            },
+            {
+              "action": "focus",
+              "set": "vis-10413996-0e7c-4f04-b0f1-0176fdae0005"
+            },
+            {
+              "action": "show",
+              "set": "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
+            }
+          ]
+        },
+        {
+          "name": "Colour by what it holds",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-0b70dd30-3336-4dcd-8f13-5c4fb351a661"
+            }
+          ]
+        },
+        {
+          "name": "Explain a line in the legend",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-fc54ddf0-0115-4099-ab97-3e31352a9d4d"
+            }
+          ]
+        },
+        {
+          "name": "A story is a list of steps",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3"
+            },
+            {
+              "action": "focus",
+              "set": "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3"
+            },
+            {
+              "action": "show",
+              "set": "vis-5d8483f6-c9dd-411c-b643-b09150a80b68"
+            }
+          ]
+        },
+        {
+          "name": "Open the Stories panel",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-3d81a5db-9884-40a6-b71f-0b7712075f0a"
+            }
+          ]
+        },
+        {
+          "name": "Play it again",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-5a6f17f2-1b9c-4cb5-ab75-6161ecb77400"
+            }
+          ]
+        },
+        {
+          "name": "Follow a link down",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32"
+            },
+            {
+              "action": "focus",
+              "set": "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32"
+            },
+            {
+              "action": "show",
+              "set": "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+            }
+          ]
+        },
+        {
+          "name": "Link your own diagram",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-066806c7-3889-4f06-97c8-b0645f32e8bf"
+            }
+          ]
+        },
+        {
+          "name": "The whole guide",
+          "actions": [
+            {
+              "action": "show",
+              "set": "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
             },
             {
               "action": "focus",
@@ -147,7 +388,7 @@
   ],
   "nodes": [
     {
-      "id": "container-0b73e11b-fed2-482a-ac6f-a5e4995e20f5",
+      "id": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
       "type": "container",
       "position": {
         "x": 0,
@@ -155,11 +396,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1200
+        "height": 1000
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
       ],
       "style": {
         "fontSize": 40
@@ -169,7 +410,7 @@
       }
     },
     {
-      "id": "text-00ad4986-bf6c-487e-a4a0-919be14fab4b",
+      "id": "text-e9c23c23-0de1-42d7-9da3-330d833976c9",
       "type": "text",
       "position": {
         "x": 50,
@@ -179,9 +420,9 @@
         "width": 900,
         "height": 158
       },
-      "parentId": "container-0b73e11b-fed2-482a-ac6f-a5e4995e20f5",
+      "parentId": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
       "visibilitySetIds": [
-        "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
       ],
       "style": {
         "fontSize": 40,
@@ -193,7 +434,7 @@
       }
     },
     {
-      "id": "text-fd212ef1-c70d-4620-a767-cf1d3ad99ce5",
+      "id": "text-0ddcfd91-51a3-4e09-b0d3-69df98fac6d6",
       "type": "text",
       "position": {
         "x": 50,
@@ -203,9 +444,9 @@
         "width": 900,
         "height": 366
       },
-      "parentId": "container-0b73e11b-fed2-482a-ac6f-a5e4995e20f5",
+      "parentId": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
       "visibilitySetIds": [
-        "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
       ],
       "style": {
         "fontSize": 30,
@@ -216,19 +457,19 @@
       }
     },
     {
-      "id": "text-6ad10792-28c6-4d4c-9bf8-a18b51075be2",
+      "id": "text-17610e67-9290-4c25-82c2-b5f9eb10f466",
       "type": "text",
       "position": {
         "x": 50,
-        "y": 1080
+        "y": 880
       },
       "size": {
         "width": 900,
         "height": 88
       },
-      "parentId": "container-0b73e11b-fed2-482a-ac6f-a5e4995e20f5",
+      "parentId": "container-a13b983f-9aa2-4ef6-9690-0b3dc207ab64",
       "visibilitySetIds": [
-        "vis-6caafe66-b7b7-464b-95c5-ae00e454ba66"
+        "vis-e008ee2f-5527-44bc-a92c-2659903b5c01"
       ],
       "style": {
         "fontSize": 18,
@@ -239,7 +480,7 @@
       }
     },
     {
-      "id": "container-22cb3083-03e6-42de-aaa3-d59339e8435e",
+      "id": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
       "type": "container",
       "position": {
         "x": 1150,
@@ -247,11 +488,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1200
+        "height": 1000
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-d6162fba-ffe2-445a-8034-5665091f136d"
       ],
       "style": {
         "fontSize": 26
@@ -261,43 +502,135 @@
       }
     },
     {
-      "id": "text-2055ccd0-6985-4d0d-9cfe-aecb1e36e533",
+      "id": "text-29da2432-0b5f-4723-8c65-64a52460bd32",
       "type": "text",
       "position": {
         "x": 50,
         "y": 90
       },
       "size": {
-        "width": 900,
-        "height": 491
+        "width": 886,
+        "height": 66
       },
-      "parentId": "container-22cb3083-03e6-42de-aaa3-d59339e8435e",
+      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
       ],
       "style": {
-        "fontSize": 24,
+        "fontSize": 22,
         "textAlign": "start"
       },
       "data": {
-        "label": "Drag an Entity from the palette onto the canvas. Double-click it and type User.\n\nDrag out of its connection point into empty space and let go. A new entity appears. Call it Immich server.\n\nDouble-click the line between them and write: uploads photos.\n\nDrag a Container from the palette, then drag Immich server into it. Call the container Immich.\n\nAdd a Text element above it and write a note to yourself. Text needs no box."
+        "label": "Drag an Entity from the palette onto the canvas. Double-click it and type User."
       }
     },
     {
-      "id": "container-3484ee7d-cf9a-4e57-907b-3119affd0dcc",
-      "type": "container",
+      "id": "text-476b09a8-0f75-45d5-aa3c-746880de5e81",
+      "type": "text",
       "position": {
         "x": 50,
-        "y": 740
+        "y": 170
       },
       "size": {
         "width": 900,
-        "height": 440
+        "height": 101
       },
-      "parentId": "container-22cb3083-03e6-42de-aaa3-d59339e8435e",
+      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
+      "visibilitySetIds": [
+        "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Drag out of its connection point into empty space and let go. A new entity appears. Call it Immich server."
+      }
+    },
+    {
+      "id": "text-9b9d6881-7ca2-4de7-845e-f87db012f978",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 285
+      },
+      "size": {
+        "width": 691,
+        "height": 66
+      },
+      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
+      "visibilitySetIds": [
+        "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Double-click the line between them and write: uploads photos."
+      }
+    },
+    {
+      "id": "text-59c42f91-f996-4bc7-99cf-0b607a4f58b6",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 365
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
+      "visibilitySetIds": [
+        "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Drag a Container from the palette, then drag Immich server into it. Call the container Immich."
+      }
+    },
+    {
+      "id": "text-ed66e642-5707-453c-8f93-07a58ef964ae",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 480
+      },
+      "size": {
+        "width": 854,
+        "height": 66
+      },
+      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
+      "visibilitySetIds": [
+        "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Add a Text element above it and write a note to yourself. Text needs no box."
+      }
+    },
+    {
+      "id": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
+      "type": "container",
+      "position": {
+        "x": 50,
+        "y": 560
+      },
+      "size": {
+        "width": 900,
+        "height": 420
+      },
+      "parentId": "container-881a5d83-fbe3-42a5-b845-4f583442503e",
       "locked": true,
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
       ],
       "style": {
         "fontSize": 18
@@ -307,39 +640,39 @@
       }
     },
     {
-      "id": "entity-f847cb31-0176-4ae7-82e6-95951fd1422c",
+      "id": "entity-8761b2c9-926b-4bc4-ba7c-13f27df46e82",
       "type": "entity",
       "position": {
-        "x": 115,
-        "y": 40
+        "x": 20,
+        "y": 180
       },
       "size": {
         "width": 130,
-        "height": 50
+        "height": 80
       },
-      "parentId": "container-3484ee7d-cf9a-4e57-907b-3119affd0dcc",
+      "parentId": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-8550a25d-0b38-4b14-89c8-2aff3bda80c8"
       ],
       "data": {
         "label": "User"
       }
     },
     {
-      "id": "container-cb6df02a-5e6e-4f23-b676-90b9f396a98c",
+      "id": "container-dea58a41-67a7-4ba5-97ec-d542d3fa748f",
       "type": "container",
       "position": {
-        "x": 40,
-        "y": 210
+        "x": 430,
+        "y": 90
       },
       "size": {
         "width": 440,
-        "height": 200
+        "height": 260
       },
-      "parentId": "container-3484ee7d-cf9a-4e57-907b-3119affd0dcc",
+      "parentId": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
       "locked": true,
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-69e52036-42cc-48cf-a43e-1efdc97fcd20"
       ],
       "style": {
         "fontSize": 22
@@ -349,41 +682,41 @@
       }
     },
     {
-      "id": "entity-9d983f44-63e8-4107-acd7-75a1d1bff128",
+      "id": "entity-ff9429f4-1bd6-47a2-a1b5-259092407c15",
       "type": "entity",
       "position": {
-        "x": 40,
-        "y": 70
+        "x": 90,
+        "y": 90
       },
       "size": {
         "width": 200,
         "height": 80
       },
-      "parentId": "container-cb6df02a-5e6e-4f23-b676-90b9f396a98c",
+      "parentId": "container-dea58a41-67a7-4ba5-97ec-d542d3fa748f",
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-ffbdebd3-814c-4c6e-981d-d051819d9de1"
       ],
       "data": {
         "label": "Immich server"
       }
     },
     {
-      "id": "text-78015d7b-26e1-43f9-9d95-8099cfd95237",
+      "id": "text-e22c5a3b-5c9a-4143-97ea-185ef9380b5d",
       "type": "text",
       "position": {
-        "x": 520,
-        "y": 60
+        "x": 430,
+        "y": 30
       },
       "size": {
-        "width": 380,
-        "height": 94
+        "width": 440,
+        "height": 59
       },
-      "parentId": "container-3484ee7d-cf9a-4e57-907b-3119affd0dcc",
+      "parentId": "container-46e5149a-2a42-4e3a-8cc9-76117a94639e",
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-280738c0-e9ca-4e3b-ab39-4e02ed93bf69"
       ],
       "style": {
-        "fontSize": 20,
+        "fontSize": 18,
         "textAlign": "start"
       },
       "data": {
@@ -391,7 +724,7 @@
       }
     },
     {
-      "id": "container-3c4bc055-afc3-4c2e-8c8f-820d268ae652",
+      "id": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
       "type": "container",
       "position": {
         "x": 2300,
@@ -399,11 +732,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1200
+        "height": 1000
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-67652ca3-3561-4aa2-a61c-4d1a1f879d46"
       ],
       "style": {
         "fontSize": 26
@@ -413,7 +746,7 @@
       }
     },
     {
-      "id": "text-fb0afd0d-7d25-4778-be32-39ee9d920229",
+      "id": "text-2e87a117-7659-4936-b321-dcdf5a577c6e",
       "type": "text",
       "position": {
         "x": 50,
@@ -421,35 +754,81 @@
       },
       "size": {
         "width": 900,
-        "height": 338
+        "height": 101
       },
-      "parentId": "container-3c4bc055-afc3-4c2e-8c8f-820d268ae652",
+      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
       ],
       "style": {
-        "fontSize": 24,
+        "fontSize": 22,
         "textAlign": "start"
       },
       "data": {
-        "label": "Right-click Immich server and choose Open note. Write what it does: it receives the uploads, checks who is asking and queues the background work.\n\nWith the server selected, find Metadata in the properties panel. Add the tag language with the value TypeScript.\n\nHold Ctrl (Cmd on a Mac) and hover over the server. The note and the tag appear in a card."
+        "label": "Right-click Immich server and choose Open note. Write what it does: it receives the uploads, checks who is asking and queues the background work."
       }
     },
     {
-      "id": "container-b0c67ed3-96d5-4996-a505-46e0c8ab7873",
-      "type": "container",
+      "id": "text-5e252f95-e40b-413e-9593-ed385c17877d",
+      "type": "text",
       "position": {
         "x": 50,
-        "y": 740
+        "y": 205
       },
       "size": {
         "width": 900,
-        "height": 440
+        "height": 101
       },
-      "parentId": "container-3c4bc055-afc3-4c2e-8c8f-820d268ae652",
+      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
+      "visibilitySetIds": [
+        "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "With the server selected, find Metadata in the properties panel. Add the tag language with the value TypeScript."
+      }
+    },
+    {
+      "id": "text-65d12090-eeb4-41fd-a1d6-cd12cd1babd2",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 320
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
+      "visibilitySetIds": [
+        "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Hold Ctrl (Cmd on a Mac) and hover over the server. The note and the tag appear in a card."
+      }
+    },
+    {
+      "id": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
+      "type": "container",
+      "position": {
+        "x": 50,
+        "y": 560
+      },
+      "size": {
+        "width": 900,
+        "height": 420
+      },
+      "parentId": "container-018e8ecc-2f35-48da-8d78-30c0d651df5e",
       "locked": true,
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
       ],
       "style": {
         "fontSize": 18
@@ -459,61 +838,19 @@
       }
     },
     {
-      "id": "entity-250e9a2a-4aa3-46b3-9caf-ea94f2514bd4",
-      "type": "entity",
-      "position": {
-        "x": 115,
-        "y": 40
-      },
-      "size": {
-        "width": 130,
-        "height": 50
-      },
-      "parentId": "container-b0c67ed3-96d5-4996-a505-46e0c8ab7873",
-      "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
-      ],
-      "data": {
-        "label": "User"
-      }
-    },
-    {
-      "id": "container-8be8ac24-c28b-4430-acac-cae72ed8ff7d",
-      "type": "container",
-      "position": {
-        "x": 40,
-        "y": 210
-      },
-      "size": {
-        "width": 440,
-        "height": 200
-      },
-      "parentId": "container-b0c67ed3-96d5-4996-a505-46e0c8ab7873",
-      "locked": true,
-      "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
-      ],
-      "style": {
-        "fontSize": 22
-      },
-      "data": {
-        "label": "Immich"
-      }
-    },
-    {
-      "id": "entity-3c6b2fca-b1b7-4a62-97ba-200c07e3dba4",
+      "id": "entity-023db72b-7a5c-486e-a985-c1007d3d2a20",
       "type": "entity",
       "position": {
         "x": 40,
-        "y": 70
+        "y": 260
       },
       "size": {
         "width": 200,
-        "height": 80
+        "height": 90
       },
-      "parentId": "container-8be8ac24-c28b-4430-acac-cae72ed8ff7d",
+      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
       ],
       "metadata": {
         "language": {
@@ -526,42 +863,42 @@
       }
     },
     {
-      "id": "text-40e8caf6-73fe-4188-b2a2-7187bb5f8646",
+      "id": "text-ad5ef0f8-bbb1-45e5-98db-74184fd05ccc",
       "type": "text",
       "position": {
-        "x": 520,
-        "y": 50
+        "x": 20,
+        "y": 190
       },
       "size": {
-        "width": 380,
-        "height": 94
+        "width": 384,
+        "height": 59
       },
-      "parentId": "container-b0c67ed3-96d5-4996-a505-46e0c8ab7873",
+      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-20f36ab1-3bff-4d53-89ca-f70d6003c865"
       ],
       "style": {
-        "fontSize": 20,
+        "fontSize": 18,
         "textAlign": "start"
       },
       "data": {
-        "label": "Hold Ctrl (Cmd) and hover over the server."
+        "label": "Hold Ctrl (Cmd) and hover over this box."
       }
     },
     {
-      "id": "text-ae64aa1b-5f02-4eec-b2c6-94d09d0bfd49",
+      "id": "text-33ccc0e2-a828-4c26-9361-5fbff934a3b3",
       "type": "text",
       "position": {
-        "x": 520,
-        "y": 150
+        "x": 370,
+        "y": 50
       },
       "size": {
-        "width": 380,
-        "height": 126
+        "width": 500,
+        "height": 94
       },
-      "parentId": "container-b0c67ed3-96d5-4996-a505-46e0c8ab7873",
+      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-01bc9c91-d8e7-4584-b903-a2c5a13faafd"
       ],
       "style": {
         "fontSize": 20,
@@ -572,19 +909,19 @@
       }
     },
     {
-      "id": "text-cf3a7bb4-8202-4912-b292-13d18522a1f2",
+      "id": "text-e46ac534-7bcd-4d60-869c-811eafdc574c",
       "type": "text",
       "position": {
-        "x": 520,
-        "y": 300
+        "x": 450,
+        "y": 220
       },
       "size": {
         "width": 285,
         "height": 62
       },
-      "parentId": "container-b0c67ed3-96d5-4996-a505-46e0c8ab7873",
+      "parentId": "container-16d1c3b5-0a2e-43f5-8657-7e7138427158",
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-2aa413c1-e87a-4f8a-a47b-e3bb5213e37d"
       ],
       "style": {
         "fontSize": 20,
@@ -595,7 +932,7 @@
       }
     },
     {
-      "id": "container-8b574d08-d55a-4d60-a160-9f90cfd04736",
+      "id": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
       "type": "container",
       "position": {
         "x": 3450,
@@ -603,11 +940,11 @@
       },
       "size": {
         "width": 1000,
-        "height": 1200
+        "height": 1530
       },
       "locked": true,
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-d5659e3b-d5bc-4585-a955-d46058efc9f5"
       ],
       "style": {
         "fontSize": 26
@@ -617,7 +954,7 @@
       }
     },
     {
-      "id": "text-886df81d-7209-4b9d-b932-d164cf0a8a8c",
+      "id": "text-f9c67ec2-887e-46fc-b320-fa155b533ec2",
       "type": "text",
       "position": {
         "x": 50,
@@ -625,58 +962,81 @@
       },
       "size": {
         "width": 900,
-        "height": 338
+        "height": 206
       },
-      "parentId": "container-8b574d08-d55a-4d60-a160-9f90cfd04736",
+      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
       ],
       "style": {
-        "fontSize": 24,
+        "fontSize": 22,
         "textAlign": "start"
       },
       "data": {
-        "label": "Right-click the Entity button in the palette. In the box that opens, paste the table below, read it as a table and confirm.\n\nSix entities appear, each with a note and tags. Drag them into the Immich container, then hold Ctrl and hover over any of them.\n\nTo copy the table: press Esc, double-click it, select all and copy. Press F5 and step on to here."
+        "label": "Right-click the Entity button in the palette. In the box that opens, paste the table below, read it as a table and confirm.\n\nTo copy the table: press Esc, double-click it, select all and copy. Press F5 and step on to here."
       }
     },
     {
-      "id": "text-36fbb893-ebff-4d35-9742-3d70d3e9b3b6",
+      "id": "text-8dcc6444-8c4a-4549-9da3-beb990417117",
       "type": "text",
       "position": {
         "x": 50,
-        "y": 448
-      },
-      "size": {
-        "width": 581,
-        "height": 210
-      },
-      "parentId": "container-8b574d08-d55a-4d60-a160-9f90cfd04736",
-      "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
-      ],
-      "style": {
-        "fontSize": 16,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Name,Description,language,holds\nWeb app,The browser interface to Immich.,TypeScript,None\nMobile app,The phone app that backs photos up.,Dart,None\nPostgreSQL,Keeps the record of every photo and album.,N/A,Metadata\nValkey,Holds the queue of background jobs.,N/A,Job queue\nimmich-machine-learning,Finds faces and makes search work.,Python,None\nFile storage,Where the photo files themselves are kept.,N/A,Media"
-      }
-    },
-    {
-      "id": "container-883e0053-7f1f-4cb7-ac1c-10958eba3b80",
-      "type": "container",
-      "position": {
-        "x": 50,
-        "y": 740
+        "y": 310
       },
       "size": {
         "width": 900,
-        "height": 440
+        "height": 101
       },
-      "parentId": "container-8b574d08-d55a-4d60-a160-9f90cfd04736",
+      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
+      "visibilitySetIds": [
+        "vis-45448f2a-8f51-446e-b74d-b3735802aef6"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Six entities appear. The Description column became each one’s note, and language and holds became tags."
+      }
+    },
+    {
+      "id": "text-9d3e00bb-bf74-4f36-89b6-0c9b3af4bf7a",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 425
+      },
+      "size": {
+        "width": 832,
+        "height": 66
+      },
+      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Drag them into the Immich container. Hold Ctrl and hover over any of them."
+      }
+    },
+    {
+      "id": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
+      "type": "container",
+      "position": {
+        "x": 50,
+        "y": 560
+      },
+      "size": {
+        "width": 900,
+        "height": 900
+      },
+      "parentId": "container-84e2af54-423d-40ca-891b-3d3b2368ce3d",
       "locked": true,
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
       ],
       "style": {
         "fontSize": 18
@@ -686,86 +1046,355 @@
       }
     },
     {
-      "id": "entity-3284c708-cb07-4634-b712-ddb457b8df03",
-      "type": "entity",
+      "id": "text-2b32c0b0-4a8f-4465-8145-ea4e027d6f66",
+      "type": "text",
       "position": {
-        "x": 85,
+        "x": 20,
         "y": 40
       },
       "size": {
-        "width": 130,
-        "height": 50
+        "width": 650,
+        "height": 232
       },
-      "parentId": "container-883e0053-7f1f-4cb7-ac1c-10958eba3b80",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
-      ],
-      "data": {
-        "label": "User"
-      }
-    },
-    {
-      "id": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
-      "type": "container",
-      "position": {
-        "x": 40,
-        "y": 190
-      },
-      "size": {
-        "width": 860,
-        "height": 230
-      },
-      "parentId": "container-883e0053-7f1f-4cb7-ac1c-10958eba3b80",
-      "locked": true,
-      "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-06fcddb8-5ade-45e0-b894-d1714b515c1e"
       ],
       "style": {
-        "fontSize": 22
+        "fontSize": 18,
+        "textAlign": "start"
       },
       "data": {
-        "label": "Immich"
+        "label": "Name,Description,language,holds\nWeb app,The browser interface to Immich.,TypeScript,None\nMobile app,The phone app that backs photos up.,Dart,None\nPostgreSQL,Keeps the record of every photo and album.,N/A,Metadata\nValkey,Holds the queue of background jobs.,N/A,Job queue\nimmich-machine-learning,Finds faces and makes search work.,Python,None\nFile storage,Where the photo files themselves are kept.,N/A,Media"
       }
     },
     {
-      "id": "entity-8646e74b-7c3d-4ccb-bc58-66270b0666e8",
-      "type": "entity",
+      "id": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "type": "container",
       "position": {
-        "x": 20,
-        "y": 50
+        "x": 0,
+        "y": 1150
       },
       "size": {
-        "width": 180,
-        "height": 64
+        "width": 1000,
+        "height": 1000
       },
-      "parentId": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
+      "locked": true,
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-10413996-0e7c-4f04-b0f1-0176fdae0005"
       ],
-      "metadata": {
-        "language": {
-          "value": "TypeScript"
-        }
+      "style": {
+        "fontSize": 26
       },
       "data": {
-        "label": "Immich server",
-        "notes": "tutorial/notes/Immich server-0666e8.md"
+        "label": "4. Perspectives"
       }
     },
     {
-      "id": "entity-dd8c120e-4985-4293-8c38-0c54e3c6b840",
+      "id": "text-f757f487-0e53-40ac-be81-f759ca60b005",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 90
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "visibilitySetIds": [
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Click the Highlights button in the bottom left corner of the canvas. Add a group highlight on the tag language. Give each value a distinct colour."
+      }
+    },
+    {
+      "id": "text-5b8c65ad-d771-4208-8175-bcd2f8df4d7f",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 205
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "visibilitySetIds": [
+        "vis-0b70dd30-3336-4dcd-8f13-5c4fb351a661"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Add a second group highlight on holds. Switch between them to read the same diagram two ways."
+      }
+    },
+    {
+      "id": "text-977bd5a8-1bdb-45d8-b1b2-3f44b4e32904",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 320
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
+      "visibilitySetIds": [
+        "vis-fc54ddf0-0115-4099-ab97-3e31352a9d4d"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Click the Legend button next to it and add an entry that says what a line means: uploads photos."
+      }
+    },
+    {
+      "id": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
+      "type": "container",
+      "position": {
+        "x": 1150,
+        "y": 1150
+      },
+      "size": {
+        "width": 1000,
+        "height": 1000
+      },
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-3b474f2f-f4fc-42ba-907d-bde00386cbd3"
+      ],
+      "style": {
+        "fontSize": 26
+      },
+      "data": {
+        "label": "5. Tell it in steps"
+      }
+    },
+    {
+      "id": "text-f604b00d-b892-40ce-86cc-8acbad4bec2f",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 90
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
+      "visibilitySetIds": [
+        "vis-5d8483f6-c9dd-411c-b643-b09150a80b68"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "This guide is a story. Its stages are sets, and each step shows one and moves the view to it. Each step has a name: move the mouse and the bar at the bottom shows it."
+      }
+    },
+    {
+      "id": "text-49061412-0367-4007-836c-7dd9a8db6e82",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 205
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
+      "visibilitySetIds": [
+        "vis-3d81a5db-9884-40a6-b71f-0b7712075f0a"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Press Esc to leave the guide, then open View, Stories. Click through the steps and watch the canvas."
+      }
+    },
+    {
+      "id": "text-1dc53d56-1a53-427e-b212-f5caf2ff4689",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 320
+      },
+      "size": {
+        "width": 900,
+        "height": 66
+      },
+      "parentId": "container-a1a44115-3784-4caf-9aa4-3f20784109eb",
+      "visibilitySetIds": [
+        "vis-5a6f17f2-1b9c-4cb5-ab75-6161ecb77400"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Look and see: you do not need to build one now. Press F5 to start the guide again."
+      }
+    },
+    {
+      "id": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "type": "container",
+      "position": {
+        "x": 2300,
+        "y": 1150
+      },
+      "size": {
+        "width": 1000,
+        "height": 1000
+      },
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-1eb66f71-faa6-4cf5-800a-cc036d220a32"
+      ],
+      "style": {
+        "fontSize": 26
+      },
+      "data": {
+        "label": "6. Go deeper"
+      }
+    },
+    {
+      "id": "text-1fef0232-b5a1-4fbf-8ab0-e186a7e54d7b",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 90
+      },
+      "size": {
+        "width": 900,
+        "height": 66
+      },
+      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "visibilitySetIds": [
+        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Press Esc, then hold Ctrl (Cmd) and click a box below to open the diagram behind it."
+      }
+    },
+    {
+      "id": "text-ed009c39-701d-4d91-873d-4b8eb6461b78",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 170
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "visibilitySetIds": [
+        "vis-066806c7-3889-4f06-97c8-b0645f32e8bf"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "To link your own: save your diagram, right-click an element and choose Link to diagram."
+      }
+    },
+    {
+      "id": "entity-8237f4aa-2502-41b7-bde1-dcf40072c9e9",
       "type": "entity",
       "position": {
-        "x": 220,
-        "y": 50
+        "x": 80,
+        "y": 305
+      },
+      "size": {
+        "width": 400,
+        "height": 110
+      },
+      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "visibilitySetIds": [
+        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+      ],
+      "data": {
+        "label": "Immich: how it is built",
+        "linkedDiagram": "../immich-c4/Containers.chd"
+      }
+    },
+    {
+      "id": "entity-d84f638e-3397-4e2c-854c-ef7dd48a3d16",
+      "type": "entity",
+      "position": {
+        "x": 530,
+        "y": 305
+      },
+      "size": {
+        "width": 400,
+        "height": 110
+      },
+      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "visibilitySetIds": [
+        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+      ],
+      "data": {
+        "label": "Immich: uploading a photo",
+        "linkedDiagram": "../immich-upload-flow/immich-upload-flow.chd"
+      }
+    },
+    {
+      "id": "text-85a9029f-57d6-422d-ae27-6949df80190f",
+      "type": "text",
+      "position": {
+        "x": 50,
+        "y": 435
+      },
+      "size": {
+        "width": 900,
+        "height": 101
+      },
+      "parentId": "container-af9ac6bf-bd53-4c7a-82d4-2e4cd76bfd6c",
+      "visibilitySetIds": [
+        "vis-6a9f3df9-cec0-48ad-bcb6-eebaf7317b62"
+      ],
+      "style": {
+        "fontSize": 22,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "The first one shows things: the parts of Immich and what each is made of. The second shows what happens: steps, decisions and events in lanes."
+      }
+    },
+    {
+      "id": "entity-a18e798b-061e-42c0-93c2-a8ccaef184d7",
+      "type": "entity",
+      "position": {
+        "x": 60,
+        "y": 310
       },
       "size": {
         "width": 180,
         "height": 64
       },
-      "parentId": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
       ],
       "metadata": {
         "holds": {
@@ -781,19 +1410,19 @@
       }
     },
     {
-      "id": "entity-ea6f89ba-343c-4352-aad3-f2a7d232da07",
+      "id": "entity-28b5331f-1cb5-4c92-a1f0-a375f293c462",
       "type": "entity",
       "position": {
-        "x": 420,
-        "y": 50
+        "x": 260,
+        "y": 310
       },
       "size": {
         "width": 180,
         "height": 64
       },
-      "parentId": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
       ],
       "metadata": {
         "holds": {
@@ -809,19 +1438,19 @@
       }
     },
     {
-      "id": "entity-94a3bb9d-5808-4fc5-936e-f2af7a2f44de",
+      "id": "entity-2a2ff562-1ea1-401b-9148-c94b51144985",
       "type": "entity",
       "position": {
-        "x": 620,
-        "y": 50
+        "x": 460,
+        "y": 310
       },
       "size": {
         "width": 180,
         "height": 64
       },
-      "parentId": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
       ],
       "metadata": {
         "holds": {
@@ -837,19 +1466,19 @@
       }
     },
     {
-      "id": "entity-cb1e754f-25c6-403c-aff6-fed4f0463d60",
+      "id": "entity-f7b90ac7-ff58-483d-a306-a2856962baa6",
       "type": "entity",
       "position": {
-        "x": 20,
-        "y": 140
+        "x": 60,
+        "y": 400
       },
       "size": {
         "width": 180,
         "height": 64
       },
-      "parentId": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
       ],
       "metadata": {
         "holds": {
@@ -865,19 +1494,19 @@
       }
     },
     {
-      "id": "entity-1f03ef12-bd9b-4463-92b7-e8a6789b5725",
+      "id": "entity-648cf8c3-6087-4498-9b10-4345ae5d8c3a",
       "type": "entity",
       "position": {
-        "x": 220,
-        "y": 140
+        "x": 260,
+        "y": 400
       },
       "size": {
         "width": 180,
         "height": 64
       },
-      "parentId": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
       ],
       "metadata": {
         "holds": {
@@ -893,19 +1522,19 @@
       }
     },
     {
-      "id": "entity-1e2d4948-be23-49f6-b935-bc540a3a6dfc",
+      "id": "entity-a6ae8838-5400-4cdf-a39a-0468174c7ab1",
       "type": "entity",
       "position": {
-        "x": 420,
-        "y": 140
+        "x": 460,
+        "y": 400
       },
       "size": {
         "width": 180,
         "height": 64
       },
-      "parentId": "container-6841c574-b51c-40f4-a188-8cbafccd3bcf",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-f200ef0e-885d-49a4-a2d4-2128f7c11b92"
       ],
       "metadata": {
         "holds": {
@@ -921,19 +1550,254 @@
       }
     },
     {
-      "id": "text-ba6c56fa-c727-4d25-9e8c-e87cfecd4fb9",
+      "id": "entity-e1ddd70b-7494-45fd-99bb-b38ce9b51cc5",
+      "type": "entity",
+      "position": {
+        "x": 85,
+        "y": 480
+      },
+      "size": {
+        "width": 130,
+        "height": 50
+      },
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "data": {
+        "label": "User"
+      }
+    },
+    {
+      "id": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "type": "container",
+      "position": {
+        "x": 40,
+        "y": 630
+      },
+      "size": {
+        "width": 860,
+        "height": 230
+      },
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
+      "locked": true,
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "style": {
+        "fontSize": 22
+      },
+      "data": {
+        "label": "Immich"
+      }
+    },
+    {
+      "id": "entity-b91223da-b54f-465f-ba6c-7e6e44a79693",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "metadata": {
+        "language": {
+          "value": "TypeScript"
+        }
+      },
+      "data": {
+        "label": "Immich server",
+        "notes": "tutorial/notes/Immich server-0666e8.md"
+      }
+    },
+    {
+      "id": "entity-09230a75-50a6-4e9c-8566-c5a558aac253",
+      "type": "entity",
+      "position": {
+        "x": 220,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "TypeScript"
+        }
+      },
+      "data": {
+        "label": "Web app",
+        "notes": "tutorial/notes/Web app-c6b840.md"
+      }
+    },
+    {
+      "id": "entity-bf04b1e9-39a7-443c-990e-4cfeebdc8dbc",
+      "type": "entity",
+      "position": {
+        "x": 420,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "Dart"
+        }
+      },
+      "data": {
+        "label": "Mobile app",
+        "notes": "tutorial/notes/Mobile app-32da07.md"
+      }
+    },
+    {
+      "id": "entity-ecfa4801-4bc3-436d-883f-421e7d6a6bba",
+      "type": "entity",
+      "position": {
+        "x": 620,
+        "y": 50
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Metadata"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "PostgreSQL",
+        "notes": "tutorial/notes/PostgreSQL-2f44de.md"
+      }
+    },
+    {
+      "id": "entity-b568b54d-0317-4b7a-894f-fa0effef62e7",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Job queue"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "Valkey",
+        "notes": "tutorial/notes/Valkey-463d60.md"
+      }
+    },
+    {
+      "id": "entity-dcb87cdf-7a4f-43e0-94c6-36abb8284ba6",
+      "type": "entity",
+      "position": {
+        "x": 220,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "None"
+        },
+        "language": {
+          "value": "Python"
+        }
+      },
+      "data": {
+        "label": "immich-machine-learning",
+        "notes": "tutorial/notes/immich-machine-learning-9b5725.md"
+      }
+    },
+    {
+      "id": "entity-2e06ff4a-9121-4fd0-94d7-7de005ce21a3",
+      "type": "entity",
+      "position": {
+        "x": 420,
+        "y": 140
+      },
+      "size": {
+        "width": 180,
+        "height": 64
+      },
+      "parentId": "container-f05c4555-96fa-497d-9f65-1eb17d88b023",
+      "visibilitySetIds": [
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
+      ],
+      "metadata": {
+        "holds": {
+          "value": "Media"
+        },
+        "language": {
+          "value": "N/A"
+        }
+      },
+      "data": {
+        "label": "File storage",
+        "notes": "tutorial/notes/File storage-3a6dfc.md"
+      }
+    },
+    {
+      "id": "text-441cb968-5b93-4c8c-9923-0a707d048f96",
       "type": "text",
       "position": {
         "x": 260,
-        "y": 50
+        "y": 490
       },
       "size": {
         "width": 453,
         "height": 62
       },
-      "parentId": "container-883e0053-7f1f-4cb7-ac1c-10958eba3b80",
+      "parentId": "container-9584fdbf-14c2-418a-9a82-e9638dffca38",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
       ],
       "style": {
         "fontSize": 20,
@@ -944,65 +1808,20 @@
       }
     },
     {
-      "id": "container-5f0ebc9b-6a18-4899-9963-a4454b030e7c",
-      "type": "container",
-      "position": {
-        "x": 0,
-        "y": 1350
-      },
-      "size": {
-        "width": 1000,
-        "height": 1200
-      },
-      "locked": true,
-      "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
-      ],
-      "style": {
-        "fontSize": 26
-      },
-      "data": {
-        "label": "4. Perspectives"
-      }
-    },
-    {
-      "id": "text-1bcbd6d3-8be6-46ca-a8f9-91a63bfc35d4",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 90
-      },
-      "size": {
-        "width": 900,
-        "height": 338
-      },
-      "parentId": "container-5f0ebc9b-6a18-4899-9963-a4454b030e7c",
-      "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
-      ],
-      "style": {
-        "fontSize": 24,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Click the Highlights button in the bottom left corner of the canvas. Add a group highlight on the tag language. Give each value a distinct colour.\n\nAdd a second group highlight on holds. Switch between them to read the same diagram two ways.\n\nClick the Legend button next to it and add an entry that says what a line means: uploads photos."
-      }
-    },
-    {
-      "id": "container-ef1d82eb-ee22-4b25-8cf0-8816b8a934bd",
+      "id": "container-bc781497-c8e3-4c77-b231-8b41cc101dca",
       "type": "container",
       "position": {
         "x": 50,
-        "y": 740
+        "y": 480
       },
       "size": {
         "width": 900,
         "height": 440
       },
-      "parentId": "container-5f0ebc9b-6a18-4899-9963-a4454b030e7c",
+      "parentId": "container-3f858a48-bf46-4448-bb30-92f0ee69292e",
       "locked": true,
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "style": {
         "fontSize": 18
@@ -1012,7 +1831,7 @@
       }
     },
     {
-      "id": "entity-4bb45396-041b-4906-a995-58a2d2265d79",
+      "id": "entity-b41a2bb5-3cdb-4c94-bb1f-f30dd07f309c",
       "type": "entity",
       "position": {
         "x": 85,
@@ -1022,16 +1841,16 @@
         "width": 130,
         "height": 50
       },
-      "parentId": "container-ef1d82eb-ee22-4b25-8cf0-8816b8a934bd",
+      "parentId": "container-bc781497-c8e3-4c77-b231-8b41cc101dca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "data": {
         "label": "User"
       }
     },
     {
-      "id": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "id": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "type": "container",
       "position": {
         "x": 40,
@@ -1041,10 +1860,10 @@
         "width": 860,
         "height": 230
       },
-      "parentId": "container-ef1d82eb-ee22-4b25-8cf0-8816b8a934bd",
+      "parentId": "container-bc781497-c8e3-4c77-b231-8b41cc101dca",
       "locked": true,
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "style": {
         "fontSize": 22
@@ -1054,7 +1873,7 @@
       }
     },
     {
-      "id": "entity-757a4fb0-ff2a-401a-80bb-623628bb51de",
+      "id": "entity-c9332a3c-39fb-47be-a2f2-3c690b3add9d",
       "type": "entity",
       "position": {
         "x": 20,
@@ -1064,9 +1883,9 @@
         "width": 180,
         "height": 64
       },
-      "parentId": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "parentId": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "style": {
         "fill": "#3b82f6",
@@ -1082,7 +1901,7 @@
       }
     },
     {
-      "id": "entity-8fe1f667-b5b4-4fb9-b71b-8e3ab876560b",
+      "id": "entity-d3acd155-3f63-4c13-ad7d-6a627d18b02a",
       "type": "entity",
       "position": {
         "x": 220,
@@ -1092,9 +1911,9 @@
         "width": 180,
         "height": 64
       },
-      "parentId": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "parentId": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "style": {
         "fill": "#3b82f6",
@@ -1113,7 +1932,7 @@
       }
     },
     {
-      "id": "entity-2e6e81af-bb00-48a6-aee7-0ee1f2e04d3d",
+      "id": "entity-2918f53e-6162-44df-a6b8-c07ae3bbe19a",
       "type": "entity",
       "position": {
         "x": 420,
@@ -1123,9 +1942,9 @@
         "width": 180,
         "height": 64
       },
-      "parentId": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "parentId": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "style": {
         "fill": "#14b8a6",
@@ -1144,7 +1963,7 @@
       }
     },
     {
-      "id": "entity-00d62c06-9994-415a-bc71-873512d9504c",
+      "id": "entity-f9c9ca03-1009-4d8a-8263-c870e20b4368",
       "type": "entity",
       "position": {
         "x": 620,
@@ -1154,9 +1973,9 @@
         "width": 180,
         "height": 64
       },
-      "parentId": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "parentId": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "metadata": {
         "holds": {
@@ -1171,7 +1990,7 @@
       }
     },
     {
-      "id": "entity-9669d234-db9c-4f2e-8e44-261667d5e742",
+      "id": "entity-61388b5c-ecc4-429b-b523-24dd8639f7bf",
       "type": "entity",
       "position": {
         "x": 20,
@@ -1181,9 +2000,9 @@
         "width": 180,
         "height": 64
       },
-      "parentId": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "parentId": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "metadata": {
         "holds": {
@@ -1198,7 +2017,7 @@
       }
     },
     {
-      "id": "entity-5d637342-b3bd-4a0a-9a9e-273fe49e3978",
+      "id": "entity-7d818f82-39ad-45f1-becd-598dc4fd75f7",
       "type": "entity",
       "position": {
         "x": 220,
@@ -1208,9 +2027,9 @@
         "width": 180,
         "height": 64
       },
-      "parentId": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "parentId": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "style": {
         "fill": "#f59e0b",
@@ -1229,7 +2048,7 @@
       }
     },
     {
-      "id": "entity-314a4564-2554-4c7a-a45f-700511ca58f5",
+      "id": "entity-593be6d0-31eb-4eda-ba33-379310c5c5e6",
       "type": "entity",
       "position": {
         "x": 420,
@@ -1239,9 +2058,9 @@
         "width": 180,
         "height": 64
       },
-      "parentId": "container-c9e601d3-1973-4747-92d1-df579a3149aa",
+      "parentId": "container-925b63e5-2372-4d70-bbd4-f101e49479ca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "metadata": {
         "holds": {
@@ -1256,7 +2075,7 @@
       }
     },
     {
-      "id": "text-d1cce28b-3171-44c0-90b0-c2326791c9ff",
+      "id": "text-0e96ef04-bd3a-43b1-a5e9-828ed9696862",
       "type": "text",
       "position": {
         "x": 260,
@@ -1266,9 +2085,9 @@
         "width": 600,
         "height": 94
       },
-      "parentId": "container-ef1d82eb-ee22-4b25-8cf0-8816b8a934bd",
+      "parentId": "container-bc781497-c8e3-4c77-b231-8b41cc101dca",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ],
       "style": {
         "fontSize": 20,
@@ -1277,208 +2096,54 @@
       "data": {
         "label": "Colour shows the tag language: blue TypeScript, teal Dart, amber Python."
       }
-    },
-    {
-      "id": "container-6efe88fd-3128-45b7-b6b1-8a613b5580ee",
-      "type": "container",
-      "position": {
-        "x": 1150,
-        "y": 1350
-      },
-      "size": {
-        "width": 1000,
-        "height": 1200
-      },
-      "locked": true,
-      "visibilitySetIds": [
-        "vis-5a68edca-8115-4a82-94ce-f9e9a20531ef"
-      ],
-      "style": {
-        "fontSize": 26
-      },
-      "data": {
-        "label": "5. Tell it in steps"
-      }
-    },
-    {
-      "id": "text-dfddc460-b0b9-47ab-abeb-26c45cf87d1c",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 90
-      },
-      "size": {
-        "width": 900,
-        "height": 362
-      },
-      "parentId": "container-6efe88fd-3128-45b7-b6b1-8a613b5580ee",
-      "visibilitySetIds": [
-        "vis-5a68edca-8115-4a82-94ce-f9e9a20531ef"
-      ],
-      "style": {
-        "fontSize": 24,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "This guide is a story. Its stages are sets, and each step shows one and moves the view to it. Each step has a name: move the mouse and the bar at the bottom shows it.\n\nPress Esc to leave the guide, then open View, Stories. Click through the steps and watch the canvas.\n\nLook and see: you do not need to build one now. Press F5 to start the guide again."
-      }
-    },
-    {
-      "id": "container-d503cfaa-6279-4e9c-8888-a4bfdd22325e",
-      "type": "container",
-      "position": {
-        "x": 2300,
-        "y": 1350
-      },
-      "size": {
-        "width": 1000,
-        "height": 1200
-      },
-      "locked": true,
-      "visibilitySetIds": [
-        "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b"
-      ],
-      "style": {
-        "fontSize": 26
-      },
-      "data": {
-        "label": "6. Go deeper"
-      }
-    },
-    {
-      "id": "text-0edecac1-7fe9-497e-b3e3-8e4d0262b4d6",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 90
-      },
-      "size": {
-        "width": 900,
-        "height": 222
-      },
-      "parentId": "container-d503cfaa-6279-4e9c-8888-a4bfdd22325e",
-      "visibilitySetIds": [
-        "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b"
-      ],
-      "style": {
-        "fontSize": 24,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "Press Esc, then hold Ctrl (Cmd) and click a box below to open the diagram behind it.\n\nTo link your own: save your diagram, right-click an element and choose Link to diagram."
-      }
-    },
-    {
-      "id": "entity-ba503ef1-c588-4f4c-ad9c-ee1bdc010f32",
-      "type": "entity",
-      "position": {
-        "x": 80,
-        "y": 352
-      },
-      "size": {
-        "width": 400,
-        "height": 110
-      },
-      "parentId": "container-d503cfaa-6279-4e9c-8888-a4bfdd22325e",
-      "visibilitySetIds": [
-        "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b"
-      ],
-      "data": {
-        "label": "Immich: how it is built",
-        "linkedDiagram": "../immich-c4/Containers.chd"
-      }
-    },
-    {
-      "id": "entity-c5833790-33b2-44ff-87de-10a7f6852f6b",
-      "type": "entity",
-      "position": {
-        "x": 530,
-        "y": 352
-      },
-      "size": {
-        "width": 400,
-        "height": 110
-      },
-      "parentId": "container-d503cfaa-6279-4e9c-8888-a4bfdd22325e",
-      "visibilitySetIds": [
-        "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b"
-      ],
-      "data": {
-        "label": "Immich: uploading a photo",
-        "linkedDiagram": "../immich-upload-flow/immich-upload-flow.chd"
-      }
-    },
-    {
-      "id": "text-7fc91b97-95ff-414b-95af-8e116a1a9b59",
-      "type": "text",
-      "position": {
-        "x": 50,
-        "y": 492
-      },
-      "size": {
-        "width": 900,
-        "height": 107
-      },
-      "parentId": "container-d503cfaa-6279-4e9c-8888-a4bfdd22325e",
-      "visibilitySetIds": [
-        "vis-6dbeb372-07da-4e03-83e9-b7033551ff8b"
-      ],
-      "style": {
-        "fontSize": 24,
-        "textAlign": "start"
-      },
-      "data": {
-        "label": "The first one shows things: the parts of Immich and what each is made of. The second shows what happens: steps, decisions and events in lanes."
-      }
     }
   ],
   "edges": [
     {
-      "id": "edge-3e20fd4e-14f3-4f6b-b9d1-97c769aa0254",
+      "id": "edge-92e66a04-a0f5-48db-9743-42e35b294286",
       "type": "labeled",
-      "source": "entity-f847cb31-0176-4ae7-82e6-95951fd1422c",
-      "target": "entity-9d983f44-63e8-4107-acd7-75a1d1bff128",
-      "sourceHandle": "bottom",
-      "targetHandle": "top",
-      "label": "uploads photos",
+      "source": "entity-8761b2c9-926b-4bc4-ba7c-13f27df46e82",
+      "target": "entity-ff9429f4-1bd6-47a2-a1b5-259092407c15",
+      "sourceHandle": "right",
+      "targetHandle": "left",
       "visibilitySetIds": [
-        "vis-f1f85b30-a508-406b-b5bd-f5b9fb0cf2be"
+        "vis-d6fd2465-0d8a-4185-9eb1-bea388c3a667"
       ]
     },
     {
-      "id": "edge-0ff41d4d-3a54-44d5-95df-c4e3bdd68024",
+      "id": "edge-f66477ca-4ff8-45f5-a487-694ab0fffea6",
       "type": "labeled",
-      "source": "entity-250e9a2a-4aa3-46b3-9caf-ea94f2514bd4",
-      "target": "entity-3c6b2fca-b1b7-4a62-97ba-200c07e3dba4",
-      "sourceHandle": "bottom",
-      "targetHandle": "top",
+      "source": "entity-8761b2c9-926b-4bc4-ba7c-13f27df46e82",
+      "target": "entity-ff9429f4-1bd6-47a2-a1b5-259092407c15",
+      "sourceHandle": "right",
+      "targetHandle": "left",
       "label": "uploads photos",
       "visibilitySetIds": [
-        "vis-5b6eeefb-ac2d-447b-87d3-ed4959677750"
+        "vis-1ee2fcd4-fe32-48c5-b008-65a3a8f6ee72"
       ]
     },
     {
-      "id": "edge-70338c77-7be2-4bbc-adcb-d1569bdfbf64",
+      "id": "edge-3c611da2-5cb0-47ab-ae3a-51cc0d60506a",
       "type": "labeled",
-      "source": "entity-3284c708-cb07-4634-b712-ddb457b8df03",
-      "target": "entity-8646e74b-7c3d-4ccb-bc58-66270b0666e8",
+      "source": "entity-e1ddd70b-7494-45fd-99bb-b38ce9b51cc5",
+      "target": "entity-b91223da-b54f-465f-ba6c-7e6e44a79693",
       "sourceHandle": "bottom",
       "targetHandle": "top",
       "label": "uploads photos",
       "visibilitySetIds": [
-        "vis-7a476fd9-e10c-4da5-83d9-7ff78fb0ba43"
+        "vis-df6cb528-41a2-40b5-801e-c8b837aae7e9"
       ]
     },
     {
-      "id": "edge-6215d803-b927-41d3-b6af-ce8d6cc264ce",
+      "id": "edge-f6922e86-9eb7-4fc3-b0ab-7efc5e1ac541",
       "type": "labeled",
-      "source": "entity-4bb45396-041b-4906-a995-58a2d2265d79",
-      "target": "entity-757a4fb0-ff2a-401a-80bb-623628bb51de",
+      "source": "entity-b41a2bb5-3cdb-4c94-bb1f-f30dd07f309c",
+      "target": "entity-c9332a3c-39fb-47be-a2f2-3c690b3add9d",
       "sourceHandle": "bottom",
       "targetHandle": "top",
       "label": "uploads photos",
       "visibilitySetIds": [
-        "vis-9807b855-8f94-4ad3-b23b-5b89aeba4319"
+        "vis-a8682bb3-1d17-4736-85cf-851c1bfa9a23"
       ]
     }
   ]
