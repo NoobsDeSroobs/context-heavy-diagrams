@@ -12,12 +12,14 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **A container groups, an entity describes (breaking).** A container takes no icons and no link to another diagram: a file that has them loses them the next time it is saved, and the validator and the assistants' `link_to_existing_diagram`, `add_new_linked_diagram` and `remove_link` say so (link from an entity inside it). A container does have **Open note** in its right-click menu now, and its Ctrl (Cmd) hover card shows over its label only, also in the presenter, instead of over its whole body.
 - **New examples.** `examples/` is rebuilt around real products and the features: a tutorial that is also a story, a features sheet, the Immich diagrams from context down to components and an upload flow, a Grayjay plugin flow, and a few made-up cases for other kinds of diagram. The old one-feature files and the Meridian Rail gallery are gone (they are in the git history). `hello-world.chd` and `paste-a-table.csv` moved into folders of their own.
 - **Windows open maximized.** Each diagram window fills the screen when it opens; un-maximizing gives the old size. Remembering the size you left it at is a later change.
 - **Hovering works in the presenter.** Ctrl (Cmd) and hover shows the peek card on an element, and an edge reacts to the pointer again (which containers it crosses, its animation). Clicking, dragging, selecting, double-clicking, right-clicking and following links still do nothing there, and a drag still pans.
 
 ### File format
 
+- A container no longer carries `data.icons` or `data.linkedDiagram`, documented in [docs/file-format.md](docs/file-format.md). The app never offered either on a container; it now drops them when it reads one and never writes them, and the validator and the assistants' tools say so. A container keeps its note, tags and reference images. Not a `version` bump: an earlier build still reads such a file.
 - A story action may be `focus` (with `set`, a set id or `"*"`), documented in [docs/file-format.md](docs/file-format.md). An older app ignores the action, keeps it, and plays the story without moving the view.
 - A story step may have a `name`, documented in [docs/file-format.md](docs/file-format.md). An older app ignores it and drops it the next time it saves the file.
 

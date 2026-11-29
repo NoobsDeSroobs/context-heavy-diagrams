@@ -268,7 +268,7 @@ test('a legend entry is checked', () => {
   )
 })
 
-test('a link goes on an entity or container, to a relative .chd path, and can be removed', () => {
+test('a link goes on an entity, to a relative .chd path, and can be removed; a container takes none', () => {
   const { diagram, results } = run(
     base(),
     { op: 'link_to_existing_diagram', id: 'api', path: 'api\\Api.chd' },
@@ -300,6 +300,22 @@ test('a link goes on an entity or container, to a relative .chd path, and can be
     /another \.chd diagram/
   )
   refused(diagram, { op: 'remove_link', id: 'db' }, /has no link/)
+
+  // A container groups, an entity describes: it takes a note but no link.
+  const withBox = run(diagram, {
+    op: 'add_container',
+    as: '$box',
+    label: 'Box',
+    x: 0,
+    y: 400
+  }).diagram
+  refused(
+    withBox,
+    { op: 'link_to_existing_diagram', id: 'box', path: 'x.chd' },
+    /container.*no link/
+  )
+  refused(withBox, { op: 'add_new_linked_diagram', id: 'box' }, /container.*no link/)
+  refused(withBox, { op: 'remove_link', id: 'box' }, /container.*no link/)
 })
 
 test('the caller can refuse a stored path, and the refusal is the answer', () => {

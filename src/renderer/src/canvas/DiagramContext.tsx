@@ -4,6 +4,7 @@ import type { GravityPreset, HighlightDefinition, MetadataEntry } from '@shared/
 import type { PortalMarkKind } from '@shared/portals/portals'
 import type { ContextMenuItem } from '../ui/ContextMenu'
 import type { Theme } from '../styling/theme'
+import type { NotesPeekBindings } from '../notes/useNotesPeek'
 
 export interface DiagramContextValue {
   // Current file path, or null for an unsaved diagram — nodes need this to
@@ -143,6 +144,9 @@ export interface DiagramContextValue {
   // that clears the request once the label has taken it. Session-only.
   pendingLabelEditId: string | null
   clearPendingLabelEdit: () => void
+  // The hover that raises the peek card. A container raises it from its label band only, so it
+  // binds these itself instead of the canvas binding them to the whole container.
+  peekBindings: NotesPeekBindings
 }
 
 // The accessor hook lives in its own file (useDiagramContext.ts) — a file

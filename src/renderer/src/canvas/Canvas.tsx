@@ -3871,7 +3871,8 @@ function CanvasInner(): React.JSX.Element {
       edgeLengths,
       selectAllOfType,
       pendingLabelEditId,
-      clearPendingLabelEdit
+      clearPendingLabelEdit,
+      peekBindings
     }),
     [
       currentPath,
@@ -3909,7 +3910,8 @@ function CanvasInner(): React.JSX.Element {
       edgeLengths,
       selectAllOfType,
       pendingLabelEditId,
-      clearPendingLabelEdit
+      clearPendingLabelEdit,
+      peekBindings
     ]
   )
 
@@ -4096,8 +4098,13 @@ function CanvasInner(): React.JSX.Element {
                   onEdgeDoubleClick={onLabelDoubleClick}
                   onEdgeMouseEnter={edgePeekBindings.onNodeMouseEnter}
                   onEdgeMouseLeave={edgePeekBindings.onNodeMouseLeave}
-                  onNodeMouseEnter={peekBindings.onNodeMouseEnter}
-                  onNodeMouseLeave={peekBindings.onNodeMouseLeave}
+                  // A container raises the peek card from its label band, which binds the hook itself.
+                  onNodeMouseEnter={(event, node) => {
+                    if (node.type !== 'container') peekBindings.onNodeMouseEnter(event, node)
+                  }}
+                  onNodeMouseLeave={(event, node) => {
+                    if (node.type !== 'container') peekBindings.onNodeMouseLeave(event, node)
+                  }}
                   onConnect={onConnect}
                   onConnectStart={onConnectStart}
                   onConnectEnd={onConnectEnd}

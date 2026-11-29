@@ -31,6 +31,8 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
     pushSnapshot,
     openContextMenu,
     openReferencesFor,
+    openNotesPanel,
+    peekBindings,
     attachContainedNodes,
     detachFromParent,
     matchHighlights,
@@ -70,6 +72,7 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
       openContextMenu(event.clientX, event.clientY, [
         { label: 'Attach contained entities', onSelect: () => attachContainedNodes(id) },
         ...detachItem,
+        { label: 'Open note', onSelect: () => openNotesPanel(id) },
         { label: 'Reference images…', onSelect: () => openReferencesFor(id) },
         addConnectionPointItem(rect, event.clientX, event.clientY),
         {
@@ -81,6 +84,7 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
     },
     [
       openContextMenu,
+      openNotesPanel,
       openReferencesFor,
       addConnectionPointItem,
       attachContainedNodes,
@@ -116,7 +120,11 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
           <HighlightChips highlights={highlightMatches} />
         </div>
       )}
-      <div className={`container-node-label-box container-node-label-box--${side}-${align}`}>
+      <div
+        className={`container-node-label-box container-node-label-box--${side}-${align}`}
+        onMouseEnter={(event) => peekBindings.onNodeMouseEnter(event, { id })}
+        onMouseLeave={(event) => peekBindings.onNodeMouseLeave(event, { id })}
+      >
         <EditableLabel
           className="container-node-label"
           inputClassName="container-node-label-input"
