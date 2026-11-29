@@ -20,7 +20,7 @@ On every move of a drag `onNodeDrag` (`Canvas.tsx`, `computeGroupSnap`) works ou
 ## Notes
 - The first idea changes what the person sees, so it is a decision about behaviour, not speed. Questions to settle with the maintainer: a text label next to an entity, an entity against a container's edge to leave the same border, a stencil or line, and whether the rule is a preference.
 - The second is nearly free: what cannot be seen cannot be lined up with, and the view box is already known. "Nearest n" has no such reason and can make a guide appear and vanish as elements pass the cut, so on screen is the one to try first.
-- Measured on the 342-element drag ([0219](0219-dragging-stays-smooth-in-larger-diagrams.md)), snapping is not among the large costs (it is under the top of the profile), so this does not make a drag much lighter. It matters more as diagrams reach thousands of elements, and for how the guides feel.
+- Measured on the 342-element drag ([0219](../completed-epics.md#0219-dragging-stays-smooth-in-larger-diagrams)), snapping is not among the large costs (it is under the top of the profile), so this does not make a drag much lighter. It matters more as diagrams reach thousands of elements, and for how the guides feel.
 
 ## Tasks
 - [ ] Container only to containers: filter the candidates in `computeGroupSnap` by the type of the dragged element, as a small pure function with tests (beside `alignment.ts`).
