@@ -68,7 +68,9 @@
   content: '▾';
 }
 
+/* Indented, and narrower by the indent: a full-width table plus a left margin ran past the panel. */
 .diagnostics-size-kinds .diagnostics-size-table {
+  width: calc(100% - 1em);
   margin: 2px 0 6px 1em;
 }
 
