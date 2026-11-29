@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "savedWith": "0.16.0",
   "legend": [
     {
       "id": "legend-e93efddf-fc43-4468-a7a8-8de2c0aae42b",
@@ -107,6 +108,7 @@
         "width": 900,
         "height": 40
       },
+      "zIndex": 200010,
       "style": {
         "fontSize": 24,
         "textAlign": "start",
@@ -127,6 +129,7 @@
         "width": 1500,
         "height": 90
       },
+      "zIndex": 200020,
       "style": {
         "fontSize": 18,
         "textAlign": "start"
@@ -146,6 +149,7 @@
         "width": 1400,
         "height": 60
       },
+      "zIndex": 200030,
       "style": {
         "fontSize": 18,
         "textAlign": "start"
@@ -165,6 +169,7 @@
         "width": 5600,
         "height": 300
       },
+      "zIndex": 20,
       "locked": true,
       "data": {
         "label": "Person",
@@ -183,6 +188,7 @@
         "width": 5600,
         "height": 300
       },
+      "zIndex": 30,
       "locked": true,
       "data": {
         "label": "Desktop app",
@@ -201,6 +207,7 @@
         "width": 5600,
         "height": 300
       },
+      "zIndex": 40,
       "locked": true,
       "data": {
         "label": "Engine (V8)",
@@ -219,6 +226,7 @@
         "width": 5600,
         "height": 300
       },
+      "zIndex": 50,
       "locked": true,
       "data": {
         "label": "Author’s site",
@@ -230,13 +238,14 @@
       "id": "behaviour-cd27bf98-18bd-428d-906b-328af70e07ad",
       "type": "stencil",
       "position": {
-        "x": 155,
-        "y": 130
+        "x": 174.68759699473986,
+        "y": 114
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100010,
       "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
       "visibilitySetIds": [
         "vis-7268270d-7898-43eb-9477-eea218dea877"
@@ -251,13 +260,14 @@
       "id": "behaviour-3201cba6-78bc-4492-ab33-56f652fef283",
       "type": "stencil",
       "position": {
-        "x": 820,
+        "x": 589.6875969947398,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100020,
       "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
       "visibilitySetIds": [
         "vis-7268270d-7898-43eb-9477-eea218dea877"
@@ -271,33 +281,36 @@
       "id": "behaviour-a8781f35-bd61-4a37-addf-c559480144b3",
       "type": "stencil",
       "position": {
-        "x": 1115,
+        "x": 884.6875969947398,
         "y": 126
       },
       "size": {
         "width": 48,
         "height": 48
       },
+      "zIndex": 100030,
       "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
       "visibilitySetIds": [
         "vis-7268270d-7898-43eb-9477-eea218dea877"
       ],
       "data": {
         "label": "Confirmed?",
-        "kind": "branch-exclusive"
+        "kind": "branch-exclusive",
+        "labelPosition": "right"
       }
     },
     {
       "id": "behaviour-ee408d98-005d-4dbb-aad0-fc69367fe118",
       "type": "stencil",
       "position": {
-        "x": 1115,
+        "x": 884.6875969947398,
         "y": 10
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100040,
       "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
       "visibilitySetIds": [
         "vis-7268270d-7898-43eb-9477-eea218dea877"
@@ -313,33 +326,48 @@
       "id": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
       "type": "stencil",
       "position": {
-        "x": 4475,
+        "x": 4244.68759699474,
         "y": 126
       },
       "size": {
         "width": 48,
         "height": 48
       },
+      "zIndex": 100050,
+      "connectionPoints": [
+        {
+          "id": "bottom",
+          "side": "bottom",
+          "offset": 0.6666666666666666
+        },
+        {
+          "id": "cp-1",
+          "side": "bottom",
+          "offset": 0.3333333333333333
+        }
+      ],
       "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
       ],
       "data": {
         "label": "Enable it now?",
-        "kind": "branch-exclusive"
+        "kind": "branch-exclusive",
+        "labelPosition": "left"
       }
     },
     {
       "id": "behaviour-88de225c-0722-4d03-843a-273e69e28ce3",
       "type": "stencil",
       "position": {
-        "x": 4475,
+        "x": 4244.68759699474,
         "y": 10
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100060,
       "parentId": "container-1485e5cc-d932-4a27-a47c-3c1676735aa4",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
@@ -354,13 +382,14 @@
       "id": "behaviour-9a45f076-3666-46c1-92d1-e2526c8ae1e1",
       "type": "stencil",
       "position": {
-        "x": 340,
+        "x": 109.68759699473986,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100070,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-7268270d-7898-43eb-9477-eea218dea877"
@@ -374,13 +403,14 @@
       "id": "behaviour-1286a5b5-d526-4297-81a7-ffcaa0309d86",
       "type": "stencil",
       "position": {
-        "x": 1300,
+        "x": 819.6875969947398,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100080,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
@@ -394,33 +424,36 @@
       "id": "behaviour-af5b8da2-3bdb-416d-9487-3efe6b3a556f",
       "type": "stencil",
       "position": {
-        "x": 1595,
+        "x": 1364.6875969947398,
         "y": 126
       },
       "size": {
         "width": 48,
         "height": 48
       },
+      "zIndex": 100090,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
       ],
       "data": {
         "label": "Developer plugin?",
-        "kind": "branch-exclusive"
+        "kind": "branch-exclusive",
+        "labelPosition": "left"
       }
     },
     {
       "id": "behaviour-0ceccccf-48b1-4576-852e-308661a0ed8e",
       "type": "stencil",
       "position": {
-        "x": 1595,
+        "x": 1364.6875969947398,
         "y": 10
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100100,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
@@ -436,33 +469,36 @@
       "id": "behaviour-86454401-b28a-4ef3-b583-c274a7d97611",
       "type": "stencil",
       "position": {
-        "x": 1835,
+        "x": 1604.6875969947398,
         "y": 126
       },
       "size": {
         "width": 48,
         "height": 48
       },
+      "zIndex": 100110,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
       ],
       "data": {
         "label": "Author’s key changed?",
-        "kind": "branch-exclusive"
+        "kind": "branch-exclusive",
+        "labelPosition": "right"
       }
     },
     {
       "id": "behaviour-c4b77011-2bcc-4b88-b854-94e8c3911f24",
       "type": "stencil",
       "position": {
-        "x": 1835,
+        "x": 1604.6875969947398,
         "y": 10
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100120,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
@@ -478,13 +514,14 @@
       "id": "behaviour-996fdc2f-ae5f-45ae-b401-05ef0fd43cd1",
       "type": "stencil",
       "position": {
-        "x": 3940,
+        "x": 3709.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100130,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
@@ -498,13 +535,14 @@
       "id": "behaviour-4ebf398a-439c-4eb1-9df0-493cd6d8ee3f",
       "type": "stencil",
       "position": {
-        "x": 4180,
+        "x": 3949.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100140,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
@@ -518,13 +556,14 @@
       "id": "behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114",
       "type": "stencil",
       "position": {
-        "x": 4900,
+        "x": 4669.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100150,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
@@ -538,13 +577,14 @@
       "id": "behaviour-4ca4272f-5003-4091-b0ca-054f85d7c270",
       "type": "stencil",
       "position": {
-        "x": 5195,
+        "x": 4964.68759699474,
         "y": 130
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100160,
       "parentId": "container-5b5ac0d6-0d31-4120-afa2-8f149afdbfc9",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
@@ -559,13 +599,14 @@
       "id": "behaviour-c420b676-91d4-4458-95f1-072031093f68",
       "type": "stencil",
       "position": {
-        "x": 580,
+        "x": 349.68759699473986,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100170,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-7268270d-7898-43eb-9477-eea218dea877"
@@ -579,33 +620,36 @@
       "id": "behaviour-25a58bc9-ebe8-45b8-8334-a3e56a3b29a6",
       "type": "stencil",
       "position": {
-        "x": 2075,
+        "x": 1844.6875969947398,
         "y": 126
       },
       "size": {
         "width": 48,
         "height": 48
       },
+      "zIndex": 100180,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
       ],
       "data": {
         "label": "Script matches its signature?",
-        "kind": "branch-exclusive"
+        "kind": "branch-exclusive",
+        "labelPosition": "left"
       }
     },
     {
       "id": "behaviour-b0f7235e-90a6-430e-9780-d124293036a6",
       "type": "stencil",
       "position": {
-        "x": 2075,
+        "x": 1844.6875969947398,
         "y": 250
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100190,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
@@ -621,13 +665,14 @@
       "id": "behaviour-30b5e0ac-490b-48d0-8cd8-c4dc7b960419",
       "type": "stencil",
       "position": {
-        "x": 2260,
+        "x": 2029.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100200,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
@@ -641,13 +686,14 @@
       "id": "behaviour-e5a69a23-5a40-4b75-97dd-cbdb77b29d0d",
       "type": "stencil",
       "position": {
-        "x": 2500,
+        "x": 2269.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100210,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
@@ -661,33 +707,36 @@
       "id": "behaviour-29e9ff73-54c8-4054-8f0a-aa4740dc3319",
       "type": "stencil",
       "position": {
-        "x": 2795,
+        "x": 2564.68759699474,
         "y": 126
       },
       "size": {
         "width": 48,
         "height": 48
       },
+      "zIndex": 100220,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
       ],
       "data": {
         "label": "All packages allowed?",
-        "kind": "branch-exclusive"
+        "kind": "branch-exclusive",
+        "labelPosition": "above"
       }
     },
     {
       "id": "behaviour-3e84ad76-6c78-484e-9974-b2010b6f8104",
       "type": "stencil",
       "position": {
-        "x": 2795,
+        "x": 2564.68759699474,
         "y": 250
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100230,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
@@ -703,13 +752,14 @@
       "id": "behaviour-f170640b-3157-485d-a9a3-34af9b2dccce",
       "type": "stencil",
       "position": {
-        "x": 2980,
+        "x": 2749.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100240,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
@@ -723,13 +773,14 @@
       "id": "behaviour-958e94f8-637b-4c5d-bb84-914e21b62f93",
       "type": "stencil",
       "position": {
-        "x": 3220,
+        "x": 2989.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100250,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
@@ -743,13 +794,14 @@
       "id": "behaviour-aedb44e1-5e84-4079-adb6-af1f1572f029",
       "type": "stencil",
       "position": {
-        "x": 3460,
+        "x": 3229.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100260,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
@@ -763,33 +815,36 @@
       "id": "behaviour-d67816d7-2ab2-4648-8ce0-2d69e6f35110",
       "type": "stencil",
       "position": {
-        "x": 3755,
+        "x": 3524.68759699474,
         "y": 126
       },
       "size": {
         "width": 48,
         "height": 48
       },
+      "zIndex": 100270,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
       ],
       "data": {
         "label": "Test passed?",
-        "kind": "branch-exclusive"
+        "kind": "branch-exclusive",
+        "labelPosition": "right"
       }
     },
     {
       "id": "behaviour-ddaba658-dfa8-419b-ab07-592d31f6819c",
       "type": "stencil",
       "position": {
-        "x": 3755,
+        "x": 3524.68759699474,
         "y": 250
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100280,
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-ae05c13d-981b-459d-968e-8751a0bb7d18"
@@ -805,13 +860,26 @@
       "id": "behaviour-bad38433-3212-4d8d-8405-1063c2f75570",
       "type": "stencil",
       "position": {
-        "x": 4660,
+        "x": 4429.68759699474,
         "y": 114
       },
       "size": {
         "width": 170,
         "height": 72
       },
+      "zIndex": 100290,
+      "connectionPoints": [
+        {
+          "id": "top",
+          "side": "top",
+          "offset": 0.3333333333333333
+        },
+        {
+          "id": "cp-1",
+          "side": "top",
+          "offset": 0.6666666666666666
+        }
+      ],
       "parentId": "container-d32d4136-a4a6-49e3-af70-f0877bfc9931",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
@@ -825,13 +893,14 @@
       "id": "behaviour-4e43c183-f387-4882-b200-055cf5bcbfe0",
       "type": "stencil",
       "position": {
-        "x": 395,
+        "x": 164.68759699473986,
         "y": 130
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100300,
       "parentId": "container-089dc7d0-3c5a-4c65-89b0-dffbb37bfa32",
       "visibilitySetIds": [
         "vis-7268270d-7898-43eb-9477-eea218dea877"
@@ -845,13 +914,14 @@
       "id": "behaviour-66bee3e6-4a15-4ddc-8953-8da3ac00441b",
       "type": "stencil",
       "position": {
-        "x": 1355,
+        "x": 874.6875969947398,
         "y": 130
       },
       "size": {
         "width": 40,
         "height": 40
       },
+      "zIndex": 100310,
       "parentId": "container-089dc7d0-3c5a-4c65-89b0-dffbb37bfa32",
       "visibilitySetIds": [
         "vis-72932060-609e-4003-9ff0-666f3c4d0a24"
@@ -1180,17 +1250,6 @@
       ]
     },
     {
-      "id": "edge-f5fc10a3-8c0e-43bb-b865-b756728551cb",
-      "type": "labeled",
-      "source": "behaviour-4ebf398a-439c-4eb1-9df0-493cd6d8ee3f",
-      "target": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
-      "sourceHandle": "top",
-      "targetHandle": "bottom",
-      "visibilitySetIds": [
-        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
-      ]
-    },
-    {
       "id": "edge-82899399-c672-4782-85dc-85ee169ae294",
       "type": "labeled",
       "source": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
@@ -1218,23 +1277,34 @@
       ]
     },
     {
-      "id": "edge-0c2088af-4728-41b3-9fd4-4dbfb7eef088",
-      "type": "labeled",
-      "source": "behaviour-bad38433-3212-4d8d-8405-1063c2f75570",
-      "target": "behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114",
-      "sourceHandle": "top",
-      "targetHandle": "bottom",
-      "visibilitySetIds": [
-        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
-      ]
-    },
-    {
       "id": "edge-8592a4de-d64a-414a-bba8-fe00aac52c5b",
       "type": "labeled",
       "source": "behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114",
       "target": "behaviour-4ca4272f-5003-4091-b0ca-054f85d7c270",
       "sourceHandle": "right",
       "targetHandle": "left",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "xy-edge__behaviour-4ebf398a-439c-4eb1-9df0-493cd6d8ee3ftop-behaviour-d660110f-6e05-48fa-9299-594c9faeaf3bcp-1",
+      "type": "labeled",
+      "source": "behaviour-4ebf398a-439c-4eb1-9df0-493cd6d8ee3f",
+      "target": "behaviour-d660110f-6e05-48fa-9299-594c9faeaf3b",
+      "sourceHandle": "top",
+      "targetHandle": "cp-1",
+      "visibilitySetIds": [
+        "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
+      ]
+    },
+    {
+      "id": "xy-edge__behaviour-bad38433-3212-4d8d-8405-1063c2f75570cp-1-behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114bottom",
+      "type": "labeled",
+      "source": "behaviour-bad38433-3212-4d8d-8405-1063c2f75570",
+      "target": "behaviour-2c64f7ac-0d8d-4091-a6d7-f962c9168114",
+      "sourceHandle": "cp-1",
+      "targetHandle": "bottom",
       "visibilitySetIds": [
         "vis-fef44905-cbb9-4fbd-987e-c23d9c5d58fc"
       ]

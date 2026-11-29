@@ -120,6 +120,7 @@
       "name": "Tour",
       "steps": [
         {
+          "name": "Who uses it",
           "actions": [
             {
               "action": "show",
@@ -132,6 +133,7 @@
           ]
         },
         {
+          "name": "The server",
           "actions": [
             {
               "action": "show",
@@ -144,6 +146,7 @@
           ]
         },
         {
+          "name": "Where data is kept",
           "actions": [
             {
               "action": "show",
@@ -156,6 +159,7 @@
           ]
         },
         {
+          "name": "Work done in the background",
           "actions": [
             {
               "action": "show",

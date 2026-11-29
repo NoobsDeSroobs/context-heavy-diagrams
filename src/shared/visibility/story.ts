@@ -145,6 +145,27 @@ export function describeStep(step: StoryStep, names: ReadonlyMap<string, string>
     : 'No actions'
 }
 
+// The name a step was given, trimmed, or undefined when it has none (or the file holds something that
+// is not text).
+export function stepNameOf(step: StoryStep): string | undefined {
+  return typeof step.name === 'string' && step.name.trim() !== '' ? step.name.trim() : undefined
+}
+
+// The step with a name; a blank one takes the name away, so the file never holds an empty name.
+export function withStepName(step: StoryStep, name: string): StoryStep {
+  const trimmed = name.trim()
+  if (trimmed !== '') return { ...step, name: trimmed }
+  const rest = { ...step }
+  delete rest.name
+  return rest
+}
+
+// The step as an assistant reads it back: its name, then its actions in words.
+export function describeStepNamed(step: StoryStep, names: ReadonlyMap<string, string>): string {
+  const name = stepNameOf(step)
+  return name === undefined ? describeStep(step, names) : `"${name}": ${describeStep(step, names)}`
+}
+
 // The simplest story (ADR 0194): one step per set, in the order of the catalogue, each showing the
 // next set and hiding nothing.
 export function storyFromSets(catalogue: readonly VisibilitySet[]): StoryStep[] {

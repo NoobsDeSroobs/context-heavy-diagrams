@@ -89,6 +89,7 @@
       "name": "Tour",
       "steps": [
         {
+          "name": "Where requests enter",
           "actions": [
             {
               "action": "show",
@@ -101,6 +102,7 @@
           ]
         },
         {
+          "name": "How a request is handled",
           "actions": [
             {
               "action": "show",
@@ -113,6 +115,7 @@
           ]
         },
         {
+          "name": "Jobs and plumbing",
           "actions": [
             {
               "action": "show",
@@ -125,6 +128,7 @@
           ]
         },
         {
+          "name": "Adapters and the outside world",
           "actions": [
             {
               "action": "show",

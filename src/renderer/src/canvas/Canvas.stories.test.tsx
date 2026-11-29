@@ -205,6 +205,39 @@ describe('stories on the canvas (ADR 0194)', () => {
     await waitFor(() => expect(bar.classList.contains('is-awake')).toBe(true))
   })
 
+  it('lists a named step by its name, keeps its actions in the hover, and shows the name in the bar', async () => {
+    const named = diagram()
+    named.stories![0].steps[0] = {
+      name: 'Where we are',
+      actions: [{ action: 'show', set: 'today' }]
+    }
+    renderCanvas(named)
+    await screen.findByText('Alpha')
+    openPanel()
+    const step = await screen.findByRole('button', { name: /^1\s*Where we are/ })
+    expect(step.getAttribute('title')).toMatch(/^Show Today\nShown: Today/)
+    // the second step has no name, so it keeps the text of its actions
+    expect(screen.getByRole('button', { name: /^2\s*Hide Today/ })).toBeTruthy()
+
+    // naming the second step is done in the panel, and a blank name takes it away again
+    fireEvent.click(screen.getByRole('button', { name: /^2\s*Hide Today/ }))
+    const field = screen.getByLabelText('Step name')
+    fireEvent.change(field, { target: { value: 'The fix' } })
+    fireEvent.blur(field)
+    await screen.findByRole('button', { name: /^2\s*The fix/ })
+    fireEvent.change(screen.getByLabelText('Step name'), { target: { value: '  ' } })
+    fireEvent.blur(screen.getByLabelText('Step name'))
+    await screen.findByRole('button', { name: /^2\s*Hide Today/ })
+
+    fireEvent.click(screen.getByRole('button', { name: /Present/ }))
+    const bar = await screen.findByRole('toolbar', { name: 'Presenter' })
+    expect(bar.textContent).not.toContain('Where we are')
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    await waitFor(() => expect(bar.textContent).toContain('Where we are'))
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    await waitFor(() => expect(bar.textContent).not.toContain('Where we are'))
+  })
+
   it('runs the start state when the presenter opens, on top of every set hidden', async () => {
     const framed = diagram()
     framed.stories![0].start = { actions: [{ action: 'show', set: 'proposed' }] }

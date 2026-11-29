@@ -7,7 +7,8 @@ import {
   withAction,
   withActionChanged,
   withActionMoved,
-  withoutAction
+  withoutAction,
+  withStepName
 } from '@shared/visibility/story'
 import { nameTaken } from '@shared/visibility/visibility'
 import type { CanvasApi } from '../canvas/canvasApi'
@@ -33,6 +34,8 @@ export interface StoriesState {
   changeAction: (index: number, at: number, change: Partial<StoryAction>) => void
   removeAction: (index: number, at: number) => void
   moveAction: (index: number, from: number, to: number) => void
+  // Names step `index` (1 is the first); a blank name takes the name away.
+  renameStep: (index: number, name: string) => void
   fromSets: () => void
   presenting: boolean
   // The step the presenter is on, 0 to the number of steps.
@@ -200,7 +203,10 @@ export function useStories(
     if (!story || step < 1) return
     const source = story.steps[step - 1]
     const steps = [...story.steps]
-    steps.splice(step, 0, source.actions ? { actions: source.actions.map((a) => ({ ...a })) } : {})
+    steps.splice(step, 0, {
+      ...(source.name !== undefined ? { name: source.name } : {}),
+      ...(source.actions ? { actions: source.actions.map((a) => ({ ...a })) } : {})
+    })
     edit({ ...story, steps }, step + 1)
   }, [story, step, edit])
 
@@ -265,6 +271,14 @@ export function useStories(
   const moveAction = useCallback(
     (index: number, from: number, to: number) =>
       editStep(index, (step) => withActionMoved(step, from, to)),
+    [editStep]
+  )
+
+  const renameStep = useCallback(
+    (index: number, name: string) => {
+      if (index < 1) return
+      editStep(index, (step) => withStepName(step, name))
+    },
     [editStep]
   )
 
@@ -387,6 +401,7 @@ export function useStories(
     changeAction,
     removeAction,
     moveAction,
+    renameStep,
     fromSets,
     presenting,
     presentStep,

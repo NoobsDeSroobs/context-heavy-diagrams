@@ -73,6 +73,7 @@
       "name": "Around Immich",
       "steps": [
         {
+          "name": "Immich and the people around it",
           "actions": [
             {
               "action": "show",
@@ -85,6 +86,7 @@
           ]
         },
         {
+          "name": "What it reaches by default",
           "actions": [
             {
               "action": "show",
@@ -97,6 +99,7 @@
           ]
         },
         {
+          "name": "What it reaches only if you set it up",
           "actions": [
             {
               "action": "show",

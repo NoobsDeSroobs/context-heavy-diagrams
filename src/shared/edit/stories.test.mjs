@@ -53,6 +53,7 @@ test('the story operations are known and described in the help', () => {
     'rename_story',
     'remove_story',
     'add_story_step',
+    'rename_story_step',
     'remove_story_step',
     'add_story_action',
     'remove_story_action'
@@ -113,6 +114,39 @@ test('a step starts empty, and steps and actions are inserted and removed by num
     {}
   ])
   assert.deepEqual(check(diagram).errors, [])
+})
+
+test('a step is named when it is added or later, a blank name takes it away, and it is read back', () => {
+  const { diagram, results } = run(
+    base(),
+    { op: 'add_story', name: 'S' },
+    {
+      op: 'add_story_step',
+      story: 'S',
+      name: ' Today ',
+      actions: [{ action: 'show', set: 'Today' }]
+    },
+    { op: 'add_story_step', story: 'S' },
+    { op: 'rename_story_step', story: 's', step: 2, name: 'Fix' },
+    { op: 'add_story_step', story: 'S', name: 'Gone' },
+    { op: 'rename_story_step', story: 'S', step: 3, name: '' }
+  )
+  assert.deepEqual(results[3].story.steps, ['"Today": Show Today', '"Fix": No actions'])
+  assert.deepEqual(results[5].story.steps, [
+    '"Today": Show Today',
+    '"Fix": No actions',
+    'No actions'
+  ])
+  const [today] = diagram.visibilitySets.map((s) => s.id)
+  assert.deepEqual(diagram.stories[0].steps, [
+    { name: 'Today', actions: [{ action: 'show', set: today }] },
+    { name: 'Fix' },
+    {}
+  ])
+  assert.deepEqual(describeDiagram(diagram).stories[0].steps[0], '"Today": Show Today')
+  assert.deepEqual(check(diagram).errors, [])
+  refused(diagram, { op: 'rename_story_step', story: 'S', step: 4, name: 'x' }, /from 1 to 3/)
+  refused(diagram, { op: 'rename_story_step', story: 'S', step: 0, name: 'x' }, /from 1 to 3/)
 })
 
 test('the last action of a step takes the field with it', () => {

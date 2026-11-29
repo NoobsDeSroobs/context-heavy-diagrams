@@ -26,6 +26,9 @@ export interface Story {
 // What one step does, as an ordered list of actions applied on top of the state the earlier steps
 // left. A step that does nothing is `{}`: `actions` is left out of the file when empty.
 export interface StoryStep {
+  // What the step is for, in the person's words, shown in the Stories panel and in the presenter bar.
+  // Free text, not unique; left out when the step has none. The start state has no name.
+  name?: string
   actions?: StoryAction[]
 }
 

@@ -344,3 +344,13 @@
   white-space: nowrap;
   font-weight: 600;
 }
+
+/* what the step is for: after the story's name, in the body weight, with room for a short sentence */
+.presenter-bar-step {
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 8px;
+  border-left: 1px solid var(--ev-c-gray-2);
+}

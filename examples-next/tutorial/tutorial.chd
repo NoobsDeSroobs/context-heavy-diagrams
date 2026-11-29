@@ -48,6 +48,7 @@
       },
       "steps": [
         {
+          "name": "Boxes and arrows",
           "actions": [
             {
               "action": "hide",
@@ -64,6 +65,7 @@
           ]
         },
         {
+          "name": "Context behind the box",
           "actions": [
             {
               "action": "show",
@@ -76,6 +78,7 @@
           ]
         },
         {
+          "name": "Many at once",
           "actions": [
             {
               "action": "show",
@@ -88,6 +91,7 @@
           ]
         },
         {
+          "name": "Perspectives",
           "actions": [
             {
               "action": "show",
@@ -100,6 +104,7 @@
           ]
         },
         {
+          "name": "Tell it in steps",
           "actions": [
             {
               "action": "show",
@@ -112,6 +117,7 @@
           ]
         },
         {
+          "name": "Go deeper",
           "actions": [
             {
               "action": "show",
@@ -124,6 +130,7 @@
           ]
         },
         {
+          "name": "Back to the start",
           "actions": [
             {
               "action": "show",
@@ -1302,7 +1309,7 @@
       },
       "size": {
         "width": 900,
-        "height": 338
+        "height": 362
       },
       "parentId": "container-6efe88fd-3128-45b7-b6b1-8a613b5580ee",
       "visibilitySetIds": [
@@ -1313,7 +1320,7 @@
         "textAlign": "start"
       },
       "data": {
-        "label": "This guide is a story. Its stages are sets, and each step shows one and moves the view to it.\n\nPress Esc to leave the guide, then open View, Stories. Click through the steps and watch the canvas.\n\nLook and see: you do not need to build one now. Press F5 to start the guide again."
+        "label": "This guide is a story. Its stages are sets, and each step shows one and moves the view to it. Each step has a name: move the mouse and the bar at the bottom shows it.\n\nPress Esc to leave the guide, then open View, Stories. Click through the steps and watch the canvas.\n\nLook and see: you do not need to build one now. Press F5 to start the guide again."
       }
     },
     {

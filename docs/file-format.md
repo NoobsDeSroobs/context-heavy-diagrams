@@ -468,8 +468,8 @@ This is diagram-level data, not an app preference — reproducing the diagram fo
     "id": "story-1",
     "name": "Integration problem",
     "steps": [
-      { "actions": [ { "action": "show", "set": "vis-1" } ] },
-      { "actions": [ { "action": "show", "set": "vis-3" } ] },
+      { "name": "Today", "actions": [ { "action": "show", "set": "vis-1" } ] },
+      { "name": "How it is connected", "actions": [ { "action": "show", "set": "vis-3" } ] },
       { "actions": [ { "action": "hide", "set": "vis-1" }, { "action": "show", "set": "vis-2" } ] }
     ]
   }
@@ -487,6 +487,7 @@ A step:
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
+| `name` | string | no | What the step is for, in a few words: shown in the Stories panel and in the presenter bar. Free text and not unique. Left out when the person gave none, and never written blank. The `start` state has none. A version before this one ignores it. |
 | `actions` | array of Action | no | What the step does, in order. Left out when empty: a step that does nothing is `{}`. |
 
 An action:
