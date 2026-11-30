@@ -40,6 +40,7 @@ import {
   useNodesState,
   useEdgesState,
   useReactFlow,
+  useStoreApi,
   useUpdateNodeInternals,
   type Connection,
   type Edge,
@@ -172,6 +173,7 @@ import { stencilLegendRows } from '@shared/legend/legendItems'
 import UtilityDock from '../UtilityDock'
 import AlignmentGuides from '../alignment/AlignmentGuides'
 import { SNAP_THRESHOLD_PX, boundsFrom, computeSnap } from '../alignment/alignment'
+import { isInView, mayBeSnapTarget, viewBounds } from '../alignment/snapTargets'
 import { buildClipboardPayload, parseClipboardPayload, remapForPaste } from './clipboard'
 import { cullsOffScreen } from './culling'
 import { resolveDeletion } from './containerRemoval'
@@ -372,6 +374,7 @@ function CanvasInner(): React.JSX.Element {
   // Editing a node's note doesn't write to disk immediately — it's just
   // draft state here, flushed as part of the main save flow.
   const rfInstance = useReactFlow()
+  const flowStore = useStoreApi()
   const connectionRadius = useZoomedConnectionHandles()
   const { peek, bindings: peekBindings } = useNotesPeek()
   const peekNode = peek ? rfInstance.getNode(peek.nodeId) : undefined
@@ -2129,17 +2132,30 @@ function CanvasInner(): React.JSX.Element {
         draggedNode.width ?? 0,
         draggedNode.height ?? 0
       )
+      // The cheap tests first (the kind), so a container drag in a diagram of many entities works out
+      // the box of nothing but containers; then only what touches the window (snapTargets.ts).
+      const viewport = rfInstance.getViewport()
+      // The size of the pane comes from React Flow's store: reading it off the element would force a
+      // layout in the middle of every drag step.
+      const { width, height } = flowStore.getState()
+      const view = width > 0 && height > 0 ? viewBounds(viewport, width, height) : null
       const others = nodes
-        .filter((n) => !movedIds.has(n.id) && !isDescendantOfMoved(n.id))
+        .filter(
+          (n) =>
+            !movedIds.has(n.id) &&
+            mayBeSnapTarget(draggedNode.type, n.type) &&
+            !isDescendantOfMoved(n.id)
+        )
         .map((n) => {
           const abs = absolutePosition(n, byId)
           return boundsFrom(abs.x, abs.y, n.width ?? 0, n.height ?? 0)
         })
+        .filter((bounds) => isInView(bounds, view))
 
-      const thresholdFlow = SNAP_THRESHOLD_PX / rfInstance.getViewport().zoom
+      const thresholdFlow = SNAP_THRESHOLD_PX / viewport.zoom
       return computeSnap(draggedBounds, others, thresholdFlow)
     },
-    [nodes, rfInstance]
+    [nodes, rfInstance, flowStore]
   )
 
   // Fires every drag tick with the live (pre-snap) position already applied to
