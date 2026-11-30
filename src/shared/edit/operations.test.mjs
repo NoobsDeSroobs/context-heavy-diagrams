@@ -190,6 +190,110 @@ test('remove drops the edges with an element and lifts what was inside a contain
   assertValid(diagram)
 })
 
+test('set_locked locks and unlocks elements, says which changed, and stores an unlocked one as nothing', () => {
+  const base = run(
+    start(),
+    { op: 'add_entity', as: '$a', label: 'A', x: 0, y: 0 },
+    { op: 'add_entity', as: '$b', label: 'B', x: 300, y: 0 }
+  ).diagram
+  const locked = run(base, { op: 'set_locked', ids: ['a', 'b'], locked: true })
+  assert.deepEqual(locked.results[0], { op: 'set_locked', locked: true, changed: ['a', 'b'] })
+  assert.deepEqual(
+    locked.diagram.nodes.map((n) => n.locked),
+    [true, true]
+  )
+  // one id may be given as "id", and an element already in that state is not listed again
+  const again = run(locked.diagram, { op: 'set_locked', id: 'a', locked: true })
+  assert.deepEqual(again.results[0].changed, [])
+  const some = run(locked.diagram, { op: 'set_locked', ids: ['b', 'b'], locked: false })
+  assert.deepEqual(some.results[0].changed, ['b'])
+  assert.equal(
+    'locked' in some.diagram.nodes[1],
+    false,
+    'an unlocked element carries no "locked" at all'
+  )
+  assert.equal(some.diagram.nodes[0].locked, true)
+  // the handle of an element made earlier in the same call works as it does elsewhere
+  const made = run(
+    base,
+    { op: 'add_text', as: '$t', label: 'T', x: 0, y: 200 },
+    { op: 'set_locked', ids: ['t'], locked: true }
+  )
+  assert.deepEqual(made.results[1].changed, ['t'])
+  assertValid(locked.diagram)
+})
+
+test('set_locked does not cascade unless it is told to, and inside reaches every depth', () => {
+  const base = run(
+    start(),
+    { op: 'add_container', as: '$lane', label: 'Lane', x: 0, y: 0, width: 600, height: 400 },
+    {
+      op: 'add_container',
+      as: '$inner',
+      label: 'Inner',
+      x: 20,
+      y: 20,
+      width: 300,
+      height: 200,
+      parent: 'lane'
+    },
+    { op: 'add_entity', as: '$deep', label: 'Deep', x: 40, y: 40, parent: 'inner' },
+    { op: 'add_entity', as: '$out', label: 'Out', x: 900, y: 0 }
+  ).diagram
+  const own = run(base, { op: 'set_locked', ids: ['lane'], locked: true })
+  assert.deepEqual(own.results[0].changed, ['lane'], 'only the container itself')
+  const all = run(base, { op: 'set_locked', ids: ['lane'], locked: true, inside: true })
+  assert.deepEqual(all.results[0].changed.sort(), ['deep', 'inner', 'lane'])
+  assert.equal(all.diagram.nodes.find((n) => n.id === 'out').locked, undefined)
+  const free = run(all.diagram, { op: 'set_locked', ids: ['lane'], locked: false, inside: true })
+  assert.deepEqual(free.results[0].changed.sort(), ['deep', 'inner', 'lane'])
+  assert.equal(
+    free.diagram.nodes.some((n) => n.locked !== undefined),
+    false
+  )
+})
+
+test('set_locked refuses an edge, an unknown id, a missing or mistyped field', () => {
+  const base = run(
+    start(),
+    { op: 'add_entity', as: '$a', label: 'A', x: 0, y: 0 },
+    { op: 'add_entity', as: '$b', label: 'B', x: 300, y: 0 },
+    { op: 'connect', as: '$e', from: 'a', to: 'b' }
+  ).diagram
+  assert.throws(() => run(base, { op: 'set_locked', ids: ['e'], locked: true }), /edge has no lock/)
+  assert.throws(
+    () => run(base, { op: 'set_locked', ids: ['nope'], locked: true }),
+    /not an element/
+  )
+  assert.throws(() => run(base, { op: 'set_locked', ids: [], locked: true }), /at least one/)
+  assert.throws(() => run(base, { op: 'set_locked', locked: true }), /either "ids"/)
+  assert.throws(
+    () => run(base, { op: 'set_locked', id: 'a', ids: ['b'], locked: true }),
+    /either "ids"/
+  )
+  assert.throws(() => run(base, { op: 'set_locked', ids: ['a'] }), /"locked" must be true or false/)
+  assert.throws(
+    () => run(base, { op: 'set_locked', ids: ['a'], locked: 'yes' }),
+    /"locked" must be true or false/
+  )
+  assert.throws(
+    () => run(base, { op: 'set_locked', ids: ['a'], locked: true, inside: 1 }),
+    /"inside" must be true or false/
+  )
+})
+
+test('describeDiagram says which elements are locked', () => {
+  const base = run(
+    start(),
+    { op: 'add_entity', as: '$a', label: 'A', x: 0, y: 0 },
+    { op: 'add_entity', as: '$b', label: 'B', x: 300, y: 0 },
+    { op: 'set_locked', ids: ['a'], locked: true }
+  ).diagram
+  const { nodes } = describeDiagram(base)
+  assert.equal(nodes.find((n) => n.id === 'a').locked, true)
+  assert.equal('locked' in nodes.find((n) => n.id === 'b'), false)
+})
+
 test('set_label and set_style change nodes and edges, check the fields and null removes one', () => {
   const base = run(
     start(),

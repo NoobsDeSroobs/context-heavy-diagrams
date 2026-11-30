@@ -47,6 +47,8 @@ export interface NodeSummary {
   flowPosition?: string
   labelPosition?: string
   labelOffset?: { x: number; y: number }
+  // Only when locked (blocks drag, resize, rotate and accidental delete in the app).
+  locked?: true
 }
 
 export interface EdgeSummary {
@@ -79,6 +81,10 @@ export interface OperationResult {
   as?: string
   // For `remove`: everything that went with the element (its edges).
   removed?: string[]
+  // For `set_locked`: the lock state asked for, and the elements whose state changed (those that
+  // already had it are left out).
+  locked?: boolean
+  changed?: string[]
   // For `add_connection_point`: the id of the new point.
   pointId?: string
   // For `route_edges`: the edges that were given a new route.
@@ -387,7 +393,8 @@ export function summarizeNode(diagram: DiagramFile, node: DiagramNode): NodeSumm
     ...(node.data.reach ? { reach: node.data.reach } : {}),
     ...(node.data.flowPosition ? { flowPosition: node.data.flowPosition } : {}),
     ...(node.data.labelPosition ? { labelPosition: node.data.labelPosition } : {}),
-    ...(node.data.labelOffset ? { labelOffset: node.data.labelOffset } : {})
+    ...(node.data.labelOffset ? { labelOffset: node.data.labelOffset } : {}),
+    ...(node.locked ? { locked: true as const } : {})
   }
 }
 
