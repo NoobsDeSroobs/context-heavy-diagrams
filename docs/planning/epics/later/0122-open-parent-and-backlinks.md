@@ -5,7 +5,7 @@ Not Started — logged 2026-09-19. **Needs a real design pass before any
 implementation** (user's words: "agreed, but needs a design pass").
 
 ## Goal
-Links only point downward ([ADR 0005](../../decisions/0005-diagram-identity-and-linking.md)),
+Links only point downward ([ADR 0005](../../../decisions/0005-diagram-identity-and-linking.md)),
 so a child diagram cannot tell who links to it, and a component reused under
 several parents is invisible from the child. Give the *app* — not the file
 format — awareness of the environment around a file: show "Linked from …" and
@@ -24,14 +24,14 @@ top because the app can see the folder around the file.
   and the side-effect-free crawl in `security.ts`. Needs a defined scan root
   (the file's parent dir? a user-set "workspace folder"?) and a cost cap.
 - **Index-based:** remember who-opened-whom from Recent/last-opened
-  history ([epic 0091](../completed-epics.md#0091-remember-last-opened-path-recent-diagrams-under-file)).
+  history ([epic 0091](../../completed-epics.md#0091-remember-last-opened-path-recent-diagrams-under-file)).
   Cheap but incomplete and per-machine.
 - Multiple parents → a list, not one "parent". Broken/moved links → nothing.
 
 ## Related
 - Epic 0123 (zoom out to see one
   level above) needs exactly this parent-resolution as a prerequisite.
-- [Epic 0093](../completed-epics.md#0093-drill-down-search-across-linked-diagrams) shares the
+- [Epic 0093](../../completed-epics.md#0093-drill-down-search-across-linked-diagrams) shares the
   tree-crawl machinery.
 
 ## Tasks

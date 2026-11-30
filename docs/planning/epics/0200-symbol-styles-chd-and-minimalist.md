@@ -1,6 +1,8 @@
 # 0200: Symbol styles: CHD and minimalist
 
 ## Status
+**Update 2026-11-30:** the maintainer thinks the CHD look stays, and the survey data points the same way (to be looked at together). If that holds, the second style is not built: the tasks from the ADR down go, and this closes with the finding.
+
 In Progress, paused 2026-11-20 until the survey answers are in. Logged 2026-11-19. Follows the implementation of [0194](0194-one-diagram-several-views-visibility-sets-and-stories.md), whose symbols become the "CHD" style. The comparison page and its survey are built and live; nothing in the app changes until the answers say whether a second style is worth its standing cost.
 
 ## Goal

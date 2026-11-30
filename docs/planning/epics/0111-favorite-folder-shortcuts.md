@@ -1,6 +1,7 @@
 # 0111: User-registered favorite folders for quick navigation
 
 ## Status
+**Active (2026-11-30), needs a new look.**
 
 Not Started — parked. Logged 2026-09-05 from a user aside: "maybe we could
 add a custom folder path list that lets the user register paths to most

@@ -1,6 +1,8 @@
 # 0207: Assistants and people do the same things
 
 ## Status
+**Update 2026-11-30:** [ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md) states the principle for ids and note file names, and those are done. Some tools still let the caller choose a name or a path (`add_new_linked_diagram` still takes an optional `name`), so this audit is what makes the ADR true of the whole tool.
+
 Not Started. Logged 2026-11-25, left over from the note file names epic (0206 in the completed index).
 
 ## Goal

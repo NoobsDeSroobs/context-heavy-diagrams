@@ -20,4 +20,4 @@ Found presenting the Immich diagrams. The presenter takes the window over and sh
 - [ ] An example that uses it (the tutorial, once it exists), and the changelog.
 
 ## Notes
-Related to the view-only mode ([0192](0192-view-only-mode.md)), which keeps these same aids working in a locked editor rather than in a presentation.
+Related to the view-only mode ([0192](../0192-view-only-mode.md)), which keeps these same aids working in a locked editor rather than in a presentation.

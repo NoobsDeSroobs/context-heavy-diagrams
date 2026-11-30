@@ -1,6 +1,7 @@
 # 0112: Per-tag control over whether a required tag applies at linked-child depth
 
 ## Status
+**Active (2026-11-30), together with [0059](0059-aggregate-tags-up-to-parent-diagram.md):** the two are linked (tags going up, tags going down, and which tags apply at which layer), so they get one new look.
 
 Not Started — parked. Raised by the user 2026-09-05 while reviewing the new
 layered Meridian Rail landscape example (epic 0022): "The metadata should
@@ -27,8 +28,8 @@ supposed to match.
 
 ## Relevant existing behavior (this is none of it — genuinely new)
 
-- [ADR 0024](../../completed-epics.md#0024-multi-diagram-tabs-or-windows) /
-  [epic 0035](../../completed-epics.md#0035-propagate-required-tags-to-linked-children)
+- [ADR 0024](../completed-epics.md#0024-multi-diagram-tabs-or-windows) /
+  [epic 0035](../completed-epics.md#0035-propagate-required-tags-to-linked-children)
   already pushes a `requiredTags` template *down* the link tree, but
   uniformly — the whole template, merged into every child, no per-tag
   opt-out. This epic is about a tag declaring itself "doesn't apply below
