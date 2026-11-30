@@ -3,7 +3,7 @@
 ## Status
 Not Started — idea bucket, logged 2026-09-19. The user is **hesitant**: risk
 of adding noise/complexity without enough strong use cases. If built, it
-should sit behind the [beta features and their toggles (0124)](../0124-beta-features-and-their-toggles.md),
+should sit behind the [beta features and their toggles (0124)](0124-beta-features-and-their-toggles.md),
 default off.
 
 ## Goal

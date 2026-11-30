@@ -66,7 +66,7 @@ Notes:
 - Stable-entry-file convention / manifest, or is the path-as-contract acceptable?
 - Repo size: is shallow+sparse enough, or do large repos need more?
 - Where does the tri-state result surface in the UI (search facets, matrix, a coverage banner)?
-- Does the resolver refactor (directory → location) touch icons, reference images, details and required-tag propagation, all of which share `resolveLinkPath` ([src/main/linkPaths.ts](../../../../src/main/linkPaths.ts))?
+- Does the resolver refactor (directory → location) touch icons, reference images, details and required-tag propagation, all of which share `resolveLinkPath` ([src/main/linkPaths.ts](../../../../src/main/links/linkPaths.ts))?
 
 ## Tasks
 Deliberately empty — nothing here is scheduled. When the feature is warranted, expect roughly this order, to be replanned then:

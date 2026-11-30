@@ -17,7 +17,7 @@ Everything else in this ADR stands.
 
 ## Context
 
-The threat-matrix prototype ([`ThreatMatrixView.tsx`](../../src/renderer/src/security/ThreatMatrixView.tsx))
+The threat-matrix prototype ([`ThreatMatrixView.tsx`](../../src/renderer/src/threat-matrix/ThreatMatrixView.tsx))
 is entirely in-memory: hardcoded `TEST_THREATS` / `TEST_SERVICES` /
 `TEST_CELLS`, hardcoded `PROBABILITY_SCALE` / `CONSEQUENCE_SCALE`, and
 `combineMethod` / `aggregateMethod` as component `useState`. Nothing

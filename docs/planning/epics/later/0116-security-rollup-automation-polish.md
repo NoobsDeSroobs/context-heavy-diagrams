@@ -1,7 +1,7 @@
 # 0116: Security-matrix rollup — automation & scope polish
 
 ## Status
-Not Started — split from [epic 0081](../completed-epics.md#0081-recursive-matrix-population-and-automation)
+Not Started — split from [epic 0081](../../completed-epics.md#0081-recursive-matrix-population-and-automation)
 on its close (2026-09-10). Epic 0081 shipped the recursive rollup itself
 (compute-on-open, derived + broken columns, modes flowing down the tree,
 ); this epic

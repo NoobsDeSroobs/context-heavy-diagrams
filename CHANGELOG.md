@@ -10,6 +10,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **A container lines up only with containers, and only with what is on screen.** Dragged by itself, a container no longer shows guides to the entities, text and lines around it, and any element is compared only with the elements in the window. The other kinds still line up with anything on screen.
 - **A window opens the way you left the last one.** Its size and whether it was maximized are remembered, from the last diagram window to close, and the next window opens like that (never larger than the screen). With nothing saved it opens maximized, as in 0.16. The place is not remembered, so the system places the window.
 - **Moving an element or a container stays smooth in a large diagram.** Every element was drawn again on each step of a drag, so a diagram of a few hundred elements dragged at 15 to 20 frames per second; now only what moves is drawn again, and 340 elements drag at about 200 (measured in a production build). See [the performance notes](docs/architecture/performance.md).
 

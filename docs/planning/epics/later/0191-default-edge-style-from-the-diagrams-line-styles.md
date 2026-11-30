@@ -8,7 +8,7 @@ Make the edge-style button at the top useful: pick the style of new edges from t
 
 ## What exists
 - The button opens `StylePicker` with the built-in line presets (plain, dashed, dotted, arrow, open arrow, dashed arrow, double arrow) and stores the choice as `AppPreferences.defaultEdgeStyle`, one setting for every diagram.
-- A diagram's legend holds named line entries (colour, line style, markers) that the diagram's author asserts mean something ([ADR 0033](../../decisions/0033-diagram-legend-design.md)); an edge on the canvas can pick one.
+- A diagram's legend holds named line entries (colour, line style, markers) that the diagram's author asserts mean something ([ADR 0033](../../../decisions/0033-diagram-legend-design.md)); an edge on the canvas can pick one.
 - A direction set can carry a creation-template style for new edges.
 
 ## Idea

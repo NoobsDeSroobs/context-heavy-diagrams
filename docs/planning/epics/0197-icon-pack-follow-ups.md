@@ -4,7 +4,7 @@
 Not Started. What the first version of installable icon packs ([ADR 0188](../../decisions/0188-icons-come-from-installed-packs-drawn-as-cleaned-inline-svg.md)) left for later.
 
 ## Goal
-Finish the parts of icon packs that were parked when the first version shipped in 0.12.0.
+Finish the parts of icon packs that were parked when the first version shipped in 0.12.0. Create an AWS installable pack based on official AWS icons.
 
 ## Tasks
 - [ ] Example diagram using a small pack made for the purpose ([ADR 0151](../../decisions/0151-every-visible-feature-has-an-example-diagram.md)), and `examples/README.md` naming it

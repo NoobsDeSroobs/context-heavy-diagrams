@@ -1,14 +1,14 @@
 # 0107: Exposing a single element's security data outside the matrix
 
 ## Status
-Not Started — carved out of [epic 0079](../completed-epics.md#0079-security-data-as-a-diagram-element-property-real-persistence)
+Not Started — carved out of [epic 0079](../../completed-epics.md#0079-security-data-as-a-diagram-element-property-real-persistence)
 (2026-09-01) at the user's request. 0079 has landed (PR #85); this is now
 unblocked. Needs its own design pass.
 
 ## Goal
-Once a Shape carries real `data.security` (epic 0079 / [ADR 0082](../../decisions/0082-security-data-schema.md)),
+Once a Shape carries real `data.security` (epic 0079 / [ADR 0082](../../../decisions/0082-security-data-schema.md)),
 let someone see and edit *one* shape's threat assessment without opening
-the full Security Matrix — the motivating case from [ADR 0055](../../decisions/0055-security-data-lives-on-diagram-elements.md):
+the full Security Matrix — the motivating case from [ADR 0055](../../../decisions/0055-security-data-lives-on-diagram-elements.md):
 "looking at one service shouldn't require scanning a potentially long
 matrix to find its row."
 

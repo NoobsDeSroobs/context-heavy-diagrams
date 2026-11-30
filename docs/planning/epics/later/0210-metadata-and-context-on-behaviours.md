@@ -12,7 +12,7 @@ A behaviour must not turn into **just another entity with a different look**. If
 ## What there is today
 - A behaviour has a kind, a label (outside the small shapes), an end's outcome and reach, an event's position, and **one link** to another diagram. It has **no tags and no note** (the rule stated in the edit help, `src/shared/edit/help.ts`).
 - Behaviours sit in containers, so a lane is a container; edges, legend and visibility sets work on them.
-- The set is the tool's own vocabulary and BPMN is only a source of words ([ADR 0080](../../decisions/0080-behaviours-are-the-tools-own-flow-vocabulary-with-semantic-not-symmetric-symbols.md)).
+- The set is the tool's own vocabulary and BPMN is only a source of words ([ADR 0080](../../../decisions/0080-behaviours-are-the-tools-own-flow-vocabulary-with-semantic-not-symmetric-symbols.md)).
 
 ## The maintainer's seed idea
 Levels that alternate. A flow diagram at one level points, from a step, to a technical diagram underneath; an entity in that diagram points to a flow diagram of its own, and so on down. The link on a behaviour already allows this. What is open is whether the drill-down is the context (the step is thin and what it links to carries the detail), or whether the step also carries something itself, and whether anything rolls up through such a chain the way the security scores do through linked diagrams.

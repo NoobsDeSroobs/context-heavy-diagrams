@@ -15,7 +15,7 @@ Opening costs much more than the size of the diagram explains, also when only th
 | 1,043 | 9.3 s |
 | 2,127 | 44 s |
 
-Twice the elements cost four times as long, then five. Drawing cannot be the cause, since almost nothing is drawn, so the time goes into loading and the work after it (parsing, the checks, building the nodes and edges, measuring, the layout check, the undo history, whatever else runs per element and compares with every other). With everything drawn it is worse, 3 ms per element at 75 elements and 165 ms at 2,127, but that part is drawing and belongs to [docs/architecture/performance.md](../../architecture/performance.md).
+Twice the elements cost four times as long, then five. Drawing cannot be the cause, since almost nothing is drawn, so the time goes into loading and the work after it (parsing, the checks, building the nodes and edges, measuring, the layout check, the undo history, whatever else runs per element and compares with every other). With everything drawn it is worse, 3 ms per element at 75 elements and 165 ms at 2,127, but that part is drawing and belongs to [docs/architecture/performance.md](../../../architecture/performance.md).
 
 The measurement harness is on the branch `perf/0215-harness` (see its `.perf/` folder and the results files); its generator makes the diagrams above.
 
