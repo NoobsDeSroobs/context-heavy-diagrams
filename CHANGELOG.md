@@ -6,6 +6,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Added
 
+- **An assistant can lock and unlock elements.** A new edit operation, `set_locked` (`ids`, `locked`, and `inside` to take in everything inside the named containers), is in the command line (`chd edit`) and in the extension's `edit_diagram`, so lanes and boundaries can be fixed in place the way a person does it in the app. `inspect_diagram` and `chd inspect` show `locked` on the elements that are. The file format is unchanged.
 - **Diagnostics shows how big the diagram is.** A new **Size** block at the top of the panel counts the elements (the number the canvas uses for the limit at which it draws only the window), with a list of entities, containers, text, lines, stencils and edges that starts closed, what a visibility set hides, and how many edges have bend points or animation and how many elements carry a note, a link to another diagram, icons or reference images. Hovering the element count says whether everything is drawn. It follows the diagram as it changes. See [the performance notes](docs/architecture/performance.md).
 
 ### Changed

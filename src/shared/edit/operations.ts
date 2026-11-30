@@ -789,6 +789,56 @@ function remove(model: Model, reader: Reader): OperationResult {
   return { op: 'remove', removed }
 }
 
+// Locks or unlocks elements as the editor's lock does: a block on drag, resize, rotate and an accidental
+// delete, and nothing more (docs/file-format.md, `locked`). The lock does not cascade, so a container's
+// own lock leaves what is inside it free; `inside: true` takes in everything inside the named containers,
+// at any depth, which is what locking a lane or a boundary means. An edge has no lock.
+function setLocked(model: Model, reader: Reader): OperationResult {
+  if (reader.has('id') === reader.has('ids'))
+    reader.fail('give either "ids" (a list of element ids) or "id", not both')
+  const raw = reader.has('ids') ? reader.raw('ids') : [reader.raw('id')]
+  if (!Array.isArray(raw) || raw.length === 0 || !raw.every((id) => typeof id === 'string')) {
+    reader.fail('"ids" must be a list of element ids, at least one')
+  }
+  const locked = reader.raw('locked')
+  if (typeof locked !== 'boolean') reader.fail('"locked" must be true or false')
+  const inside = reader.raw('inside')
+  if (inside !== undefined && typeof inside !== 'boolean')
+    reader.fail('"inside" must be true or false')
+  const targets = new Set<DiagramNode>()
+  for (const id of new Set(raw as string[])) {
+    const node = model.node(id)
+    if (!node) {
+      reader.fail(
+        model.edge(id)
+          ? `"${id}" is an edge, and an edge has no lock`
+          : `"${id}" is not an element of this diagram`
+      )
+    }
+    targets.add(node)
+    if (inside === true) {
+      for (const inner of model.nodes) {
+        if (inner !== node && isInside(model, inner, node)) targets.add(inner)
+      }
+    }
+  }
+  const changed: string[] = []
+  for (const node of targets) {
+    if ((node.locked === true) === locked) continue
+    if (locked) node.locked = true
+    else delete node.locked
+    changed.push(node.id)
+  }
+  return { op: 'set_locked', locked, changed }
+}
+
+function isInside(model: Model, node: DiagramNode, container: DiagramNode): boolean {
+  for (let up = model.parentOf(node); up; up = model.parentOf(up)) {
+    if (up === container) return true
+  }
+  return false
+}
+
 const OPERATIONS: Record<string, (model: Model, reader: Reader) => OperationResult> = {
   add_entity: (m, r) => addNode(m, r, 'entity'),
   add_container: (m, r) => addNode(m, r, 'container'),
@@ -807,6 +857,7 @@ const OPERATIONS: Record<string, (model: Model, reader: Reader) => OperationResu
   set_style: setStyle,
   reparent,
   remove,
+  set_locked: setLocked,
   set_edge_points: setEdgePoints,
   set_edge_handles: setEdgeHandles,
   route_edges: routeEdgesOperation,
