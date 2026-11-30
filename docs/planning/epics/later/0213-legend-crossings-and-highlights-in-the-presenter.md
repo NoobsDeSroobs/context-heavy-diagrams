@@ -12,7 +12,7 @@ Found presenting the Immich diagrams. The presenter takes the window over and sh
 ## To decide
 - **By hand or by the story.** The presenter's bar or keys could toggle each aid while presenting (session state, nothing saved), or a story action could switch them per step (for example "highlight by language" at step 3), which is a file-format addition and makes the story self-contained. Possibly both.
 - Which aids: the legend, Mark crossings and the highlights (which key, which value) are the ones named; Animate edges is already global.
-- How the presenter's rule that nothing but reading is allowed ([ADR 0194](../../decisions/0194-one-diagram-several-views-visibility-sets-and-stories.md)) reads for a toggle: it changes what is shown, not the diagram, so it fits, but the bar stays out of sight until the mouse moves.
+- How the presenter's rule that nothing but reading is allowed ([ADR 0194](../../../decisions/0194-one-diagram-several-views-visibility-sets-and-stories.md)) reads for a toggle: it changes what is shown, not the diagram, so it fits, but the bar stays out of sight until the mouse moves.
 
 ## Tasks
 - [ ] Decide the two questions above with the maintainer.
