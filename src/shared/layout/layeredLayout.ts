@@ -259,3 +259,23 @@ function orderedRows(
   }
   return rows
 }
+
+export interface PlacedItem extends LayoutItem {
+  x: number
+  y: number
+}
+
+// The same layout with the set kept where it was: the top-left corner of the drawing is the top-left
+// corner of the boxes as they stand, so a tidy-up does not send them across the canvas.
+export function layeredLayoutInPlace(
+  items: readonly PlacedItem[],
+  links: readonly LayoutLink[],
+  options: LayoutOptions = {}
+): Map<string, Placed> {
+  const spots = layeredLayout(items, links, options)
+  const corner = {
+    x: Math.min(...items.map((i) => i.x)),
+    y: Math.min(...items.map((i) => i.y))
+  }
+  return new Map([...spots].map(([id, p]) => [id, { x: corner.x + p.x, y: corner.y + p.y }]))
+}

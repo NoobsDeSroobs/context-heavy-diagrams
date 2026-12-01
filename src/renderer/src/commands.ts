@@ -138,6 +138,13 @@ export const COMMANDS = [
     deferToTextField: true
   },
   {
+    id: 'selection.tidyUp',
+    title: 'Tidy up the selected elements in layers that follow their connections',
+    category: 'Selection',
+    binding: { key: 'l', mod: true, shift: true },
+    deferToTextField: true
+  },
+  {
     id: 'selection.escape',
     title: 'Close the topmost panel or popup; with none open, deselect all',
     category: 'Selection',

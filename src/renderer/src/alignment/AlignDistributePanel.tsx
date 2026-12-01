@@ -4,6 +4,7 @@ import { NumberField } from '../ui/fields'
 interface AlignDistributePanelProps {
   disabled: boolean
   onAlign: (axis: 'vertical' | 'horizontal', gapPx: number) => void
+  onTidy: (direction: 'down' | 'right') => void
   onClose: () => void
 }
 
@@ -17,6 +18,7 @@ const DEFAULT_GAP_PX = 20
 export default function AlignDistributePanel({
   disabled,
   onAlign,
+  onTidy,
   onClose
 }: AlignDistributePanelProps): React.JSX.Element {
   const [gap, setGap] = useState(DEFAULT_GAP_PX)
@@ -49,6 +51,19 @@ export default function AlignDistributePanel({
           </button>
           <button type="button" disabled={disabled} onClick={() => onAlign('horizontal', gap)}>
             Align Horizontally
+          </button>
+        </div>
+        <p className="align-distribute-panel-hint">
+          Tidy up lays the selected elements out in layers that follow the connections between them,
+          keeping the top-left corner where it is. They must sit at one level (the top, or inside
+          one container); the rest of the diagram does not move.
+        </p>
+        <div className="align-distribute-panel-actions">
+          <button type="button" disabled={disabled} onClick={() => onTidy('down')}>
+            Tidy up, top to bottom
+          </button>
+          <button type="button" disabled={disabled} onClick={() => onTidy('right')}>
+            Tidy up, left to right
           </button>
         </div>
         {disabled && (

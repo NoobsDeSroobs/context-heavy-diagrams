@@ -131,6 +131,7 @@ import {
   reverseEdgeDirection
 } from '../edges/edgeDirectionSets'
 import { absolutePosition, subtractPosition } from '../nodes/nodePosition'
+import { tidySelection } from '../alignment/tidy'
 import MultiConnectionLine from '../edges/MultiConnectionLine'
 import PreferencesPanel from '../preferences/PreferencesPanel'
 import AlignDistributePanel from '../alignment/AlignDistributePanel'
@@ -2555,6 +2556,19 @@ function CanvasInner(): React.JSX.Element {
     [nodes, setNodes, pushSnapshot]
   )
 
+  // "Tidy up": the selected elements are laid out in layers that follow the edges between them, one
+  // undo step (tidy.ts). Nothing happens, and nothing is recorded, when the selection cannot be tidied.
+  const tidySelected = useCallback(
+    (direction: 'down' | 'right' = 'down', gap?: number) => {
+      const result = tidySelection(nodes, edges, { direction, gap, layerGap: gap })
+      if (!result.ok) return
+      pushSnapshot()
+      setNodes(result.nodes)
+      setEdges(result.edges)
+    },
+    [nodes, edges, setNodes, setEdges, pushSnapshot]
+  )
+
   // Repeated Ctrl+V of the *same* copied content cascades diagonally
   // (+20px per repeat) so pastes don't stack exactly on top of each other
   // — standard clipboard-paste convention. Resets whenever the clipboard
@@ -3155,6 +3169,7 @@ function CanvasInner(): React.JSX.Element {
       'view.changesSinceLastSave': toggleChangesPanel,
       'view.toggleEdgeAnimation': toggleEdgeAnimation,
       'selection.selectAll': selectAll,
+      'selection.tidyUp': () => tidySelected('down'),
       'edit.duplicate': duplicateSelected,
       // Ctrl+C defers to a live text selection (window.getSelection()) even
       // outside a text field — found live in the threat matrix prototype:
@@ -3267,6 +3282,7 @@ function CanvasInner(): React.JSX.Element {
     handleNew,
     handleClose,
     selectAll,
+    tidySelected,
     duplicateSelected,
     copySelection,
     pasteFromClipboard,
@@ -3769,6 +3785,7 @@ function CanvasInner(): React.JSX.Element {
     pasteStyleToSelection,
     toggleSearchOverlay,
     toggleAlignDistributePanel,
+    tidySelected,
     toggleDiagnosticsPanel,
     toggleChangesPanel,
     reviewDiskChanges,
@@ -4666,6 +4683,7 @@ function CanvasInner(): React.JSX.Element {
             <AlignDistributePanel
               disabled={selectedNodes.length < 2}
               onAlign={alignSelected}
+              onTidy={tidySelected}
               onClose={() => setAlignDistributePanelOpen(false)}
             />
           )}
