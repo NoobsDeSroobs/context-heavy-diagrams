@@ -25,8 +25,8 @@ Every operation of the shared edit core and every MCP tool was read for a `name`
 ## Tasks
 - [x] Audit every assistant operation and tool that takes a `name` or a `path`, or writes a file, against what a person can do in the app (above).
 - [x] Decide each one: the tool derives it, or it stays and the reason is written down. Decided 2026-12-01 as in the table: `name`, `pointId` and a missing link target go; the rest stays. Built, with tests, the operations help and the changelog.
-- [ ] An ADR that states the principle, and a line in the standing design rules of `CLAUDE.md` next to the stale-edit check.
-- [ ] Tests, the tool descriptions, the skill and the changelog for each change.
+- [x] The principle: an extension of ADR 0138 (no new ADR) and a line in the standing design rules of `CLAUDE.md` next to the stale-edit check.
+- [x] Tests, the tool descriptions, the skill and the changelog for each change.
 
 ## Notes
 - Done under 0206: a note's file name is made by the application from the label and the end of the element's id, and the tool makes every id (an operation names what it makes with a handle that lives for one call, [ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)).
