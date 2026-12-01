@@ -1,8 +1,15 @@
 import type { Edge, Node } from '@xyflow/react'
 import { edgeShift, nodeShifts, shiftPoints } from '@shared/edges/carryPoints'
-import { layerGapForLabels } from '@shared/layout/labelGap'
+import { choosePoints } from '@shared/edit/choosePoints'
+import { MAX_POINTS_PER_SIDE } from '@shared/edit/model'
+import { layerGapForEdges } from '@shared/layout/labelGap'
 import { layeredLayoutInPlace } from '@shared/layout/layeredLayout'
-import type { LinePoint } from '@shared/diagram'
+import {
+  createEmptyDiagram,
+  type ConnectionPoint,
+  type DiagramFile,
+  type LinePoint
+} from '@shared/diagram'
 import { absolutePosition, subtractPosition } from '../nodes/nodePosition'
 
 type Refusal = 'too-few' | 'different-levels' | 'no-edges'
@@ -12,6 +19,8 @@ export interface TidyOptions {
   // `auto`: the way the edges between the selected elements mostly run already.
   direction?: 'down' | 'right' | 'auto'
   gap?: number
+  // How many connection points a side may hold (the diagram's own setting, else the app's).
+  maxPointsPerSide?: number
 }
 
 export function tidyRefusal(reason: Refusal): string {
@@ -33,8 +42,9 @@ export function tidyRefusal(reason: Refusal): string {
 // container, and an edge to it counts as an edge to the container. Those must share a parent, and only
 // the ones an edge joins to another move (a title or a note stays). A line is placed by its points and
 // is left out. An edge whose two ends did not move alike is attached by the app again (the side facing
-// the other end), and its manual points go along where both ends moved alike and are dropped where they
-// would be left behind. Pure: the canvas applies the answer as one undo step.
+// the other end, each on a connection point of its own, as `route_edges` chooses them), and its manual
+// points go along where both ends moved alike and are dropped where they would be left behind. Pure:
+// the canvas applies the answer as one undo step.
 export function tidySelection(
   nodes: readonly Node[],
   edges: readonly Edge[],
@@ -76,11 +86,14 @@ export function tidySelection(
   }))
   const direction =
     options.direction && options.direction !== 'auto' ? options.direction : runOf(items, joins)
-  const labels = joins.map((j) => (typeof j.edge.data?.label === 'string' ? j.edge.data.label : ''))
+  const gapEdges = joins.map((j) => ({
+    label: typeof j.edge.data?.label === 'string' ? j.edge.data.label : '',
+    style: (j.edge.data?.style as Record<string, never> | undefined) ?? {}
+  }))
   const spots = layeredLayoutInPlace(
     items,
     joins.map((j) => ({ from: j.from, to: j.to })),
-    { direction, gap: options.gap, layerGap: layerGapForLabels(labels, direction) }
+    { direction, gap: options.gap, layerGap: layerGapForEdges(gapEdges, direction) }
   )
   const parent = tops[0].parentId ? byId.get(tops[0].parentId) : undefined
   const parentOrigin = parent ? absolutePosition(parent, byId) : undefined
@@ -90,23 +103,79 @@ export function tidySelection(
     return { ...n, position: parentOrigin ? subtractPosition(spot, parentOrigin) : spot }
   })
   const shifts = nodeShifts(nodes, moved)
+  // The edges whose two ends did not move alike have to meet their elements on other sides now.
+  const reattach = new Set<string>()
+  for (const edge of edges) {
+    if (!shifts.has(edge.source) && !shifts.has(edge.target)) continue
+    if (!edgeShift(shifts, edge.source, edge.target)) reattach.add(edge.id)
+  }
+  const plan = choosePoints(
+    pointsFile(moved, edges, reattach, options.maxPointsPerSide),
+    reattach,
+    options.maxPointsPerSide ?? MAX_POINTS_PER_SIDE
+  )
+  const planned = new Map(plan.diagram.nodes.map((n) => [n.id, n.connectionPoints]))
+  const plannedEdges = new Map(plan.diagram.edges.map((e) => [e.id, e]))
+  const withPoints = moved.map((n) => {
+    if (!planned.has(n.id)) return n
+    const was = n.data.connectionPoints as ConnectionPoint[] | undefined
+    const now = planned.get(n.id)
+    if (JSON.stringify(was ?? null) === JSON.stringify(now ?? null)) return n
+    const data = { ...n.data }
+    if (now) data.connectionPoints = now
+    else delete data.connectionPoints
+    return { ...n, data }
+  })
   const next = edges.map((edge) => {
     if (!shifts.has(edge.source) && !shifts.has(edge.target)) return edge
-    const by = edgeShift(shifts, edge.source, edge.target)
     const points = (edge.data?.points as LinePoint[] | undefined) ?? []
-    if (by) {
-      return points.length === 0
-        ? edge
-        : { ...edge, data: { ...edge.data, points: shiftPoints(points, by) } }
+    if (!reattach.has(edge.id)) {
+      const by = edgeShift(shifts, edge.source, edge.target)
+      return by && points.length > 0
+        ? { ...edge, data: { ...edge.data, points: shiftPoints(points, by) } }
+        : edge
     }
+    // The ends the chooser could not place (a container, or boxes that overlap) are left to the app.
+    const chosen = plannedEdges.get(edge.id)
     return {
       ...edge,
-      sourceHandle: null,
-      targetHandle: null,
+      sourceHandle: chosen?.sourceHandle ?? null,
+      targetHandle: chosen?.targetHandle ?? null,
       ...(points.length > 0 ? { data: { ...edge.data, points: [] } } : {})
     }
   })
-  return { ok: true, nodes: moved, edges: next }
+  return { ok: true, nodes: withPoints, edges: next }
+}
+
+// The diagram as the connection point chooser reads it: the elements where they now stand, and the
+// edges that are to be put on new points without a handle at either end.
+function pointsFile(
+  nodes: readonly Node[],
+  edges: readonly Edge[],
+  reattach: ReadonlySet<string>,
+  maxPointsPerSide: number | undefined
+): DiagramFile {
+  return {
+    ...createEmptyDiagram(),
+    maxConnectionPointsPerSide: maxPointsPerSide,
+    nodes: nodes.map((n) => ({
+      id: n.id,
+      type: n.type,
+      position: n.position,
+      size: { width: n.width ?? 0, height: n.height ?? 0 },
+      ...(n.parentId ? { parentId: n.parentId } : {}),
+      connectionPoints: n.data.connectionPoints as ConnectionPoint[] | undefined,
+      data: { label: String(n.data.label ?? ''), kind: n.data.kind as string | undefined }
+    })),
+    edges: edges.map((e) => ({
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      ...(reattach.has(e.id)
+        ? {}
+        : { sourceHandle: e.sourceHandle ?? undefined, targetHandle: e.targetHandle ?? undefined })
+    }))
+  }
 }
 
 // Which way the edges between the elements mostly run now: to the right when their steps across

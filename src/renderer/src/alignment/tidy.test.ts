@@ -99,7 +99,7 @@ describe('tidySelection', () => {
 
   // The Immich context diagram of the examples: a title and two notes that no edge joins, two people,
   // the system, and six external systems, drawn from left to right.
-  it('leaves titles and notes alone, runs the way the edges run, and lets the app attach the edges', () => {
+  it('leaves titles and notes alone, runs the way the edges run, and gives each edge a connection point of its own', () => {
     const wide = { width: 900 }
     const nodes = [
       node('title', 0, -170, { ...wide, height: 40, type: 'text' }),
@@ -139,7 +139,16 @@ describe('tidySelection', () => {
     )
     // The set stays where it was, and nothing overlaps.
     expect(Math.min(...['user', 'admin', 'immich', 'oidc'].map(x))).toBe(0)
-    expect(result.edges.every((e) => e.sourceHandle === null && e.targetHandle === null)).toBe(true)
+    // Six edges leave the system, each by a point of its own.
+    const out = result.edges.filter((e) => e.source === 'immich')
+    expect(new Set(out.map((e) => e.sourceHandle)).size).toBe(6)
+    const immich = result.nodes.find((n) => n.id === 'immich') as Node
+    const rights = (immich.data.connectionPoints as { side: string }[]).filter(
+      (p) => p.side === 'right'
+    )
+    // The ones above and below leave by the top and the bottom, as a person would draw them.
+    expect(rights.length).toBeGreaterThanOrEqual(3)
+    expect(out.every((e) => typeof e.targetHandle === 'string')).toBe(true)
   })
 
   it('does nothing when no edge joins the selected elements', () => {
@@ -180,10 +189,11 @@ describe('tidySelection', () => {
     expect(at(result.nodes, 'c1').x + 100).toBeLessThan(at(result.nodes, 'srv').x)
     expect(at(result.nodes, 'srv').x + 700).toBeLessThan(at(result.nodes, 'ext1').x)
     const edgeOf = (id: string): Edge => result.edges.find((e) => e.id === id) as Edge
-    // An edge inside the container did not change shape; the ones across it are attached again.
+    // An edge inside the container did not change shape; the ones across it are put on points that face.
     expect(edgeOf('inner').sourceHandle).toBe('bottom')
-    expect(edgeOf('o1').sourceHandle).toBeNull()
-    expect(edgeOf('e1').targetHandle).toBeNull()
+    expect(edgeOf('o1').sourceHandle).toBeTruthy()
+    expect(edgeOf('o1').sourceHandle).not.toBe(edgeOf('o2').sourceHandle)
+    expect(edgeOf('e1').targetHandle).toBeTruthy()
   })
 
   it('says why it cannot tidy', () => {

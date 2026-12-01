@@ -47,7 +47,7 @@ import { kindListText } from '../features/features.ts'
 import { ANNOTATION_OPERATIONS, startingTags } from './annotations.ts'
 import { routeEdges } from './routeEdges.ts'
 import { layeredLayoutInPlace } from '../layout/layeredLayout.ts'
-import { layerGapForLabels } from '../layout/labelGap.ts'
+import { layerGapForEdges } from '../layout/labelGap.ts'
 import { edgeStyleFromLegendLine, newEdgeLineEntry } from '../legend/newEdgeLine.ts'
 import { STORY_OPERATIONS } from './stories.ts'
 import { VISIBILITY_OPERATIONS } from './visibilitySets.ts'
@@ -814,12 +814,7 @@ function layout(model: Model, reader: Reader): OperationResult {
     {
       direction,
       gap,
-      layerGap:
-        layerGap ??
-        layerGapForLabels(
-          among.map((e) => e.label ?? ''),
-          direction
-        )
+      layerGap: layerGap ?? layerGapForEdges(among, direction)
     }
   )
   const parent = model.parentOf(nodes[0])

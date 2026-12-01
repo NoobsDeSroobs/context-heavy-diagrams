@@ -1,7 +1,7 @@
 // The layered layout: a pure function from sizes and links to positions.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { layerGapForLabels } from './labelGap.ts'
+import { layerGapForEdges } from './labelGap.ts'
 import { layeredLayout, layeredLayoutInPlace } from './layeredLayout.ts'
 
 const box = (id, width = 100, height = 60) => ({ id, width, height })
@@ -166,9 +166,17 @@ test('in place: nothing joined, nothing placed', () => {
   assert.equal(layeredLayoutInPlace([{ ...box('a'), x: 0, y: 0 }], []).size, 0)
 })
 
-test('the gap between layers grows with the longest label, along the way the edges run', () => {
-  assert.equal(layerGapForLabels([], 'right'), 100)
-  assert.equal(layerGapForLabels(['ok'], 'down'), 100)
-  assert.ok(layerGapForLabels(['downloads the models it needs'], 'right') > 150)
-  assert.ok(layerGapForLabels(['x'.repeat(500)], 'right') <= 400)
+test('the gap between layers fits the labels as the layout check judges them', () => {
+  const edge = (label, style) => ({ label, style })
+  assert.equal(layerGapForEdges([], 'right'), 100)
+  assert.equal(layerGapForEdges([edge('ok')], 'down'), 100)
+  const plain = layerGapForEdges([edge('queues and takes jobs')], 'right')
+  assert.ok(plain > 150)
+  // A label slid towards the target, with a graphic at the start, needs more.
+  const slid = layerGapForEdges(
+    [edge('queues and takes jobs', { labelPosition: 0.78, startMarker: 'arrowClosed' })],
+    'right'
+  )
+  assert.ok(slid > plain)
+  assert.ok(layerGapForEdges([edge('x'.repeat(500))], 'right') <= 400)
 })

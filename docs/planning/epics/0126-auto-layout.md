@@ -30,6 +30,8 @@ Rebuild the Immich context diagram from the failed trial with the function and c
 ## First try in the app (2026-12-01)
 Tidy on the whole Immich context example made a mess: the three text notes, which no edge joins, became parts of their own and were strung out along the row (the diagram ended 3,600 px to the right); the edges kept connection points that no longer faced; the direction was always down although the diagram runs left to right; the layer gap was a flat 100 px and the existing order was ignored. Fixed: an element no edge joins stays where it is; the app attaches the edges again; the direction follows the edges (the shortcut), or is chosen (the panel); the boxes keep the order they stand in; the layer gap grows with the labels.
 
+Second and third try (selecting everything on the components diagram did nothing, because a container and its contents were taken as elements at different levels; tidying the containers diagram left every edge on one auto-attached point, so six edges fanned out of one place and ran across their neighbours, and the label gaps were too small for slid labels and end graphics). Now: a selected container goes as one block, an edge to something inside it counts as an edge to the container, a refusal shows why, the edges that moved are put on points of their own by the `route_edges` chooser, and the gap fits each edge's label as the layout check judges it. The Containers example, with its containers and texts taken out, ends with 1 problem (the hand-laid one has 0), covered by a test.
+
 ## Tasks
 - [x] Write the function and its tests (`layeredLayout`).
 - [x] The `layout` operation, its help text, the answer, tests.

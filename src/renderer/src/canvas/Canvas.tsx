@@ -2560,7 +2560,12 @@ function CanvasInner(): React.JSX.Element {
   // undo step (tidy.ts). A selection that cannot be tidied says why and changes nothing.
   const tidySelected = useCallback(
     (direction: 'down' | 'right' | 'auto' = 'auto', gap?: number) => {
-      const result = tidySelection(nodes, edges, { direction, gap })
+      const result = tidySelection(nodes, edges, {
+        direction,
+        gap,
+        maxPointsPerSide:
+          diagramMaxConnectionPointsPerSide ?? preferences.maxConnectionPointsPerSide
+      })
       if (!result.ok) {
         showAlert(tidyRefusal(result.reason))
         return
@@ -2569,7 +2574,15 @@ function CanvasInner(): React.JSX.Element {
       setNodes(result.nodes)
       setEdges(result.edges)
     },
-    [nodes, edges, setNodes, setEdges, pushSnapshot]
+    [
+      nodes,
+      edges,
+      setNodes,
+      setEdges,
+      pushSnapshot,
+      diagramMaxConnectionPointsPerSide,
+      preferences.maxConnectionPointsPerSide
+    ]
   )
 
   // Repeated Ctrl+V of the *same* copied content cascades diagonally
