@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Edge, Node } from '@xyflow/react'
-import { tidySelection } from './tidy'
+import { tidyRefusal, tidySelection } from './tidy'
 
 const node = (id: string, x: number, y: number, extra: Partial<Node> = {}): Node => ({
   id,
@@ -147,5 +147,48 @@ describe('tidySelection', () => {
       ok: false,
       reason: 'no-edges'
     })
+  })
+
+  // The components diagram of the examples, selected with Select all: a container with elements and an
+  // edge inside it, clients to its left and external systems to its right, all joined by edges that
+  // end on the elements inside the container.
+  it('takes a selected container as one block with what is inside it, and an edge to an inner element as an edge to the container', () => {
+    const nodes = [
+      node('title', 0, -170, { type: 'text', width: 900, height: 40 }),
+      node('c1', 0, 110),
+      node('c2', 0, 230),
+      node('srv', 330, 0, { type: 'container', width: 700, height: 500 }),
+      node('x', 20, 50, { parentId: 'srv' }),
+      node('y', 20, 250, { parentId: 'srv' }),
+      node('ext1', 1400, 160),
+      node('ext2', 1400, 300)
+    ]
+    const edges = [
+      edge('e1', 'c1', 'x'),
+      edge('e2', 'c2', 'x'),
+      { ...edge('inner', 'x', 'y'), sourceHandle: 'bottom', targetHandle: 'top' },
+      { ...edge('o1', 'y', 'ext1'), sourceHandle: 'right', targetHandle: 'left' },
+      edge('o2', 'y', 'ext2')
+    ]
+    const result = tidySelection(nodes, edges, {})
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(at(result.nodes, 'title')).toEqual({ x: 0, y: -170 })
+    // The children keep their place inside the container.
+    expect(at(result.nodes, 'x')).toEqual({ x: 20, y: 50 })
+    expect(at(result.nodes, 'y')).toEqual({ x: 20, y: 250 })
+    expect(at(result.nodes, 'c1').x + 100).toBeLessThan(at(result.nodes, 'srv').x)
+    expect(at(result.nodes, 'srv').x + 700).toBeLessThan(at(result.nodes, 'ext1').x)
+    const edgeOf = (id: string): Edge => result.edges.find((e) => e.id === id) as Edge
+    // An edge inside the container did not change shape; the ones across it are attached again.
+    expect(edgeOf('inner').sourceHandle).toBe('bottom')
+    expect(edgeOf('o1').sourceHandle).toBeNull()
+    expect(edgeOf('e1').targetHandle).toBeNull()
+  })
+
+  it('says why it cannot tidy', () => {
+    for (const reason of ['too-few', 'different-levels', 'no-edges'] as const) {
+      expect(tidyRefusal(reason).length).toBeGreaterThan(20)
+    }
   })
 })

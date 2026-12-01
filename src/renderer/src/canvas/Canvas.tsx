@@ -131,7 +131,7 @@ import {
   reverseEdgeDirection
 } from '../edges/edgeDirectionSets'
 import { absolutePosition, subtractPosition } from '../nodes/nodePosition'
-import { tidySelection } from '../alignment/tidy'
+import { tidyRefusal, tidySelection } from '../alignment/tidy'
 import MultiConnectionLine from '../edges/MultiConnectionLine'
 import PreferencesPanel from '../preferences/PreferencesPanel'
 import AlignDistributePanel from '../alignment/AlignDistributePanel'
@@ -2557,11 +2557,14 @@ function CanvasInner(): React.JSX.Element {
   )
 
   // "Tidy up": the selected elements are laid out in layers that follow the edges between them, one
-  // undo step (tidy.ts). Nothing happens, and nothing is recorded, when the selection cannot be tidied.
+  // undo step (tidy.ts). A selection that cannot be tidied says why and changes nothing.
   const tidySelected = useCallback(
     (direction: 'down' | 'right' | 'auto' = 'auto', gap?: number) => {
       const result = tidySelection(nodes, edges, { direction, gap })
-      if (!result.ok) return
+      if (!result.ok) {
+        showAlert(tidyRefusal(result.reason))
+        return
+      }
       pushSnapshot()
       setNodes(result.nodes)
       setEdges(result.edges)
