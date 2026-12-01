@@ -447,25 +447,26 @@ function linkToExistingDiagram(model: Model, reader: Reader): OperationResult {
   const node = linkable(model, reader)
   const path = storedPath(model, reader, 'path')
   if (!path.toLowerCase().endsWith('.chd')) reader.fail('a link points at another .chd diagram')
+  // A person picks a diagram that is there; so does this. Without a folder to look in (no fileExists)
+  // there is nothing to check against.
+  if (model.options.fileExists && !model.options.fileExists(path)) {
+    reader.fail(
+      `"${path}" does not exist: link_to_existing_diagram links to a diagram that is already there; to make a new linked diagram use add_new_linked_diagram`
+    )
+  }
   node.data.linkedDiagram = path
-  const result: OperationResult = {
-    op: 'link_to_existing_diagram',
-    element: { id: node.id },
-    link: path
-  }
-  const folder = model.options.linkedFolder
-  if (folder !== undefined && !path.startsWith(`${folder}/`) && !model.options.fileExists?.(path)) {
-    result.notices = [
-      `"${path}" does not exist yet and is outside "${folder}/", where the editor keeps the diagrams linked from this one; to make a new linked diagram use add_new_linked_diagram`
-    ]
-  }
-  return result
+  return { op: 'link_to_existing_diagram', element: { id: node.id }, link: path }
 }
 
 // What the editor's "new linked diagram" does: the file is named after the label and goes in the folder
 // named after this diagram, so a drill-down hierarchy nests one folder deeper per level. Only the link is
 // stored; the caller makes the diagram at that path (edit_diagram creates it, and the folder with it).
 function addNewLinkedDiagram(model: Model, reader: Reader): OperationResult {
+  if (reader.has('name')) {
+    reader.fail(
+      'the file of a linked diagram is named after the element\'s label: leave out "name" (set_label changes the label)'
+    )
+  }
   const node = linkable(model, reader)
   const folder = model.options.linkedFolder
   if (folder === undefined) reader.fail('linked diagrams cannot be made here')
@@ -474,7 +475,7 @@ function addNewLinkedDiagram(model: Model, reader: Reader): OperationResult {
       `"${node.id}" already links to ${node.data.linkedDiagram}: use link_to_existing_diagram to change it or remove_link first`
     )
   }
-  const stem = labelToFileStem(reader.optionalString('name') ?? node.data.label, 'diagram')
+  const stem = labelToFileStem(node.data.label, 'diagram')
   const taken = new Set(model.nodes.map((n) => n.data.linkedDiagram?.toLowerCase()))
   const path = `${folder}/${firstFreeName(
     stem,

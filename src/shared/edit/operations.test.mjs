@@ -111,6 +111,38 @@ test('a text or a line cannot be connected', () => {
   )
 })
 
+test('a connection point is made by the tool, and a handle lets an edge use it in the same call', () => {
+  const { diagram, results } = run(
+    start(),
+    { op: 'add_entity', as: '$a', label: 'A', x: 0, y: 0 },
+    { op: 'add_entity', as: '$b', label: 'B', x: 300, y: 0 },
+    { op: 'add_connection_point', id: '$b', side: 'left', offset: 0.25, as: '$high' },
+    { op: 'connect', from: '$a', to: '$b', toHandle: '$high' }
+  )
+  assert.equal(results[2].pointId, 'cp-1')
+  assert.equal(results[2].as, '$high')
+  assert.equal(
+    diagram.edges[0].targetHandle,
+    'cp-1',
+    'the handle is read as the point it stands for'
+  )
+  assert.throws(
+    () =>
+      run(diagram, {
+        op: 'add_connection_point',
+        id: 'b',
+        side: 'top',
+        offset: 0.5,
+        pointId: 'mine'
+      }),
+    /leave out "pointId"/
+  )
+  assert.throws(
+    () => run(diagram, { op: 'set_edge_handles', id: diagram.edges[0].id, toHandle: '$nope' }),
+    /not a handle made earlier/
+  )
+})
+
 test('add_connection_point keeps the side name valid for edges that already use it', () => {
   const base = run(
     start(),
@@ -348,15 +380,15 @@ test('set_edge_handles moves an edge to another connection point and keeps every
     createEmptyDiagram(),
     { op: 'add_entity', as: '$a', label: 'A', x: 0, y: 0 },
     { op: 'add_entity', as: '$b', label: 'B', x: 300, y: 0 },
-    { op: 'add_connection_point', id: 'b', side: 'left', offset: 0.25, pointId: 'high' },
+    { op: 'add_connection_point', id: 'b', side: 'left', offset: 0.25 },
     { op: 'connect', as: '$e', from: 'a', to: 'b', label: 'calls', tags: { owner: 'x' } }
   ).diagram
-  const moved = run(base, { op: 'set_edge_handles', id: 'e', toHandle: 'high' })
+  const moved = run(base, { op: 'set_edge_handles', id: 'e', toHandle: 'cp-1' })
   const edge = moved.diagram.edges.find((e) => e.id === 'e')
-  assert.equal(edge.targetHandle, 'high')
+  assert.equal(edge.targetHandle, 'cp-1')
   assert.equal(edge.sourceHandle, 'right')
   assert.equal(edge.label, 'calls')
-  assert.deepEqual(moved.results[0].element.toHandle, 'high')
+  assert.deepEqual(moved.results[0].element.toHandle, 'cp-1')
   assert.throws(
     () => run(base, { op: 'set_edge_handles', id: 'e', toHandle: 'nope' }),
     /not a connection point of "b"/
