@@ -5,8 +5,8 @@
 // (the live bridge must stay possible).
 //
 // Coordinates in operations are absolute canvas coordinates; the parent-relative form the file stores
-// stays in model.ts. Nothing here lays anything out: where things go is the caller's decision. Tags,
-// links, notes, required tags, highlights and the legend are in annotations.ts.
+// stays in model.ts. Where things go is the caller's decision, unless it asks `layout` to place the
+// elements it names. Tags, links, notes, required tags, highlights and the legend are in annotations.ts.
 import type {
   ConnectionPoint,
   ConnectionPointSide,
@@ -46,6 +46,7 @@ import {
 import { kindListText } from '../features/features.ts'
 import { ANNOTATION_OPERATIONS, startingTags } from './annotations.ts'
 import { routeEdges } from './routeEdges.ts'
+import { layeredLayout } from '../layout/layeredLayout.ts'
 import { edgeStyleFromLegendLine, newEdgeLineEntry } from '../legend/newEdgeLine.ts'
 import { STORY_OPERATIONS } from './stories.ts'
 import { VISIBILITY_OPERATIONS } from './visibilitySets.ts'
@@ -764,6 +765,92 @@ function routeEdgesOperation(model: Model, reader: Reader): OperationResult {
   }
 }
 
+// Places the elements named in layers that follow the edges between them (layeredLayout), so a bulk-made
+// diagram needs no coordinates from the caller. Only the elements named move, and they must be siblings
+// (the top level, or the children of one container): what is laid out is one level, and the set stays
+// where its top-left corner was. A container goes as one block and takes what is inside it along.
+function layout(model: Model, reader: Reader): OperationResult {
+  const raw = reader.raw('ids')
+  if (!Array.isArray(raw) || raw.length === 0 || !raw.every((id) => typeof id === 'string')) {
+    reader.fail('"ids" must be a list of element ids, at least one')
+  }
+  const direction = reader.optionalString('direction') ?? 'down'
+  if (direction !== 'down' && direction !== 'right') {
+    reader.fail('"direction" must be "down" (the default) or "right"')
+  }
+  const spacing = (key: string): number | undefined => {
+    const value = reader.optionalNumber(key)
+    if (value !== undefined && (value < 0 || value > 1000))
+      reader.fail(`"${key}" must be 0 to 1000`)
+    return value
+  }
+  const gap = spacing('gap')
+  const layerGap = spacing('layerGap')
+  const nodes: DiagramNode[] = []
+  for (const id of new Set(raw as string[])) {
+    const node = model.node(id)
+    if (!node) {
+      reader.fail(
+        model.edge(id)
+          ? `"${id}" is an edge, and an edge is not placed (route_edges routes it)`
+          : `"${id}" is not an element of this diagram`
+      )
+    }
+    if (node.type === 'line') reader.fail(`"${id}" is a line, which is placed by its points`)
+    nodes.push(node)
+  }
+  if (nodes.some((n) => n.parentId !== nodes[0].parentId)) {
+    reader.fail(
+      "the elements are not all at one level: name the ones that share a parent (or all sit at the top), and lay out each container's contents in a call of its own"
+    )
+  }
+  const named = new Set(nodes.map((n) => n.id))
+  const spots = layeredLayout(
+    nodes.map((n) => ({ id: n.id, ...sizeOf(n) })),
+    model.edges
+      .filter((e) => named.has(e.source) && named.has(e.target))
+      .map((e) => ({ from: e.source, to: e.target })),
+    { direction, gap, layerGap }
+  )
+  const parent = model.parentOf(nodes[0])
+  const parentOrigin = parent ? model.origin(parent) : { x: 0, y: 0 }
+  const corner = {
+    x: Math.min(...nodes.map((n) => model.origin(n).x)),
+    y: Math.min(...nodes.map((n) => model.origin(n).y))
+  }
+  const before = placedNodes(model)
+  for (const node of nodes) {
+    const spot = spots.get(node.id) as { x: number; y: number }
+    node.position = {
+      x: round(corner.x + spot.x - parentOrigin.x),
+      y: round(corner.y + spot.y - parentOrigin.y)
+    }
+  }
+  // Bend points are absolute and fit the old places: they go along where both ends moved alike (an edge
+  // between two children of a laid out container), and are dropped where they would be left behind.
+  const shifts = nodeShifts(before, placedNodes(model))
+  const dropped: string[] = []
+  for (const edge of model.edges) {
+    if (!edge.points?.length) continue
+    if (!shifts.has(edge.source) && !shifts.has(edge.target)) continue
+    if (edgeShift(shifts, edge.source, edge.target)) continue
+    delete edge.points
+    dropped.push(edge.id)
+  }
+  carryEdgePoints(model, before)
+  return {
+    op: 'layout',
+    placed: nodes.map((n) => briefNode(model.diagram, n)),
+    ...(dropped.length > 0
+      ? {
+          notices: [
+            `${dropped.length} edge${dropped.length === 1 ? '' : 's'} lost the bend points that no longer fit (${dropped.join(', ')}): route_edges routes them again`
+          ]
+        }
+      : {})
+  }
+}
+
 function remove(model: Model, reader: Reader): OperationResult {
   const id = reader.string('id')
   const edge = model.edge(id)
@@ -860,6 +947,7 @@ const OPERATIONS: Record<string, (model: Model, reader: Reader) => OperationResu
   set_locked: setLocked,
   set_edge_points: setEdgePoints,
   set_edge_handles: setEdgeHandles,
+  layout,
   route_edges: routeEdgesOperation,
   ...ANNOTATION_OPERATIONS,
   ...VISIBILITY_OPERATIONS,

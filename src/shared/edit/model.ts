@@ -87,6 +87,8 @@ export interface OperationResult {
   changed?: string[]
   // For `add_connection_point`: the id of the new point.
   pointId?: string
+  // For `layout`: where each element named now stands.
+  placed?: ElementEcho[]
   // For `route_edges`: the edges that were given a new route.
   routed?: string[]
   // For `route_edges`: the edges that were put on other connection points.

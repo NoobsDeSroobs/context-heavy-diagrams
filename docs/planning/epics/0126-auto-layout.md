@@ -1,0 +1,35 @@
+# 0126: Auto-layout of the elements an assistant adds
+
+## Status
+Active, proof of concept, started 2026-12-01. Parked since 2026-09-19 because it was not clear it could be done without messing up hand-laid diagrams or becoming very complex. The trial of a local model (Qwen 9B in Jan) rebuilt one diagram five times and still left elements overlapping, edges through boxes and a container with nothing in it: a small model cannot plan coordinates, and a large one spends most of its effort on them. The proof of concept is cheap; **scrap it if it does not work or is too complex, keep it if it does**.
+
+## Goal
+Place a set of elements from the connection graph, as layers that follow the edges, so an assistant (or a person, later) does not choose coordinates for a bulk-made diagram.
+
+## Shape
+- **One pure function** in `src/shared/layout/`, no state and no I/O: sizes and links in, positions out; the same input always gives the same output. It knows nothing of diagrams, containers or the edit core.
+- **One operation, `layout {ids, direction?, gap?}`**, in the edit core, so the command line and the MCP server get it alike ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)). It moves only the elements named, which must be siblings (the top level, or the children of one container), and uses the edges between them. Never implicit, never the whole diagram by default, so a hand-laid diagram is not touched.
+- Elements keep their sizes. The set stays where it was (its top-left corner is kept). Edges that joined two moved elements lose their bend points (`route_edges` is the next step); an element that is a container takes what is inside it along.
+
+## The function
+Layered, Sugiyama-style, kept small: split into connected parts; break cycles by reversing the edge that closes one; give each element the layer after the last element that leads to it; order each layer by the average place of its neighbours, a few sweeps; place layers one after another with a gap, each layer centred on the others. Parts are placed side by side. `direction` is down (default) or right.
+
+Not in the first version: edges that skip layers get no stand-in points when ordering, ports and sides are ignored, no compaction, no containers inside the set laid out themselves.
+
+## Exit test (the proof)
+Rebuild the Immich context diagram from the failed trial with the function and compare: no overlap, no edge through an element, in a call or two. And a hand-laid diagram given to it must come out no worse than the layout check says.
+
+## First results (2026-12-01)
+`layout` then `route_edges` on the top level of every example, counted with the layout check; the Immich trial diagram is the same seven elements and seven edges the local model made.
+
+- **The Immich trial diagram:** about 40 problems become 2 (a label over an element), in one call.
+- **Small and tree-like diagrams** (up to about ten elements): at or below the hand-laid count in 9 of 12.
+- **Dense diagrams get worse:** `immich-c4/Components` (14 elements, many edges) goes from 3 problems to 45, nearly all crossings, and `grayjay-plugin-flow` from 0 to 16. Without stand-in points for edges that skip layers the order cannot avoid them. The hand-laid examples are curated, so "no worse" is a high bar; the bar for an assistant is the diagram it makes alone, which was far worse.
+- **Labels:** the layer gap is a fixed 100; a long label needs more. Sizing it from the labels is the cheap next step.
+
+## Tasks
+- [x] Write the function and its tests (`layeredLayout`).
+- [x] The `layout` operation, its help text, the answer, tests.
+- [x] Try it on the Immich diagram and on the examples; write down what it gets wrong.
+- [ ] Decide: scrap, or keep and extend (stand-in points for long edges, a layer gap sized from the labels, containers, the app's own "tidy up" on a selection).
+- [ ] If kept: ADR 0138 says the tool "never moves an element" (said of `route_edges`); `layout` does, on request, so the maintainer decides whether the ADR is amended. Then the guidance for assistants, the changelog and an example.
