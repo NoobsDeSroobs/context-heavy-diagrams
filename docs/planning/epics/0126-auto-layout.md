@@ -34,6 +34,8 @@ Second and third try (selecting everything on the components diagram did nothing
 
 Fourth try: the hand-laid Containers diagram has the identity provider above the server and the libraries below it, in the server's own column; a plain layered layout puts all six externals in the next column. A box with a fan of five or more boxes that connect to nothing else now keeps the first and the last of them beside it, in its own layer (`satellites`, on by default in the function). It is a guess from one diagram: the Context example draws its six externals in one column by hand and would now get two of them above and below, which is the thing to watch.
 
+Assistants: the model judges for itself, in the build guidance, whether to place by hand or to leave out `x` and `y` and call `layout` with `all: true` (a small model, more than about ten elements, or a first attempt that left overlaps); a stronger model may place by hand, or start from `layout` and improve. `x` and `y` are optional on the add operations (both or neither); an element made without them waits at the origin of its level, and the answer of a call that leaves any unplaced says so. `layout` puts the edges it moved on facing points itself, as the app does, so `route_edges` is only for what still crosses. To be measured in the Jan trial (0224) and with Claude: problems left, time and calls, with and without `layout`.
+
 ## Tasks
 - [x] Write the function and its tests (`layeredLayout`).
 - [x] The `layout` operation, its help text, the answer, tests.

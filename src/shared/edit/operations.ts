@@ -45,6 +45,7 @@ import {
 } from '../stencils/kinds.ts'
 import { kindListText } from '../features/features.ts'
 import { ANNOTATION_OPERATIONS, startingTags } from './annotations.ts'
+import { choosePoints } from './choosePoints.ts'
 import { routeEdges } from './routeEdges.ts'
 import { layeredLayoutInPlace } from '../layout/layeredLayout.ts'
 import { layerGapForEdges } from '../layout/labelGap.ts'
@@ -93,18 +94,34 @@ const KIND_IDS = kindListText(STENCIL_KINDS.map((k) => k.id))
 
 // --- the operations
 
+// Where a new element starts: the "x" and "y" given (absolute), or, with both left out, the origin of its
+// level (a little inside its container) until `layout` places it. The answer says which are still to be
+// placed (applyOperations), so a call that forgets does not leave a pile at one point unnoticed.
+function startingPlace(
+  model: Model,
+  reader: Reader,
+  id: string,
+  parentOrigin: { x: number; y: number } | undefined
+): { x: number; y: number } {
+  if (reader.has('x') !== reader.has('y')) {
+    reader.fail('give both "x" and "y", or neither: an element with no place is placed by `layout`')
+  }
+  if (reader.has('x')) return { x: reader.number('x'), y: reader.number('y') }
+  model.unplaced.add(id)
+  return parentOrigin ? { x: parentOrigin.x + 20, y: parentOrigin.y + 40 } : { x: 0, y: 0 }
+}
+
 function addNode(
   model: Model,
   reader: Reader,
   kind: 'entity' | 'container' | 'text'
 ): OperationResult {
   const id = model.freshId(reader, kind)
-  const x = reader.number('x')
-  const y = reader.number('y')
   const width = reader.positive('width') ?? DEFAULT_SIZE[kind].width
   const height = reader.positive('height') ?? DEFAULT_SIZE[kind].height
   const parent = placementParent(model, reader)
   const origin = parent ? model.origin(parent) : { x: 0, y: 0 }
+  const { x, y } = startingPlace(model, reader, id, parent ? origin : undefined)
   const node: DiagramNode = {
     id,
     type: kind,
@@ -220,12 +237,11 @@ function applyFlowPosition(node: DiagramNode, reader: Reader, key: string): void
 function addBehaviour(model: Model, reader: Reader): OperationResult {
   const kind = reader.has('kind') ? kindOf(reader, 'kind') : stencilKind(DEFAULT_STENCIL_KIND)
   const id = model.freshId(reader, 'behaviour')
-  const x = reader.number('x')
-  const y = reader.number('y')
   const width = reader.positive('width') ?? kind.size.width
   const height = reader.positive('height') ?? kind.size.height
   const parent = placementParent(model, reader)
   const origin = parent ? model.origin(parent) : { x: 0, y: 0 }
+  const { x, y } = startingPlace(model, reader, id, parent ? origin : undefined)
   const given = reader.optionalString('label')
   const node: DiagramNode = {
     id,
@@ -595,6 +611,7 @@ function move(model: Model, reader: Reader): OperationResult {
   const parent = model.parentOf(node)
   const origin = parent ? model.origin(parent) : { x: 0, y: 0 }
   const before = placedNodes(model)
+  model.unplaced.delete(node.id)
   node.position = { x: round(x - origin.x), y: round(y - origin.y) }
   carryEdgePoints(model, before)
   return { op: 'move', element: briefNode(model.diagram, node) }
@@ -766,15 +783,16 @@ function routeEdgesOperation(model: Model, reader: Reader): OperationResult {
   }
 }
 
-// Places the elements named in layers that follow the edges between them (layeredLayoutInPlace), so a bulk-made
-// diagram needs no coordinates from the caller. Only the elements named move, and they must be siblings
-// (the top level, or the children of one container): what is laid out is one level, and the set stays
-// where its top-left corner was. A container goes as one block and takes what is inside it along. An
-// element with no edge to another one named stays where it is.
+// Places elements in layers that follow the edges between them (layeredLayout), so a bulk-made diagram
+// needs no coordinates from the caller: the elements named in "ids", or with `all: true` everything at one
+// level (the top, or inside the container "parent"). They must be siblings, and the set stays where its
+// top-left corner was. A container goes as one block and takes what is inside it along, and an edge to
+// something inside it counts as an edge to the container. An element no edge joins to another of the set
+// stays where it is. The edges whose ends moved differently are put on connection points of their own on
+// the sides that now face, as `route_edges` chooses them, and lose the bend points that no longer fit.
 function layout(model: Model, reader: Reader): OperationResult {
-  const raw = reader.raw('ids')
-  if (!Array.isArray(raw) || raw.length === 0 || !raw.every((id) => typeof id === 'string')) {
-    reader.fail('"ids" must be a list of element ids, at least one')
+  if (reader.has('all') === reader.has('ids')) {
+    reader.fail('give either "ids" (a list of element ids) or "all": true')
   }
   const direction = reader.optionalString('direction') ?? 'down'
   if (direction !== 'down' && direction !== 'right') {
@@ -789,33 +807,57 @@ function layout(model: Model, reader: Reader): OperationResult {
   const gap = spacing('gap')
   const layerGap = spacing('layerGap')
   const nodes: DiagramNode[] = []
-  for (const id of new Set(raw as string[])) {
-    const node = model.node(id)
-    if (!node) {
-      reader.fail(
-        model.edge(id)
-          ? `"${id}" is an edge, and an edge is not placed (route_edges routes it)`
-          : `"${id}" is not an element of this diagram`
-      )
+  if (reader.has('all')) {
+    if (reader.raw('all') !== true) reader.fail('"all" is true, or leave it out and give "ids"')
+    const parent = placementParent(model, reader)
+    nodes.push(...model.nodes.filter((n) => n.parentId === parent?.id && n.type !== 'line'))
+    if (nodes.length === 0) reader.fail('there is nothing at that level to lay out')
+  } else {
+    if (reader.has('parent')) reader.fail('"parent" goes with "all": true')
+    const raw = reader.raw('ids')
+    if (!Array.isArray(raw) || raw.length === 0 || !raw.every((id) => typeof id === 'string')) {
+      reader.fail('"ids" must be a list of element ids, at least one')
     }
-    if (node.type === 'line') reader.fail(`"${id}" is a line, which is placed by its points`)
-    nodes.push(node)
+    for (const id of new Set(raw as string[])) {
+      const node = model.node(id)
+      if (!node) {
+        reader.fail(
+          model.edge(id)
+            ? `"${id}" is an edge, and an edge is not placed (route_edges routes it)`
+            : `"${id}" is not an element of this diagram`
+        )
+      }
+      if (node.type === 'line') reader.fail(`"${id}" is a line, which is placed by its points`)
+      nodes.push(node)
+    }
   }
   if (nodes.some((n) => n.parentId !== nodes[0].parentId)) {
     reader.fail(
       "the elements are not all at one level: name the ones that share a parent (or all sit at the top), and lay out each container's contents in a call of its own"
     )
   }
+  // An end of an edge counts as the named element it is, or the named container it is inside.
   const named = new Set(nodes.map((n) => n.id))
-  const among = model.edges.filter((e) => named.has(e.source) && named.has(e.target))
+  const topOf = (id: string): string | undefined => {
+    for (let at = model.node(id), hops = 0; at && hops < 200; at = model.parentOf(at), hops += 1) {
+      if (named.has(at.id)) return at.id
+    }
+    return undefined
+  }
+  const among = model.edges.flatMap((edge) => {
+    const from = topOf(edge.source)
+    const to = topOf(edge.target)
+    return from !== undefined && to !== undefined && from !== to ? [{ edge, from, to }] : []
+  })
+  const edgesAmong = among.map((a) => a.edge)
   const spots = layeredLayoutInPlace(
     nodes.map((n) => ({ id: n.id, ...model.origin(n), ...sizeOf(n) })),
-    among.map((e) => ({ from: e.source, to: e.target })),
+    among.map((a) => ({ from: a.from, to: a.to })),
     {
       direction,
       gap,
-      layerGap: layerGap ?? layerGapForEdges(among, direction),
-      satelliteGap: layerGapForEdges(among, direction === 'right' ? 'down' : 'right')
+      layerGap: layerGap ?? layerGapForEdges(edgesAmong, direction),
+      satelliteGap: layerGapForEdges(edgesAmong, direction === 'right' ? 'down' : 'right')
     }
   )
   const parent = model.parentOf(nodes[0])
@@ -825,29 +867,62 @@ function layout(model: Model, reader: Reader): OperationResult {
     const spot = spots.get(node.id)
     if (!spot) continue
     node.position = { x: round(spot.x - parentOrigin.x), y: round(spot.y - parentOrigin.y) }
+    model.unplaced.delete(node.id)
   }
-  // Bend points are absolute and fit the old places: they go along where both ends moved alike (an edge
-  // between two children of a laid out container), and are dropped where they would be left behind.
   const shifts = nodeShifts(before, placedNodes(model))
-  const dropped: string[] = []
+  // The edges whose two ends did not move alike meet their elements on other sides now: they are put on
+  // points of their own on the sides that face, and their bend points, which fit the old places, go.
+  const reattach = new Set<string>()
   for (const edge of model.edges) {
-    if (!edge.points?.length) continue
     if (!shifts.has(edge.source) && !shifts.has(edge.target)) continue
-    if (edgeShift(shifts, edge.source, edge.target)) continue
-    delete edge.points
-    dropped.push(edge.id)
+    if (!edgeShift(shifts, edge.source, edge.target)) reattach.add(edge.id)
+  }
+  const dropped: string[] = []
+  for (const id of reattach) {
+    const edge = model.edge(id) as DiagramEdge
+    if (edge.points?.length) {
+      delete edge.points
+      dropped.push(id)
+    }
+  }
+  const stripped = JSON.parse(JSON.stringify(model.diagram)) as DiagramFile
+  for (const edge of stripped.edges) {
+    if (!reattach.has(edge.id)) continue
+    delete edge.sourceHandle
+    delete edge.targetHandle
+  }
+  const plan = choosePoints(
+    stripped,
+    reattach,
+    model.diagram.maxConnectionPointsPerSide ?? MAX_POINTS_PER_SIDE
+  )
+  for (const chosen of plan.diagram.nodes) {
+    const mine = model.node(chosen.id)
+    if (!mine) continue
+    if (chosen.connectionPoints?.length) mine.connectionPoints = chosen.connectionPoints
+    else delete mine.connectionPoints
+  }
+  for (const chosen of plan.diagram.edges) {
+    const mine = model.edge(chosen.id)
+    if (!mine || !reattach.has(chosen.id)) continue
+    if (chosen.sourceHandle) mine.sourceHandle = chosen.sourceHandle
+    else delete mine.sourceHandle
+    if (chosen.targetHandle) mine.targetHandle = chosen.targetHandle
+    else delete mine.targetHandle
   }
   carryEdgePoints(model, before)
+  const notices = [
+    ...(dropped.length > 0
+      ? [
+          `${dropped.length} edge${dropped.length === 1 ? '' : 's'} lost the bend points that no longer fit (${dropped.join(', ')}): route_edges routes them again`
+        ]
+      : []),
+    ...plan.notices
+  ]
   return {
     op: 'layout',
     placed: nodes.map((n) => briefNode(model.diagram, n)),
-    ...(dropped.length > 0
-      ? {
-          notices: [
-            `${dropped.length} edge${dropped.length === 1 ? '' : 's'} lost the bend points that no longer fit (${dropped.join(', ')}): route_edges routes them again`
-          ]
-        }
-      : {})
+    ...(notices.length > 0 ? { notices } : {})
   }
 }
 
@@ -985,5 +1060,14 @@ export function applyOperations(
     if (model.handles.size > handles) result.as = raw.as as string
     results.push(result)
   })
+  // An element made without an x and a y that nothing placed: say so in the answer, once.
+  if (model.unplaced.size > 0 && results.length > 0) {
+    const n = model.unplaced.size
+    const last = results[results.length - 1]
+    last.notices = [
+      ...(last.notices ?? []),
+      `${n} element${n === 1 ? ' was' : 's were'} made without x and y and still sit${n === 1 ? 's' : ''} at the origin of their level: lay ${n === 1 ? 'it' : 'them'} out with {"op": "layout", "all": true}, or give each a place with move`
+    ]
+  }
   return { diagram: copy, results, files: model.files }
 }

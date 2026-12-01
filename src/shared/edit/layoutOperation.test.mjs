@@ -170,3 +170,87 @@ test('a call that adds, connects, lays out and routes leaves no overlap and no e
   const bad = kinds(diagram).filter((k) => k === 'overlap' || k === 'edge-through-element')
   assert.deepEqual(bad, [])
 })
+
+const bare = (id, extra = {}) => ({ op: 'add_entity', as: `$${id}`, label: id, ...extra })
+
+test('x and y can be left out: the element sits at the origin until layout places it, and the answer says so', () => {
+  const { diagram, results } = run(
+    createEmptyDiagram(),
+    bare('a'),
+    bare('b'),
+    connect('e', 'a', 'b')
+  )
+  const [a, b] = ['a', 'b'].map((id) => placeOf(diagram, id))
+  assert.deepEqual([a.x, a.y], [b.x, b.y])
+  assert.match(results.at(-1).notices.at(-1), /2 elements were made without x and y/)
+  assert.match(results.at(-1).notices.at(-1), /"all": true/)
+})
+
+test('layout with all: true places what was made without a place, and the notice goes', () => {
+  const { diagram, results } = run(
+    createEmptyDiagram(),
+    bare('a'),
+    bare('b'),
+    bare('c'),
+    connect('e1', 'a', 'b'),
+    connect('e2', 'a', 'c'),
+    { op: 'layout', all: true }
+  )
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => placeOf(diagram, id))
+  assert.ok(a.y + a.height < b.y)
+  assert.equal(b.y, c.y)
+  assert.equal(
+    (results.at(-1).notices ?? []).filter((n) => /made without x and y/.test(n)).length,
+    0
+  )
+  assert.deepEqual(
+    kinds(diagram).filter((k) => k === 'overlap' || k === 'edge-through-element'),
+    []
+  )
+})
+
+test('layout puts the edges on points that face, with no route_edges call', () => {
+  const { diagram } = run(createEmptyDiagram(), bare('a'), bare('b'), connect('e', 'a', 'b'), {
+    op: 'layout',
+    all: true,
+    direction: 'right'
+  })
+  const edge = diagram.edges.find((e) => e.id === 'e')
+  assert.equal(edge.sourceHandle, 'right')
+  assert.equal(edge.targetHandle, 'left')
+})
+
+test('a move gives a place too, so the element is not reported as unplaced', () => {
+  const { results } = run(createEmptyDiagram(), bare('a'), { op: 'move', id: 'a', x: 10, y: 10 })
+  assert.equal((results.at(-1).notices ?? []).length, 0)
+})
+
+test('all lays out one level: the top, or what is inside the container named as parent', () => {
+  const built = run(
+    createEmptyDiagram(),
+    container('box', 0, 0),
+    bare('x', { parent: '$box' }),
+    bare('y', { parent: '$box' }),
+    connect('e', 'x', 'y')
+  ).diagram
+  const { diagram } = run(built, { op: 'layout', all: true, parent: 'box' })
+  const [x, y] = ['x', 'y'].map((id) => placeOf(diagram, id))
+  assert.equal(x.parent, 'box')
+  assert.ok(x.y + x.height < y.y)
+  assert.throws(() => run(built, { op: 'layout' }), /either "ids"/)
+  assert.throws(() => run(built, { op: 'layout', all: true, ids: ['x'] }), /either "ids"/)
+  assert.throws(() => run(built, { op: 'layout', ids: ['x'], parent: 'box' }), /goes with "all"/)
+})
+
+test('an edge to something inside a container is an edge to the container', () => {
+  const built = run(
+    createEmptyDiagram(),
+    container('box', 600, 600),
+    bare('inner', { parent: '$box', x: 620, y: 640 }),
+    bare('outside', { x: 0, y: 0 }),
+    connect('e', 'outside', 'inner')
+  ).diagram
+  const { diagram } = run(built, { op: 'layout', all: true })
+  const [outside, box] = ['outside', 'box'].map((id) => placeOf(diagram, id))
+  assert.ok(outside.y + outside.height < box.y)
+})

@@ -440,7 +440,14 @@ test('a batch is all or nothing and the error names the operation', () => {
     /ids are made by the tool/
   )
   assert.throws(() => run(base, { op: 'dance' }), /unknown op "dance"/)
-  assert.throws(() => run(base, { op: 'add_entity', label: 'X' }), /"x" must be a number/)
+  assert.throws(
+    () => run(base, { op: 'add_entity', label: 'X', x: 'a', y: 1 }),
+    /"x" must be a number/
+  )
+  assert.throws(
+    () => run(base, { op: 'add_entity', label: 'X', x: 1 }),
+    /both "x" and "y", or neither/
+  )
 })
 
 test('describeDiagram lists elements in absolute coordinates', () => {

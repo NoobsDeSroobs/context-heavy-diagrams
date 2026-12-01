@@ -300,6 +300,8 @@ export class Model {
   readonly files: ProducedFile[] = []
   // The handles made so far in this call, and the ids they stand for. Never part of the diagram.
   readonly handles = new Map<string, string>()
+  // The elements made in this call without an x and a y, which `layout` (or a move) still has to place.
+  readonly unplaced = new Set<string>()
   constructor(diagram: DiagramFile, options: ApplyOptions) {
     this.diagram = diagram
     this.nodes = diagram.nodes
