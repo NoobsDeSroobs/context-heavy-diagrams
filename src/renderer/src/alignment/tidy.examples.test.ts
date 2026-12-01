@@ -78,4 +78,22 @@ describe('tidy up on the example diagrams', () => {
       expect(after.length, after.join(' | ')).toBeLessThanOrEqual(before.length + 2)
     }
   )
+
+  it('Containers: the identity provider and the libraries stand above and below the server, on its line', () => {
+    const { nodes, edges } = load('immich-c4/Containers.chd')
+    const result = tidySelection(nodes, edges, {})
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const centre = (label: string): { x: number; y: number } => {
+      const n = result.nodes.find((m) => m.data.label === label) as Node
+      return { x: n.position.x + (n.width ?? 0) / 2, y: n.position.y + (n.height ?? 0) / 2 }
+    }
+    const server = centre('immich-server')
+    expect(centre('OIDC provider').x).toBe(server.x)
+    expect(centre('External libraries').x).toBe(server.x)
+    expect(centre('OIDC provider').y).toBeLessThan(server.y)
+    expect(centre('External libraries').y).toBeGreaterThan(server.y)
+    const ml = result.nodes.find((m) => m.data.label === 'PostgreSQL') as Node
+    expect(ml.position.x).toBeGreaterThan(server.x)
+  })
 })

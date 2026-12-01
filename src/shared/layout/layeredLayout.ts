@@ -26,11 +26,19 @@ export interface LayoutOptions {
   gap?: number
   // Between one layer and the next, where the labels of the links between them sit.
   layerGap?: number
+  // A box with a fan of SATELLITE_FAN boxes or more that connect to nothing else keeps the first and the
+  // last of them beside it, one before it and one after it in its own layer, so the fan is not one long
+  // column: on by default, `false` keeps every one in the next layer.
+  satellites?: boolean
+  // Between such a box and its satellites, where the labels of the links between them sit; `gap` if absent.
+  satelliteGap?: number
 }
 
 export const DEFAULT_GAP = 60
 export const DEFAULT_LAYER_GAP = 100
 const SWEEPS = 4
+// How many boxes that connect to nothing else make a fan worth opening up.
+export const SATELLITE_FAN = 5
 
 export interface Placed {
   x: number
@@ -74,7 +82,7 @@ export function layeredLayout(
   const placed = new Map<string, Placed>()
   let crossAt = 0
   for (const part of connectedParts(order.length, out)) {
-    const laid = layOutPart(part, out, mainSize, crossSize, gap, layerGap)
+    const laid = layOutPart(part, out, mainSize, crossSize, { gap, layerGap, options })
     for (const [i, spot] of laid.spots) {
       placed.set(
         order[i].id,
@@ -130,17 +138,22 @@ function layOutPart(
   out: readonly number[][],
   mainSize: (i: number) => number,
   crossSize: (i: number) => number,
-  gap: number,
-  layerGap: number
+  spacing: { gap: number; layerGap: number; options: LayoutOptions }
 ): LaidPart {
+  const { gap, layerGap, options } = spacing
   const inPart = new Set(members)
   const forward = acyclic(members, out)
   const layerOf = layers(members, forward, inPart)
-  const rows = orderedRows(members, forward, layerOf)
+  const ordered = orderedRows(members, forward, layerOf)
+  const satelliteOf = new Map<number, number>()
+  const rows =
+    options.satellites === false ? ordered : withSatellites(ordered, forward, satelliteOf)
+  const between = (a: number, b: number): number =>
+    satelliteOf.get(a) === b || satelliteOf.get(b) === a ? (options.satelliteGap ?? gap) : gap
 
   // Each layer is as thick as its thickest box and as wide as its boxes and gaps; the layers are centred.
-  const widths = rows.map(
-    (row) => row.reduce((sum, i) => sum + crossSize(i), 0) + gap * Math.max(0, row.length - 1)
+  const widths = rows.map((row) =>
+    row.reduce((sum, i, at) => sum + crossSize(i) + (at > 0 ? between(row[at - 1], i) : 0), 0)
   )
   const widest = Math.max(0, ...widths)
   const spots = new Map<number, { main: number; cross: number }>()
@@ -148,16 +161,52 @@ function layOutPart(
   rows.forEach((row, r) => {
     let cross = (widest - widths[r]) / 2
     const thick = Math.max(...row.map(mainSize))
-    for (const i of row) {
+    row.forEach((i, at) => {
+      if (at > 0) cross += between(row[at - 1], i)
       spots.set(i, {
         main: Math.round(main + (thick - mainSize(i)) / 2),
         cross: Math.round(cross)
       })
-      cross += crossSize(i) + gap
-    }
+      cross += crossSize(i)
+    })
     main += thick + layerGap
   })
   return { spots, cross: widest }
+}
+
+// A box with a fan of boxes that connect to nothing else (SATELLITE_FAN or more) keeps the first and the
+// last of them next to it, in its own layer: the way a person draws a system with the people above and
+// the databases below it, and the fan is shorter by two. `satelliteOf` is told which box each belongs to.
+function withSatellites(
+  rows: readonly (readonly number[])[],
+  forward: ReadonlyMap<number, number[]>,
+  satelliteOf: Map<number, number>
+): number[][] {
+  const degree = new Map<number, number>()
+  for (const [a, targets] of forward) {
+    for (const b of targets) {
+      degree.set(a, (degree.get(a) ?? 0) + 1)
+      degree.set(b, (degree.get(b) ?? 0) + 1)
+    }
+  }
+  const next = rows.map((row) => [...row])
+  for (let r = 0; r + 1 < rows.length; r += 1) {
+    for (const hub of rows[r]) {
+      const fan = (forward.get(hub) ?? []).filter(
+        (i) => degree.get(i) === 1 && next[r + 1].includes(i)
+      )
+      if (fan.length < SATELLITE_FAN) continue
+      const inRow = next[r + 1].filter((i) => fan.includes(i))
+      const [before, after] = [inRow[0], inRow[inRow.length - 1]]
+      next[r + 1] = next[r + 1].filter((i) => i !== before && i !== after)
+      const at = next[r].indexOf(hub)
+      next[r].splice(at + 1, 0, after)
+      next[r].splice(at, 0, before)
+      satelliteOf.set(before, hub)
+      satelliteOf.set(after, hub)
+    }
+  }
+  return next
 }
 
 // The links with every one that closes a cycle turned round. Starts from the items nothing leads to,

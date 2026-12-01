@@ -180,3 +180,27 @@ test('the gap between layers fits the labels as the layout check judges them', (
   assert.ok(slid > plain)
   assert.ok(layerGapForEdges([edge('x'.repeat(500))], 'right') <= 400)
 })
+
+test('a fan of five boxes or more keeps its first and last beside the box, in its layer', () => {
+  const fan = (n) => ['hub', ...Array.from({ length: n }, (_, i) => `t${i}`)]
+  const items = (n) => fan(n).map((id) => box(id))
+  const links = (n) => Array.from({ length: n }, (_, i) => link('hub', `t${i}`))
+  const six = layeredLayout(items(6), links(6), { direction: 'right' })
+  assert.ok(six.get('t0').y < six.get('hub').y && six.get('hub').y < six.get('t5').y)
+  assert.equal(six.get('t0').x, six.get('hub').x)
+  assert.equal(six.get('t5').x, six.get('hub').x)
+  for (const id of ['t1', 't2', 't3', 't4']) assert.ok(six.get(id).x > six.get('hub').x + 100)
+  // Four are one column, as before; and the option turns it off.
+  const four = layeredLayout(items(4), links(4), { direction: 'right' })
+  assert.ok(['t0', 't1', 't2', 't3'].every((id) => four.get(id).x > four.get('hub').x))
+  const off = layeredLayout(items(6), links(6), { direction: 'right', satellites: false })
+  assert.ok(['t0', 't5'].every((id) => off.get(id).x > off.get('hub').x))
+  assertNoOverlap(items(6), six)
+})
+
+test('the satellites keep the gap asked for between them and the box', () => {
+  const items = ['hub', 't0', 't1', 't2', 't3', 't4'].map((id) => box(id))
+  const links = ['t0', 't1', 't2', 't3', 't4'].map((to) => link('hub', to))
+  const spots = layeredLayout(items, links, { direction: 'right', satelliteGap: 140 })
+  assert.equal(spots.get('hub').y - (spots.get('t0').y + 60), 140)
+})

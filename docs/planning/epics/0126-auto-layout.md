@@ -32,6 +32,8 @@ Tidy on the whole Immich context example made a mess: the three text notes, whic
 
 Second and third try (selecting everything on the components diagram did nothing, because a container and its contents were taken as elements at different levels; tidying the containers diagram left every edge on one auto-attached point, so six edges fanned out of one place and ran across their neighbours, and the label gaps were too small for slid labels and end graphics). Now: a selected container goes as one block, an edge to something inside it counts as an edge to the container, a refusal shows why, the edges that moved are put on points of their own by the `route_edges` chooser, and the gap fits each edge's label as the layout check judges it. The Containers example, with its containers and texts taken out, ends with 1 problem (the hand-laid one has 0), covered by a test.
 
+Fourth try: the hand-laid Containers diagram has the identity provider above the server and the libraries below it, in the server's own column; a plain layered layout puts all six externals in the next column. A box with a fan of five or more boxes that connect to nothing else now keeps the first and the last of them beside it, in its own layer (`satellites`, on by default in the function). It is a guess from one diagram: the Context example draws its six externals in one column by hand and would now get two of them above and below, which is the thing to watch.
+
 ## Tasks
 - [x] Write the function and its tests (`layeredLayout`).
 - [x] The `layout` operation, its help text, the answer, tests.

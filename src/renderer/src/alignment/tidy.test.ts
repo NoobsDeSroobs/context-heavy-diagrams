@@ -132,10 +132,17 @@ describe('tidySelection', () => {
     const x = (id: string): number => at(result.nodes, id).x
     const y = (id: string): number => at(result.nodes, id).y
     expect(x('user')).toBeLessThan(x('immich'))
-    expect(x('immich') + 260 + 100).toBeLessThan(x('oidc'))
-    expect(x('oidc')).toBe(x('version'))
-    expect(['oidc', 'mail', 'libs', 'hub', 'tiles', 'version'].map(y)).toEqual(
-      ['oidc', 'mail', 'libs', 'hub', 'tiles', 'version'].map(y).sort((a, b) => a - b)
+    // The first and the last of the six keep the system's own column, above and below it; the others
+    // stand to its right, in the order they stood in.
+    expect(x('oidc') + 95).toBe(x('immich') + 130)
+    expect(x('version') + 95).toBe(x('immich') + 130)
+    expect(y('oidc')).toBeLessThan(y('immich'))
+    expect(y('version')).toBeGreaterThan(y('immich'))
+    for (const id of ['mail', 'libs', 'hub', 'tiles']) {
+      expect(x(id)).toBeGreaterThan(x('immich') + 260 + 100)
+    }
+    expect(['mail', 'libs', 'hub', 'tiles'].map(y)).toEqual(
+      ['mail', 'libs', 'hub', 'tiles'].map(y).sort((a, b) => a - b)
     )
     // The set stays where it was, and nothing overlaps.
     expect(Math.min(...['user', 'admin', 'immich', 'oidc'].map(x))).toBe(0)

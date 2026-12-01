@@ -93,7 +93,12 @@ export function tidySelection(
   const spots = layeredLayoutInPlace(
     items,
     joins.map((j) => ({ from: j.from, to: j.to })),
-    { direction, gap: options.gap, layerGap: layerGapForEdges(gapEdges, direction) }
+    {
+      direction,
+      gap: options.gap,
+      layerGap: layerGapForEdges(gapEdges, direction),
+      satelliteGap: layerGapForEdges(gapEdges, direction === 'right' ? 'down' : 'right')
+    }
   )
   const parent = tops[0].parentId ? byId.get(tops[0].parentId) : undefined
   const parentOrigin = parent ? absolutePosition(parent, byId) : undefined

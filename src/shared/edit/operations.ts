@@ -814,7 +814,8 @@ function layout(model: Model, reader: Reader): OperationResult {
     {
       direction,
       gap,
-      layerGap: layerGap ?? layerGapForEdges(among, direction)
+      layerGap: layerGap ?? layerGapForEdges(among, direction),
+      satelliteGap: layerGapForEdges(among, direction === 'right' ? 'down' : 'right')
     }
   )
   const parent = model.parentOf(nodes[0])
