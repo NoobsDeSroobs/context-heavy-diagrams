@@ -266,16 +266,32 @@ export interface PlacedItem extends LayoutItem {
 }
 
 // The same layout with the set kept where it was: the top-left corner of the drawing is the top-left
-// corner of the boxes as they stand, so a tidy-up does not send them across the canvas.
+// corner of the boxes as they stand, so a tidy-up does not send them across the canvas. Only what is
+// joined to another box in the set is placed: a box with no link (a title, a note) stays where it is
+// and is missing from the answer. The boxes start in the order they stand in across the layers, so
+// the author's order is the tie-break and a layout done again changes little.
 export function layeredLayoutInPlace(
   items: readonly PlacedItem[],
   links: readonly LayoutLink[],
   options: LayoutOptions = {}
 ): Map<string, Placed> {
-  const spots = layeredLayout(items, links, options)
+  const known = new Set(items.map((i) => i.id))
+  const joined = new Set<string>()
+  for (const link of links) {
+    if (link.from !== link.to && known.has(link.from) && known.has(link.to)) {
+      joined.add(link.from)
+      joined.add(link.to)
+    }
+  }
+  const right = options.direction === 'right'
+  const placed = items
+    .filter((i) => joined.has(i.id))
+    .sort((a, b) => (right ? a.y - b.y || a.x - b.x : a.x - b.x || a.y - b.y))
+  if (placed.length === 0) return new Map()
+  const spots = layeredLayout(placed, links, options)
   const corner = {
-    x: Math.min(...items.map((i) => i.x)),
-    y: Math.min(...items.map((i) => i.y))
+    x: Math.min(...placed.map((i) => i.x)),
+    y: Math.min(...placed.map((i) => i.y))
   }
   return new Map([...spots].map(([id, p]) => [id, { x: corner.x + p.x, y: corner.y + p.y }]))
 }

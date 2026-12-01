@@ -27,6 +27,9 @@ Rebuild the Immich context diagram from the failed trial with the function and c
 - **Dense diagrams get worse:** `immich-c4/Components` (14 elements, many edges) goes from 3 problems to 45, nearly all crossings, and `grayjay-plugin-flow` from 0 to 16. Without stand-in points for edges that skip layers the order cannot avoid them. The hand-laid examples are curated, so "no worse" is a high bar; the bar for an assistant is the diagram it makes alone, which was far worse.
 - **Labels:** the layer gap is a fixed 100; a long label needs more. Sizing it from the labels is the cheap next step.
 
+## First try in the app (2026-12-01)
+Tidy on the whole Immich context example made a mess: the three text notes, which no edge joins, became parts of their own and were strung out along the row (the diagram ended 3,600 px to the right); the edges kept connection points that no longer faced; the direction was always down although the diagram runs left to right; the layer gap was a flat 100 px and the existing order was ignored. Fixed: an element no edge joins stays where it is; the app attaches the edges again; the direction follows the edges (the shortcut), or is chosen (the panel); the boxes keep the order they stand in; the layer gap grows with the labels.
+
 ## Tasks
 - [x] Write the function and its tests (`layeredLayout`).
 - [x] The `layout` operation, its help text, the answer, tests.

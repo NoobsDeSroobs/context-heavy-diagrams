@@ -1,7 +1,8 @@
 // The layered layout: a pure function from sizes and links to positions.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { layeredLayout } from './layeredLayout.ts'
+import { layerGapForLabels } from './labelGap.ts'
+import { layeredLayout, layeredLayoutInPlace } from './layeredLayout.ts'
 
 const box = (id, width = 100, height = 60) => ({ id, width, height })
 const link = (from, to) => ({ from, to })
@@ -139,4 +140,35 @@ test('a larger graph of mixed sizes never overlaps', () => {
   for (const direction of ['down', 'right']) {
     assertNoOverlap(items, layeredLayout(items, links, { direction }))
   }
+})
+
+test('in place: a box no link joins stays where it is and is not in the answer', () => {
+  const items = [
+    { ...box('a'), x: 500, y: 500 },
+    { ...box('b'), x: 900, y: 500 },
+    { ...box('title', 900, 40), x: 0, y: -170 }
+  ]
+  const spots = layeredLayoutInPlace(items, [link('a', 'b')], { direction: 'right' })
+  assert.equal(spots.has('title'), false)
+  assert.equal(Math.min(spots.get('a').x, spots.get('b').x), 500)
+  assert.equal(Math.min(spots.get('a').y, spots.get('b').y), 500)
+})
+
+test('in place: the order the boxes stand in is kept across the layers', () => {
+  const at = (id, y) => ({ ...box(id), x: 0, y })
+  const items = [at('hub', 100), at('z', 300), at('m', 200), at('a', 0)]
+  const links = ['z', 'm', 'a'].map((to) => link('hub', to))
+  const spots = layeredLayoutInPlace(items, links, { direction: 'right' })
+  assert.ok(spots.get('a').y < spots.get('m').y && spots.get('m').y < spots.get('z').y)
+})
+
+test('in place: nothing joined, nothing placed', () => {
+  assert.equal(layeredLayoutInPlace([{ ...box('a'), x: 0, y: 0 }], []).size, 0)
+})
+
+test('the gap between layers grows with the longest label, along the way the edges run', () => {
+  assert.equal(layerGapForLabels([], 'right'), 100)
+  assert.equal(layerGapForLabels(['ok'], 'down'), 100)
+  assert.ok(layerGapForLabels(['downloads the models it needs'], 'right') > 150)
+  assert.ok(layerGapForLabels(['x'.repeat(500)], 'right') <= 400)
 })

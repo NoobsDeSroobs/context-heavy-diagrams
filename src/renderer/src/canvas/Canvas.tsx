@@ -2559,8 +2559,8 @@ function CanvasInner(): React.JSX.Element {
   // "Tidy up": the selected elements are laid out in layers that follow the edges between them, one
   // undo step (tidy.ts). Nothing happens, and nothing is recorded, when the selection cannot be tidied.
   const tidySelected = useCallback(
-    (direction: 'down' | 'right' = 'down', gap?: number) => {
-      const result = tidySelection(nodes, edges, { direction, gap, layerGap: gap })
+    (direction: 'down' | 'right' | 'auto' = 'auto', gap?: number) => {
+      const result = tidySelection(nodes, edges, { direction, gap })
       if (!result.ok) return
       pushSnapshot()
       setNodes(result.nodes)
@@ -3169,7 +3169,7 @@ function CanvasInner(): React.JSX.Element {
       'view.changesSinceLastSave': toggleChangesPanel,
       'view.toggleEdgeAnimation': toggleEdgeAnimation,
       'selection.selectAll': selectAll,
-      'selection.tidyUp': () => tidySelected('down'),
+      'selection.tidyUp': () => tidySelected(),
       'edit.duplicate': duplicateSelected,
       // Ctrl+C defers to a live text selection (window.getSelection()) even
       // outside a text field — found live in the threat matrix prototype:

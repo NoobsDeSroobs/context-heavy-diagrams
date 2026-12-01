@@ -47,6 +47,7 @@ import { kindListText } from '../features/features.ts'
 import { ANNOTATION_OPERATIONS, startingTags } from './annotations.ts'
 import { routeEdges } from './routeEdges.ts'
 import { layeredLayoutInPlace } from '../layout/layeredLayout.ts'
+import { layerGapForLabels } from '../layout/labelGap.ts'
 import { edgeStyleFromLegendLine, newEdgeLineEntry } from '../legend/newEdgeLine.ts'
 import { STORY_OPERATIONS } from './stories.ts'
 import { VISIBILITY_OPERATIONS } from './visibilitySets.ts'
@@ -768,7 +769,8 @@ function routeEdgesOperation(model: Model, reader: Reader): OperationResult {
 // Places the elements named in layers that follow the edges between them (layeredLayoutInPlace), so a bulk-made
 // diagram needs no coordinates from the caller. Only the elements named move, and they must be siblings
 // (the top level, or the children of one container): what is laid out is one level, and the set stays
-// where its top-left corner was. A container goes as one block and takes what is inside it along.
+// where its top-left corner was. A container goes as one block and takes what is inside it along. An
+// element with no edge to another one named stays where it is.
 function layout(model: Model, reader: Reader): OperationResult {
   const raw = reader.raw('ids')
   if (!Array.isArray(raw) || raw.length === 0 || !raw.every((id) => typeof id === 'string')) {
@@ -805,18 +807,27 @@ function layout(model: Model, reader: Reader): OperationResult {
     )
   }
   const named = new Set(nodes.map((n) => n.id))
+  const among = model.edges.filter((e) => named.has(e.source) && named.has(e.target))
   const spots = layeredLayoutInPlace(
     nodes.map((n) => ({ id: n.id, ...model.origin(n), ...sizeOf(n) })),
-    model.edges
-      .filter((e) => named.has(e.source) && named.has(e.target))
-      .map((e) => ({ from: e.source, to: e.target })),
-    { direction, gap, layerGap }
+    among.map((e) => ({ from: e.source, to: e.target })),
+    {
+      direction,
+      gap,
+      layerGap:
+        layerGap ??
+        layerGapForLabels(
+          among.map((e) => e.label ?? ''),
+          direction
+        )
+    }
   )
   const parent = model.parentOf(nodes[0])
   const parentOrigin = parent ? model.origin(parent) : { x: 0, y: 0 }
   const before = placedNodes(model)
   for (const node of nodes) {
-    const spot = spots.get(node.id) as { x: number; y: number }
+    const spot = spots.get(node.id)
+    if (!spot) continue
     node.position = { x: round(spot.x - parentOrigin.x), y: round(spot.y - parentOrigin.y) }
   }
   // Bend points are absolute and fit the old places: they go along where both ends moved alike (an edge

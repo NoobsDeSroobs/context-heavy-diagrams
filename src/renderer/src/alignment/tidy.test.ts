@@ -96,4 +96,56 @@ describe('tidySelection', () => {
     if (!result.ok) return
     expect(result.edges.find((e) => e.id === 'e1')?.data?.points).toEqual([])
   })
+
+  // The Immich context diagram of the examples: a title and two notes that no edge joins, two people,
+  // the system, and six external systems, drawn from left to right.
+  it('leaves titles and notes alone, runs the way the edges run, and lets the app attach the edges', () => {
+    const wide = { width: 900 }
+    const nodes = [
+      node('title', 0, -170, { ...wide, height: 40, type: 'text' }),
+      node('about', 0, -125, { ...wide, height: 60, type: 'text' }),
+      node('tip', 0, 790, { ...wide, height: 60, type: 'text' }),
+      node('user', 0, 160, { width: 150, height: 80 }),
+      node('admin', 0, 420, { width: 150, height: 80 }),
+      node('immich', 450, 270, { width: 260, height: 140 }),
+      ...['oidc', 'mail', 'libs', 'hub', 'tiles', 'version'].map((id, i) =>
+        node(id, 1060, i * 130, { width: 190, height: 80 })
+      )
+    ]
+    const edges = [
+      { ...edge('e1', 'user', 'immich'), sourceHandle: 'right', targetHandle: 'left' },
+      { ...edge('e2', 'admin', 'immich'), sourceHandle: 'right', targetHandle: 'l2' },
+      ...['oidc', 'mail', 'libs', 'hub', 'tiles', 'version'].map((id) => ({
+        ...edge(`x-${id}`, 'immich', id),
+        sourceHandle: 'r3',
+        targetHandle: 'left',
+        data: { label: 'sends mail through' }
+      }))
+    ]
+    const result = tidySelection(nodes, edges, {})
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    for (const id of ['title', 'about', 'tip']) {
+      expect(at(result.nodes, id)).toEqual(at(nodes, id))
+    }
+    // Left to right: the people, then the system, then the externals, in the order they stood in.
+    const x = (id: string): number => at(result.nodes, id).x
+    const y = (id: string): number => at(result.nodes, id).y
+    expect(x('user')).toBeLessThan(x('immich'))
+    expect(x('immich') + 260 + 100).toBeLessThan(x('oidc'))
+    expect(x('oidc')).toBe(x('version'))
+    expect(['oidc', 'mail', 'libs', 'hub', 'tiles', 'version'].map(y)).toEqual(
+      ['oidc', 'mail', 'libs', 'hub', 'tiles', 'version'].map(y).sort((a, b) => a - b)
+    )
+    // The set stays where it was, and nothing overlaps.
+    expect(Math.min(...['user', 'admin', 'immich', 'oidc'].map(x))).toBe(0)
+    expect(result.edges.every((e) => e.sourceHandle === null && e.targetHandle === null)).toBe(true)
+  })
+
+  it('does nothing when no edge joins the selected elements', () => {
+    expect(tidySelection([node('a', 0, 0), node('b', 0, 0)], [], {})).toEqual({
+      ok: false,
+      reason: 'no-edges'
+    })
+  })
 })
