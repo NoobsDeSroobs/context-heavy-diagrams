@@ -15,7 +15,7 @@ The decision is a sideways fork and the inclusive choice two overlapping rings, 
 - Related to its plum siblings; a small change, not a new notation.
 
 ## What was tried
-Drawn over the life flow (graduate, get a job, buy a house) with the app's own renderer, dark and light, at 96, 48 and 24 px. The last sheet, with sliders for the lead-in and the height of the vertical edge, is [docs/experiments/parallel-mark-slider.html](../../experiments/parallel-mark-slider.html) (open it in a browser).
+Drawn over the life flow (graduate, get a job, buy a house) with the app's own renderer, dark and light, at 96, 48 and 24 px. The last sheet had sliders for the lead-in and the height of the vertical edge; it is not kept in the repo.
 
 | Candidate | Idea | Finding |
 | --- | --- | --- |
