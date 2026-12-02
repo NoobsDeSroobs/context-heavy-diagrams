@@ -1,7 +1,7 @@
 # 0221: A clearer mark for the parallel choice
 
 ## Status
-In Progress, design. Logged 2026-11-30. The direction is not decided (2026-12-01): the maintainer is thinking it over and may ask someone on the design side. Nothing is built.
+In Progress. Logged 2026-11-30. Decided 2026-12-02 (maintainer): the mark is the **tuning fork**, a line in, one vertical edge flush with the two lines out, with a lead-in of **0.2 to 0.3** on the slider's scale. Nothing is built; the exact length is fixed when the mark is tried in the swatch, zoomed out and in the exports (below).
 
 ## Goal
 Make the mark of "Run in parallel" (today two bars) say "all of these happen" without a second look. In the questionnaire of the symbol study one reader found it the hardest of the three choice marks: were the choices alike, did both happen, or could both happen? It is read as an equals sign.
@@ -27,13 +27,19 @@ Drawn over the life flow (graduate, get a job, buy a house) with the app's own r
 | D2c, D2d | the lead-in as long as the lines out, the edge flush with them (a tuning fork) | tidy; judged too close to the decision at small sizes, now being reconsidered: nothing sticks out, and a stub sticking out reads as "the path stops here" as in *Wait for first* |
 | D2e | D2a with equal sides | the crossing reads as the BPMN plus: ruled out |
 
-## For the decision
+## Decision (2026-12-02)
+- **Shape:** the tuning fork (D2c and D2d): the lead-in is a line as long as the lines out, and the vertical edge sits flush with them. The earlier worry, that it is too close to the decision's fork at small sizes, is accepted: the lead-in is what tells the two apart, and nothing sticks out of the mark.
+- **Lead-in:** 0.2 to 0.3 on the slider's scale, longer than the 0.15 to 0.2 the first round considered. By the scale below that is roughly 3 to 4 of the mark's 24 units, which is about 2 to 3 px zoomed out; the value inside the range is chosen by looking at the swatch and the exports.
+- **Not chosen:** D2a (a short stub), because a stub that sticks out reads as "the path stops here" as in *Wait for first*; D and the bars, as in the table.
+
+## For the decision (kept: the reasoning behind it)
 - Both D2a and the tuning fork rest on the argument that a line in belongs to the mark because *Wait for all* carries its line out. The argument "an edge arrives anyway" does not hold: the join has one too, and the picker and legend show no edge.
 - A lead-in of 0.15 to 0.2 on the slider is 2 to 3 of the mark's 24 units: about 1.5 to 2 px zoomed out and about 1 px in the legend swatch. Test the swatch, the zoomed-out view and the SVG and draw.io exports before fixing a length. The line out of *Wait for all* is about 5 units.
 - The middle of the edge-height slider (about 0.5 times) closes the shape into a bracket; at 1.5 times it overshoots the lines out and starts to look like an E.
 
 ## Tasks
-- [ ] Decide the mark (maintainer, after the design conversation).
+- [x] Decide the mark: the tuning fork, lead-in 0.2 to 0.3 (maintainer, 2026-12-02).
+- [ ] Fix the lead-in inside 0.2 to 0.3 by trying the swatch, the zoomed-out view and the SVG and draw.io exports side by side.
 - [ ] Change it in the kinds table and the drawing, the legend swatch, the SVG, PNG and draw.io exports, and the docs and assistant guidance that describe it.
 - [ ] Check the examples that use the parallel choice.
 - [ ] Changelog (the look of existing diagrams changes).
