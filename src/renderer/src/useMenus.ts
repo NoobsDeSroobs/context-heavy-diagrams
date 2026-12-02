@@ -47,6 +47,7 @@ export interface MenuInputs {
   pasteStyleToSelection: () => void
   toggleSearchOverlay: () => void
   toggleAlignDistributePanel: () => void
+  tidySelected: () => void
   toggleDiagnosticsPanel: () => void
   toggleChangesPanel: () => void
   reviewDiskChanges: () => void
@@ -127,6 +128,7 @@ export function useMenus(inputs: MenuInputs): {
     pasteStyleToSelection,
     toggleSearchOverlay,
     toggleAlignDistributePanel,
+    tidySelected,
     toggleDiagnosticsPanel,
     toggleChangesPanel,
     reviewDiskChanges,
@@ -292,6 +294,12 @@ export function useMenus(inputs: MenuInputs): {
         separatorBefore: true,
         disabled: selectedNodes.length < 2,
         onSelect: toggleAlignDistributePanel
+      },
+      {
+        label: 'Tidy up by connections',
+        accelerator: acceleratorFor('selection.tidyUp'),
+        disabled: selectedNodes.length < 2,
+        onSelect: () => tidySelected()
       },
       {
         // Reaches the same action as the edge context menu's "Reverse
