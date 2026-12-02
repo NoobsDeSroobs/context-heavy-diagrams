@@ -29,6 +29,7 @@ import {
   type LineLook,
   type Paint
 } from './appearance.ts'
+import { isolateIcon } from '../icons/isolate.ts'
 import { iconParts } from './iconMarkup.ts'
 import { iconKey, type IconAsset } from './renderDiagram.ts'
 import { layoutEdges, layoutNodes, orientEdges, type LaidOutNode } from './model.ts'
@@ -597,7 +598,8 @@ function imageOf(asset: IconAsset, ink: string): string | null {
     const match = /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/is.exec(asset.dataUrl)
     return match ? `data:${match[1]},${match[2]}` : null
   }
-  const parts = iconParts(asset.markup, ink)
+  // Each image is a file of its own, so its ids cannot meet another icon's: one number is enough.
+  const parts = iconParts(isolateIcon(asset.markup, asset.place ?? 'icon', 0), ink)
   if (!parts) return null
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="${parts.viewBox}"` +

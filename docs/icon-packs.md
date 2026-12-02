@@ -110,7 +110,7 @@ When a diagram refers to a pack that is not installed, the app shows no icon the
 
 ## In exports
 
-The SVG and draw.io exports and the legend of an image export draw a pack's icon after the same cleaning, as a nested `<svg>` with the icon's own `viewBox`, so a vendor icon of any proportions keeps its shape and its colours; `currentColor` becomes the text colour of the exported theme. An icon of a pack that is not installed on the machine that exports is left out, as on the canvas.
+The SVG and draw.io exports and the legend of an image export draw a pack's icon after the same cleaning, as a nested `<svg>` with the icon's own `viewBox`, so a vendor icon of any proportions keeps its shape and its colours; `currentColor` becomes the text colour of the exported theme. Each drawing of an icon gets ids of its own (`…-0-a`, `…-1-a`), so an icon on several elements never repeats an id in the file. An icon of a pack that is not installed on the machine that exports is left out, as on the canvas.
 
 ## The Tabler pack
 

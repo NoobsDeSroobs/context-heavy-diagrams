@@ -4,14 +4,12 @@
 // Two steps, so the slow one runs once per icon and the cheap one once per drawing:
 //   cleanIcon    sanitises the markup and returns it with a mark where an id prefix goes;
 //   isolateIcon  puts the prefix of one drawing of one icon at the marks.
-// Both work on the HTML parse of the file, which is how the markup is drawn (innerHTML).
+// Both work on the HTML parse of the file, which is how the markup is drawn (innerHTML). The second
+// step is plain text work and lives in @shared/icons/isolate, where the exports use it too.
 
 import DOMPurify from 'dompurify'
+import { ID_MARK } from '@shared/icons/isolate'
 import { MAX_ICON_SOURCE_LENGTH } from '@shared/icons/pack'
-
-// Stands for the id prefix in cleaned markup. Anything else in the file that equals it is replaced
-// by a prefix made of safe characters too, which does no harm.
-const ID_MARK = '\u0001'
 
 const FORBIDDEN_TAGS = [
   'script',
@@ -259,27 +257,4 @@ export function cleanIcon(source: string): string | null {
   removeOutsideReferences(root)
   markIds(root)
   return root.outerHTML
-}
-
-// A short, stable number for a text (FNV-1a), to tell two places apart that read alike once the
-// characters an id cannot hold are replaced (`EC2` and `ec2` are two files on Linux).
-function shortHash(text: string): string {
-  let hash = 0x811c9dc5
-  for (let i = 0; i < text.length; i += 1) {
-    hash ^= text.charCodeAt(i)
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return hash.toString(36)
-}
-
-// The prefix of one drawing of one icon: the icon's place in its pack, a hash of that place, and a
-// number the caller keeps unique per drawing, so the same icon on the canvas and in the picker does
-// not repeat its ids (a gradient defined in a hidden element would not work from another place).
-export function iconIdPrefix(place: string, use: number): string {
-  const text = place.replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 40)
-  return `ic-${text}-${shortHash(place)}-${use}-`
-}
-
-export function isolateIcon(cleaned: string, place: string, use: number): string {
-  return cleaned.split(ID_MARK).join(iconIdPrefix(place, use))
 }

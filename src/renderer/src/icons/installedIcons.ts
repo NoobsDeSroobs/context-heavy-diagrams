@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { isolateIcon } from '@shared/icons/isolate'
 import { iconPlace } from '@shared/icons/pack'
-import { cleanIcon, isolateIcon } from './cleanIcon'
+import { cleanIcon } from './cleanIcon'
 
 // Installed icons (ADR 0188) as the canvas, the legend and the picker draw them: read from the pack
 // through the main process, cleaned once, and given the ids of one drawing each time they are
@@ -63,6 +64,17 @@ export async function loadInstalledIconMarkup(
 ): Promise<string | undefined> {
   const icon = await loadInstalledIcon(pack, path)
   return icon.ok ? isolateIcon(icon.cleaned, iconPlace(pack, path), nextDrawing++) : undefined
+}
+
+// The cleaned markup of an installed icon, still with the marks where each use puts its id prefix,
+// and the place that prefix is made from. An export draws the icon once for each element that has it
+// and numbers the ids of each; undefined when the pack or the icon is not there.
+export async function loadInstalledIconCleaned(
+  pack: string,
+  path: string
+): Promise<{ markup: string; place: string } | undefined> {
+  const icon = await loadInstalledIcon(pack, path)
+  return icon.ok ? { markup: icon.cleaned, place: iconPlace(pack, path) } : undefined
 }
 
 export type InstalledIcon =

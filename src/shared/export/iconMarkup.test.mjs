@@ -62,6 +62,51 @@ test('the SVG export gives a line icon the text colour', () => {
   assert.match(svg, /viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#/)
 })
 
+// What the cleaner hands over: the marks stand where each drawing puts its id prefix.
+const MARKED =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><defs><linearGradient id="\u0001g"><stop offset="0" stop-color="#f90"/></linearGradient></defs><rect width="64" height="48" fill="url(#\u0001g)"/></svg>'
+
+const idsIn = (svg) => [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
+
+test('an icon on several elements gets ids of its own for each, and none repeats', () => {
+  const nodes = ['a', 'b', 'c'].map((id, i) => ({
+    id,
+    type: 'entity',
+    position: { x: i * 150, y: 0 },
+    size: { width: 120, height: 60 },
+    data: { label: id, icons: { topLeft: installed, topRight: installed } }
+  }))
+  const icons = new Map([
+    [iconKey(installed), { kind: 'svg', markup: MARKED, place: 'Acme/Core/box.svg' }]
+  ])
+  const svg = renderDiagramSvg(
+    { version: 1, nodes, edges: [] },
+    { ...DEFAULT_SVG_EXPORT_OPTIONS, icons }
+  )
+  const gradients = idsIn(svg).filter((id) => id.startsWith('ic-'))
+  assert.equal(gradients.length, 6)
+  assert.equal(new Set(gradients).size, 6, 'six drawings, six ids')
+  assert.ok(!svg.includes('\u0001'), 'no mark is left in the file')
+  for (const id of gradients)
+    assert.ok(svg.includes(`url(#${id})`), `${id} is used by its own icon`)
+  assert.deepEqual(idsIn(svg), [...new Set(idsIn(svg))], 'no id repeats anywhere in the file')
+})
+
+test('an export is the same each time it is made', () => {
+  const icons = new Map([[iconKey(installed), { kind: 'svg', markup: MARKED, place: 'A/B/c.svg' }]])
+  const make = () => renderDiagramSvg(diagram(installed), { ...DEFAULT_SVG_EXPORT_OPTIONS, icons })
+  assert.equal(make(), make())
+})
+
+test('the draw.io export leaves no mark in the picture of an icon', () => {
+  const icons = new Map([[iconKey(installed), { kind: 'svg', markup: MARKED, place: 'A/B/c.svg' }]])
+  const { xml } = renderDiagramDrawio(diagram(installed), { theme: 'light', icons })
+  const encoded = /image=data:image\/svg\+xml,([A-Za-z0-9+/=]+);/.exec(xml)[1]
+  const svg = Buffer.from(encoded, 'base64').toString()
+  assert.ok(!svg.includes('\u0001'))
+  assert.ok(/id="ic-A_B_c_svg-[a-z0-9]+-0-g"/.test(svg))
+})
+
 test('the draw.io export draws an installed icon in its own view box', () => {
   const icons = new Map([[iconKey(installed), { kind: 'svg', markup: VENDOR }]])
   const { xml } = renderDiagramDrawio(diagram(installed), { theme: 'light', icons })

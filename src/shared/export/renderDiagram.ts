@@ -77,6 +77,7 @@ import {
   type PortalSplit
 } from '../portals/portals.ts'
 import { plainColor } from './color.ts'
+import { isolateIcon } from '../icons/isolate.ts'
 import { iconParts } from './iconMarkup.ts'
 import {
   buildExportLegendItems,
@@ -94,8 +95,11 @@ import { LINE_HEIGHT_EM, measureText, wrapText, type FontSpec } from './textLayo
 
 // A resolved icon. A pack's icon (the built-in Tabler ones too) is markup the app has already
 // cleaned (ADR 0188) and is drawn inline as vector; a custom icon is a data URL drawn as an <image>
-// and never inlined, since a user-supplied SVG may contain script.
-export type IconAsset = { kind: 'svg'; markup: string } | { kind: 'image'; dataUrl: string }
+// and never inlined, since a user-supplied SVG may contain script. The markup may carry the cleaner's
+// id marks; each drawing replaces them with a prefix of its own (`place` is what that prefix is made
+// from), so an icon on five elements does not repeat its ids in the file.
+export type IconAsset =
+  { kind: 'svg'; markup: string; place?: string } | { kind: 'image'; dataUrl: string }
 
 export function iconKey(icon: IconRef): string {
   if (icon.source === 'builtin') return `b:${icon.id}`
@@ -366,12 +370,20 @@ const ICON_SIZE = 18
 
 // A pack's icon is drawn as a nested <svg> with its own viewBox and the colours it sets; a shape in
 // `currentColor` takes the text colour of the export (ADR 0188).
-function iconElement(asset: IconAsset, x: number, y: number, size: number, ink: Paint): string {
+// `use` numbers this drawing, so two drawings of one icon never share an id.
+function iconElement(
+  asset: IconAsset,
+  x: number,
+  y: number,
+  size: number,
+  ink: Paint,
+  use: number
+): string {
   if (asset.kind === 'image') {
     if (!/^data:image\//i.test(asset.dataUrl)) return ''
     return `<image href="${esc(asset.dataUrl)}" x="${num(x)}" y="${num(y)}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`
   }
-  const parts = iconParts(asset.markup, esc(ink.color))
+  const parts = iconParts(isolateIcon(asset.markup, asset.place ?? 'icon', use), esc(ink.color))
   if (!parts) return ''
   return `<svg x="${num(x)}" y="${num(y)}" width="${size}" height="${size}" viewBox="${parts.viewBox}" preserveAspectRatio="xMidYMid meet"${parts.attrs}>${parts.inner}</svg>`
 }
@@ -465,7 +477,8 @@ function drawLegend(
   items: ExportLegendItem[],
   at: Point,
   size: { width: number; height: number },
-  options: SvgExportOptions
+  options: SvgExportOptions,
+  nextIconUse: () => number
 ): string {
   const tokens = PAGE_TOKENS[options.theme]
   const parts: string[] = [
@@ -509,7 +522,9 @@ function drawLegend(
       )
     } else if (swatch.kind === 'icon') {
       const asset = options.icons.get(iconKey(swatch.icon))
-      if (asset) parts.push(iconElement(asset, swatchX + 4, cy - 10, 20, tokens.text))
+      if (asset) {
+        parts.push(iconElement(asset, swatchX + 4, cy - 10, 20, tokens.text, nextIconUse()))
+      }
     } else {
       const paint = plainColor(swatch.color)
       const dash = dasharrayOf(dashPattern(swatch))
@@ -597,6 +612,9 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   const enabled = new Set(options.enabledHighlightIds ?? [])
   const highlights = diagram.highlights ?? []
   const extent = new Extent()
+  // Each drawing of an icon, on an element or in the legend, gets the next number for its ids.
+  let iconUses = 0
+  const nextIconUse = (): number => iconUses++
 
   const nodes = layoutNodes(diagram)
   const edges = layoutEdges(orientEdges(diagram), nodes)
@@ -757,7 +775,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
         const asset = icon && options.icons.get(iconKey(icon))
         if (!asset) continue
         const at = SLOT_OFFSET[slot](laid, sw)
-        parts.push(iconElement(asset, at.x, at.y, ICON_SIZE, tokens.text))
+        parts.push(iconElement(asset, at.x, at.y, ICON_SIZE, tokens.text, nextIconUse()))
       }
     }
 
@@ -939,7 +957,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
     const size = legendSize(legendItems)
     const placement = placeLegend(bounds, size, options.legend.corner, LEGEND_MARGIN, obstacles)
     bounds = placement.bounds
-    legendSvg = drawLegend(legendItems, placement.position, size, options)
+    legendSvg = drawLegend(legendItems, placement.position, size, options, nextIconUse)
   }
 
   const padding = options.paddingPx
