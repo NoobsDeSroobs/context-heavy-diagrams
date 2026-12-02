@@ -92,6 +92,10 @@ export {
 
 const KIND_IDS = kindListText(STENCIL_KINDS.map((k) => k.id))
 
+// The space `layout` leaves between what it laid out inside a container and the container's right and
+// bottom edge.
+const CONTAINER_MARGIN = 30
+
 // --- the operations
 
 // Where a new element starts: the "x" and "y" given (absolute), or, with both left out, the origin of its
@@ -868,6 +872,23 @@ function layout(model: Model, reader: Reader): OperationResult {
     if (!spot) continue
     node.position = { x: round(spot.x - parentOrigin.x), y: round(spot.y - parentOrigin.y) }
     model.unplaced.delete(node.id)
+  }
+  // What is laid out inside a container must stay inside it: the container grows (never shrinks) to
+  // keep a margin to its right and bottom edge, as a person would stretch it.
+  if (parent) {
+    const size = sizeOf(parent)
+    let right = 0
+    let bottom = 0
+    for (const child of model.nodes.filter((n) => n.parentId === parent.id)) {
+      const at = model.origin(child)
+      const extent = sizeOf(child)
+      right = Math.max(right, at.x + extent.width - parentOrigin.x)
+      bottom = Math.max(bottom, at.y + extent.height - parentOrigin.y)
+    }
+    parent.size = {
+      width: Math.max(size.width, round(right + CONTAINER_MARGIN)),
+      height: Math.max(size.height, round(bottom + CONTAINER_MARGIN))
+    }
   }
   const shifts = nodeShifts(before, placedNodes(model))
   // The edges whose two ends did not move alike meet their elements on other sides now: they are put on
