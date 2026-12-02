@@ -38,7 +38,7 @@ export function arrowBandPath(
 export type StencilMark =
   | 'fork'
   | 'overlap'
-  | 'bars'
+  | 'tuning-fork'
   | 'merge'
   | 'first'
   | 'robot'
@@ -60,8 +60,10 @@ export const STENCIL_MARK_PATHS: Record<StencilMark, string> = {
   overlap:
     'M8.8 6.4a5.6 5.6 0 1 0 0 11.2a5.6 5.6 0 1 0 0-11.2M15.2 6.4a5.6 5.6 0 1 0 0 11.2a5.6 5.6 0 1 0 0-11.2',
   // Parallel paths, and the two ways to close them: every path meets in the middle, or two paths of
-  // which the second stops (one is enough). The three share the lanes at 7 and 17.
-  bars: 'M4 7h16M4 17h16',
+  // which the second stops (one is enough). The three share the lanes at 7 and 17. The split is a
+  // tuning fork: a short line in, one upright, two lines out, so it reads as a path that divides and
+  // not as an equals sign, and sits apart from the decision's slanted fork.
+  'tuning-fork': 'M4 12h4M8 7v10M8 7h12M8 17h12',
   merge: 'M3 7H8C13 7 13 12 16 12M3 17H8C13 17 13 12 16 12M16 12H21',
   first: 'M3 7h18M3 17h11M14 14v6',
   robot:
@@ -87,7 +89,7 @@ export const STENCIL_MARK_SOLID: ReadonlySet<StencilMark> = new Set(['play', 'st
 const MARK_SCALE: Partial<Record<StencilMark, number>> = {
   fork: 1.2,
   overlap: 1.2,
-  bars: 1.2,
+  'tuning-fork': 1.2,
   merge: 1.2,
   first: 1.2,
   'check-warn': 1.15,
@@ -345,7 +347,7 @@ export const STENCIL_KINDS: readonly StencilKind[] = [
     ...PARALLEL,
     id: 'branch-parallel',
     name: 'Run in parallel',
-    mark: 'bars',
+    mark: 'tuning-fork',
     defaultLabel: 'Parallel',
     terms: [
       'gateway',

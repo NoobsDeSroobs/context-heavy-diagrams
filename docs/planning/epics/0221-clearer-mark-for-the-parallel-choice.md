@@ -1,7 +1,7 @@
 # 0221: A clearer mark for the parallel choice
 
 ## Status
-In Progress. Logged 2026-11-30. Decided 2026-12-02 (maintainer): the mark is the **tuning fork**, a line in, one vertical edge flush with the two lines out, with a lead-in of **0.2 to 0.3** on the slider's scale. Nothing is built; the exact length is fixed when the mark is tried in the swatch, zoomed out and in the exports (below).
+In Progress. Logged 2026-11-30. Decided 2026-12-02 (maintainer): the mark is the **tuning fork**, a line in, one vertical edge flush with the two lines out, with a lead-in of **0.2 to 0.3** on the slider's scale. Built 2026-12-02 with a lead-in of 4 of 24 units (0.25); the maintainer confirms the look in the app, and the length is one number to change.
 
 ## Goal
 Make the mark of "Run in parallel" (today two bars) say "all of these happen" without a second look. In the questionnaire of the symbol study one reader found it the hardest of the three choice marks: were the choices alike, did both happen, or could both happen? It is read as an equals sign.
@@ -39,7 +39,8 @@ Drawn over the life flow (graduate, get a job, buy a house) with the app's own r
 
 ## Tasks
 - [x] Decide the mark: the tuning fork, lead-in 0.2 to 0.3 (maintainer, 2026-12-02).
-- [ ] Fix the lead-in inside 0.2 to 0.3 by trying the swatch, the zoomed-out view and the SVG and draw.io exports side by side.
-- [ ] Change it in the kinds table and the drawing, the legend swatch, the SVG, PNG and draw.io exports, and the docs and assistant guidance that describe it.
-- [ ] Check the examples that use the parallel choice.
-- [ ] Changelog (the look of existing diagrams changes).
+- [x] Fix the lead-in inside 0.2 to 0.3: 4 units (0.25), the middle, drawn at 96, 48, 24 and 16 px in both themes next to the bars, the join and the decision's fork.
+- [x] Change it in the kinds table (`tuning-fork` replaces `bars`: `M4 12h4M8 7v10M8 7h12M8 17h12`); the canvas, the picker, the legend and the SVG, PNG and draw.io exports draw from that table. The file-format table and the changelog say it; the assistant guidance never described the mark.
+- [x] The examples that use the parallel choice (`features`, `immich-upload-flow`) store only the kind, so they take the new mark with no change.
+- [x] Changelog (the look of existing diagrams changes).
+- [ ] The maintainer sees it in the app; then the epic becomes an entry in the completed index.

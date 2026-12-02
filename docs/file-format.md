@@ -158,7 +158,7 @@ A stencil carries `data.label`, `data.labelPosition`, `data.labelOffset`, `posit
 | `step-repeat` | as `step` | the repeat symbol of a media player: two arrows chasing each other round a rounded rectangle | 150 × 56 | inside, clear of the mark | as `step` |
 | `branch-exclusive` | square with slightly rounded corners | a sideways fork (one way in, two out) | 48 × 48 | below the shape | `#97782d` |
 | `branch-inclusive` | square with slightly rounded corners | two overlapping rings | 48 × 48 | below the shape | `#97782d` |
-| `branch-parallel` | square with slightly rounded corners | two bars side by side | 48 × 48 | below the shape | `#2f0f34` (border `#c27fcb`) |
+| `branch-parallel` | square with slightly rounded corners | a short line in, an upright, two lines out | 48 × 48 | below the shape | `#2f0f34` (border `#c27fcb`) |
 | `branch-all` | square with slightly rounded corners | two lines that meet in one | 48 × 48 | below the shape | as `branch-parallel` |
 | `branch-one` | square with slightly rounded corners | a long line over a shorter one that stops | 48 × 48 | below the shape | as `branch-parallel` |
 | `event-start` | circle | a solid play triangle | 40 × 40 | below the shape | `#2f3141` (border `#c1c5ef`) |
