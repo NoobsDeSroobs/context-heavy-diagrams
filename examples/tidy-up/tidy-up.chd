@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "text-6295876d-372c-470e-8cb8-2bdf2c20bf33",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": -140
+      },
+      "size": {
+        "width": 760,
+        "height": 80
+      },
+      "data": {
+        "label": "Tidy up by connections: select everything (Ctrl+A) and press Ctrl+Shift+L. Each container is laid out from the inside out. The Legal archive is locked, so it and its contents stay where they are."
+      }
+    },
+    {
+      "id": "container-1cef630e-5a04-41af-b2dc-8786831604b5",
+      "type": "container",
+      "position": {
+        "x": 150,
+        "y": 0
+      },
+      "size": {
+        "width": 960,
+        "height": 640
+      },
+      "data": {
+        "label": "Shop"
+      }
+    },
+    {
+      "id": "container-c61a8bd4-33b2-4a5d-b96d-55b19470e267",
+      "type": "container",
+      "position": {
+        "x": 40,
+        "y": 80
+      },
+      "size": {
+        "width": 340,
+        "height": 230
+      },
+      "parentId": "container-1cef630e-5a04-41af-b2dc-8786831604b5",
+      "data": {
+        "label": "Storefront"
+      }
+    },
+    {
+      "id": "entity-62df7c13-e64f-4cfa-8b00-af0220269070",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 120
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-c61a8bd4-33b2-4a5d-b96d-55b19470e267",
+      "data": {
+        "label": "Cart"
+      }
+    },
+    {
+      "id": "entity-fcd9eb02-a469-4f50-bd83-92fb64942126",
+      "type": "entity",
+      "position": {
+        "x": 160,
+        "y": 40
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-c61a8bd4-33b2-4a5d-b96d-55b19470e267",
+      "data": {
+        "label": "Web shop"
+      }
+    },
+    {
+      "id": "container-ec4bf214-19cc-4b98-860d-56e3082fcddc",
+      "type": "container",
+      "position": {
+        "x": 410,
+        "y": 330
+      },
+      "size": {
+        "width": 520,
+        "height": 260
+      },
+      "parentId": "container-1cef630e-5a04-41af-b2dc-8786831604b5",
+      "data": {
+        "label": "Back office"
+      }
+    },
+    {
+      "id": "entity-eb66086c-a95f-414e-bbf6-6f5a43123777",
+      "type": "entity",
+      "position": {
+        "x": 40,
+        "y": 110
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-ec4bf214-19cc-4b98-860d-56e3082fcddc",
+      "data": {
+        "label": "Stock"
+      }
+    },
+    {
+      "id": "entity-2347ae3e-fea8-4234-8e1b-5187767ec8f6",
+      "type": "entity",
+      "position": {
+        "x": 370,
+        "y": 50
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-ec4bf214-19cc-4b98-860d-56e3082fcddc",
+      "data": {
+        "label": "Invoices"
+      }
+    },
+    {
+      "id": "entity-70211a35-579a-4239-8e05-0e4339d48e29",
+      "type": "entity",
+      "position": {
+        "x": 210,
+        "y": 150
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-ec4bf214-19cc-4b98-860d-56e3082fcddc",
+      "data": {
+        "label": "Orders"
+      }
+    },
+    {
+      "id": "entity-7065e8e6-84e4-4e85-9d4a-752917471a78",
+      "type": "entity",
+      "position": {
+        "x": -120,
+        "y": 480
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "data": {
+        "label": "Customer"
+      }
+    },
+    {
+      "id": "entity-32f17193-beb4-43cd-9f85-021b9dc87bb7",
+      "type": "entity",
+      "position": {
+        "x": 1300,
+        "y": 60
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "data": {
+        "label": "Payment provider"
+      }
+    },
+    {
+      "id": "entity-ceb6f437-3756-4abb-9bb9-6e0104964e69",
+      "type": "entity",
+      "position": {
+        "x": 1260,
+        "y": 520
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "data": {
+        "label": "Courier"
+      }
+    },
+    {
+      "id": "container-76aeffd9-0f2d-46f5-a707-62fb7ca8fdc7",
+      "type": "container",
+      "position": {
+        "x": 150,
+        "y": 780
+      },
+      "size": {
+        "width": 400,
+        "height": 180
+      },
+      "locked": true,
+      "data": {
+        "label": "Legal archive"
+      }
+    },
+    {
+      "id": "entity-ddd396ca-0a1c-4a06-b4a1-679f3cb42d56",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 60
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-76aeffd9-0f2d-46f5-a707-62fb7ca8fdc7",
+      "locked": true,
+      "data": {
+        "label": "Contracts"
+      }
+    },
+    {
+      "id": "entity-0d361595-22da-4264-8521-c47276010de4",
+      "type": "entity",
+      "position": {
+        "x": 210,
+        "y": 40
+      },
+      "size": {
+        "width": 120,
+        "height": 80
+      },
+      "parentId": "container-76aeffd9-0f2d-46f5-a707-62fb7ca8fdc7",
+      "locked": true,
+      "data": {
+        "label": "Tax records"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-5fed9f35-887f-4e09-8d7b-46ace8071ab6",
+      "type": "labeled",
+      "source": "entity-7065e8e6-84e4-4e85-9d4a-752917471a78",
+      "target": "entity-fcd9eb02-a469-4f50-bd83-92fb64942126",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "browses"
+    },
+    {
+      "id": "edge-118b0f7d-4bb0-46cd-9787-c30b412cf393",
+      "type": "labeled",
+      "source": "entity-fcd9eb02-a469-4f50-bd83-92fb64942126",
+      "target": "entity-62df7c13-e64f-4cfa-8b00-af0220269070",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "label": "fills"
+    },
+    {
+      "id": "edge-e444ca61-2c8f-47a4-9b9d-fc87573b3f04",
+      "type": "labeled",
+      "source": "entity-62df7c13-e64f-4cfa-8b00-af0220269070",
+      "target": "entity-70211a35-579a-4239-8e05-0e4339d48e29",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "places an order in"
+    },
+    {
+      "id": "edge-bc2de45f-cd00-4647-85ed-1b2161e766fc",
+      "type": "labeled",
+      "source": "entity-70211a35-579a-4239-8e05-0e4339d48e29",
+      "target": "entity-32f17193-beb4-43cd-9f85-021b9dc87bb7",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "charges through"
+    },
+    {
+      "id": "edge-2e8c6dbe-4cca-4049-bd49-5ddf37bc6194",
+      "type": "labeled",
+      "source": "entity-70211a35-579a-4239-8e05-0e4339d48e29",
+      "target": "entity-eb66086c-a95f-414e-bbf6-6f5a43123777",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "label": "reserves from"
+    },
+    {
+      "id": "edge-c1f77d8a-9f8d-4bb8-a09e-090f6dc39f17",
+      "type": "labeled",
+      "source": "entity-70211a35-579a-4239-8e05-0e4339d48e29",
+      "target": "entity-2347ae3e-fea8-4234-8e1b-5187767ec8f6",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "creates"
+    },
+    {
+      "id": "edge-affb8b40-f6b7-437f-b23d-9032269b3d07",
+      "type": "labeled",
+      "source": "entity-70211a35-579a-4239-8e05-0e4339d48e29",
+      "target": "entity-ceb6f437-3756-4abb-9bb9-6e0104964e69",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "hands parcels to"
+    },
+    {
+      "id": "edge-02ed9dec-6788-4ec9-88b4-4a4b14a8e904",
+      "type": "labeled",
+      "source": "entity-2347ae3e-fea8-4234-8e1b-5187767ec8f6",
+      "target": "entity-0d361595-22da-4264-8521-c47276010de4",
+      "sourceHandle": "left",
+      "targetHandle": "right",
+      "label": "is kept in"
+    }
+  ]
+}

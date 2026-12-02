@@ -49,4 +49,4 @@ The maintainer wants Ctrl+A, then tidy, to lay out the whole diagram: containers
 - [x] Decide: kept (2026-12-02). Containers, nested containers and locks are in; stand-in points for long edges are not, and a dense diagram still comes out with crossings.
 - [ ] Labels that end up on a container's wall after a tidy (slide the label along its edge).
 - [x] ADR 0138 amended (2026-12-02): the tool may lay elements out, only when asked; the guidance for assistants and the changelog are done.
-- [ ] An example that shows it ([ADR 0151](../../decisions/0151-every-visible-feature-has-an-example-diagram.md)).
+- [x] An example that shows it (`examples/tidy-up/tidy-up.chd`, [ADR 0151](../../decisions/0151-every-visible-feature-has-an-example-diagram.md)).
