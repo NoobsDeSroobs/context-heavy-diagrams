@@ -12,6 +12,18 @@ import { TABLER_PACK, TABLER_SUBSET } from '@shared/icons/iconRefs'
 export const tablerPackageFolder = (appPath: string): string =>
   join(appPath, 'node_modules', '@tabler', 'icons')
 
+// The version of the package, or '' when it cannot be read.
+export async function readTablerVersion(packageFolder: string): Promise<string> {
+  try {
+    const info = JSON.parse(await readFile(join(packageFolder, 'package.json'), 'utf-8')) as {
+      version?: unknown
+    }
+    return typeof info.version === 'string' ? info.version : ''
+  } catch {
+    return ''
+  }
+}
+
 export interface StagedTabler {
   // The folder to give the manager, named like the pack.
   folder: string
@@ -25,10 +37,7 @@ export async function stageTablerPack(
   packageFolder: string,
   parent: string
 ): Promise<StagedTabler> {
-  const info = JSON.parse(await readFile(join(packageFolder, 'package.json'), 'utf-8')) as {
-    version?: unknown
-  }
-  const version = typeof info.version === 'string' ? info.version : ''
+  const version = await readTablerVersion(packageFolder)
   const from = join(packageFolder, 'icons', 'outline')
   const files = (await readdir(from)).filter(isIconFileName)
 

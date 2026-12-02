@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { installPack, listPacks, readPackIcon } from './packStore'
-import { stageTablerPack, tablerPackageFolder } from './tablerPack'
+import { readTablerVersion, stageTablerPack, tablerPackageFolder } from './tablerPack'
 
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none"><path d="M0 0h24"/></svg>'
@@ -54,6 +54,28 @@ describe('the Tabler pack', () => {
       ['Outline', ['server.svg', 'user.svg']]
     ])
     expect(await readPackIcon(root, 'Tabler', 'Outline/server.svg')).toEqual({ ok: true, svg: SVG })
+  })
+
+  it('reads the version of the package, or nothing when it cannot', async () => {
+    expect(await readTablerVersion(fakePackage())).toBe('9.9.9')
+    expect(await readTablerVersion(join(base, 'nothing-here'))).toBe('')
+  })
+
+  it('is updated by installing the newer package over it, version included', async () => {
+    const root = join(base, 'icon-packs')
+    const old = fakePackage()
+    await installPack(root, (await stageTablerPack(old, join(base, 'stage-1'))).folder, quiet)
+    writeFileSync(
+      join(old, 'package.json'),
+      JSON.stringify({ name: '@tabler/icons', version: '10.0.0' })
+    )
+    writeFileSync(join(old, 'icons', 'outline', 'cloud.svg'), SVG)
+    const staged = await stageTablerPack(old, join(base, 'stage-2'))
+    const result = await installPack(root, staged.folder, { ...quiet, refreshVersion: true })
+    expect(result).toMatchObject({ status: 'installed', updated: true, added: 3, skipped: [] })
+    const [pack] = await listPacks(root)
+    expect(pack.meta.version).toBe('10.0.0')
+    expect(pack.iconCount).toBe(3)
   })
 
   it('is the package that comes with the app, in the source checkout', async () => {

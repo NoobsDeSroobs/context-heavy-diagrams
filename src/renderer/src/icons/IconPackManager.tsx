@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { InstallProgress, InstallResult, PackList } from '@shared/icons/installedPacks'
 import { TABLER_PACK } from '@shared/icons/iconRefs'
+import { isNewerVersion } from '@shared/icons/packVersion'
 import { useTheme } from '../styling/theme'
 import './packManager.css'
 
@@ -172,6 +173,16 @@ export default function IconPackManager(): React.JSX.Element {
               </button>
             </div>
             {pack.meta.description !== '' && <p>{pack.meta.description}</p>}
+            {pack.meta.name === TABLER_PACK &&
+              pack.duplicateOf === null &&
+              isNewerVersion(list?.tablerVersion ?? '', pack.meta.version) && (
+                <p className="pack-update">
+                  This version of the app comes with Tabler {list?.tablerVersion}.{' '}
+                  <button type="button" onClick={installTabler} disabled={busy}>
+                    Update the pack
+                  </button>
+                </p>
+              )}
             <p className="pack-counts">
               {plural(pack.iconCount, 'icon', 'icons')} in{' '}
               {plural(pack.subsets.length, 'subset', 'subsets')}

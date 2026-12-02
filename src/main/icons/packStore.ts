@@ -230,6 +230,32 @@ function keptMetaNote(files: string[]): string {
 export interface InstallOptions {
   onProgress: (progress: InstallProgress) => void
   isCancelled: () => boolean
+  // For a pack the app writes itself (Tabler): an update sets the installed pack.json's `version` to
+  // the new one and leaves the rest of the file as it is, so the manager stops offering the update.
+  refreshVersion?: boolean
+}
+
+// Sets `version` in the installed pack.json to the one in the incoming file. A file that cannot be
+// read as an object is left as it is.
+async function refreshVersionOf(installedFile: string, incoming: Buffer): Promise<void> {
+  try {
+    const installed: unknown = JSON.parse(await readFile(installedFile, 'utf-8'))
+    const version = (JSON.parse(incoming.toString('utf-8')) as { version?: unknown }).version
+    if (
+      typeof installed === 'object' &&
+      installed !== null &&
+      !Array.isArray(installed) &&
+      typeof version === 'string'
+    ) {
+      await writeFile(
+        installedFile,
+        `${JSON.stringify({ ...installed, version }, null, 2)}\n`,
+        'utf-8'
+      )
+    }
+  } catch {
+    // Not a pack.json the app can change: the note about kept metadata says it differs.
+  }
 }
 
 // Installs the pack in `source` into `root`. It is copied into a staging folder first, so a cancel
@@ -238,7 +264,7 @@ export interface InstallOptions {
 export async function installPack(
   root: string,
   source: string,
-  { onProgress, isCancelled }: InstallOptions
+  { onProgress, isCancelled, refreshVersion }: InstallOptions
 ): Promise<InstallResult> {
   const staging = join(root, STAGING_FOLDER, randomUUID())
   try {
@@ -314,6 +340,9 @@ export async function installPack(
         const destination = join(targetPath, ...item.split('/'))
         const isMeta = item === PACK_FILE || item.endsWith(`/${SUBSET_FILE}`)
         if (isMeta) {
+          if (refreshVersion && item === PACK_FILE) {
+            await refreshVersionOf(destination, await readFile(join(staging, ...item.split('/'))))
+          }
           const kept = await readFile(destination).catch(() => undefined)
           if (kept !== undefined) {
             // A file made here (the source had none) cannot differ in a way the person wants to read.

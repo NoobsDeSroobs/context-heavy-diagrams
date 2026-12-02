@@ -16,7 +16,7 @@ import { TABLER_PACK } from '@shared/icons/iconRefs'
 import { isSafeExternalUrl, isSameDocument } from '../navigationGuard'
 import { installPack, listPacks, packFoldersByName, readPackIcon, removePack } from './packStore'
 import { addMiscIcon, iconSvgFromFile } from './miscIcon'
-import { stageTablerPack, tablerPackageFolder } from './tablerPack'
+import { readTablerVersion, stageTablerPack, tablerPackageFolder } from './tablerPack'
 
 // The icon pack manager (ADR 0188): the one place packs are installed, updated and removed. Its own
 // window with its own small bridge (src/preload/iconPacks.ts); the editor windows can open it and
@@ -105,6 +105,7 @@ async function runInstall(
   prepare: (progress: (progress: InstallProgress) => void) => Promise<{
     source: string
     cleanUp?: () => Promise<void>
+    refreshVersion?: boolean
   }>
 ): Promise<InstallResult> {
   const job = { cancelled: false }
@@ -118,7 +119,8 @@ async function runInstall(
     cleanUp = prepared.cleanUp
     const result = await installPack(iconPacksFolder(), prepared.source, {
       onProgress: send,
-      isCancelled: () => job.cancelled
+      isCancelled: () => job.cancelled,
+      refreshVersion: prepared.refreshVersion
     })
     if (result.status === 'installed') announceChange()
     return ended(win, result)
@@ -142,13 +144,13 @@ function ended(win: BrowserWindow, result: InstallResult): InstallResult {
 // The Tabler pack, written out from the package that comes with the app into a temporary folder.
 async function stagedTabler(
   progress: (progress: InstallProgress) => void
-): Promise<{ source: string; cleanUp: () => Promise<void> }> {
+): Promise<{ source: string; cleanUp: () => Promise<void>; refreshVersion: boolean }> {
   progress({ phase: 'reading', done: 0, total: 0 })
   const parent = join(app.getPath('temp'), `chd-tabler-${randomUUID()}`)
   const cleanUp = (): Promise<void> => rm(parent, { recursive: true, force: true })
   try {
     const staged = await stageTablerPack(tablerPackageFolder(app.getAppPath()), parent)
-    return { source: staged.folder, cleanUp }
+    return { source: staged.folder, cleanUp, refreshVersion: true }
   } catch (error) {
     await cleanUp().catch(() => undefined)
     throw error
@@ -243,7 +245,11 @@ export function registerIconPackHandlers(): void {
   ipcMain.handle('iconPacks:list', async (): Promise<PackList> => {
     names = null
     const folder = iconPacksFolder()
-    return { folder, packs: await listPacks(folder) }
+    return {
+      folder,
+      packs: await listPacks(folder),
+      tablerVersion: await readTablerVersion(tablerPackageFolder(app.getAppPath()))
+    }
   })
 
   ipcMain.handle('iconPacks:install', async (event): Promise<InstallResult> => {

@@ -31,6 +31,9 @@ export interface PackList {
   // Where the packs are on this machine.
   folder: string
   packs: PackSummary[]
+  // The version of the Tabler icons that come with the app, or '' when it cannot be read. The manager
+  // offers an update when an installed Tabler pack is older.
+  tablerVersion: string
 }
 
 export type InstallPhase = 'reading' | 'copying' | 'finishing'

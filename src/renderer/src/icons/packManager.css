@@ -111,6 +111,11 @@
   margin-left: auto;
 }
 
+.pack-update {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
 .pack-warning {
   margin: 0;
   color: #b45309;
