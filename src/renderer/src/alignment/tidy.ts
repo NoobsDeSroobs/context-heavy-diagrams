@@ -2,18 +2,18 @@ import type { Edge, Node } from '@xyflow/react'
 import { edgeShift, nodeShifts, shiftPoints } from '@shared/edges/carryPoints'
 import { choosePoints } from '@shared/edit/choosePoints'
 import { MAX_POINTS_PER_SIDE } from '@shared/edit/model'
-import { layerGapForEdges } from '@shared/layout/labelGap'
-import { layeredLayoutInPlace } from '@shared/layout/layeredLayout'
+import { layOutLevel } from '@shared/layout/nestedLayout'
 import {
   createEmptyDiagram,
   type ConnectionPoint,
   type DiagramFile,
   type LinePoint
 } from '@shared/diagram'
-import { absolutePosition, subtractPosition } from '../nodes/nodePosition'
+import { absolutePosition } from '../nodes/nodePosition'
 
-type Refusal = 'too-few' | 'different-levels' | 'no-edges'
-export type TidyResult = { ok: true; nodes: Node[]; edges: Edge[] } | { ok: false; reason: Refusal }
+type Refusal = 'too-few' | 'different-levels' | 'no-edges' | 'locked'
+export type TidyResult =
+  { ok: true; nodes: Node[]; edges: Edge[]; notice?: string } | { ok: false; reason: Refusal }
 
 export interface TidyOptions {
   // `auto`: the way the edges between the selected elements mostly run already.
@@ -31,6 +31,8 @@ export function tidyRefusal(reason: Refusal): string {
       return 'The selected elements are not at one level. Select elements that share a container (or all sit at the top); a container goes with what is inside it.'
     case 'no-edges':
       return 'No edge joins the selected elements, so there is nothing to lay out by their connections.'
+    case 'locked':
+      return 'The selected elements are locked, so they stay where they are. Unlock them to tidy up.'
   }
 }
 
@@ -38,13 +40,15 @@ export function tidyRefusal(reason: Refusal): string {
 // (the same layout the assistants' `layout` operation uses). The set keeps its top-left corner, and
 // the layers are as far apart as the labels of the edges need.
 //
-// What is laid out is the top of the selection: an element inside a selected container goes with the
-// container, and an edge to it counts as an edge to the container. Those must share a parent, and only
-// the ones an edge joins to another move (a title or a note stays). A line is placed by its points and
-// is left out. An edge whose two ends did not move alike is attached by the app again (the side facing
-// the other end, each on a connection point of its own, as `route_edges` chooses them), and its manual
-// points go along where both ends moved alike and are dropped where they would be left behind. Pure:
-// the canvas applies the answer as one undo step.
+// What is laid out first is the inside of the selected containers, deepest first, among the selected
+// elements in each (a container grows to hold what was laid out in it), and then the top of the
+// selection, with a container as one block and an edge to something inside it counting as an edge to
+// the container. Those must share a parent. An element no edge joins to another of its level stays
+// (a title, a note), a line is placed by its points and is left out, and what is locked, or inside a
+// locked container, never moves (the rest is kept clear of it). An edge whose two ends did not move alike
+// is attached by the app again (the side facing the other end, each on a connection point of its own,
+// as `route_edges` chooses them), and its manual points go along where both ends moved alike and are
+// dropped where they would be left behind. Pure: the canvas applies the answer as one undo step.
 export function tidySelection(
   nodes: readonly Node[],
   edges: readonly Edge[],
@@ -63,49 +67,48 @@ export function tidySelection(
   const tops = nodes.filter(
     (n) => selected.has(n.id) && !ancestors(n.id).some((a) => selected.has(a))
   )
-  if (tops.length < 2) return { ok: false, reason: 'too-few' }
+  if (selected.size < 2) return { ok: false, reason: 'too-few' }
   if (tops.some((n) => n.parentId !== tops[0].parentId)) {
     return { ok: false, reason: 'different-levels' }
   }
-  const topIds = new Set(tops.map((n) => n.id))
-  const topOf = (id: string): string | undefined =>
-    topIds.has(id) ? id : ancestors(id).find((a) => topIds.has(a))
-  const joins = edges
-    .map((edge) => ({ edge, from: topOf(edge.source), to: topOf(edge.target) }))
-    .filter(
-      (j): j is { edge: Edge; from: string; to: string } =>
-        j.from !== undefined && j.to !== undefined && j.from !== j.to
-    )
-  if (joins.length === 0) return { ok: false, reason: 'no-edges' }
-
-  const items = tops.map((n) => ({
-    id: n.id,
-    ...absolutePosition(n, byId),
-    width: n.width ?? 0,
-    height: n.height ?? 0
-  }))
-  const direction =
-    options.direction && options.direction !== 'auto' ? options.direction : runOf(items, joins)
-  const gapEdges = joins.map((j) => ({
-    label: typeof j.edge.data?.label === 'string' ? j.edge.data.label : '',
-    style: (j.edge.data?.style as Record<string, never> | undefined) ?? {}
-  }))
-  const spots = layeredLayoutInPlace(
-    items,
-    joins.map((j) => ({ from: j.from, to: j.to })),
+  const result = layOutLevel(
+    nodes.map((n) => ({
+      id: n.id,
+      ...(n.parentId ? { parentId: n.parentId } : {}),
+      ...absolutePosition(n, byId),
+      width: n.width ?? 0,
+      height: n.height ?? 0,
+      container: n.type === 'container',
+      locked: n.data?.locked === true,
+      line: n.type === 'line'
+    })),
+    edges.map((edge) => ({
+      source: edge.source,
+      target: edge.target,
+      label: typeof edge.data?.label === 'string' ? edge.data.label : '',
+      style: (edge.data?.style as Record<string, never> | undefined) ?? {}
+    })),
+    tops.map((n) => n.id),
     {
-      direction,
+      direction: options.direction,
       gap: options.gap,
-      layerGap: layerGapForEdges(gapEdges, direction),
-      satelliteGap: layerGapForEdges(gapEdges, direction === 'right' ? 'down' : 'right')
+      nested: true,
+      include: (id) => selected.has(id),
+      ...(tops[0].parentId ? { parent: tops[0].parentId } : {})
     }
   )
-  const parent = tops[0].parentId ? byId.get(tops[0].parentId) : undefined
-  const parentOrigin = parent ? absolutePosition(parent, byId) : undefined
+  if (result.local.size === 0 && result.sizes.size === 0) {
+    return { ok: false, reason: result.stayed.length > 0 ? 'locked' : 'no-edges' }
+  }
   const moved = nodes.map((n) => {
-    const spot = spots.get(n.id)
-    if (!spot) return n
-    return { ...n, position: parentOrigin ? subtractPosition(spot, parentOrigin) : spot }
+    const at = result.local.get(n.id)
+    const size = result.sizes.get(n.id)
+    if (!at && !size) return n
+    return {
+      ...n,
+      ...(at ? { position: at } : {}),
+      ...(size ? { width: size.width, height: size.height } : {})
+    }
   })
   const shifts = nodeShifts(nodes, moved)
   // The edges whose two ends did not move alike have to meet their elements on other sides now.
@@ -149,7 +152,14 @@ export function tidySelection(
       ...(points.length > 0 ? { data: { ...edge.data, points: [] } } : {})
     }
   })
-  return { ok: true, nodes: withPoints, edges: next }
+  return {
+    ok: true,
+    nodes: withPoints,
+    edges: next,
+    ...(result.crowded
+      ? { notice: 'Some elements could not be kept clear of the locked ones: check for overlaps.' }
+      : {})
+  }
 }
 
 // The diagram as the connection point chooser reads it: the elements where they now stand, and the
@@ -181,25 +191,4 @@ function pointsFile(
         : { sourceHandle: e.sourceHandle ?? undefined, targetHandle: e.targetHandle ?? undefined })
     }))
   }
-}
-
-// Which way the edges between the elements mostly run now: to the right when their steps across
-// outweigh their steps down, otherwise down.
-function runOf(
-  items: readonly { id: string; x: number; y: number; width: number; height: number }[],
-  joins: readonly { from: string; to: string }[]
-): 'down' | 'right' {
-  const at = new Map(
-    items.map((i) => [i.id, { x: i.x + i.width / 2, y: i.y + i.height / 2 }] as const)
-  )
-  let across = 0
-  let down = 0
-  for (const join of joins) {
-    const a = at.get(join.from)
-    const b = at.get(join.to)
-    if (!a || !b) continue
-    across += Math.abs(b.x - a.x)
-    down += Math.abs(b.y - a.y)
-  }
-  return across > down ? 'right' : 'down'
 }

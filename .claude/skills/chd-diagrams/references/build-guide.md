@@ -8,7 +8,7 @@ Building a diagram with `edit_diagram` (or `chd edit`). About a page: what you n
 ## Place by hand, or let `layout`: judge yourself first
 By hand, every `x` and `y` is yours, **absolute on the canvas, even inside a container** (the tool converts), and you can see the grid before you write it.
 - **By hand** when the diagram is small or has a shape you can draw in your head, and you are sure of the coordinates.
-- **`layout`** when it has more than about ten elements, when you are a smaller model or unsure, or when your first try left overlaps: leave `x` and `y` out of every add, connect everything, add tags and notes, then `{"op": "layout", "all": true}` (`"direction": "right"` for a flow read left to right; `"parent": "$zone"` for what is inside a container, in a call of its own). It layers by the edges, leaves room for labels and puts each edge on facing points.
+- **`layout`** when it has more than about ten elements, when you are a smaller model or unsure, or when your first try left overlaps: leave `x` and `y` out of every add, connect everything, add tags and notes, then `{"op": "layout", "all": true, "nested": true}` (`"direction": "right"` for a flow read left to right). It lays out the inside of every container, deepest first, then the top level, layers by the edges, leaves room for labels, puts each edge on facing points and leaves locked elements where they are.
 - **Both:** start from `layout` and improve by hand. Judge by the problems in the answer. Never run `layout` over what a person arranged unless asked.
 
 ## Order

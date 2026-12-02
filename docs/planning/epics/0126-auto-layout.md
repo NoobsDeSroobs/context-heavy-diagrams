@@ -1,7 +1,7 @@
 # 0126: Auto-layout of the elements an assistant adds
 
 ## Status
-Active, proof of concept, started 2026-12-01. Parked since 2026-09-19 because it was not clear it could be done without messing up hand-laid diagrams or becoming very complex. The trial of a local model (Qwen 9B in Jan) rebuilt one diagram five times and still left elements overlapping, edges through boxes and a container with nothing in it: a small model cannot plan coordinates, and a large one spends most of its effort on them. The proof of concept is cheap; **scrap it if it does not work or is too complex, keep it if it does**.
+Active, started 2026-12-01 as a proof of concept; **kept** by the maintainer on 2026-12-02. Parked since 2026-09-19 because it was not clear it could be done without messing up hand-laid diagrams or becoming very complex. The trial of a local model (Qwen 9B in Jan) rebuilt one diagram five times and still left elements overlapping, edges through boxes and a container with nothing in it: a small model cannot plan coordinates, and a large one spends most of its effort on them. The proof of concept is cheap; **scrap it if it does not work or is too complex, keep it if it does**.
 
 ## Goal
 Place a set of elements from the connection graph, as layers that follow the edges, so an assistant (or a person, later) does not choose coordinates for a bulk-made diagram.
@@ -36,9 +36,16 @@ Fourth try: the hand-laid Containers diagram has the identity provider above the
 
 Assistants: the model judges for itself, in the build guidance, whether to place by hand or to leave out `x` and `y` and call `layout` with `all: true` (a small model, more than about ten elements, or a first attempt that left overlaps); a stronger model may place by hand, or start from `layout` and improve. `x` and `y` are optional on the add operations (both or neither); an element made without them waits at the origin of its level, and the answer of a call that leaves any unplaced says so. `layout` puts the edges it moved on facing points itself, as the app does, so `route_edges` is only for what still crosses. To be measured in the Jan trial (0224) and with Claude: problems left, time and calls, with and without `layout`.
 
+## Containers and locks (2026-12-02)
+The maintainer wants Ctrl+A, then tidy, to lay out the whole diagram: containers and nested containers handled, text and lines left as they are, and what is locked, or inside a locked container, never moved. Built as one shared function (`layOutLevel`, `src/shared/layout/nestedLayout.ts`) that the `layout` operation (`nested: true`) and the app's tidy both call:
+- A container's contents are laid out first, deepest first, among the elements in it (in the app, among the selected ones); the container grows, never shrinks, to hold them with a margin of 30; then the level the container stands on is laid out with the container as one block of its new size. An edge to something inside a container counts as an edge to the container.
+- Locked elements, and everything inside a locked container, stay. The elements laid out are moved as one block to the nearest place that keeps clear of them, and also of the elements no edge joins (a note, a title, a container nothing reaches), by 20 px; if there is no such place the answer says to check for overlaps. Text and lines are never moved.
+- On the examples with their locks taken off and `layout` with `nested: true` run over everything, then `route_edges`: the tutorial goes from 1 problem to 1, the upload flow from 0 to 1, the containers diagram from 0 to 4 (three labels sit on the container's wall: the label is centred on an edge that starts well inside the container, which a wider gap does not cure, only sliding the label along the edge), the grayjay flow from 0 to 7 and the Immich components from 3 to 20 (dense: edges that skip layers cross). With the locks on, the examples do not change at all, as asked.
+
 ## Tasks
 - [x] Write the function and its tests (`layeredLayout`).
 - [x] The `layout` operation, its help text, the answer, tests.
 - [x] Try it on the Immich diagram and on the examples; write down what it gets wrong.
-- [ ] Decide: scrap, or keep and extend (stand-in points for long edges, a layer gap sized from the labels, containers, the app's own "tidy up" on a selection).
+- [x] Decide: kept (2026-12-02). Containers, nested containers and locks are in; stand-in points for long edges are not, and a dense diagram still comes out with crossings.
+- [ ] Labels that end up on a container's wall after a tidy (slide the label along its edge).
 - [ ] If kept: ADR 0138 says the tool "never moves an element" (said of `route_edges`); `layout` does, on request, so the maintainer decides whether the ADR is amended. Then the guidance for assistants, the changelog and an example.

@@ -47,8 +47,7 @@ import { kindListText } from '../features/features.ts'
 import { ANNOTATION_OPERATIONS, startingTags } from './annotations.ts'
 import { choosePoints } from './choosePoints.ts'
 import { routeEdges } from './routeEdges.ts'
-import { layeredLayoutInPlace } from '../layout/layeredLayout.ts'
-import { layerGapForEdges } from '../layout/labelGap.ts'
+import { layOutLevel } from '../layout/nestedLayout.ts'
 import { edgeStyleFromLegendLine, newEdgeLineEntry } from '../legend/newEdgeLine.ts'
 import { STORY_OPERATIONS } from './stories.ts'
 import { VISIBILITY_OPERATIONS } from './visibilitySets.ts'
@@ -91,10 +90,6 @@ export {
 } from './model.ts'
 
 const KIND_IDS = kindListText(STENCIL_KINDS.map((k) => k.id))
-
-// The space `layout` leaves between what it laid out inside a container and the container's right and
-// bottom edge.
-const CONTAINER_MARGIN = 30
 
 // --- the operations
 
@@ -810,6 +805,10 @@ function layout(model: Model, reader: Reader): OperationResult {
   }
   const gap = spacing('gap')
   const layerGap = spacing('layerGap')
+  if (reader.has('nested') && typeof reader.raw('nested') !== 'boolean') {
+    reader.fail('"nested" must be true or false')
+  }
+  const nested = reader.raw('nested') === true
   const nodes: DiagramNode[] = []
   if (reader.has('all')) {
     if (reader.raw('all') !== true) reader.fail('"all" is true, or leave it out and give "ids"')
@@ -840,55 +839,36 @@ function layout(model: Model, reader: Reader): OperationResult {
       "the elements are not all at one level: name the ones that share a parent (or all sit at the top), and lay out each container's contents in a call of its own"
     )
   }
-  // An end of an edge counts as the named element it is, or the named container it is inside.
-  const named = new Set(nodes.map((n) => n.id))
-  const topOf = (id: string): string | undefined => {
-    for (let at = model.node(id), hops = 0; at && hops < 200; at = model.parentOf(at), hops += 1) {
-      if (named.has(at.id)) return at.id
-    }
-    return undefined
-  }
-  const among = model.edges.flatMap((edge) => {
-    const from = topOf(edge.source)
-    const to = topOf(edge.target)
-    return from !== undefined && to !== undefined && from !== to ? [{ edge, from, to }] : []
-  })
-  const edgesAmong = among.map((a) => a.edge)
-  const spots = layeredLayoutInPlace(
-    nodes.map((n) => ({ id: n.id, ...model.origin(n), ...sizeOf(n) })),
-    among.map((a) => ({ from: a.from, to: a.to })),
+  const parent = model.parentOf(nodes[0])
+  const result = layOutLevel(
+    model.nodes.map((n) => ({
+      id: n.id,
+      ...(n.parentId ? { parentId: n.parentId } : {}),
+      ...model.origin(n),
+      ...sizeOf(n),
+      container: n.type === 'container',
+      locked: n.locked === true,
+      line: n.type === 'line'
+    })),
+    model.edges,
+    nodes.map((n) => n.id),
     {
       direction,
       gap,
-      layerGap: layerGap ?? layerGapForEdges(edgesAmong, direction),
-      satelliteGap: layerGapForEdges(edgesAmong, direction === 'right' ? 'down' : 'right')
+      layerGap,
+      nested,
+      ...(parent ? { parent: parent.id } : {})
     }
   )
-  const parent = model.parentOf(nodes[0])
-  const parentOrigin = parent ? model.origin(parent) : { x: 0, y: 0 }
   const before = placedNodes(model)
-  for (const node of nodes) {
-    const spot = spots.get(node.id)
-    if (!spot) continue
-    node.position = { x: round(spot.x - parentOrigin.x), y: round(spot.y - parentOrigin.y) }
-    model.unplaced.delete(node.id)
+  for (const [id, at] of result.local) {
+    const node = model.node(id) as DiagramNode
+    node.position = { x: round(at.x), y: round(at.y) }
+    model.unplaced.delete(id)
   }
-  // What is laid out inside a container must stay inside it: the container grows (never shrinks) to
-  // keep a margin to its right and bottom edge, as a person would stretch it.
-  if (parent) {
-    const size = sizeOf(parent)
-    let right = 0
-    let bottom = 0
-    for (const child of model.nodes.filter((n) => n.parentId === parent.id)) {
-      const at = model.origin(child)
-      const extent = sizeOf(child)
-      right = Math.max(right, at.x + extent.width - parentOrigin.x)
-      bottom = Math.max(bottom, at.y + extent.height - parentOrigin.y)
-    }
-    parent.size = {
-      width: Math.max(size.width, round(right + CONTAINER_MARGIN)),
-      height: Math.max(size.height, round(bottom + CONTAINER_MARGIN))
-    }
+  for (const [id, size] of result.sizes) {
+    const container = model.node(id) as DiagramNode
+    container.size = { width: size.width, height: size.height }
   }
   const shifts = nodeShifts(before, placedNodes(model))
   // The edges whose two ends did not move alike meet their elements on other sides now: they are put on
@@ -938,11 +918,24 @@ function layout(model: Model, reader: Reader): OperationResult {
           `${dropped.length} edge${dropped.length === 1 ? '' : 's'} lost the bend points that no longer fit (${dropped.join(', ')}): route_edges routes them again`
         ]
       : []),
+    ...(result.stayed.length > 0
+      ? [
+          `${result.stayed.length} locked element${result.stayed.length === 1 ? '' : 's'} (${result.stayed.join(', ')}), and what is inside a locked container, stayed where they are`
+        ]
+      : []),
+    ...(result.crowded
+      ? ['what was laid out could not be kept clear of every locked element: check for overlaps']
+      : []),
     ...plan.notices
   ]
+  const touched = new Set([
+    ...nodes.map((n) => n.id),
+    ...result.local.keys(),
+    ...result.sizes.keys()
+  ])
   return {
     op: 'layout',
-    placed: nodes.map((n) => briefNode(model.diagram, n)),
+    placed: [...touched].map((id) => briefNode(model.diagram, model.node(id) as DiagramNode)),
     ...(notices.length > 0 ? { notices } : {})
   }
 }

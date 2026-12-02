@@ -85,3 +85,69 @@ test('the recipe for a container diagram: add, connect, lay out inside, lay out 
   }
   assert.equal(diagram.edges.length, 8)
 })
+
+test('nested: true lays out every level in one call, deepest first, and the containers hold what is in them', () => {
+  const { diagram } = run(
+    createEmptyDiagram(),
+    { op: 'add_container', as: '$outer', label: 'Outer' },
+    { op: 'add_container', as: '$inner', label: 'Inner', parent: '$outer' },
+    entity('$a', 'A', { parent: '$inner' }),
+    entity('$b', 'B', { parent: '$inner' }),
+    entity('$c', 'C', { parent: '$inner' }),
+    entity('$d', 'D', { parent: '$outer' }),
+    entity('$user', 'User'),
+    edge('$user', '$a', 'uses'),
+    edge('$a', '$b', 'then'),
+    edge('$b', '$c', 'then'),
+    edge('$c', '$d', 'ends in'),
+    { op: 'layout', all: true, nested: true, direction: 'right' }
+  )
+  const kinds = layoutIssues(diagram).map((i) => i.kind)
+  for (const bad of ['overlap', 'outside-container']) {
+    assert.ok(!kinds.includes(bad), `${bad}: ${kinds.join(', ')}`)
+  }
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => placeOf(diagram, id))
+  assert.ok(a.x < b.x && b.x < c.x, 'a, b and c run left to right inside the inner container')
+  const inner = placeOf(diagram, 'inner')
+  assert.ok(c.x + c.width + 30 <= inner.x + inner.width)
+  const outer = placeOf(diagram, 'outer')
+  assert.ok(inner.x + inner.width + 30 <= outer.x + outer.width)
+  assert.ok(
+    placeOf(diagram, 'user').x + 120 < outer.x,
+    'the user stands left of the outer container'
+  )
+})
+
+test('what is locked, and what is inside a locked container, stays where it is', () => {
+  const { diagram, results } = run(
+    createEmptyDiagram(),
+    { op: 'add_container', as: '$lane', label: 'Lane', x: 0, y: 0, width: 400, height: 300 },
+    entity('$in1', 'In one', { parent: '$lane', x: 20, y: 40 }),
+    entity('$in2', 'In two', { parent: '$lane', x: 20, y: 200 }),
+    entity('$x', 'X', { x: 600, y: 500 }),
+    entity('$y', 'Y', { x: 100, y: 800 }),
+    edge('$in1', '$in2', 'a'),
+    edge('$x', '$y', 'b'),
+    edge('$x', '$in1', 'c'),
+    { op: 'set_locked', ids: ['$lane'], locked: true, inside: true },
+    { op: 'layout', all: true, nested: true, direction: 'down' }
+  )
+  for (const id of ['lane', 'in1', 'in2']) {
+    const now = placeOf(diagram, id)
+    assert.deepEqual([now.x, now.y], id === 'lane' ? [0, 0] : id === 'in1' ? [20, 40] : [20, 200])
+  }
+  assert.deepEqual([placeOf(diagram, 'lane').width, placeOf(diagram, 'lane').height], [400, 300])
+  assert.notDeepEqual([placeOf(diagram, 'x').x, placeOf(diagram, 'x').y], [600, 500])
+  const lane = placeOf(diagram, 'lane')
+  for (const id of ['x', 'y']) {
+    const box = placeOf(diagram, id)
+    const clear =
+      box.x >= lane.x + lane.width || box.y >= lane.y + lane.height || box.x + box.width <= lane.x
+    assert.ok(clear, `${id} keeps clear of the locked lane`)
+  }
+  const notices = results.flatMap((r) => r.notices ?? [])
+  assert.ok(
+    notices.some((n) => /locked/.test(n)),
+    notices.join(' | ')
+  )
+})

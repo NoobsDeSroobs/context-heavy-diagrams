@@ -190,21 +190,108 @@ describe('tidySelection', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(at(result.nodes, 'title')).toEqual({ x: 0, y: -170 })
-    // The children keep their place inside the container.
+    // The children, selected too, are laid out inside it, from the corner they stood at, and the
+    // container still holds them.
     expect(at(result.nodes, 'x')).toEqual({ x: 20, y: 50 })
-    expect(at(result.nodes, 'y')).toEqual({ x: 20, y: 250 })
+    expect(at(result.nodes, 'y').y).toBeGreaterThan(at(result.nodes, 'x').y)
+    const box = result.nodes.find((n) => n.id === 'srv') as Node
+    expect(at(result.nodes, 'y').y + 60 + 30).toBeLessThanOrEqual(box.height as number)
     expect(at(result.nodes, 'c1').x + 100).toBeLessThan(at(result.nodes, 'srv').x)
     expect(at(result.nodes, 'srv').x + 700).toBeLessThan(at(result.nodes, 'ext1').x)
     const edgeOf = (id: string): Edge => result.edges.find((e) => e.id === id) as Edge
-    // An edge inside the container did not change shape; the ones across it are put on points that face.
-    expect(edgeOf('inner').sourceHandle).toBe('bottom')
+    // Every edge whose ends moved differently is put on points that face, inside the container too.
+    expect(edgeOf('inner').sourceHandle).toBeTruthy()
     expect(edgeOf('o1').sourceHandle).toBeTruthy()
     expect(edgeOf('o1').sourceHandle).not.toBe(edgeOf('o2').sourceHandle)
     expect(edgeOf('e1').targetHandle).toBeTruthy()
   })
 
+  it('lays out the inside of nested containers first, and grows each to hold what is in it', () => {
+    const nodes = [
+      node('outer', 0, 0, { type: 'container', width: 200, height: 150 }),
+      node('inner', 20, 20, { type: 'container', width: 120, height: 80, parentId: 'outer' }),
+      node('a', 10, 10, { parentId: 'inner' }),
+      node('b', 10, 10, { parentId: 'inner' }),
+      node('c', 10, 10, { parentId: 'inner' }),
+      node('d', 20, 100, { parentId: 'outer' })
+    ]
+    const edges = [edge('ab', 'a', 'b'), edge('bc', 'b', 'c'), edge('cd', 'c', 'd')]
+    const result = tidySelection(nodes, edges, { direction: 'down' })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const sized = (id: string): Node => result.nodes.find((n) => n.id === id) as Node
+    // a, b and c stand in a column inside `inner`, which now holds them.
+    expect(at(result.nodes, 'a').y).toBeLessThan(at(result.nodes, 'b').y)
+    expect(at(result.nodes, 'b').y).toBeLessThan(at(result.nodes, 'c').y)
+    expect(at(result.nodes, 'c').y + 60 + 30).toBeLessThanOrEqual(sized('inner').height as number)
+    // `inner` was laid out with `d` inside `outer`, and `outer` holds both.
+    expect(at(result.nodes, 'inner').y).toBeLessThan(at(result.nodes, 'd').y)
+    expect(at(result.nodes, 'd').y + 60 + 30).toBeLessThanOrEqual(sized('outer').height as number)
+    expect(
+      at(result.nodes, 'inner').y + (sized('inner').height as number) + 30
+    ).toBeLessThanOrEqual(sized('outer').height as number)
+  })
+
+  it('does everything in one go when all is selected: containers, nested containers, text and lines are left alone', () => {
+    const nodes = [
+      node('note', 900, 900, { type: 'text', width: 100, height: 30 }),
+      node('ln', 0, 0, { type: 'line' }),
+      node('box', 100, 100, { type: 'container', width: 100, height: 100 }),
+      node('p', 10, 10, { parentId: 'box' }),
+      node('q', 10, 10, { parentId: 'box' }),
+      node('out', 600, 100)
+    ]
+    const result = tidySelection(nodes, [edge('pq', 'p', 'q'), edge('qo', 'q', 'out')], {})
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(at(result.nodes, 'note')).toEqual({ x: 900, y: 900 })
+    expect(at(result.nodes, 'ln')).toEqual({ x: 0, y: 0 })
+    expect(at(result.nodes, 'p')).not.toEqual(at(result.nodes, 'q'))
+    const box = result.nodes.find((n) => n.id === 'box') as Node
+    expect(box.width as number).toBeGreaterThanOrEqual(100)
+  })
+
+  it('never moves what is locked, or what is inside a locked container', () => {
+    const nodes = [
+      node('lane', 0, 0, {
+        type: 'container',
+        width: 300,
+        height: 300,
+        data: { label: 'lane', locked: true }
+      }),
+      node('in1', 20, 20, { parentId: 'lane' }),
+      node('in2', 20, 200, { parentId: 'lane' }),
+      node('pin', 800, 0, { data: { label: 'pin', locked: true } }),
+      node('free1', 500, 400),
+      node('free2', 100, 700)
+    ]
+    const edges = [edge('a', 'in1', 'in2'), edge('b', 'free1', 'free2'), edge('c', 'free1', 'pin')]
+    const result = tidySelection(nodes, edges, { direction: 'down' })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    for (const id of ['lane', 'in1', 'in2', 'pin']) {
+      expect(at(result.nodes, id)).toEqual(at(nodes, id))
+    }
+    expect((result.nodes.find((n) => n.id === 'lane') as Node).height).toBe(300)
+    expect(at(result.nodes, 'free1')).not.toEqual({ x: 500, y: 400 })
+    // What was laid out keeps clear of the locked lane.
+    const free = at(result.nodes, 'free1')
+    const clearOfLane =
+      free.x >= 300 + 20 || free.y >= 300 + 20 || free.x + 100 <= -20 || free.y + 60 <= -20
+    expect(clearOfLane).toBe(true)
+  })
+
+  it('refuses when everything selected is locked', () => {
+    const nodes = [
+      node('a', 0, 0, { data: { label: 'a', locked: true } }),
+      node('b', 300, 0, { data: { label: 'b', locked: true } })
+    ]
+    const result = tidySelection(nodes, [edge('e', 'a', 'b')], {})
+    expect(result).toEqual({ ok: false, reason: 'locked' })
+  })
+
   it('says why it cannot tidy', () => {
-    for (const reason of ['too-few', 'different-levels', 'no-edges'] as const) {
+    for (const reason of ['too-few', 'different-levels', 'no-edges', 'locked'] as const) {
       expect(tidyRefusal(reason).length).toBeGreaterThan(20)
     }
   })

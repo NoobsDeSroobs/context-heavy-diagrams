@@ -2573,6 +2573,7 @@ function CanvasInner(): React.JSX.Element {
       pushSnapshot()
       setNodes(result.nodes)
       setEdges(result.edges)
+      if (result.notice) showAlert(result.notice)
     },
     [
       nodes,
