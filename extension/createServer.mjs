@@ -212,7 +212,7 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
     {
       title: 'Build or change a diagram step by step',
       description:
-        'Create a .chd (if the path does not exist) or change one by applying a list of operations, the way a person works: add entities, containers, text and lines, connect them, move, resize, restyle, tag, link, add notes, highlights and legend entries, remove. Everything is placed where you say; nothing is laid out for you. The answer gives, for each operation, the element it made or changed (id, position, size, connection points), a new fingerprint for the next call, and the layout problems that involve what you touched (labels without room, overlaps, elements sticking out of their container, edges running over an element), plus how many other problems the diagram has. Fix those and carry on. ' +
+        'Create a .chd (if the path does not exist) or change one by applying a list of operations, the way a person works: add entities, containers, text and lines, connect them, move, resize, restyle, tag, link, add notes, highlights and legend entries, remove. Everything is placed where you say, or, if you leave x and y out and call the layout operation, by it. The answer gives, for each operation, the element it made or changed (id, position, size, connection points), a new fingerprint for the next call, and the layout problems that involve what you touched (labels without room, overlaps, elements sticking out of their container, edges running over an element), plus how many other problems the diagram has. Fix those and carry on. ' +
         OPERATIONS_HELP,
       inputSchema: {
         path: path.describe(

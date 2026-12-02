@@ -48,4 +48,5 @@ The maintainer wants Ctrl+A, then tidy, to lay out the whole diagram: containers
 - [x] Try it on the Immich diagram and on the examples; write down what it gets wrong.
 - [x] Decide: kept (2026-12-02). Containers, nested containers and locks are in; stand-in points for long edges are not, and a dense diagram still comes out with crossings.
 - [ ] Labels that end up on a container's wall after a tidy (slide the label along its edge).
-- [ ] If kept: ADR 0138 says the tool "never moves an element" (said of `route_edges`); `layout` does, on request, so the maintainer decides whether the ADR is amended. Then the guidance for assistants, the changelog and an example.
+- [x] ADR 0138 amended (2026-12-02): the tool may lay elements out, only when asked; the guidance for assistants and the changelog are done.
+- [ ] An example that shows it ([ADR 0151](../../decisions/0151-every-visible-feature-has-an-example-diagram.md)).
