@@ -219,6 +219,14 @@ async function scanSource(
   return scan
 }
 
+// An update keeps the installed pack.json and subset.json, so a person's edits survive; this says
+// when the folder's own differ, which would otherwise be a silent no-op.
+function keptMetaNote(files: string[]): string {
+  const shown = files.slice(0, 3).join(', ')
+  const more = files.length > 3 ? ` and ${files.length - 3} more` : ''
+  return `The installed ${shown}${more} ${files.length === 1 ? 'was' : 'were'} kept and ${files.length === 1 ? 'differs' : 'differ'} from the ${files.length === 1 ? 'one' : 'ones'} in this folder: remove the pack and install it again to read the new ones`
+}
+
 export interface InstallOptions {
   onProgress: (progress: InstallProgress) => void
   isCancelled: () => boolean
@@ -278,6 +286,8 @@ export async function installPack(
 
     const total = scan.staged.length + scan.generated.length
     let done = 0
+    // The metadata files of an installed pack that this folder's own differ from.
+    const keptMeta: string[] = []
     onProgress({ phase: 'copying', done, total })
     for (const item of scan.staged) {
       if (isCancelled()) return { status: 'cancelled' }
@@ -299,17 +309,19 @@ export async function installPack(
     if (!same) {
       await rename(staging, targetPath)
     } else {
-      for (const item of [...scan.staged.map((s) => s.to), ...scan.generated.map((g) => g.to)]) {
+      const generated = new Set(scan.generated.map((g) => g.to))
+      for (const item of [...scan.staged.map((s) => s.to), ...generated]) {
         const destination = join(targetPath, ...item.split('/'))
         const isMeta = item === PACK_FILE || item.endsWith(`/${SUBSET_FILE}`)
-        if (
-          isMeta &&
-          (await stat(destination).then(
-            () => true,
-            () => false
-          ))
-        )
-          continue
+        if (isMeta) {
+          const kept = await readFile(destination).catch(() => undefined)
+          if (kept !== undefined) {
+            // A file made here (the source had none) cannot differ in a way the person wants to read.
+            const incoming = await readFile(join(staging, ...item.split('/')))
+            if (!generated.has(item) && !kept.equals(incoming)) keptMeta.push(item)
+            continue
+          }
+        }
         await mkdir(dirname(destination), { recursive: true })
         await rename(join(staging, ...item.split('/')), destination)
       }
@@ -320,7 +332,7 @@ export async function installPack(
       name: same?.meta.name ?? meta.name,
       updated: same !== undefined,
       added: scan.icons,
-      skipped: scan.skipped
+      skipped: keptMeta.length > 0 ? [...scan.skipped, keptMetaNote(keptMeta)] : scan.skipped
     }
   } catch (error) {
     return { status: 'failed', message: error instanceof Error ? error.message : String(error) }

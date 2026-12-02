@@ -194,6 +194,40 @@ describe('installPack', () => {
     expect(readFileSync(join(root, 'Vendor', 'pack.json'), 'utf-8')).toContain('Ask the team.')
     expect(readFileSync(join(root, 'Vendor', 'Compute', 'EC2.svg'), 'utf-8')).toContain('new')
     expect(tree(join(root, 'Vendor'))).toContain('Compute/Lambda.svg')
+    // The kept pack.json differs from the new one, and the update says so.
+    expect(result.status === 'installed' && result.skipped).toEqual([
+      expect.stringMatching(/^The installed pack\.json was kept and differs.*remove the pack/)
+    ])
+  })
+
+  it('says nothing about kept metadata that is the same, or that the folder did not have', async () => {
+    const files = { 'pack.json': '{"name":"Vendor"}', 'Compute/EC2.svg': SVG }
+    await installPack(root, put('Vendor', files), quiet)
+    const same = await installPack(root, put('again/Vendor', files), quiet)
+    expect(same).toMatchObject({ status: 'installed', updated: true, skipped: [] })
+    const bare = await installPack(
+      root,
+      put('bare/Vendor', { 'pack.json': '{"name":"Vendor"}', 'Compute/Lambda.svg': SVG }),
+      quiet
+    )
+    expect(bare).toMatchObject({ status: 'installed', updated: true, skipped: [] })
+  })
+
+  it('names a subset.json it kept that differs, and cuts a long list', async () => {
+    const make = (suffix: string): Record<string, string> => {
+      const files: Record<string, string> = { 'pack.json': '{"name":"Vendor"}' }
+      for (const s of ['A', 'B', 'C', 'D']) {
+        files[`${s}/x.svg`] = SVG
+        files[`${s}/subset.json`] = `{"name":"${s}${suffix}"}`
+      }
+      return files
+    }
+    await installPack(root, put('Vendor', make('')), quiet)
+    const result = await installPack(root, put('next/Vendor', make('2')), quiet)
+    expect(result.status === 'installed' && result.skipped).toEqual([
+      expect.stringContaining('A/subset.json, B/subset.json, C/subset.json and 1 more were kept')
+    ])
+    expect(readFileSync(join(root, 'Vendor', 'A', 'subset.json'), 'utf-8')).toBe('{"name":"A"}')
   })
 
   it('says what it left out', async () => {

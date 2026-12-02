@@ -77,7 +77,7 @@ A `subset.json` may also say something about each icon, in `icons`, keyed by the
 | `description` | Shown in the icon's tooltip in the picker, and searched. | 300 characters |
 | `deprecated` | The icon is going out. The text says why or what replaces it, and may hold a date, but the app never compares it with the clock. The picker puts a small mark on the icon and the tooltip carries the text; a diagram that uses the icon gets a hint in its diagnostics. The icon keeps drawing everywhere. | 300 characters |
 
-Every field is optional, and an entry that says nothing is left out. An entry whose file is not in the subset is reported by the manager, so renaming a file does not silently lose its entry. A pack that is already installed keeps its own metadata files when more of it is installed over it: remove the pack first to read new ones.
+Every field is optional, and an entry that says nothing is left out. An entry whose file is not in the subset is reported by the manager, so renaming a file does not silently lose its entry. A pack that is already installed keeps its own metadata files when more of it is installed over it, and the manager says so when the folder's own differ: remove the pack first to read new ones.
 
 **Searching.** The picker's search takes words: `ec2 inst` shows the icons whose text has both. The text of an icon is its pack's name, its subset's name, its file name (with `-` and `_` read as spaces), its `name`, `terms`, `description`, and `deprecated` text, and the word "deprecated" for a deprecated icon. A word of the pack's or subset's name shows that whole group.
 
