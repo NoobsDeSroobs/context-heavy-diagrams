@@ -123,16 +123,6 @@ The app comes with the [Tabler Icons](https://tabler.io/icons) outline set (MIT 
 - **The picker** has a collapsible section for each pack and subset, searches by words (see Metadata), shows an icon's own name and tooltip, marks a deprecated icon, caps the number of rows it draws in a section and draws each preview as it scrolls into view, so thousands of icons are a window onto a list and not thousands of elements.
 - **Not covered yet:** exporting a pack as a zip, recolouring an icon, and listing or writing installed icons from the extension or the command line (the command-line export draws the Tabler icons and leaves out those of other packs, with a note).
 
-## An AWS pack from the vendor's download
-
-The icons of the AWS architecture icon set are AWS's, and nothing of ours ships them: the repository and the app do not contain them. Download the set yourself from [aws.amazon.com/architecture/icons](https://aws.amazon.com/architecture/icons/), unzip it, and build the packs with the script that comes with the source:
-
-```
-node scripts/aws-icon-pack/build.mjs <the unzipped download> <a new or empty folder>
-```
-
-It writes two packs, `AWS Architecture` (the service icons at 64 px, one subset for each category, and the groups and the categories) and `AWS Resources` (the resource icons, with the light and dark versions of the general ones side by side), each with a `pack.json` that says where the icons come from and the date of the package, and a `subset.json` per subset that gives each icon a name with spaces (`Amazon EC2`, for `Amazon-EC2`) and, for the services in `scripts/aws-icon-pack/terms.json`, search terms of our own (`s3`, `bucket` for the icon named `Amazon-Simple-Storage-Service`). Install each folder with View > Icon packs. Whether you may hand the built packs on is for AWS's terms to say, not ours.
-
 ## Making a pack
 
 1. Make a folder named for the pack and a folder inside it for each group of icons.
