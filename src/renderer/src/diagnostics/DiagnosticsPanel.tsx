@@ -5,7 +5,7 @@ import type { ConformanceState } from '../conformance/useConformance'
 import type { OrphanedNoteEdit } from '@shared/document/documentSave'
 import OrphanedNotesSection from './OrphanedNotesSection'
 import IconPacksSection from './IconPacksSection'
-import type { IconPackProblems } from './iconPackProblems'
+import { iconPackProblemCount, type IconPackProblems } from './iconPackProblems'
 import SizeSection from './SizeSection'
 import type { DiagramSize } from '@shared/canvas/diagramSize'
 
@@ -127,8 +127,7 @@ export default function DiagnosticsPanel({
     missingFiles.length === 0 &&
     stagedRemovals.length === 0 &&
     layoutEntries.length === 0 &&
-    iconPackProblems.missingPacks.length === 0 &&
-    iconPackProblems.missingIcons.length === 0 &&
+    iconPackProblemCount(iconPackProblems) === 0 &&
     orphanedEdits.length === 0
 
   return (

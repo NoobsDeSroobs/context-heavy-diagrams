@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { IconRef } from '@shared/diagram'
+import { hasAllWords, searchText, searchWords } from '@shared/icons/iconSearch'
 import InstalledIconSections from './InstalledIconSections'
 
 interface IconBrowserProps {
@@ -19,8 +20,10 @@ export default function IconBrowser({ diagramPath, onPick }: IconBrowserProps): 
   const [customPreviews, setCustomPreviews] = useState<Record<string, string>>({})
 
   const filteredCustomIcons = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return q ? customIcons.filter((path) => path.toLowerCase().includes(q)) : customIcons
+    const words = searchWords(query)
+    return words.length > 0
+      ? customIcons.filter((path) => hasAllWords(searchText(path), words))
+      : customIcons
   }, [customIcons, query])
 
   useEffect(() => {

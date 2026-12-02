@@ -78,6 +78,43 @@ describe('listPacks', () => {
     ])
   })
 
+  it('reads what a subset.json says about each icon, by file, and reports an entry with no file', async () => {
+    mkdirSync(root)
+    const files = {
+      'AWS/Compute/Amazon-EC2.svg': SVG,
+      'AWS/Compute/Lambda.svg': SVG,
+      'AWS/Compute/subset.json': JSON.stringify({
+        name: 'Compute services',
+        icons: {
+          'Amazon-EC2': { name: 'EC2 instance', terms: ['vm', 'server'], deprecated: 'Use X' },
+          Gone: { name: 'No file' },
+          Other: { name: 'Neither' },
+          Another: { name: 'Nor this' },
+          More: { name: 'Or this' }
+        }
+      })
+    }
+    for (const [name, text] of Object.entries(files)) {
+      const file = join(root, ...name.split('/'))
+      mkdirSync(join(file, '..'), { recursive: true })
+      writeFileSync(file, text)
+    }
+    const [pack] = await listPacks(root)
+    const compute = pack.subsets[0]
+    expect(compute.meta.name).toBe('Compute services')
+    expect(compute.iconMeta).toEqual({
+      'Amazon-EC2.svg': {
+        name: 'EC2 instance',
+        terms: ['vm', 'server'],
+        description: '',
+        deprecated: 'Use X'
+      }
+    })
+    expect(pack.problems).toEqual([
+      'Compute/subset.json: no icon file for "Gone", "Other", "Another" and 1 more'
+    ])
+  })
+
   it('reports a second folder with the same name and a metadata file that cannot be used', async () => {
     mkdirSync(join(root, 'a'), { recursive: true })
     mkdirSync(join(root, 'b'))
@@ -157,6 +194,40 @@ describe('installPack', () => {
     expect(readFileSync(join(root, 'Vendor', 'pack.json'), 'utf-8')).toContain('Ask the team.')
     expect(readFileSync(join(root, 'Vendor', 'Compute', 'EC2.svg'), 'utf-8')).toContain('new')
     expect(tree(join(root, 'Vendor'))).toContain('Compute/Lambda.svg')
+    // The kept pack.json differs from the new one, and the update says so.
+    expect(result.status === 'installed' && result.skipped).toEqual([
+      expect.stringMatching(/^The installed pack\.json was kept and differs.*remove the pack/)
+    ])
+  })
+
+  it('says nothing about kept metadata that is the same, or that the folder did not have', async () => {
+    const files = { 'pack.json': '{"name":"Vendor"}', 'Compute/EC2.svg': SVG }
+    await installPack(root, put('Vendor', files), quiet)
+    const same = await installPack(root, put('again/Vendor', files), quiet)
+    expect(same).toMatchObject({ status: 'installed', updated: true, skipped: [] })
+    const bare = await installPack(
+      root,
+      put('bare/Vendor', { 'pack.json': '{"name":"Vendor"}', 'Compute/Lambda.svg': SVG }),
+      quiet
+    )
+    expect(bare).toMatchObject({ status: 'installed', updated: true, skipped: [] })
+  })
+
+  it('names a subset.json it kept that differs, and cuts a long list', async () => {
+    const make = (suffix: string): Record<string, string> => {
+      const files: Record<string, string> = { 'pack.json': '{"name":"Vendor"}' }
+      for (const s of ['A', 'B', 'C', 'D']) {
+        files[`${s}/x.svg`] = SVG
+        files[`${s}/subset.json`] = `{"name":"${s}${suffix}"}`
+      }
+      return files
+    }
+    await installPack(root, put('Vendor', make('')), quiet)
+    const result = await installPack(root, put('next/Vendor', make('2')), quiet)
+    expect(result.status === 'installed' && result.skipped).toEqual([
+      expect.stringContaining('A/subset.json, B/subset.json, C/subset.json and 1 more were kept')
+    ])
+    expect(readFileSync(join(root, 'Vendor', 'A', 'subset.json'), 'utf-8')).toBe('{"name":"A"}')
   })
 
   it('says what it left out', async () => {

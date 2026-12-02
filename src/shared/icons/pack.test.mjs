@@ -70,6 +70,82 @@ test('a subset has a name and a description', () => {
   assert.deepEqual(meta, { name: 'Compute services', description: 'EC2 and friends' })
 })
 
+test('a subset.json may name, describe and give terms to each icon, and mark one deprecated', () => {
+  const { icons, problems } = readSubsetMeta(
+    JSON.stringify({
+      name: 'Compute',
+      icons: {
+        'Amazon-EC2': {
+          name: ' EC2 instance ',
+          terms: ['virtual machine', 'VM', 'vm', '', 5, 'server'],
+          description: 'A server in the cloud',
+          deprecated: 'Until 2027-03-01, then use Graviton',
+          extra: 'ignored'
+        },
+        Lambda: { name: 'Lambda function' },
+        Empty: { name: '', terms: [], deprecated: '' }
+      }
+    }),
+    'Compute'
+  )
+  assert.deepEqual(problems, [])
+  assert.deepEqual(icons['Amazon-EC2'], {
+    name: 'EC2 instance',
+    terms: ['virtual machine', 'VM', 'vm', 'server'],
+    description: 'A server in the cloud',
+    deprecated: 'Until 2027-03-01, then use Graviton'
+  })
+  assert.deepEqual(icons.Lambda, {
+    name: 'Lambda function',
+    terms: [],
+    description: '',
+    deprecated: ''
+  })
+  assert.equal('Empty' in icons, false, 'an entry that says nothing is left out')
+  assert.deepEqual(readSubsetMeta('{"name":"x"}', 'x').icons, {})
+})
+
+test('a key such as __proto__ in icons is only a key', () => {
+  const { icons } = readSubsetMeta('{"icons":{"__proto__":{"name":"Odd"}}}', 'x')
+  assert.equal(Object.getPrototypeOf(icons), Object.prototype)
+  assert.equal(Object.keys(icons).join(), '__proto__')
+})
+
+test('what is wrong in the icons of a subset.json is reported and the rest is read', () => {
+  const wrong = readSubsetMeta('{"icons":[1]}', 'x')
+  assert.deepEqual(wrong.icons, {})
+  assert.equal(wrong.problems.length, 1)
+  const mixed = readSubsetMeta(
+    JSON.stringify({
+      icons: { A: 'text', B: { name: 5, terms: 'vm', deprecated: ['x'] }, C: { name: 'Fine' } }
+    }),
+    'x'
+  )
+  assert.deepEqual(Object.keys(mixed.icons), ['C'])
+  assert.equal(mixed.problems.length, 4)
+})
+
+test('the texts of an icon are cut, and so are its terms and the number of them', () => {
+  const { icons } = readSubsetMeta(
+    JSON.stringify({
+      icons: {
+        A: {
+          name: 'n'.repeat(500),
+          description: 'd'.repeat(5000),
+          deprecated: 'x'.repeat(5000),
+          terms: Array.from({ length: 50 }, (_, i) => `t${i}${'y'.repeat(200)}`)
+        }
+      }
+    }),
+    'x'
+  )
+  assert.equal(icons.A.name.length, 100)
+  assert.equal(icons.A.description.length, 300)
+  assert.equal(icons.A.deprecated.length, 300)
+  assert.equal(icons.A.terms.length, 20)
+  assert.ok(icons.A.terms.every((t) => t.length === 50))
+})
+
 test('the default files read back as the folder name with nothing else', () => {
   const pack = defaultPackFile('My icons')
   assert.ok(pack.endsWith('\n'))

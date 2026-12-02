@@ -204,6 +204,7 @@ import StoriesPanel from '../stories/StoriesPanel'
 import PresenterBar from '../stories/PresenterBar'
 import { useDiagnostics } from '../diagnostics/useDiagnostics'
 import { useIconPackProblems } from '../diagnostics/useIconPackProblems'
+import { iconPackProblemCount } from '../diagnostics/iconPackProblems'
 import type { IconPackNote } from '@shared/icons/schema'
 import { useEdgeDirectionSets } from '../edges/useEdgeDirectionSets'
 import { useThreatMatrix } from '../threat-matrix/useThreatMatrix'
@@ -3757,8 +3758,7 @@ function CanvasInner(): React.JSX.Element {
     visibleMissingFiles.length +
     stagedFileRemovals.length +
     orphanedEdits.length +
-    iconPackProblems.missingPacks.length +
-    iconPackProblems.missingIcons.length
+    iconPackProblemCount(iconPackProblems)
 
   // Mode-aware menu bar: what the Security Matrix persona hides is decided in
   // buildMenus.

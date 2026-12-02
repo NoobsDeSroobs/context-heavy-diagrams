@@ -25,7 +25,7 @@ describe('the icon packs part of the diagnostics', () => {
   it('shows nothing when every pack and icon is there', () => {
     const { container } = render(
       <IconPacksSection
-        problems={{ missingPacks: [], missingIcons: [] }}
+        problems={{ missingPacks: [], missingIcons: [], deprecatedIcons: [] }}
         onRevealNode={() => {}}
         onOpenManager={() => {}}
       />
@@ -42,7 +42,8 @@ describe('the icon packs part of the diagnostics', () => {
           uses: [use('a'), use('b')]
         }
       ],
-      missingIcons: []
+      missingIcons: [],
+      deprecatedIcons: []
     })
     expect(screen.getByText(/“Acme”.*version 3.*is not installed/)).toBeTruthy()
     expect(screen.getByText(/Ask the platform team\./)).toBeTruthy()
@@ -54,15 +55,45 @@ describe('the icon packs part of the diagnostics', () => {
   })
 
   it('has a sentence of its own when the file has no text for the pack', () => {
-    show({ missingPacks: [{ name: 'Acme', note: undefined, uses: [use('a')] }], missingIcons: [] })
+    show({
+      missingPacks: [{ name: 'Acme', note: undefined, uses: [use('a')] }],
+      missingIcons: [],
+      deprecatedIcons: []
+    })
     expect(screen.getByText(/Install the pack from its files/)).toBeTruthy()
     expect(screen.getByText(/Used by 1 icon\./)).toBeTruthy()
   })
 
   it('lists an icon missing from an installed pack against its element', () => {
-    const { reveal } = show({ missingPacks: [], missingIcons: [use('c', 'Core/cache.svg')] })
+    const { reveal } = show({
+      missingPacks: [],
+      missingIcons: [use('c', 'Core/cache.svg')],
+      deprecatedIcons: []
+    })
     expect(screen.getByText(/not in pack “Acme”: Core\/cache\.svg/)).toBeTruthy()
     fireEvent.click(screen.getByTitle('Find this element on the canvas'))
     expect(reveal).toHaveBeenCalledWith('c')
+  })
+
+  it('hints at a deprecated icon with the pack’s own text, against its element', () => {
+    const { reveal } = show({
+      missingPacks: [],
+      missingIcons: [],
+      deprecatedIcons: [
+        {
+          ...use('d', 'Core/old.svg'),
+          name: 'Old logo',
+          text: 'Until 2027-03-01, then use New logo'
+        }
+      ]
+    })
+    expect(screen.getByText(/Icon packs \(1\)/)).toBeTruthy()
+    expect(
+      screen.getByText(
+        /“Old logo” in pack “Acme” is deprecated: Until 2027-03-01, then use New logo/
+      )
+    ).toBeTruthy()
+    fireEvent.click(screen.getByTitle('Find this element on the canvas'))
+    expect(reveal).toHaveBeenCalledWith('d')
   })
 })

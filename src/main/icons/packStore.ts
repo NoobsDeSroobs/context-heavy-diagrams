@@ -12,6 +12,7 @@ import {
 } from 'fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'path'
 import {
+  ICON_EXTENSION,
   MAX_ICON_SOURCE_LENGTH,
   PACK_FILE,
   SUBSET_FILE,
@@ -21,7 +22,8 @@ import {
   isPlainName,
   readPackMeta,
   readSubsetMeta,
-  splitIconPath
+  splitIconPath,
+  type IconMeta
 } from '@shared/icons/pack'
 import type {
   InstalledIconResult,
@@ -89,7 +91,22 @@ export async function listPacks(root: string): Promise<PackSummary[]> {
       const parsed = readSubsetMeta(await readText(join(subsetPath, SUBSET_FILE), problems), subset)
       problems.push(...parsed.problems.map((p) => `${subset}/${p}`))
       const icons = await iconNames(subsetPath)
-      subsets.push({ folder: subset, meta: parsed.meta, iconCount: icons.length, icons })
+      // The entries are by file name without `.svg`; one that matches no file is reported, not kept.
+      const stems = new Map(icons.map((file) => [file.slice(0, -ICON_EXTENSION.length), file]))
+      const iconMeta: Record<string, IconMeta> = {}
+      const unknown: string[] = []
+      for (const [stem, meta] of Object.entries(parsed.icons)) {
+        const file = stems.get(stem)
+        if (file === undefined) unknown.push(stem)
+        else iconMeta[file] = meta
+      }
+      if (unknown.length > 0) {
+        const shown = unknown.slice(0, 3).map((stem) => `"${stem}"`)
+        const more =
+          unknown.length > shown.length ? ` and ${unknown.length - shown.length} more` : ''
+        problems.push(`${subset}/${SUBSET_FILE}: no icon file for ${shown.join(', ')}${more}`)
+      }
+      subsets.push({ folder: subset, meta: parsed.meta, iconCount: icons.length, icons, iconMeta })
     }
     const duplicateOf = firstWithName.get(meta.name) ?? null
     if (duplicateOf === null) firstWithName.set(meta.name, folder)
@@ -202,6 +219,14 @@ async function scanSource(
   return scan
 }
 
+// An update keeps the installed pack.json and subset.json, so a person's edits survive; this says
+// when the folder's own differ, which would otherwise be a silent no-op.
+function keptMetaNote(files: string[]): string {
+  const shown = files.slice(0, 3).join(', ')
+  const more = files.length > 3 ? ` and ${files.length - 3} more` : ''
+  return `The installed ${shown}${more} ${files.length === 1 ? 'was' : 'were'} kept and ${files.length === 1 ? 'differs' : 'differ'} from the ${files.length === 1 ? 'one' : 'ones'} in this folder: remove the pack and install it again to read the new ones`
+}
+
 export interface InstallOptions {
   onProgress: (progress: InstallProgress) => void
   isCancelled: () => boolean
@@ -261,6 +286,8 @@ export async function installPack(
 
     const total = scan.staged.length + scan.generated.length
     let done = 0
+    // The metadata files of an installed pack that this folder's own differ from.
+    const keptMeta: string[] = []
     onProgress({ phase: 'copying', done, total })
     for (const item of scan.staged) {
       if (isCancelled()) return { status: 'cancelled' }
@@ -282,17 +309,19 @@ export async function installPack(
     if (!same) {
       await rename(staging, targetPath)
     } else {
-      for (const item of [...scan.staged.map((s) => s.to), ...scan.generated.map((g) => g.to)]) {
+      const generated = new Set(scan.generated.map((g) => g.to))
+      for (const item of [...scan.staged.map((s) => s.to), ...generated]) {
         const destination = join(targetPath, ...item.split('/'))
         const isMeta = item === PACK_FILE || item.endsWith(`/${SUBSET_FILE}`)
-        if (
-          isMeta &&
-          (await stat(destination).then(
-            () => true,
-            () => false
-          ))
-        )
-          continue
+        if (isMeta) {
+          const kept = await readFile(destination).catch(() => undefined)
+          if (kept !== undefined) {
+            // A file made here (the source had none) cannot differ in a way the person wants to read.
+            const incoming = await readFile(join(staging, ...item.split('/')))
+            if (!generated.has(item) && !kept.equals(incoming)) keptMeta.push(item)
+            continue
+          }
+        }
         await mkdir(dirname(destination), { recursive: true })
         await rename(join(staging, ...item.split('/')), destination)
       }
@@ -303,7 +332,7 @@ export async function installPack(
       name: same?.meta.name ?? meta.name,
       updated: same !== undefined,
       added: scan.icons,
-      skipped: scan.skipped
+      skipped: keptMeta.length > 0 ? [...scan.skipped, keptMetaNote(keptMeta)] : scan.skipped
     }
   } catch (error) {
     return { status: 'failed', message: error instanceof Error ? error.message : String(error) }

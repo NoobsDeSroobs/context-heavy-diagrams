@@ -26,12 +26,28 @@ export interface MissingPack {
 // An installed pack that lacks an icon the diagram names.
 export type MissingIcon = InstalledIconUse
 
+// An icon the diagram uses that its pack marks as going out: a hint, the diagram is still fine.
+export interface DeprecatedIcon extends InstalledIconUse {
+  // The icon's name in the pack, and the pack's own text about it.
+  name: string
+  text: string
+}
+
 export interface IconPackProblems {
   missingPacks: MissingPack[]
   missingIcons: MissingIcon[]
+  deprecatedIcons: DeprecatedIcon[]
 }
 
-export const NO_ICON_PACK_PROBLEMS: IconPackProblems = { missingPacks: [], missingIcons: [] }
+export const NO_ICON_PACK_PROBLEMS: IconPackProblems = {
+  missingPacks: [],
+  missingIcons: [],
+  deprecatedIcons: []
+}
+
+// How many entries the Diagnostics count and panel have for icon packs.
+export const iconPackProblemCount = (problems: IconPackProblems): number =>
+  problems.missingPacks.length + problems.missingIcons.length + problems.deprecatedIcons.length
 
 export function collectInstalledIcons(nodes: Node[], legend: LegendEntry[]): InstalledIconUse[] {
   const uses: InstalledIconUse[] = []
@@ -75,6 +91,7 @@ export function findIconPackProblems(
   const here = new Map(packs.filter((p) => p.duplicateOf === null).map((p) => [p.meta.name, p]))
   const missing = new Map<string, MissingPack>()
   const missingIcons: MissingIcon[] = []
+  const deprecatedIcons: DeprecatedIcon[] = []
   for (const use of uses) {
     const pack = here.get(use.pack)
     if (!pack) {
@@ -89,10 +106,23 @@ export function findIconPackProblems(
     }
     const slash = use.path.indexOf('/')
     const subset = pack.subsets.find((s) => s.folder === use.path.slice(0, slash))
-    if (slash < 0 || !subset?.icons.includes(use.path.slice(slash + 1))) missingIcons.push(use)
+    const file = use.path.slice(slash + 1)
+    if (slash < 0 || !subset?.icons.includes(file)) {
+      missingIcons.push(use)
+      continue
+    }
+    const meta = subset.iconMeta[file]
+    if (meta?.deprecated) {
+      deprecatedIcons.push({
+        ...use,
+        name: meta.name || file.replace(/\.svg$/i, ''),
+        text: meta.deprecated
+      })
+    }
   }
   return {
     missingPacks: [...missing.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    missingIcons
+    missingIcons,
+    deprecatedIcons
   }
 }
