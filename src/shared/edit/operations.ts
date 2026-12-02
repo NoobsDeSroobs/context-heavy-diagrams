@@ -53,7 +53,6 @@ import { edgeShift, nodeShifts, shiftPoints, type PlacedNode } from '../edges/ca
 import {
   DEFAULT_SIZE,
   EDGE_STYLE,
-  ID_PATTERN,
   MAX_POINTS_PER_SIDE,
   Model,
   NODE_STYLE,
@@ -514,16 +513,17 @@ function addConnectionPoint(model: Model, reader: Reader): OperationResult {
   if (onSide.length >= MAX_POINTS_PER_SIDE) {
     reader.fail(`a side holds at most ${MAX_POINTS_PER_SIDE} connection points`)
   }
-  const taken = new Set([...stored.map((p) => p.id), ...onSide.map((p) => p.id), ...SIDES, AUTO])
-  let pointId = reader.optionalString('pointId')
-  if (pointId !== undefined) {
-    if (!ID_PATTERN.test(pointId) || taken.has(pointId))
-      reader.fail(`"${pointId}" is not a free point id on this element`)
-  } else {
-    let n = 1
-    while (taken.has(`cp-${n}`)) n += 1
-    pointId = `cp-${n}`
+  if (reader.has('pointId')) {
+    reader.fail(
+      'the tool makes the id of a connection point: leave out "pointId"; to use the point in the same call, give it a handle: "as": "$name", and write the handle as fromHandle or toHandle'
+    )
   }
+  const handle = model.handleOf(reader)
+  const taken = new Set([...stored.map((p) => p.id), ...onSide.map((p) => p.id), ...SIDES, AUTO])
+  let n = 1
+  while (taken.has(`cp-${n}`)) n += 1
+  const pointId = `cp-${n}`
+  if (handle !== undefined) model.handles.set(handle, pointId)
   const sideName = side as ConnectionPointSide
   const ascending = CLOCKWISE_ASCENDING[sideName]
   let at = onSide.findIndex((p) => (ascending ? offset < p.offset : offset > p.offset))

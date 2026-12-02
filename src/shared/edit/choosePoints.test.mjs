@@ -91,18 +91,17 @@ test('an edge that is not routed keeps its point, and the routed ones fit round 
     op: 'add_connection_point',
     id: 'hub',
     side: 'bottom',
-    offset: 0.5,
-    pointId: 'mine'
+    offset: 0.5
   }).diagram
-  const set = run(before, { op: 'set_edge_handles', id: 'b', fromHandle: 'mine' }).diagram
+  const set = run(before, { op: 'set_edge_handles', id: 'b', fromHandle: 'cp-1' }).diagram
   const { diagram } = run(set, { op: 'route_edges', ids: ['a'] })
-  assert.equal(edgeOf(diagram, 'b').sourceHandle, 'mine')
+  assert.equal(edgeOf(diagram, 'b').sourceHandle, 'cp-1')
   const bottom = (nodeOf(diagram, 'hub').connectionPoints ?? []).filter((p) => p.side === 'bottom')
   assert.equal(bottom.length, 2)
   // a is to the left of b's target, so it takes the point before.
   assert.ok(
     pointOf(diagram, 'hub', edgeOf(diagram, 'a').sourceHandle).offset <
-      pointOf(diagram, 'hub', 'mine').offset
+      pointOf(diagram, 'hub', 'cp-1').offset
   )
 })
 
@@ -163,15 +162,17 @@ test('"auto" as a handle leaves that end to the renderer, in connect and in set_
   assert.equal(edgeOf(freed.diagram, 'e').targetHandle, undefined)
 })
 
-test('a point cannot be named auto', () => {
-  assert.throws(() =>
-    run(build(entity('p', 0, 0)), {
-      op: 'add_connection_point',
-      id: 'p',
-      side: 'top',
-      offset: 0.5,
-      pointId: 'auto'
-    })
+test('a point cannot be named, so not auto either', () => {
+  assert.throws(
+    () =>
+      run(build(entity('p', 0, 0)), {
+        op: 'add_connection_point',
+        id: 'p',
+        side: 'top',
+        offset: 0.5,
+        pointId: 'auto'
+      }),
+    /leave out "pointId"/
   )
 })
 
