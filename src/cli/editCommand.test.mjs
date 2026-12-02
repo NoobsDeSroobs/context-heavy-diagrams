@@ -119,14 +119,14 @@ test('notes and linked diagrams go in a folder named after the diagram, and noth
   const done = edit('shop.chd', [
     { op: 'add_entity', as: '$api', label: 'API', x: 0, y: 0 },
     { op: 'set_note', id: '$api', text: '# API\nTakes requests.' },
-    { op: 'add_new_linked_diagram', id: '$api', name: 'API internals' }
+    { op: 'add_new_linked_diagram', id: '$api' }
   ])
   assert.equal(done.status, 0, done.stderr)
   const diagram = JSON.parse(readFileSync(join(dir, 'shop.chd'), 'utf-8'))
   const api = diagram.nodes.find((n) => n.data.label === 'API')
   assert.match(api.data.notes, /^shop\/notes\/API-[0-9a-f]{6}\.md$/)
   assert.equal(readFileSync(join(dir, api.data.notes), 'utf-8'), '# API\nTakes requests.\n')
-  assert.equal(api.data.linkedDiagram, 'shop/API internals.chd')
+  assert.equal(api.data.linkedDiagram, 'shop/API.chd')
 
   const outside = edit(
     'shop.chd',

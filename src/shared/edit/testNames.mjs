@@ -42,7 +42,9 @@ export function applyNamed(apply, diagram, operations, options) {
   const names = new Map()
   for (const result of done.results) {
     const id = result.element?.id ?? result.legendEntry?.id
-    if (result.as !== undefined && id !== undefined) names.set(id, result.as.slice(1))
+    // A handle on a connection point stands for the point, not for the element it is on.
+    if (result.as !== undefined && id !== undefined && result.pointId === undefined)
+      names.set(id, result.as.slice(1))
   }
   return {
     ...done,

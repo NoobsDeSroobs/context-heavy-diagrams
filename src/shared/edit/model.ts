@@ -152,7 +152,8 @@ export const ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/
 // saved, and not an id, which cannot start with "$".
 export const HANDLE_PATTERN = /^\$[A-Za-z0-9._-]{1,32}$/
 // The fields of an operation that name an element (or a list of them) that is already there.
-const REFERENCE_KEYS = ['id', 'from', 'to', 'parent', 'ids'] as const
+// fromHandle and toHandle may name a connection point made earlier in the call by its handle.
+const REFERENCE_KEYS = ['id', 'from', 'to', 'parent', 'ids', 'fromHandle', 'toHandle'] as const
 
 export const MARKERS = [
   'none',
@@ -349,15 +350,7 @@ export class Model {
         'ids are made by the tool, so leave out "id"; to refer to what this makes later in the same call, give it a handle: "as": "$name"'
       )
     }
-    const handle = reader.optionalString('as')
-    if (handle !== undefined) {
-      if (!HANDLE_PATTERN.test(handle)) {
-        reader.fail(
-          '"as" is "$" and then letters, digits, ".", "_" or "-" (up to 32), such as "$api"'
-        )
-      }
-      if (this.handles.has(handle)) reader.fail(`"${handle}" is already a handle in this call`)
-    }
+    const handle = this.handleOf(reader)
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const id = this.options.newId(prefix)
       if (taken(id)) continue
@@ -365,6 +358,18 @@ export class Model {
       return id
     }
     return reader.fail('could not make a unique id')
+  }
+  // The handle an operation was given with "as", checked; the caller binds it to what it made.
+  handleOf(reader: Reader): string | undefined {
+    const handle = reader.optionalString('as')
+    if (handle === undefined) return undefined
+    if (!HANDLE_PATTERN.test(handle)) {
+      reader.fail(
+        '"as" is "$" and then letters, digits, ".", "_" or "-" (up to 32), such as "$api"'
+      )
+    }
+    if (this.handles.has(handle)) reader.fail(`"${handle}" is already a handle in this call`)
+    return handle
   }
 }
 

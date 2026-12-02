@@ -1054,11 +1054,9 @@ test('a link may only lead somewhere the extension may use', () => {
   const made = tools.edit_diagram({ path: 'sub/a.chd', operations: ops('../a.chd') })
   assert.equal(made.results[1].link, '../a.chd')
   assert.deepEqual(made.warnings, [], 'the target exists')
-  const missing = tools.edit_diagram({ path: 'sub/b.chd', operations: ops('Later.chd') })
-  assert.match(
-    missing.warnings.join('\n'),
-    /Later\.chd.*does not exist/,
-    'a link to a diagram not made yet is a warning'
+  refusal(
+    () => tools.edit_diagram({ path: 'sub/b.chd', operations: ops('Later.chd') }),
+    /Later\.chd.*does not exist.*add_new_linked_diagram/
   )
 })
 

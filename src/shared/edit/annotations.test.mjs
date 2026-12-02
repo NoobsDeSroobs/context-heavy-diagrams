@@ -463,7 +463,7 @@ test('add_new_linked_diagram treats names that differ only by case as taken', ()
 })
 
 test('add_new_linked_diagram names the file after the label in the folder of this diagram, never twice the same', () => {
-  const taken = new Set(['d/Orders-1.chd'])
+  const taken = new Set(['d/Orders-1.chd', 'd/Db.chd'])
   const linked = { ...options, linkedFolder: 'd', fileExists: (path) => taken.has(path) }
   const { diagram, results } = applyNamed(
     applyOperations,
@@ -474,27 +474,43 @@ test('add_new_linked_diagram names the file after the label in the folder of thi
       { op: 'add_entity', as: '$o3', label: 'Orders', x: 0, y: 0 },
       { op: 'add_new_linked_diagram', id: 'o1' },
       { op: 'add_new_linked_diagram', id: 'o2' },
-      { op: 'add_new_linked_diagram', id: 'o3', name: 'A/B?' },
-      { op: 'link_to_existing_diagram', id: 'api', path: 'shared/Shared.chd' },
+      { op: 'add_new_linked_diagram', id: 'o3' },
       { op: 'link_to_existing_diagram', id: 'db', path: 'd/Db.chd' }
     ],
     linked
   )
   assert.deepEqual(
     results.slice(3, 6).map((r) => r.link),
-    ['d/Orders.chd', 'd/Orders-2.chd', 'd/A-B-.chd'],
+    ['d/Orders.chd', 'd/Orders-2.chd', 'd/Orders-3.chd'],
     'the first line of the label, a numbered name when one is taken, here or on disk'
   )
   assert.equal(diagram.nodes.find((n) => n.id === 'o1').data.linkedDiagram, 'd/Orders.chd')
-  assert.match(results[6].notices[0], /does not exist yet.*"d\/".*add_new_linked_diagram/)
-  assert.equal(results[7].notices, undefined, 'a link inside the folder needs no remark')
+  assert.equal(results[6].link, 'd/Db.chd', 'a diagram that is there can be linked')
+  refused(
+    base(),
+    { op: 'add_new_linked_diagram', id: 'api', name: 'API internals' },
+    /leave out "name"/
+  )
   taken.add('shared/Shared.chd')
   const existing = applyOperations(
     diagram,
-    [{ op: 'link_to_existing_diagram', id: 'db', path: 'shared/Shared.chd' }],
+    [{ op: 'link_to_existing_diagram', id: 'api', path: 'shared/Shared.chd' }],
     linked
   )
-  assert.equal(existing.results[0].notices, undefined, 'an existing diagram elsewhere is fine')
+  assert.equal(
+    existing.results[0].link,
+    'shared/Shared.chd',
+    'an existing diagram elsewhere is fine'
+  )
+  assert.throws(
+    () =>
+      applyOperations(
+        diagram,
+        [{ op: 'link_to_existing_diagram', id: 'api', path: 'shared/Missing.chd' }],
+        linked
+      ),
+    /"shared\/Missing\.chd" does not exist.*add_new_linked_diagram/
+  )
   assert.throws(
     () => applyOperations(diagram, [{ op: 'add_new_linked_diagram', id: 'o1' }], linked),
     /already links to d\/Orders\.chd/
