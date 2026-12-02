@@ -142,7 +142,10 @@ test('what is locked, and what is inside a locked container, stays where it is',
   for (const id of ['x', 'y']) {
     const box = placeOf(diagram, id)
     const clear =
-      box.x >= lane.x + lane.width || box.y >= lane.y + lane.height || box.x + box.width <= lane.x
+      box.x >= lane.x + lane.width ||
+      box.y >= lane.y + lane.height ||
+      box.x + box.width <= lane.x ||
+      box.y + box.height <= lane.y
     assert.ok(clear, `${id} keeps clear of the locked lane`)
   }
   const notices = results.flatMap((r) => r.notices ?? [])
@@ -150,4 +153,33 @@ test('what is locked, and what is inside a locked container, stays where it is',
     notices.some((n) => /locked/.test(n)),
     notices.join(' | ')
   )
+})
+
+test('a locked container that holds everything the edges reach is an anchor: the rest is laid out around it', () => {
+  const { diagram } = run(
+    createEmptyDiagram(),
+    {
+      op: 'add_container',
+      as: '$system',
+      label: 'System',
+      x: 400,
+      y: 100,
+      width: 500,
+      height: 300
+    },
+    entity('$app', 'App', { parent: '$system', x: 420, y: 140 }),
+    entity('$db', 'Db', { parent: '$system', x: 420, y: 260 }),
+    entity('$user', 'User', { x: 1000, y: 700 }),
+    entity('$mail', 'Mail', { x: 20, y: 800 }),
+    edge('$user', '$app', 'uses'),
+    edge('$app', '$mail', 'sends through'),
+    { op: 'set_locked', ids: ['$system'], locked: true, inside: true },
+    { op: 'layout', all: true, nested: true, direction: 'right' }
+  )
+  const system = placeOf(diagram, 'system')
+  assert.deepEqual([system.x, system.y, system.width, system.height], [400, 100, 500, 300])
+  const user = placeOf(diagram, 'user')
+  const mail = placeOf(diagram, 'mail')
+  assert.ok(user.x + user.width <= system.x, 'the user, the source, stands before the system')
+  assert.ok(mail.x >= system.x + system.width, 'the mail server stands after it')
 })

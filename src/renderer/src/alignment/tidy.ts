@@ -32,7 +32,7 @@ export function tidyRefusal(reason: Refusal): string {
     case 'no-edges':
       return 'No edge joins the selected elements, so there is nothing to lay out by their connections.'
     case 'locked':
-      return 'The selected elements are locked, so they stay where they are. Unlock them to tidy up.'
+      return 'Nothing could be moved: what the edges join is locked, or inside a locked container, and locked elements stay where they are. Unlock them to tidy those up.'
   }
 }
 

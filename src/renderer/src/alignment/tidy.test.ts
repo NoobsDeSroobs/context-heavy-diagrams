@@ -281,6 +281,36 @@ describe('tidySelection', () => {
     expect(clearOfLane).toBe(true)
   })
 
+  it('lays out the rest around one locked container that holds everything the edges reach', () => {
+    const nodes = [
+      node('boundary', 300, 100, {
+        type: 'container',
+        width: 500,
+        height: 300,
+        data: { label: 'boundary', locked: true }
+      }),
+      node('app', 320, 140, { parentId: 'boundary' }),
+      node('db', 320, 260, { parentId: 'boundary' }),
+      node('user', 900, 500),
+      node('mail', 50, 600),
+      node('maps', 700, 900)
+    ]
+    const edges = [edge('e1', 'user', 'app'), edge('e2', 'app', 'mail'), edge('e3', 'app', 'maps')]
+    const result = tidySelection(nodes, edges, { direction: 'right' })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    for (const id of ['boundary', 'app', 'db']) {
+      expect(at(result.nodes, id)).toEqual(at(nodes, id))
+    }
+    const boundary = result.nodes.find((n) => n.id === 'boundary') as Node
+    const left = (id: string): boolean => at(result.nodes, id).x + 100 <= boundary.position.x
+    const right = (id: string): boolean => at(result.nodes, id).x >= boundary.position.x + 500
+    // The user is the source, so it stands before the boundary, and the systems it reaches after it.
+    expect(left('user')).toBe(true)
+    expect(right('mail')).toBe(true)
+    expect(right('maps')).toBe(true)
+  })
+
   it('refuses when everything selected is locked', () => {
     const nodes = [
       node('a', 0, 0, { data: { label: 'a', locked: true } }),

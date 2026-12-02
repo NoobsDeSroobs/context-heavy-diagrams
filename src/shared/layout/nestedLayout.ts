@@ -203,9 +203,8 @@ export function layOutLevel(
     }
     const fixed = level.filter(isLocked)
     stayed.push(...fixed)
-    const items: PlacedItem[] = level
-      .filter((id) => !fixed.includes(id))
-      .map((id) => ({ id, ...boxOf(id) }))
+    const everyone: PlacedItem[] = level.map((id) => ({ id, ...boxOf(id) }))
+    const items = everyone.filter((i) => !fixed.includes(i.id))
     const onLevel = new Set(level)
     const owner = (id: string): string | undefined => up(id).find((n) => onLevel.has(n.id))?.id
     const joins = edges.flatMap((edge) => {
@@ -214,18 +213,37 @@ export function layOutLevel(
       return from !== undefined && to !== undefined && from !== to ? [{ edge, from, to }] : []
     })
     const direction =
-      options.direction && options.direction !== 'auto' ? options.direction : runOf(items, joins)
+      options.direction && options.direction !== 'auto' ? options.direction : runOf(everyone, joins)
     const gapEdges = joins.map((j) => j.edge)
-    const spots = layeredLayoutInPlace(
-      items,
-      joins.map((j) => ({ from: j.from, to: j.to })),
-      {
-        direction,
-        gap: options.gap,
-        layerGap: options.layerGap ?? layerGapForEdges(gapEdges, direction),
-        satelliteGap: layerGapForEdges(gapEdges, direction === 'right' ? 'down' : 'right')
+    const links = joins.map((j) => ({ from: j.from, to: j.to }))
+    const layout = {
+      direction,
+      gap: options.gap,
+      layerGap: options.layerGap ?? layerGapForEdges(gapEdges, direction),
+      satelliteGap: layerGapForEdges(gapEdges, direction === 'right' ? 'down' : 'right')
+    }
+    // A locked element takes part as an anchor: the level is laid out with it, and what is not locked
+    // is then carried so that the largest locked element the layout reached stands where it is. With
+    // nothing locked, or no locked element joined to anything, only the rest is laid out.
+    let spots = layeredLayoutInPlace(fixed.length > 0 ? everyone : items, links, layout)
+    if (fixed.length > 0) {
+      const area = (id: string): number => {
+        const b = boxOf(id)
+        return b.width * b.height
       }
-    )
+      const anchor = fixed.filter((id) => spots.has(id)).sort((a, b) => area(b) - area(a))[0]
+      if (anchor) {
+        const laid = spots.get(anchor) as { x: number; y: number }
+        const now = pos.get(anchor) as { x: number; y: number }
+        spots = new Map(
+          [...spots]
+            .filter(([id]) => !fixed.includes(id))
+            .map(([id, p]) => [id, { x: p.x + now.x - laid.x, y: p.y + now.y - laid.y }])
+        )
+      } else {
+        spots = layeredLayoutInPlace(items, links, layout)
+      }
+    }
     // What stays (locked, or joined to nothing: a title, a note, a container no edge reaches) is left
     // alone, and what is laid out is kept clear of it.
     const cleared = clearOfStaying(
