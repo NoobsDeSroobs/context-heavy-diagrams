@@ -7,6 +7,7 @@ Not Started. What the first version of installable icon packs ([ADR 0188](../../
 Finish the parts of icon packs that were parked when the first version shipped in 0.12.0. Create an AWS installable pack based on official AWS icons.
 
 ## Tasks
+- [x] An AWS pack from the vendor's download: `scripts/aws-icon-pack/build.mjs` writes `AWS Architecture` (346 icons) and `AWS Resources` (513), tested on a made-up download and read by the app's own pack reader and icon cleaner without a problem; the icons are not in the repository. To do: the maintainer installs both in the app and tries them in a diagram.
 - [ ] Example diagram using a small pack made for the purpose ([ADR 0151](../../decisions/0151-every-visible-feature-has-an-example-diagram.md)), and `examples/README.md` naming it
 - [ ] Offer an update when the app's Tabler is newer than the installed one
 - [ ] Slow canvases: measure a large diagram with many installed icons before adding the `<img>` fallback for fixed-colour icons
