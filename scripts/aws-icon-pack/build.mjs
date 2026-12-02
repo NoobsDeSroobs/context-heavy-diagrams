@@ -19,6 +19,10 @@ const DOWNLOAD_PAGE = 'https://aws.amazon.com/architecture/icons/'
 
 const words = (name) => name.replace(/-/g, ' ')
 
+// Search words for the best known services, written for this script (the vendor gives none): `terms.json`,
+// by the icon's name without prefix and size. A name the download does not have is simply not used.
+const TERMS = JSON.parse(readFileSync(new URL('./terms.json', import.meta.url), 'utf8'))
+
 // A name every system accepts: no forbidden characters, no trailing dot or space, no device name.
 export function safeName(name) {
   let out = name.replace(FORBIDDEN, '-').replace(/[. ]+$/, '')
@@ -65,6 +69,7 @@ function writeSubset(packDir, subset, title, files, report) {
   const folder = join(packDir, safeName(subset))
   mkdirSync(folder, { recursive: true })
   const taken = new Set()
+  const icons = {}
   let count = 0
   for (const { from, stem } of files) {
     const name = `${safeName(stem)}.svg`
@@ -81,8 +86,15 @@ function writeSubset(packDir, subset, title, files, report) {
     taken.add(name.toLowerCase())
     writeFileSync(join(folder, name), readFileSync(from))
     count += 1
+    // What the picker calls the icon, and the words besides its name that find it (subset.json, "icons").
+    const file = name.slice(0, -'.svg'.length)
+    const entry = {}
+    const shown = file.replace(/[-_]+/g, ' ')
+    if (shown !== file) entry.name = shown
+    if (Object.hasOwn(TERMS, stem)) entry.terms = TERMS[stem]
+    if (Object.keys(entry).length > 0) icons[file] = entry
   }
-  writeFileSync(join(folder, 'subset.json'), `${JSON.stringify({ name: title }, null, 2)}\n`)
+  writeFileSync(join(folder, 'subset.json'), `${JSON.stringify({ name: title, icons }, null, 2)}\n`)
   return count
 }
 

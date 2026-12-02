@@ -1,4 +1,4 @@
-import type { PackMeta, SubsetMeta } from './pack'
+import type { IconMeta, PackMeta, SubsetMeta } from './pack'
 
 // What the icon pack manager shows and is told (ADR 0188). Never saved in a diagram.
 
@@ -9,6 +9,9 @@ export interface SubsetSummary {
   iconCount: number
   // The icon files, by name, for the picker.
   icons: string[]
+  // What the subset's subset.json says about icons that are there, by file name (with `.svg`). Only
+  // icons that have something to show are in it.
+  iconMeta: Record<string, IconMeta>
 }
 
 export interface PackSummary {

@@ -71,6 +71,29 @@ test('builds the two packs from the 64 px service icons, the groups, the categor
   )
 })
 
+test('gives each icon a name with spaces, and terms to those that terms.json knows', () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'aws-names-')), 'packs')
+  buildPacks(download(), out)
+  const read = (...path) => JSON.parse(readFileSync(join(out, ...path, 'subset.json'), 'utf8'))
+  const compute = read('AWS Architecture', 'Compute').icons
+  assert.equal(compute['Amazon-EC2'].name, 'Amazon EC2')
+  assert.ok(compute['Amazon-EC2'].terms.includes('virtual machine'))
+  const storage = read('AWS Architecture', 'Storage').icons
+  assert.deepEqual(
+    storage['Amazon-S3'],
+    { name: 'Amazon S3' },
+    'no terms for a name it does not know'
+  )
+  assert.equal(read('AWS Architecture', 'Groups').icons['AWS-Cloud_Dark'].name, 'AWS Cloud Dark')
+  assert.equal(
+    read('AWS Resources', 'Compute').icons['Amazon-EC2_Instance'].name,
+    'Amazon EC2 Instance'
+  )
+  // A name without a - or _ has nothing to change and nothing to say.
+  assert.equal('Alert_Light' in read('AWS Resources', 'General-Icons').icons, true)
+  assert.equal('Compute' in read('AWS Architecture', 'Categories').icons, false)
+})
+
 test('refuses a folder that is not the download, and an output folder that is not empty', () => {
   const empty = mkdtempSync(join(tmpdir(), 'aws-empty-'))
   assert.throws(() => buildPacks(empty, join(empty, 'out')), /Architecture-Service-Icons/)

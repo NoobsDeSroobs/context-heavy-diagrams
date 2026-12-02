@@ -3,17 +3,20 @@ import type { IconRef } from '@shared/diagram'
 import type { PackSummary } from '@shared/icons/installedPacks'
 import { refForInstalledIcon } from '@shared/icons/iconRefs'
 import InstalledIconPreview from './InstalledIconPreview'
-import { iconTitle, matchingIcons, SUBSET_ROW_CAP, usablePacks } from './installedIconSearch'
+import type { IconMeta } from '@shared/icons/pack'
+import { iconTooltip, matchingIcons, SUBSET_ROW_CAP, usablePacks } from './installedIconSearch'
 
 // A cell draws its icon once it has scrolled into view, so a subset of hundreds is read as it is
 // looked at. Without IntersectionObserver (a test) it draws at once.
 function IconCell({
   pack,
   path,
+  meta,
   onPick
 }: {
   pack: string
   path: string
+  meta: IconMeta | undefined
   onPick: (icon: IconRef) => void
 }): React.JSX.Element {
   const ref = useRef<HTMLButtonElement>(null)
@@ -34,10 +37,15 @@ function IconCell({
     <button
       ref={ref}
       type="button"
-      title={iconTitle(path.slice(path.indexOf('/') + 1))}
+      title={iconTooltip(path.slice(path.indexOf('/') + 1), meta)}
       onClick={() => onPick(refForInstalledIcon(pack, path))}
     >
       {seen && <InstalledIconPreview pack={pack} path={path} />}
+      {meta?.deprecated && (
+        <span className="icon-deprecated-mark" aria-hidden="true">
+          !
+        </span>
+      )}
     </button>
   )
 }
@@ -154,6 +162,7 @@ export default function InstalledIconSections({
                               key={file}
                               pack={pack.meta.name}
                               path={`${subset.folder}/${file}`}
+                              meta={subset.iconMeta[file]}
                               onPick={onPick}
                             />
                           ))}

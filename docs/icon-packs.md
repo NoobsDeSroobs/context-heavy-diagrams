@@ -54,6 +54,33 @@ Both files are optional UTF-8 JSON objects. A pack without them works: its name 
 
 `name` (default: the folder name) is what the picker shows; it is not part of a reference, which uses the folder name. A text is cut at its limit, and control characters (a tab, a new line) become spaces.
 
+A `subset.json` may also say something about each icon, in `icons`, keyed by the icon's file name without `.svg`:
+
+```json
+{
+  "name": "Compute",
+  "icons": {
+    "Amazon-EC2": {
+      "name": "EC2 instance",
+      "terms": ["vm", "virtual machine", "server"],
+      "description": "A virtual server.",
+      "deprecated": "Until 2027-03-01, then use Graviton-EC2"
+    }
+  }
+}
+```
+
+| Field | Meaning | Limit |
+| --- | --- | --- |
+| `name` | What the picker calls the icon, instead of its file name. A reference still uses the file name, and the file name stays searchable. | 100 characters |
+| `terms` | Words the search finds the icon by besides its name. | 20 terms of 50 characters |
+| `description` | Shown in the icon's tooltip in the picker, and searched. | 300 characters |
+| `deprecated` | The icon is going out. The text says why or what replaces it, and may hold a date, but the app never compares it with the clock. The picker puts a small mark on the icon and the tooltip carries the text; a diagram that uses the icon gets a hint in its diagnostics. The icon keeps drawing everywhere. | 300 characters |
+
+Every field is optional, and an entry that says nothing is left out. An entry whose file is not in the subset is reported by the manager, so renaming a file does not silently lose its entry. A pack that is already installed keeps its own metadata files when more of it is installed over it: remove the pack first to read new ones.
+
+**Searching.** The picker's search takes words: `ec2 inst` shows the icons whose text has both. The text of an icon is its pack's name, its subset's name, its file name (with `-` and `_` read as spaces), its `name`, `terms`, `description`, and `deprecated` text, and the word "deprecated" for a deprecated icon. A word of the pack's or subset's name shows that whole group.
+
 A pack is known by its `name`, matched exactly: two folders that give the same name are one pack to a diagram, so the app uses the first it finds and the manager reports the second. Rename a folder and give it the old name in `pack.json`, and diagrams still find it.
 
 ## The icons
@@ -93,8 +120,8 @@ The app comes with the [Tabler Icons](https://tabler.io/icons) outline set (MIT 
 
 - **One install runs at a time and can be cancelled.** The manager copies a pack into a staging folder and moves it into place only when everything is there, so a cancel leaves nothing half-installed. What it leaves out of a pack (icons directly in the pack folder, folders deeper than a subset, names that do not work on every system, names that differ only in capitals, files over 1 MB) it lists in a report.
 - **Removing a pack** moves it to the system trash, or to a hidden folder in the packs folder where there is none. The editor windows can open the manager and list the packs, and cannot change one; the one exception is "Add an icon", which writes into `Misc icons` only.
-- **The picker** has a collapsible section for each pack and subset, searches by name, caps the number of rows it draws in a section and draws each preview as it scrolls into view, so thousands of icons are a window onto a list and not thousands of elements.
-- **Not covered yet:** exporting a pack as a zip, meanings per icon (synonyms) in search, recolouring an icon, and listing or writing installed icons from the extension or the command line (the command-line export draws the Tabler icons and leaves out those of other packs, with a note).
+- **The picker** has a collapsible section for each pack and subset, searches by words (see Metadata), shows an icon's own name and tooltip, marks a deprecated icon, caps the number of rows it draws in a section and draws each preview as it scrolls into view, so thousands of icons are a window onto a list and not thousands of elements.
+- **Not covered yet:** exporting a pack as a zip, recolouring an icon, and listing or writing installed icons from the extension or the command line (the command-line export draws the Tabler icons and leaves out those of other packs, with a note).
 
 ## An AWS pack from the vendor's download
 
@@ -104,7 +131,7 @@ The icons of the AWS architecture icon set are AWS's, and nothing of ours ships 
 node scripts/aws-icon-pack/build.mjs <the unzipped download> <a new or empty folder>
 ```
 
-It writes two packs, `AWS Architecture` (the service icons at 64 px, one subset for each category, and the groups and the categories) and `AWS Resources` (the resource icons, with the light and dark versions of the general ones side by side), each with a `pack.json` that says where the icons come from and the date of the package. Install each folder with View > Icon packs. Whether you may hand the built packs on is for AWS's terms to say, not ours.
+It writes two packs, `AWS Architecture` (the service icons at 64 px, one subset for each category, and the groups and the categories) and `AWS Resources` (the resource icons, with the light and dark versions of the general ones side by side), each with a `pack.json` that says where the icons come from and the date of the package, and a `subset.json` per subset that gives each icon a name with spaces (`Amazon EC2`, for `Amazon-EC2`) and, for the services in `scripts/aws-icon-pack/terms.json`, search terms of our own (`s3`, `bucket` for the icon named `Amazon-Simple-Storage-Service`). Install each folder with View > Icon packs. Whether you may hand the built packs on is for AWS's terms to say, not ours.
 
 ## Making a pack
 

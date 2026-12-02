@@ -1,15 +1,25 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PackList, PackSummary } from '@shared/icons/installedPacks'
+import type { IconMeta } from '@shared/icons/pack'
 import InstalledIconSections from './InstalledIconSections'
-import { matchingIcons, usablePacks } from './installedIconSearch'
+import { iconLabel, iconTooltip, matchingIcons, usablePacks } from './installedIconSearch'
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path d="M0 0h8v8z"/></svg>'
+
+const iconMeta = (meta: Partial<IconMeta>): IconMeta => ({
+  name: '',
+  terms: [],
+  description: '',
+  deprecated: '',
+  ...meta
+})
 
 function pack(
   name: string,
   subsets: Record<string, string[]>,
-  extra: Partial<PackSummary> = {}
+  extra: Partial<PackSummary> = {},
+  metas: Record<string, Record<string, IconMeta>> = {}
 ): PackSummary {
   return {
     folder: name,
@@ -18,7 +28,8 @@ function pack(
       folder,
       meta: { name: folder, description: '' },
       iconCount: icons.length,
-      icons
+      icons,
+      iconMeta: metas[folder] ?? {}
     })),
     iconCount: Object.values(subsets).flat().length,
     duplicateOf: null,
@@ -44,6 +55,67 @@ describe('which icons the search shows', () => {
   it('leaves out a second folder that gives a pack the same name', () => {
     const copy = pack('AWS', {}, { duplicateOf: 'AWS' })
     expect(usablePacks([AWS, copy])).toEqual([AWS])
+  })
+})
+
+describe('the search by words, names and terms', () => {
+  const amazon = pack(
+    'AWS Architecture',
+    {
+      Compute: ['Amazon-EC2.svg', 'Amazon-EC2_Instance.svg', 'AWS-Lambda.svg'],
+      Storage: ['Amazon-S3.svg']
+    },
+    {},
+    {
+      Compute: {
+        'Amazon-EC2.svg': iconMeta({ name: 'Amazon EC2', terms: ['virtual machine', 'VM'] }),
+        'AWS-Lambda.svg': iconMeta({
+          description: 'Runs code on demand',
+          deprecated: 'Use Lambda v2'
+        })
+      }
+    }
+  )
+  const compute = amazon.subsets[0]
+  const found = (query: string, subset = compute): string[] => matchingIcons(amazon, subset, query)
+
+  it('wants every word, in any order, and reads - and _ as spaces', () => {
+    expect(found('ec2 inst')).toEqual(['Amazon-EC2_Instance.svg'])
+    expect(found('instance EC2')).toEqual(['Amazon-EC2_Instance.svg'])
+    expect(found('amazon ec2')).toEqual(['Amazon-EC2.svg', 'Amazon-EC2_Instance.svg'])
+    expect(found('ec2-inst')).toEqual(['Amazon-EC2_Instance.svg'])
+    expect(found('ec2 lambda')).toEqual([])
+  })
+  it('counts the names of the pack and the subset as words', () => {
+    expect(found('compute lambda')).toEqual(['AWS-Lambda.svg'])
+    expect(found('compute lambda', amazon.subsets[1])).toEqual([])
+    expect(found('architecture storage s3', amazon.subsets[1])).toEqual(['Amazon-S3.svg'])
+  })
+  it('finds an icon by its terms, description and deprecation', () => {
+    expect(found('virtual machine')).toEqual(['Amazon-EC2.svg'])
+    expect(found('vm')).toEqual(['Amazon-EC2.svg'])
+    expect(found('on demand')).toEqual(['AWS-Lambda.svg'])
+    expect(found('deprecated')).toEqual(['AWS-Lambda.svg'])
+    expect(found('lambda v2')).toEqual(['AWS-Lambda.svg'])
+  })
+  it('keeps the file name searchable when the icon has a name of its own', () => {
+    const renamed = pack(
+      'P',
+      { S: ['a-b.svg'] },
+      {},
+      { S: { 'a-b.svg': iconMeta({ name: 'Gateway' }) } }
+    )
+    expect(matchingIcons(renamed, renamed.subsets[0], 'gateway')).toEqual(['a-b.svg'])
+    expect(matchingIcons(renamed, renamed.subsets[0], 'a b')).toEqual(['a-b.svg'])
+  })
+  it('names an icon and its tooltip from its metadata', () => {
+    const meta = iconMeta({ name: 'EC2 instance', description: 'A server', deprecated: 'Use X' })
+    expect(iconLabel('Amazon-EC2.svg', meta)).toBe('EC2 instance')
+    expect(iconLabel('Amazon-EC2.svg', undefined)).toBe('Amazon-EC2')
+    expect(iconTooltip('Amazon-EC2.svg', undefined)).toBe('Amazon-EC2')
+    expect(iconTooltip('Amazon-EC2.svg', meta)).toBe(
+      'EC2 instance\nFile: Amazon-EC2\nA server\nDeprecated: Use X'
+    )
   })
 })
 
@@ -106,6 +178,25 @@ describe('the installed packs in the icon browser', () => {
     expect(document.querySelectorAll('.icon-browser-grid button')).toHaveLength(60)
     fireEvent.click(screen.getByRole('button', { name: 'Show all 70' }))
     expect(document.querySelectorAll('.icon-browser-grid button')).toHaveLength(70)
+  })
+
+  it('marks a deprecated icon and says why in its tooltip', async () => {
+    list = {
+      folder: '/packs',
+      packs: [
+        pack(
+          'Acme',
+          { Core: ['old.svg', 'new.svg'] },
+          {},
+          { Core: { 'old.svg': iconMeta({ name: 'Old logo', deprecated: 'Use new' }) } }
+        )
+      ]
+    }
+    render(<InstalledIconSections query="logo" onPick={() => {}} />)
+    const cell = await screen.findByTitle(/Old logo/)
+    expect(cell.title).toContain('Deprecated: Use new')
+    expect(cell.querySelector('.icon-deprecated-mark')).not.toBeNull()
+    expect(document.querySelectorAll('.icon-deprecated-mark')).toHaveLength(1)
   })
 
   it('draws the icons it shows from the pack', async () => {

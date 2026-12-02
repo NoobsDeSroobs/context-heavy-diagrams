@@ -12,6 +12,7 @@ import {
 } from 'fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'path'
 import {
+  ICON_EXTENSION,
   MAX_ICON_SOURCE_LENGTH,
   PACK_FILE,
   SUBSET_FILE,
@@ -21,7 +22,8 @@ import {
   isPlainName,
   readPackMeta,
   readSubsetMeta,
-  splitIconPath
+  splitIconPath,
+  type IconMeta
 } from '@shared/icons/pack'
 import type {
   InstalledIconResult,
@@ -89,7 +91,22 @@ export async function listPacks(root: string): Promise<PackSummary[]> {
       const parsed = readSubsetMeta(await readText(join(subsetPath, SUBSET_FILE), problems), subset)
       problems.push(...parsed.problems.map((p) => `${subset}/${p}`))
       const icons = await iconNames(subsetPath)
-      subsets.push({ folder: subset, meta: parsed.meta, iconCount: icons.length, icons })
+      // The entries are by file name without `.svg`; one that matches no file is reported, not kept.
+      const stems = new Map(icons.map((file) => [file.slice(0, -ICON_EXTENSION.length), file]))
+      const iconMeta: Record<string, IconMeta> = {}
+      const unknown: string[] = []
+      for (const [stem, meta] of Object.entries(parsed.icons)) {
+        const file = stems.get(stem)
+        if (file === undefined) unknown.push(stem)
+        else iconMeta[file] = meta
+      }
+      if (unknown.length > 0) {
+        const shown = unknown.slice(0, 3).map((stem) => `"${stem}"`)
+        const more =
+          unknown.length > shown.length ? ` and ${unknown.length - shown.length} more` : ''
+        problems.push(`${subset}/${SUBSET_FILE}: no icon file for ${shown.join(', ')}${more}`)
+      }
+      subsets.push({ folder: subset, meta: parsed.meta, iconCount: icons.length, icons, iconMeta })
     }
     const duplicateOf = firstWithName.get(meta.name) ?? null
     if (duplicateOf === null) firstWithName.set(meta.name, folder)

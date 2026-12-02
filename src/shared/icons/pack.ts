@@ -29,6 +29,27 @@ export interface SubsetMeta {
   description: string
 }
 
+// What a subset.json may say about one icon, keyed by the file name without `.svg`. An empty text and
+// an empty list mean the same as no field. The file's name is what a diagram refers to; none of this
+// changes that.
+export interface IconMeta {
+  // Shown in the picker in place of the file name. The file name stays searchable.
+  name: string
+  // Extra words the search finds the icon by.
+  terms: string[]
+  description: string
+  // Not empty: the icon is going out, and this says what replaces it or when. Free text, never compared
+  // with a date, so a diagram's diagnostics do not depend on the clock.
+  deprecated: string
+}
+
+const MAX_ICON_TEXT_LENGTH = 300
+const MAX_TERM_LENGTH = 50
+const MAX_TERMS = 20
+
+export const hasIconMeta = (meta: IconMeta): boolean =>
+  meta.name !== '' || meta.terms.length > 0 || meta.description !== '' || meta.deprecated !== ''
+
 export interface Parsed<T> {
   meta: T
   // What in the file was not used, for the manager to show. Never a reason to refuse the pack.
@@ -90,7 +111,51 @@ export function readPackMeta(text: string | undefined, folder: string): Parsed<P
   }
 }
 
-export function readSubsetMeta(text: string | undefined, folder: string): Parsed<SubsetMeta> {
+// The `icons` object of a subset.json: one entry per icon, by file name without `.svg`. An entry that
+// says nothing usable is left out.
+function readIconMetas(
+  source: Record<string, unknown>,
+  problems: string[]
+): Record<string, IconMeta> {
+  const raw = source.icons
+  if (raw === undefined) return {}
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    problems.push(`${SUBSET_FILE}: "icons" is not an object`)
+    return {}
+  }
+  const entries: [string, IconMeta][] = []
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      problems.push(`${SUBSET_FILE}: the entry for "${key}" is not an object`)
+      continue
+    }
+    const entry = value as Record<string, unknown>
+    const file = `${SUBSET_FILE}, icon "${key}"`
+    let terms: string[] = []
+    if (entry.terms !== undefined) {
+      if (Array.isArray(entry.terms)) {
+        const texts = entry.terms.map((t) => cleanText(t, MAX_TERM_LENGTH))
+        terms = [...new Set(texts.filter((t): t is string => t !== undefined))].slice(0, MAX_TERMS)
+      } else {
+        problems.push(`${file}: "terms" is not a list`)
+      }
+    }
+    const meta: IconMeta = {
+      name: field(entry, 'name', MAX_NAME_LENGTH, file, problems) ?? '',
+      terms,
+      description: field(entry, 'description', MAX_ICON_TEXT_LENGTH, file, problems) ?? '',
+      deprecated: field(entry, 'deprecated', MAX_ICON_TEXT_LENGTH, file, problems) ?? ''
+    }
+    if (hasIconMeta(meta)) entries.push([key, meta])
+  }
+  // fromEntries defines own properties, so a key such as "__proto__" is only a key.
+  return Object.fromEntries(entries)
+}
+
+export function readSubsetMeta(
+  text: string | undefined,
+  folder: string
+): Parsed<SubsetMeta> & { icons: Record<string, IconMeta> } {
   const problems: string[] = []
   const source = readObject(text, SUBSET_FILE, problems)
   return {
@@ -98,6 +163,7 @@ export function readSubsetMeta(text: string | undefined, folder: string): Parsed
       name: field(source, 'name', MAX_NAME_LENGTH, SUBSET_FILE, problems) ?? folder,
       description: field(source, 'description', MAX_TEXT_LENGTH, SUBSET_FILE, problems) ?? ''
     },
+    icons: readIconMetas(source, problems),
     problems
   }
 }
@@ -110,7 +176,7 @@ export function defaultPackFile(folder: string): string {
 }
 
 export function defaultSubsetFile(folder: string): string {
-  return `${JSON.stringify({ name: folder, description: '' }, null, 2)}\n`
+  return `${JSON.stringify({ name: folder, description: '', icons: {} }, null, 2)}\n`
 }
 
 export function isIconFileName(name: string): boolean {

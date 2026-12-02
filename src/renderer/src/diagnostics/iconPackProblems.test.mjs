@@ -10,14 +10,15 @@ const node = (id, label, icons, type = 'entity') => ({
   data: { label, icons }
 })
 
-const pack = (name, subsets, extra = {}) => ({
+const pack = (name, subsets, extra = {}, metas = {}) => ({
   folder: name,
   meta: { name, description: '', ifMissing: '', version: '' },
   subsets: Object.entries(subsets).map(([folder, icons]) => ({
     folder,
     meta: { name: folder, description: '' },
     iconCount: icons.length,
-    icons
+    icons,
+    iconMeta: metas[folder] ?? {}
   })),
   iconCount: 0,
   duplicateOf: null,
@@ -115,7 +116,11 @@ test('nothing is wrong when every pack and icon is there, and a note is optional
     pack('Acme', { Core: ['queue.svg', 'cache.svg', 'cloud.svg'] }),
     tabler
   ]
-  assert.deepEqual(findIconPackProblems(uses, all, []), { missingPacks: [], missingIcons: [] })
+  assert.deepEqual(findIconPackProblems(uses, all, []), {
+    missingPacks: [],
+    missingIcons: [],
+    deprecatedIcons: []
+  })
   const none = findIconPackProblems(uses, [], [])
   assert.deepEqual(
     none.missingPacks.map((p) => p.name),
@@ -123,6 +128,48 @@ test('nothing is wrong when every pack and icon is there, and a note is optional
     'sorted by name'
   )
   assert.equal(none.missingPacks[0].note, undefined)
+})
+
+test('an icon the pack says is deprecated is a hint against each element that uses it', () => {
+  const uses = collectInstalledIcons(nodes, legend)
+  const meta = (deprecated, name = '') => ({ name, terms: [], description: '', deprecated })
+  const all = [
+    pack(
+      'AWS',
+      { Compute: ['EC2.svg'] },
+      {},
+      { Compute: { 'EC2.svg': meta('Use Graviton instances', 'EC2 classic') } }
+    ),
+    pack(
+      'Acme',
+      { Core: ['queue.svg', 'cache.svg', 'cloud.svg'] },
+      {},
+      { Core: { 'cache.svg': meta('Until 2027-03-01'), 'queue.svg': meta('') } }
+    ),
+    tabler
+  ]
+  const found = findIconPackProblems(uses, all, [])
+  assert.deepEqual(found.missingPacks, [])
+  assert.deepEqual(found.missingIcons, [])
+  assert.deepEqual(
+    found.deprecatedIcons.map((d) => [d.ownerId, d.name, d.text]),
+    [
+      ['a', 'EC2 classic', 'Use Graviton instances'],
+      ['c', 'cache', 'Until 2027-03-01']
+    ]
+  )
+})
+
+test('a deprecated icon is not reported when it is missing: the missing icon is the problem', () => {
+  const uses = collectInstalledIcons([nodes[0]], []).slice(0, 1)
+  const meta = { name: '', terms: [], description: '', deprecated: 'Old' }
+  const found = findIconPackProblems(
+    uses,
+    [pack('AWS', { Compute: ['Lambda.svg'] }, {}, { Compute: { 'EC2.svg': meta } })],
+    []
+  )
+  assert.equal(found.missingIcons.length, 1)
+  assert.deepEqual(found.deprecatedIcons, [])
 })
 
 test('a duplicate folder does not make a pack present', () => {

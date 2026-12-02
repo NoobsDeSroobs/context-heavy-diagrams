@@ -78,6 +78,43 @@ describe('listPacks', () => {
     ])
   })
 
+  it('reads what a subset.json says about each icon, by file, and reports an entry with no file', async () => {
+    mkdirSync(root)
+    const files = {
+      'AWS/Compute/Amazon-EC2.svg': SVG,
+      'AWS/Compute/Lambda.svg': SVG,
+      'AWS/Compute/subset.json': JSON.stringify({
+        name: 'Compute services',
+        icons: {
+          'Amazon-EC2': { name: 'EC2 instance', terms: ['vm', 'server'], deprecated: 'Use X' },
+          Gone: { name: 'No file' },
+          Other: { name: 'Neither' },
+          Another: { name: 'Nor this' },
+          More: { name: 'Or this' }
+        }
+      })
+    }
+    for (const [name, text] of Object.entries(files)) {
+      const file = join(root, ...name.split('/'))
+      mkdirSync(join(file, '..'), { recursive: true })
+      writeFileSync(file, text)
+    }
+    const [pack] = await listPacks(root)
+    const compute = pack.subsets[0]
+    expect(compute.meta.name).toBe('Compute services')
+    expect(compute.iconMeta).toEqual({
+      'Amazon-EC2.svg': {
+        name: 'EC2 instance',
+        terms: ['vm', 'server'],
+        description: '',
+        deprecated: 'Use X'
+      }
+    })
+    expect(pack.problems).toEqual([
+      'Compute/subset.json: no icon file for "Gone", "Other", "Another" and 1 more'
+    ])
+  })
+
   it('reports a second folder with the same name and a metadata file that cannot be used', async () => {
     mkdirSync(join(root, 'a'), { recursive: true })
     mkdirSync(join(root, 'b'))
