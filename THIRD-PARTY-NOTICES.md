@@ -154,7 +154,7 @@ The Behaviour elements (steps, choices and events) are inspired by the Business 
 | use-sync-external-store | 1.6.0 | MIT |
 | vfile | 6.0.3 | MIT |
 | vfile-message | 4.0.3 | MIT |
-| zod (extension only) | 4.4.3 | MIT |
+| zod (extension only) | 4.6.7 | MIT |
 | zod-to-json-schema (extension only) | 3.25.2 | ISC |
 | zustand | 4.5.7 | MIT |
 | zwitch | 2.0.4 | MIT |
@@ -4684,7 +4684,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### zod 4.4.3
+### zod 4.6.7
 
 License: MIT  
 Author: Colin McDonnell <zod@colinhacks.com>  
