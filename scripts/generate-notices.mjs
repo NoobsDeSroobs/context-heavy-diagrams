@@ -9,6 +9,8 @@
 //     renderer bundles them although they are listed as devDependencies), and
 //     everything those need at runtime, found by reading each package's own
 //     `dependencies` (optional and peer dependencies are not followed);
+//   - code adapted from a package that is not shipped: the SVG allow-lists of the icon cleaner come
+//     from DOMPurify (ADAPTED below), so its license is reproduced too;
 //   - the Claude Desktop extension: the packages esbuild really pulls into the bundle
 //     (read from its metafile), because that bundle is a separate shipped artifact.
 // Electron and Chromium carry their own notices (LICENSE.electron.txt and
@@ -44,6 +46,9 @@ const COMPATIBLE = new Set([
   'LGPL-3.0-or-later'
 ])
 
+// Packages the app does not ship but whose code it adapts (src/shared/icons/svgAllowlist.ts).
+const ADAPTED = ['dompurify']
+
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
 const rootPkg = readJson(join(root, 'package.json'))
 
@@ -65,7 +70,7 @@ function collectApp() {
     found.set(dir, pkg)
     for (const dep of Object.keys(pkg.dependencies ?? {})) walk(dep, dir)
   }
-  for (const name of [...Object.keys(rootPkg.dependencies ?? {}), 'react', 'react-dom'])
+  for (const name of [...Object.keys(rootPkg.dependencies ?? {}), 'react', 'react-dom', ...ADAPTED])
     walk(name, root)
   return found
 }

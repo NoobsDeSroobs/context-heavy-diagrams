@@ -200,6 +200,67 @@ describe('installPack', () => {
     ])
   })
 
+  it('can bring only the version of the installed pack.json up to date', async () => {
+    const first = put('v1/Vendor', {
+      'pack.json':
+        JSON.stringify({ name: 'Vendor', version: '1', ifMissing: 'Original.' }, null, 2) + '\n',
+      'Compute/EC2.svg': SVG
+    })
+    await installPack(root, first, quiet)
+    const edited = JSON.parse(readFileSync(join(root, 'Vendor', 'pack.json'), 'utf-8'))
+    writeFileSync(
+      join(root, 'Vendor', 'pack.json'),
+      JSON.stringify({ ...edited, description: 'Edited by hand.' }, null, 2)
+    )
+    const next = put('v2/Vendor', {
+      'pack.json':
+        JSON.stringify({ name: 'Vendor', version: '2', ifMissing: 'Original.' }, null, 2) + '\n',
+      'Compute/EC2.svg': SVG
+    })
+    // Without the option the old version stays, and the person is told the file differs.
+    const kept = await installPack(root, next, quiet)
+    expect(kept.status === 'installed' && kept.skipped).toHaveLength(1)
+    await expect(listPacks(root)).resolves.toMatchObject([{ meta: { version: '1' } }])
+    // With it the version moves on, the person's edit stays, and the note says what still differs.
+    const result = await installPack(root, next, { ...quiet, refreshVersion: true })
+    expect(result).toMatchObject({ status: 'installed', updated: true })
+    const [pack] = await listPacks(root)
+    expect(pack.meta).toMatchObject({ version: '2', description: 'Edited by hand.' })
+    expect(result.status === 'installed' && result.skipped).toHaveLength(1)
+  })
+
+  it('does not mention pack.json when only the version differed', async () => {
+    const text = (version: string): string =>
+      `${JSON.stringify({ name: 'Vendor', version }, null, 2)}\n`
+    await installPack(
+      root,
+      put('v1/Vendor', { 'pack.json': text('1'), 'Compute/EC2.svg': SVG }),
+      quiet
+    )
+    const result = await installPack(
+      root,
+      put('v2/Vendor', { 'pack.json': text('2'), 'Compute/EC2.svg': SVG }),
+      { ...quiet, refreshVersion: true }
+    )
+    expect(result).toMatchObject({ status: 'installed', updated: true, skipped: [] })
+    expect((await listPacks(root))[0].meta.version).toBe('2')
+  })
+
+  it('leaves a pack.json it cannot read alone when asked to refresh the version', async () => {
+    await installPack(root, put('v1/Vendor', { 'Compute/EC2.svg': SVG }), quiet)
+    writeFileSync(join(root, 'Vendor', 'pack.json'), '{"name":"Vendor"')
+    const result = await installPack(
+      root,
+      put('v2/Vendor', {
+        'pack.json': '{"name":"Vendor","version":"2"}',
+        'Compute/EC2.svg': SVG
+      }),
+      { ...quiet, refreshVersion: true }
+    )
+    expect(result.status).toBe('installed')
+    expect(readFileSync(join(root, 'Vendor', 'pack.json'), 'utf-8')).toBe('{"name":"Vendor"')
+  })
+
   it('says nothing about kept metadata that is the same, or that the folder did not have', async () => {
     const files = { 'pack.json': '{"name":"Vendor"}', 'Compute/EC2.svg': SVG }
     await installPack(root, put('Vendor', files), quiet)

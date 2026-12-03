@@ -123,7 +123,7 @@ let list: PackList
 const open = vi.fn()
 
 beforeEach(() => {
-  list = { folder: '/packs', packs: [AWS] }
+  list = { folder: '/packs', packs: [AWS], tablerVersion: '' }
   open.mockReset()
   ;(window as unknown as { api: object }).api = {
     listIconPacks: () => Promise.resolve(list),
@@ -183,6 +183,7 @@ describe('the installed packs in the icon browser', () => {
   it('marks a deprecated icon and says why in its tooltip', async () => {
     list = {
       folder: '/packs',
+      tablerVersion: '',
       packs: [
         pack(
           'Acme',
@@ -205,7 +206,7 @@ describe('the installed packs in the icon browser', () => {
   })
 
   it('offers the manager, and says when there is nothing installed', async () => {
-    list = { folder: '/packs', packs: [] }
+    list = { folder: '/packs', packs: [], tablerVersion: '' }
     render(<InstalledIconSections query="" onPick={() => {}} />)
     const button = await screen.findByRole('button', { name: 'Install an icon pack…' })
     fireEvent.click(button)

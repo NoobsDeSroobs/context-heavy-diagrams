@@ -1,8 +1,12 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { parseDiagram, type DiagramFile } from '../shared/diagram/index.ts'
 import { containedPath } from '../main/containedPath.ts'
+import { packFoldersByName, readPackIcon } from '../main/icons/packStore.ts'
+import { cleanIcon } from '../shared/icons/cleanIcon.ts'
+import { installedIconOf } from '../shared/icons/iconRefs.ts'
 import { iconName } from '../shared/icons/names.ts'
+import { iconPlace } from '../shared/icons/pack.ts'
 import { highlightId } from '../shared/tagging/highlights.ts'
 import type { LegendCorner } from '../shared/preferences/preferences.ts'
 import {
@@ -29,6 +33,8 @@ export const EXPORT_USAGE = `Usage: chd export <file.chd> [options]
   --theme light|dark        Which look to draw (default: light)
   --highlight <key[=value]> Draw a highlight as if it were switched on (repeatable); 'key' alone
                             switches on every value of that key
+  --icon-packs <folder>     The icon-packs folder, to draw the icons of installed packs as the app
+                            does (the icon manager shows its path); without it they are left out
  svg only:
   --padding <px>            Margin around the drawing (default: ${DEFAULT_SVG_EXPORT_OPTIONS.paddingPx})
   --background <value>      'theme' (default), 'transparent' or a colour such as #ffffff
@@ -65,6 +71,7 @@ interface Parsed {
   legend: boolean
   corner: LegendCorner
   highlights: string[]
+  iconPacks?: string
 }
 
 class UsageError extends Error {}
@@ -126,6 +133,9 @@ function parseArgs(args: string[]): Parsed {
     } else if (arg === '--highlight') {
       parsed.highlights.push(value(i, arg))
       i += 1
+    } else if (arg === '--icon-packs') {
+      parsed.iconPacks = value(i, arg)
+      i += 1
     } else if (arg.startsWith('-') && arg !== '-') {
       throw new UsageError(`unknown option '${arg}'`)
     } else if (parsed.input === '') {
@@ -160,34 +170,74 @@ function enabledHighlightIds(diagram: DiagramFile, requested: string[]): string[
   return [...ids]
 }
 
-// Icons the diagram names, read from disk. A built-in icon comes from the bundled Tabler set. A
-// custom icon is a path stored in the diagram, which is untrusted (ADR 0115) and ends up inside a
-// file that gets shared, so it must stay inside the diagram's folder and be a PNG or SVG; the app's
-// own read-only display follows outside paths, an exported file must not carry them away. An icon
-// that cannot be read is left out of the image.
-function loadIcons(
+// An icon of a pack, as the app draws it: its file cleaned by the same function (ADR 0188), still
+// with the marks the export numbers the ids at. Undefined, with a warning, when it cannot be had.
+function svgAsset(
+  svg: string,
+  place: string,
+  warn: (message: string) => void
+): IconAsset | undefined {
+  const markup = cleanIcon(svg)
+  if (markup === null) {
+    warn(`icon '${place}' skipped: not a drawable SVG`)
+    return undefined
+  }
+  return { kind: 'svg', markup, place }
+}
+
+// Icons the diagram names, read from disk. A built-in icon comes from the bundled Tabler set, an
+// installed one from the icon-packs folder when --icon-packs gives it; both are cleaned as the app
+// cleans them, so the export looks as the app does. A custom icon is a path stored in the diagram,
+// which is untrusted (ADR 0115) and ends up inside a file that gets shared, so it must stay inside
+// the diagram's folder and be a PNG or SVG; the app's own read-only display follows outside paths,
+// an exported file must not carry them away. An icon that cannot be read is left out of the image.
+async function loadIcons(
   diagram: DiagramFile,
   diagramDir: string,
   legendItems: ReturnType<typeof defaultLegendItems>,
   env: ExportEnv,
+  iconPacks: string | undefined,
   warn: (message: string) => void
-): Map<string, IconAsset> {
+): Promise<Map<string, IconAsset>> {
   const icons = new Map<string, IconAsset>()
+  let packFolders: Map<string, string> | undefined
   for (const icon of collectIconRefs(diagram, legendItems)) {
     try {
       if (icon.source === 'builtin') {
         if (!env.iconDir || !/^[a-z0-9-]+$/.test(icon.id)) continue
         const file = join(env.iconDir, `${icon.id}.svg`)
-        if (existsSync(file))
-          icons.set(iconKey(icon), { kind: 'svg', markup: readFileSync(file, 'utf-8') })
+        const place = installedIconOf(icon)
+        if (existsSync(file) && place) {
+          const asset = svgAsset(
+            readFileSync(file, 'utf-8'),
+            iconPlace(place.pack, place.path),
+            warn
+          )
+          if (asset) icons.set(iconKey(icon), asset)
+        }
         continue
       }
-      // An installed icon lives in the reading machine's icon packs, not in the diagram's folder,
-      // and the command line does not read them (ADR 0188).
       if (icon.source === 'installed') {
-        warn(
-          `icon '${icon.pack}/${icon.path}' skipped: installed icons are not drawn by the command line`
-        )
+        const place = iconPlace(icon.pack, icon.path)
+        if (!iconPacks) {
+          warn(`icon '${place}' skipped: give --icon-packs <folder> to draw installed icons`)
+          continue
+        }
+        packFolders ??= await packFoldersByName(iconPacks)
+        const folder = packFolders.get(icon.pack)
+        if (folder === undefined) {
+          warn(`icon '${place}' skipped: no pack named '${icon.pack}' in '${iconPacks}'`)
+          continue
+        }
+        const read = await readPackIcon(iconPacks, folder, icon.path)
+        if (!read.ok) {
+          warn(
+            `icon '${place}' skipped: ${read.reason === 'no-icon' ? 'no such icon in the pack' : read.reason}`
+          )
+          continue
+        }
+        const asset = svgAsset(read.svg, place, warn)
+        if (asset) icons.set(iconKey(icon), asset)
         continue
       }
       const full = containedPath(diagramDir, icon.path)
@@ -213,7 +263,7 @@ function loadIcons(
   return icons
 }
 
-export function runExport(args: string[], env: ExportEnv = {}): number {
+export async function runExport(args: string[], env: ExportEnv = {}): Promise<number> {
   let parsed: Parsed
   try {
     parsed = parseArgs(args)
@@ -236,6 +286,17 @@ export function runExport(args: string[], env: ExportEnv = {}): number {
     return 2
   }
   const extension = format === 'drawio' ? '.drawio' : '.svg'
+
+  let iconPacks: string | undefined
+  if (parsed.iconPacks !== undefined) {
+    iconPacks = resolve(parsed.iconPacks)
+    if (!existsSync(iconPacks) || !statSync(iconPacks).isDirectory()) {
+      console.error(`chd: --icon-packs: '${parsed.iconPacks}' is not a folder
+
+${EXPORT_USAGE}`)
+      return 2
+    }
+  }
 
   const input = resolve(parsed.input)
   let diagram: DiagramFile
@@ -266,7 +327,7 @@ export function runExport(args: string[], env: ExportEnv = {}): number {
     const result = renderDiagramDrawio(diagram, {
       theme: parsed.theme,
       enabledHighlightIds: enabled,
-      icons: loadIcons(diagram, dirname(input), [], env, warn),
+      icons: await loadIcons(diagram, dirname(input), [], env, iconPacks, warn),
       title: basename(input, extname(input))
     })
     for (const note of result.notes) warn(`note: ${note}`)
@@ -280,7 +341,7 @@ export function runExport(args: string[], env: ExportEnv = {}): number {
       legend: legendItems.length > 0 ? { items: legendItems, corner: parsed.corner } : undefined,
       enabledHighlightIds: enabled,
       edgeStraightSegmentLength: DEFAULT_SVG_EXPORT_OPTIONS.edgeStraightSegmentLength,
-      icons: loadIcons(diagram, dirname(input), legendItems, env, warn),
+      icons: await loadIcons(diagram, dirname(input), legendItems, env, iconPacks, warn),
       title: basename(input, extname(input))
     })
   }
