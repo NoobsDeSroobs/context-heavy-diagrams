@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { isolateIcon } from '@shared/icons/isolate'
 import { iconPlace } from '@shared/icons/pack'
-import { cleanIcon } from './cleanIcon'
+import { cleanIcon } from '@shared/icons/cleanIcon'
 
 // Installed icons (ADR 0188) as the canvas, the legend and the picker draw them: read from the pack
 // through the main process, cleaned once, and given the ids of one drawing each time they are

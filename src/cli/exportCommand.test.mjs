@@ -139,6 +139,114 @@ test('a built-in icon is drawn inline as vector', async () => {
   assert.match(svg, /<svg x="[\d.]+" y="[\d.]+" width="18" height="18" viewBox="0 0 24 24"/)
 })
 
+// A pack folder as the icon manager writes one: <packs>/<pack folder>/<subset>/<icon>.svg.
+async function makePack(packs, name, icons) {
+  await mkdir(join(packs, name, 'Compute'), { recursive: true })
+  await writeFile(join(packs, name, 'pack.json'), JSON.stringify({ name }))
+  for (const [file, svg] of Object.entries(icons)) {
+    await writeFile(join(packs, name, 'Compute', file), svg)
+  }
+}
+
+const vendorIcon =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><script>alert(1)</script>' +
+  '<defs><linearGradient id="g"><stop offset="0" stop-color="#f90"/></linearGradient></defs>' +
+  '<style>.a{fill:url(#g)}</style><rect class="a" width="80" height="80" onclick="x()"/></svg>'
+
+const installedIconDiagram = (slot = 'topLeft') => {
+  const d = JSON.parse(diagram())
+  d.nodes[0].data.icons = {
+    [slot]: { source: 'installed', pack: 'Cloud', path: 'Compute/EC2.svg' }
+  }
+  d.nodes[1].data.icons = {
+    [slot]: { source: 'installed', pack: 'Cloud', path: 'Compute/EC2.svg' }
+  }
+  return JSON.stringify(d)
+}
+
+test('--icon-packs draws an installed icon as the app does: cleaned, with ids of its own for each use', async () => {
+  const packs = join(dir, 'icon-packs')
+  await makePack(packs, 'Cloud', { 'EC2.svg': vendorIcon })
+  const file = join(dir, 'cloud.chd')
+  await writeFile(file, installedIconDiagram())
+  const r = run('export', file, '--icon-packs', packs, '-o', '-')
+  assert.equal(r.status, 0)
+  assert.equal(r.stderr, '')
+  // What is dangerous is gone, the rule is in the element, and the shape is drawn.
+  assert.doesNotMatch(r.stdout, /alert|onclick|<style|class="a"/)
+  assert.match(r.stdout, /<rect[^>]*style="fill:url\(#ic-Cloud_Compute_EC2_svg-[a-z0-9]+-\d+-g\)"/)
+  // The icon is on two elements, and each drawing has an id of its own.
+  const ids = [...r.stdout.matchAll(/<linearGradient id="([^"]+)"/g)].map((m) => m[1])
+  assert.equal(ids.length, 2)
+  assert.notEqual(ids[0], ids[1])
+  assert.equal(r.stdout, run('export', file, '--icon-packs', packs, '-o', '-').stdout)
+})
+
+test('--icon-packs finds a pack by the name in its pack.json, not by its folder', async () => {
+  const packs = join(dir, 'icon-packs')
+  await makePack(packs, 'cloud-folder', { 'EC2.svg': vendorIcon })
+  await writeFile(join(packs, 'cloud-folder', 'pack.json'), JSON.stringify({ name: 'Cloud' }))
+  const file = join(dir, 'cloud.chd')
+  await writeFile(file, installedIconDiagram())
+  const r = run('export', file, '--icon-packs', packs, '-o', '-')
+  assert.equal(r.stderr, '')
+  assert.match(r.stdout, /<linearGradient/)
+})
+
+test('an installed icon is left out with a warning that says what to do, a missing one with its place', async () => {
+  const packs = join(dir, 'icon-packs')
+  await makePack(packs, 'Cloud', { 'S3.svg': vendorIcon })
+  const file = join(dir, 'cloud.chd')
+  await writeFile(file, installedIconDiagram())
+  const without = run('export', file, '-o', '-')
+  assert.equal(without.status, 0)
+  assert.match(without.stderr, /Cloud\/Compute\/EC2\.svg' skipped: give --icon-packs <folder>/)
+  assert.doesNotMatch(without.stdout, /linearGradient/)
+  const noIcon = run('export', file, '--icon-packs', packs, '-o', '-')
+  assert.match(noIcon.stderr, /Cloud\/Compute\/EC2\.svg' skipped: no such icon/)
+  const noPack = run(
+    'export',
+    file,
+    '--icon-packs',
+    join(dir, 'empty-folder-is-not-made'),
+    '-o',
+    '-'
+  )
+  assert.equal(noPack.status, 2)
+  assert.match(noPack.stderr, /is not a folder/)
+  await mkdir(join(dir, 'empty'))
+  assert.match(
+    run('export', file, '--icon-packs', join(dir, 'empty'), '-o', '-').stderr,
+    /no pack named 'Cloud'/
+  )
+})
+
+test('an installed icon cannot leave its pack, and a file that is no SVG is left out', async () => {
+  const packs = join(dir, 'icon-packs')
+  await makePack(packs, 'Cloud', { 'EC2.svg': '<div>not an icon</div>' })
+  await writeFile(join(dir, 'secret.svg'), vendorIcon)
+  const d = JSON.parse(installedIconDiagram())
+  d.nodes[1].data.icons.topLeft.path = 'Compute/../../secret.svg'
+  const file = join(dir, 'cloud.chd')
+  await writeFile(file, JSON.stringify(d))
+  const r = run('export', file, '--icon-packs', packs, '-o', '-')
+  assert.equal(r.status, 0)
+  assert.match(r.stderr, /Cloud\/Compute\/EC2\.svg' skipped: not a drawable SVG/)
+  assert.match(r.stderr, /secret\.svg' skipped/)
+  assert.doesNotMatch(r.stdout, /linearGradient|<rect[^>]*80/)
+})
+
+test('--icon-packs works for a draw.io export too', async () => {
+  const packs = join(dir, 'icon-packs')
+  await makePack(packs, 'Cloud', { 'EC2.svg': vendorIcon })
+  const file = join(dir, 'cloud.chd')
+  await writeFile(file, installedIconDiagram())
+  const r = run('export', file, '--format', 'drawio', '--icon-packs', packs, '-o', '-')
+  assert.equal(r.status, 0)
+  assert.doesNotMatch(r.stderr, /skipped/)
+  assert.match(r.stdout, /image=data:image\/svg\+xml/)
+})
+
 test('a custom icon outside the diagram folder is left out with a warning', async () => {
   await mkdir(join(dir, 'sub'))
   await writeFile(join(dir, 'secret.png'), 'not really a png')

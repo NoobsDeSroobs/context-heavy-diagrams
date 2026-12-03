@@ -58,12 +58,13 @@ $ chd hash shop.chd
 | `-o`, `--output <file>` | Where to write (an `.svg` or `.drawio` file); the default is next to the diagram, `-` is standard output |
 | `--theme light\|dark` | The look to draw (default light) |
 | `--highlight <key[=value]>` | Draw a highlight as if it were switched on; repeatable. `key` alone switches on every value of that key |
+| `--icon-packs <folder>` | The icon packs folder (the icon manager shows its path), so the icons of installed packs are drawn as the app draws them; without it they are left out, with a warning |
 | `--padding <px>` | SVG only: margin around the drawing (default 24) |
 | `--background <value>` | SVG only: `theme` (default), `transparent` or a colour such as `#ffffff` |
 | `--no-legend` | SVG only: leave the legend out |
 | `--legend-corner <corner>` | SVG only: `bottom-left` (default), `bottom-right`, `top-left` or `top-right` |
 
-A draw.io file is plain XML with one cell per line. Containers, connections with their attachment points and waypoints, labels, colours, fonts, arrowheads, icons and tags (as draw.io data) come across (an icon from an installed pack other than the `builtin` Tabler set is left out, with a note: the command line does not read the packs folder); what draw.io has no place for, such as the legend, notes and the threat matrix, or can only approximate, such as curved routing, is listed on standard error as `chd: note: ...` and the exit code stays `0`.
+A draw.io file is plain XML with one cell per line. Containers, connections with their attachment points and waypoints, labels, colours, fonts, arrowheads, icons and tags (as draw.io data) come across (an icon of an installed pack needs `--icon-packs`, as above); what draw.io has no place for, such as the legend, notes and the threat matrix, or can only approximate, such as curved routing, is listed on standard error as `chd: note: ...` and the exit code stays `0`.
 
 Exit codes: `0`, `1` if the file cannot be read or written, `2`.
 

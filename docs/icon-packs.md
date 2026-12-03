@@ -86,8 +86,8 @@ A pack is known by its `name`, matched exactly: two folders that give the same n
 ## The icons
 
 - **Any SVG works,** and an icon is drawn in the page, not as a picture. A shape that is drawn in `currentColor` takes the text colour, so it follows the light and dark theme; an icon with colours of its own keeps them.
-- **The app cleans every icon each time it reads it,** so a pack cannot run code or load anything. It removes scripts and event attributes, `foreignObject`, links, animation, and every reference that leaves the file (`https://…`, another file). Gradients, clip paths, masks, filters, strokes, `<use>` of an id in the same file, and a raster picture written into the file (`data:image/png;base64,…`, also JPEG, GIF and WebP) are kept.
-- **A `<style>` element is turned into style attributes on the elements it matches** and then removed; at-rules (`@import`, `@media`, `@font-face`, `@keyframes`) are dropped. Only properties that colour and draw are kept (fill, stroke, opacity, clip, mask, filter, and similar), so nothing can position or resize an icon, and `overflow` is removed.
+- **Every icon is cleaned each time it is read,** by the same code in the app and in the command line, so a pack cannot run code or load anything and an export draws what the canvas draws. It removes scripts and event attributes, `foreignObject`, links, animation, and every reference that leaves the file (`https://…`, another file). Gradients, clip paths, masks, filters, strokes, `<use>` of an id in the same file, and a raster picture written into the file (`data:image/png;base64,…`, also JPEG, GIF and WebP) are kept.
+- **A `<style>` element is turned into style attributes on the elements it matches** (by tag, class, id, `*`, a list with commas and the descendant and child combinators, which is what design tools write; a rule with a state, an attribute or a sibling is skipped) and then removed; at-rules (`@import`, `@media`, `@font-face`, `@keyframes`) are dropped. Only properties that colour and draw are kept (fill, stroke, opacity, clip, mask, filter, and similar), so nothing can position or resize an icon, and `overflow` is removed.
 - **Ids and classes are made unique for each use,** so the `id="a"` or `class="cls-1"` that design tools write into every file do not collide with another icon's.
 - **Size.** A file of more than 1 MB is not used. A real icon is a few kilobytes to a few tens.
 - **The viewBox** decides the shape of the icon; the app draws it in a square box, so keep icons square or accept the space around them.
@@ -110,7 +110,7 @@ When a diagram refers to a pack that is not installed, the app shows no icon the
 
 ## In exports
 
-The SVG and draw.io exports and the legend of an image export draw a pack's icon after the same cleaning, as a nested `<svg>` with the icon's own `viewBox`, so a vendor icon of any proportions keeps its shape and its colours; `currentColor` becomes the text colour of the exported theme. Each drawing of an icon gets ids of its own (`…-0-a`, `…-1-a`), so an icon on several elements never repeats an id in the file. An icon of a pack that is not installed on the machine that exports is left out, as on the canvas.
+The SVG and draw.io exports and the legend of an image export draw a pack's icon after the same cleaning, as a nested `<svg>` with the icon's own `viewBox`, so a vendor icon of any proportions keeps its shape and its colours; `currentColor` becomes the text colour of the exported theme. Each drawing of an icon gets ids of its own (`…-0-a`, `…-1-a`), so an icon on several elements never repeats an id in the file. An icon of a pack that is not installed on the machine that exports is left out, as on the canvas. `chd export --icon-packs <folder>` draws the icons of installed packs the same way, from the folder the manager shows; without the option they are left out, with a warning.
 
 ## The Tabler pack
 
@@ -121,7 +121,7 @@ The app comes with the [Tabler Icons](https://tabler.io/icons) outline set (MIT 
 - **One install runs at a time and can be cancelled.** The manager copies a pack into a staging folder and moves it into place only when everything is there, so a cancel leaves nothing half-installed. What it leaves out of a pack (icons directly in the pack folder, folders deeper than a subset, names that do not work on every system, names that differ only in capitals, files over 1 MB) it lists in a report.
 - **Removing a pack** moves it to the system trash, or to a hidden folder in the packs folder where there is none. The editor windows can open the manager and list the packs, and cannot change one; the one exception is "Add an icon", which writes into `Misc icons` only.
 - **The picker** has a collapsible section for each pack and subset, searches by words (see Metadata), shows an icon's own name and tooltip, marks a deprecated icon, caps the number of rows it draws in a section and draws each preview as it scrolls into view, so thousands of icons are a window onto a list and not thousands of elements.
-- **Not covered yet:** exporting a pack as a zip, recolouring an icon, and listing or writing installed icons from the extension or the command line (the command-line export draws the Tabler icons and leaves out those of other packs, with a note).
+- **Not covered yet:** exporting a pack as a zip, recolouring an icon, and listing or writing installed icons from the extension or the command line.
 
 ## Making a pack
 
