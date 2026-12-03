@@ -75,6 +75,9 @@
     "vite": "^7.2.6",
     "vitest": "^5.0.5"
   },
+  "overrides": {
+    "tar": "^8.1.2"
+  },
   "allowScripts": {
     "electron-winstaller": false,
     "esbuild@0.25.12": true,
