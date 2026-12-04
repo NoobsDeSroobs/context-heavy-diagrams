@@ -1,7 +1,7 @@
 # 0145: Read-only HTML export
 
 ## Status
-In progress (2026-12-04). First version built and tried in the app. To ship as a full feature (not a beta) once the two decisions below are settled.
+In progress (2026-12-04). First version built and tried in the app. Ships as a full feature, not a beta (maintainer, 2026-12-04). What is left: Linux and images in notes, tried by the maintainer.
 
 ## Goal
 Export a diagram as one self-contained HTML file that someone without the app opens in a browser and reads: pan and zoom, click or hover an element or an edge for its tags and notes, switch highlights, gates and animation on and off, search. Nothing to install, nothing sent anywhere.
@@ -26,10 +26,10 @@ Pan, zoom and fit; click or hover an element or an edge to see its label, tags, 
 ## Next, if it earns it
 Following links (to bundled diagrams with a way back, and the links in notes), both themes, stories and the presenter, portals, the minimap.
 
-## Decisions for the maintainer
-- **What goes in the file.** An export is a publication, and a note or a tag can hold what the diagram's owner would not publish. An export dialog says what is included (notes, tags and metadata, the security matrix) and defaults to what the reader needs; a diagram's security data stays out unless asked for. Where the boundary is drawn is the first thing to settle.
-- **How big.** One file with the images as data is simple to send and can reach many megabytes. A folder is lighter and breaks when one file is copied. Proposal: one file, with its size shown in the dialog and a warning above a limit.
-- **Which Markdown library** turns notes into HTML in Node, and which cleaner. The `unified` family is installed; the app's `react-markdown` is built on it.
+## Decided
+- **What goes in the file.** What the app shows, with its tags and notes; hidden elements, stories, visibility sets and the threat matrix stay out. No dialog and no switch: sharing something sensitive with people who should not see it is the person's choice, and the tool cannot fix that (maintainer, 2026-12-04).
+- **How big.** One file, no limit, no size shown, no warning. Size does not matter for this (maintainer, 2026-12-04).
+- **Markdown.** `unified` with `remark-parse`, `remark-gfm` and `remark-rehype`, and an allowlist writer of our own.
 - **Naming.** "Read-only" in the epic title is the page; the idea of a read-only mode in the app was retired.
 
 ## Mockup (2026-12-04)
@@ -72,4 +72,4 @@ A builder in Node using the shared renderer, the shared animation helpers and a 
 - [x] Tried in the app by the maintainer: the menu export, a large diagram, the dark theme and portal connections (2026-12-04). Linux and images in notes not tried.
 - [x] Dots on a connection with two or more highlight matches (the page reads where from `data-at`, so an unlabelled connection has them too).
 - [x] A hostile icon test: a cleaned hostile icon, an image that is not a data URL, and a data URL that tries to leave its attribute.
-- [ ] Maintainer: what goes in the file (security data), the size policy, and whether it ships as a beta.
+- [ ] Maintainer: try it on Linux, and with images in notes.
