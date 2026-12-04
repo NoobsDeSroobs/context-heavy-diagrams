@@ -18,6 +18,9 @@ export interface MenuBarItem {
   // A submenu whose entries the command palette does not list: Recent Diagrams, whose entries are
   // files, not named actions.
   notInPalette?: boolean
+  // A star beside the row (Recent Diagrams): lit while starred, a click toggles it. A button of its own,
+  // since a button cannot hold a button.
+  star?: { on: boolean; onToggle: () => void }
   onSelect?: () => void
 }
 
@@ -56,7 +59,10 @@ function DropdownItem({
   return (
     <>
       {item.separatorBefore && <div className="menu-bar-separator" />}
-      <div className="menu-bar-submenu-anchor" onMouseEnter={hasSubmenu ? onOpen : undefined}>
+      <div
+        className={`menu-bar-submenu-anchor${item.star ? ' has-star' : ''}`}
+        onMouseEnter={hasSubmenu ? onOpen : undefined}
+      >
         <button
           type="button"
           className="menu-bar-dropdown-item"
@@ -86,11 +92,26 @@ function DropdownItem({
           {item.accelerator && <span className="menu-bar-accelerator">{item.accelerator}</span>}
           {hasSubmenu && <span className="menu-bar-submenu-caret">▸</span>}
         </button>
+        {item.star && (
+          <button
+            type="button"
+            className={`menu-bar-star${item.star.on ? ' on' : ''}`}
+            aria-pressed={item.star.on}
+            aria-label={`${item.star.on ? 'Unstar' : 'Star'} ${item.label}`}
+            title={item.star.on ? 'Unstar this diagram' : 'Star this diagram: it stays in the list'}
+            onClick={() => {
+              close()
+              item.star?.onToggle()
+            }}
+          >
+            {item.star.on ? '★' : '☆'}
+          </button>
+        )}
         {hasSubmenu && open && (
           <div className="menu-bar-dropdown menu-bar-submenu">
             {item.submenu!.map((sub) => (
               <DropdownItem
-                key={sub.label}
+                key={sub.title ?? sub.label}
                 item={sub}
                 open={false}
                 onOpen={() => {}}

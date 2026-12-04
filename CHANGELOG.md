@@ -2,6 +2,12 @@
 
 What changed for people using the tool, one entry per minor or major release. The reasons are in [docs/decisions/](docs/decisions/); the full history is in `git log`.
 
+## 0.18.0 (unreleased)
+
+### Added
+
+- **Star a diagram to keep it in Recent Diagrams.** Each entry of File, Recent Diagrams has a star at its end, and File, Star this diagram (also in the command palette) stars the open one. Starred diagrams are listed first, stay however many others you open, do not count against "Recent diagrams to remember" and are not removed by Clear Recent; only unstarring one removes it. A starred diagram whose file has gone stays in the list until you unstar it, so a drive that is not connected does not lose its stars. The stars are kept in your preferences on this machine, not in the diagram file.
+
 ## 0.17.0 (2026-12-04)
 
 ### Added

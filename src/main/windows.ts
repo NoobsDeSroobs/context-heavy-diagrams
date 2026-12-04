@@ -371,6 +371,7 @@ export function registerWindowHandlers(): void {
   // as File -> Open (windows:pickAndOpen above) and drag-and-drop. If the path no longer exists, it
   // is pruned from the recent list and found:false is returned so the renderer can show a brief
   // "not found" notice; no stale entries linger and no per-menu-open filesystem check is needed.
+  // A starred path stays (a drive that is not mounted must not lose its stars): its star unstars it.
   ipcMain.handle('windows:openRecent', async (event, path: string, callingWindowEmpty: boolean) => {
     try {
       await access(path)
