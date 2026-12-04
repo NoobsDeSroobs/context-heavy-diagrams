@@ -1,6 +1,6 @@
 # Exports
 
-A diagram can leave the app as SVG, PNG or a draw.io file. The SVG and draw.io exports are pure functions of the diagram (`src/shared/export/`): the same laid-out nodes, oriented edges and resolved appearance go in, the same bytes come out, with no DOM, filesystem or clock. The app (File → Export) and `chd export` both call them. The SVG layout is also what the layout check judges ([ADR 0124](../decisions/0124-svg-export-from-a-shared-pure-renderer.md)).
+A diagram can leave the app as SVG, PNG, a draw.io file or an HTML page. The SVG, draw.io and HTML exports are pure functions of the diagram (`src/shared/export/`): the same laid-out nodes, oriented edges and resolved appearance go in, the same bytes come out, with no DOM, filesystem or clock. The app (File → Export) and `chd export` both call them. The SVG layout is also what the layout check judges ([ADR 0124](../decisions/0124-svg-export-from-a-shared-pure-renderer.md)).
 
 ## draw.io (`renderDiagramDrawio`)
 
@@ -30,3 +30,16 @@ A diagram can leave the app as SVG, PNG or a draw.io file. The SVG and draw.io e
 | A single matching highlight, when switched on | The border colour and width, as in the SVG |
 
 A third renderer follows the canvas, so this table is where to look when one changes. A test exports every diagram under `examples/` in both themes and checks the file is balanced, deterministic, free of `NaN`, that every reference resolves, that a container comes before its children, and that no style value would break the style string.
+
+## HTML page (`renderDiagramHtml`)
+
+One self-contained `.html` that someone without the app opens in a browser to read the diagram: pan, zoom and fit; click or hover an element or a connection for its label, tags and note; highlights with a toggle-all per key; search over labels, tags and notes; switches for gates and edge animation. It is a static snapshot of what the app shows when it is made, in the theme shown, like the other exports (`src/shared/export/html.ts`, called by File → Export → HTML page… and `chd export --format html`).
+
+- **The drawing is the SVG renderer's.** The page holds no drawing code: `renderDiagramSvg` draws it with its `page` option on, which adds `data-hl` (the highlights an element has) and `data-q` (its search text) to elements and connections that are selectable, a class on the body shape, and the flow and pulse animation as classes and variables per connection. Without the option the SVG is unchanged. Gates are drawn and hidden until switched on.
+- **Toggles are classes on what is drawn.** Gates, animation and search are CSS. A highlight is the exception: the renderer draws it from how many are on (one recolours the border or line, two or more put dots above the element), so the page redoes that rule from the ids on each element.
+- **Notes are cleaned at export.** Markdown goes through `unified` (`remark-parse`, `remark-gfm`, `remark-rehype`; raw HTML is dropped), then a small writer (`htmlNotes.ts`) that emits only known tags without attributes and escapes all text. Links show as text with their address, images as their alt text, task boxes as ☑ and ☐. A note over 200,000 characters is cut, and one nested deeper than 60 levels is flattened. The page keeps each as a static `<template>` and copies it; its script never parses a string into markup.
+- **The page cannot reach out and runs only its own script.** A content security policy of `default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-…'` (the hash of the one script, `sha256.ts`), so an injected script does not run and an outside image is not loaded ([ADR 0113](decisions/0113-enforced-offline-behaviour.md)). Colours that go into CSS are checked, and nothing in the page is a link.
+- **What is read.** Notes come from the files beside the diagram, inside its folder only ([ADR 0115](decisions/0115-paths-stored-in-diagrams-are-untrusted.md)): the app reads them through its own `export:readNotes`, `chd export` through `containedPath`; a note that is outside, over 1 MB or unreadable is left out (`chd export` says so on stderr). Icons are inlined as the SVG export does. What the current view hides is left out of the file.
+- **Not in the page:** following links (a linked diagram shows as its file name), stories, visibility sets, the threat matrix, both themes or a theme switch, the legend of the SVG, pulse on portal connections.
+
+The tests check the policy hash, that the script has no way to build markup or reach the network, hostile labels, tags, ids, colours and notes, and that every diagram under `examples/` makes a page.

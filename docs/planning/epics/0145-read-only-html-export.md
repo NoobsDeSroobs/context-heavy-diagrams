@@ -1,7 +1,7 @@
 # 0145: Read-only HTML export
 
 ## Status
-In progress, design settled (2026-12-04). First version not started.
+In progress (2026-12-04). First version built: the export, the command-line format and the docs are in; waiting for the maintainer to try it in the app.
 
 ## Goal
 Export a diagram as one self-contained HTML file that someone without the app opens in a browser and reads: pan and zoom, click or hover an element or an edge for its tags and notes, switch highlights, gates and animation on and off, search. Nothing to install, nothing sent anywhere.
@@ -64,8 +64,12 @@ A builder in Node using the shared renderer, the shared animation helpers and a 
 
 ## Tasks
 - [x] Design pass and mockup.
-- [ ] Settle the decisions above with the maintainer.
+- [x] Settled: one theme, the shared renderer, CSS toggles, notes cleaned at export, no bundled renderer, links as text, `unified` for Markdown.
 - [x] A spike on the largest example (`features.chd`): the renderer with gates drawn and animation as CSS, the page's size, and the click and hover panel in a real browser.
-- [ ] Notes as safe HTML at export, and the content security policy; tests that a hostile note and icon do nothing.
-- [ ] The page script: pan, zoom, select, hover, highlights, search, gate and animation toggles.
-- [ ] The export dialog and `chd export --format html`; docs and the changelog; an example.
+- [x] Notes as safe HTML at export, and the content security policy; tests that a hostile note does nothing.
+- [x] The page script: pan, zoom, select, hover, highlights, search, gate and animation toggles.
+- [x] File → Export → HTML page… and `chd export --format html`; docs and the changelog; the features sheet's Notes block as the example.
+- [ ] Try it in the app on Windows and Linux, in the dark theme, on a large diagram and with images in notes.
+- [ ] Dots on a connection with two or more highlight matches; pulse on portal connections.
+- [ ] A hostile icon test (the icon cleaner already runs; add a page test).
+- [ ] Maintainer: what goes in the file (security data), the size policy, and whether it ships as a beta.

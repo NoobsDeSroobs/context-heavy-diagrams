@@ -1,4 +1,10 @@
-import type { DiagramFile, IconRef, IconSlot, MarkerKind } from '../diagram/index.ts'
+import type {
+  DiagramFile,
+  HighlightDefinition,
+  IconRef,
+  IconSlot,
+  MarkerKind
+} from '../diagram/index.ts'
 import { buildEdgePath } from '../geometry/edgePath.ts'
 import { buildBendablePath } from '../geometry/bendablePath.ts'
 import { flattenPath, pointAtRatio, type Point } from '../geometry/pathSampling.ts'
@@ -46,6 +52,15 @@ import {
 } from '../stencils/kinds.ts'
 import { STENCIL_SWATCH_SIZE, STENCIL_SWATCH_ZOOM } from '../stencils/swatch.ts'
 import { dasharrayOf, dashPattern } from '../styling/edgeDash.ts'
+import {
+  flowLoop,
+  knownAnimation,
+  knownDirection,
+  knownPulseDistance,
+  knownSpeed,
+  pulseLoop,
+  pulseRadius
+} from '../styling/edgeAnimation.ts'
 import type { Theme } from '../styling/theme.ts'
 import {
   DEFAULT_FONT_FAMILY,
@@ -70,6 +85,7 @@ import {
   PORTAL_TILDE_PATH,
   markTransform,
   numberPoint,
+  pathLength,
   portalNumbers,
   readPortal,
   splitPath,
@@ -106,6 +122,17 @@ export function iconKey(icon: IconRef): string {
   return icon.source === 'custom' ? `c:${icon.path}` : `i:${icon.pack}:${icon.path}`
 }
 
+// The marks the HTML export's page reads from the drawing (ADR 0124's SVG, in a page): what each
+// element or edge matches and what a search finds in it, plus the classes and variables its script
+// and style act on. Off for every other export, so their output does not change.
+export interface PageMarks {
+  // The page's highlights, in order; `data-hl` lists the ones an element matches by position here.
+  highlights: readonly HighlightDefinition[]
+  // The text a search matches (lower case), by element or edge id. Only these ids get marks: the
+  // others are not selectable on the page.
+  search: ReadonlyMap<string, string>
+}
+
 export interface SvgExportOptions {
   theme: Theme
   // Margin around the diagram's drawn extent, in pixels.
@@ -129,6 +156,8 @@ export interface SvgExportOptions {
   crossings?: boolean
   // How a portal's gap is marked, as on the canvas (the person's preference); a tilde when absent.
   portalMark?: PortalMarkKind
+  // Marks for the HTML export's page; see PageMarks.
+  page?: PageMarks
 }
 
 export const DEFAULT_SVG_EXPORT_OPTIONS = {
@@ -301,6 +330,48 @@ function endAngles(d: string): { start: number; end: number } | null {
 
 // The path a line is stroked along: `d` stopped short of the tip of a pointed head, which is drawn
 // at the end of `d` itself.
+// An animated edge on the page: the app's own dash animation (edges.css), as classes and variables the
+// page's style acts on. A flow moves the line's own dashes; a pulse is a second stroke of round,
+// zero-length dashes laid over the line, hidden until the page switches animation on.
+function edgeMotion(
+  style:
+    | (Parameters<typeof dashPattern>[0] & {
+        animation?: unknown
+        animationSpeed?: unknown
+        animationDirection?: unknown
+        pulseDistance?: unknown
+        strokeWidth?: number
+      })
+    | undefined,
+  d: string,
+  look: LineLook
+): { line: string; pulse: string } | undefined {
+  const animation = knownAnimation(style?.animation)
+  if (!animation) return undefined
+  const speed = knownSpeed(style?.animationSpeed)
+  const direction = knownDirection(style?.animationDirection) === 'reverse' ? 'reverse' : 'normal'
+  if (animation === 'flow') {
+    const pattern = dashPattern(style ?? {}, true)
+    if (!pattern) return undefined
+    const loop = flowLoop(pattern, speed)
+    return {
+      line: ` class="chd-flow" style="--flow-dash:${dasharrayOf(pattern)};--period:${num(loop.period)};--dur:${num(loop.durationMs)}ms;--dir:${direction}"`,
+      pulse: ''
+    }
+  }
+  const radius = pulseRadius(look.strokeWidth)
+  const loop = pulseLoop(
+    pathLength(d),
+    knownPulseDistance(style?.pulseDistance, radius),
+    radius,
+    speed
+  )
+  return {
+    line: '',
+    pulse: `<path class="chd-pulse" d="${d}" fill="none"${paintAttrs('stroke', look.stroke)} stroke-width="${num(radius * 2)}" stroke-linecap="round" style="stroke-dasharray:${loop.dasharray};--period:${num(loop.period)};--dur:${num(loop.durationMs)}ms;--dir:${direction}"/>`
+  }
+}
+
 function strokedPath(d: string, look: LineLook): string {
   return trimPath(
     d,
@@ -611,6 +682,21 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   const family = options.fontFamily ?? diagram.fontFamily ?? DEFAULT_FONT_FAMILY
   const enabled = new Set(options.enabledHighlightIds ?? [])
   const highlights = diagram.highlights ?? []
+  // What the page needs on each element: the highlights it matches (every one, as the page switches
+  // them on and off) and the text a search looks in.
+  const page = options.page
+  const pageIndex = new Map((page?.highlights ?? []).map((h, i) => [highlightId(h), i]))
+  const pageIds = new Set(pageIndex.keys())
+  const pageAttrs = (id: string, metadata: Parameters<typeof matchingHighlights>[0]): string => {
+    const text = page?.search.get(id)
+    if (!page || text === undefined) return ''
+    const found = matchingHighlights(metadata, [...page.highlights], pageIds).map((m) =>
+      pageIndex.get(highlightId(m))
+    )
+    return ` data-hl="${found.join(' ')}" data-q="${esc(text)}"`
+  }
+  // The body of an element is wrapped so a single highlight can recolour its border on the page.
+  const body = (shape: string): string => (page ? `<g class="chd-body">${shape}</g>` : shape)
   const extent = new Extent()
   // Each drawing of an icon, on an element or in the legend, gets the next number for its ids.
   let iconUses = 0
@@ -674,15 +760,21 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
     const text = node.data.label ?? ''
 
     if (sk && (look.fill || look.stroke)) {
-      parts.push(stencilShape(sk, { x, y, width, height }, look, sw, tokens.text, false, node.data))
+      parts.push(
+        body(stencilShape(sk, { x, y, width, height }, look, sw, tokens.text, false, node.data))
+      )
     } else if (look.fill || look.stroke) {
       const inset = look.stroke ? sw / 2 : 0
       const rx = Math.max(0, 6 - inset)
       parts.push(
-        `<rect x="${num(x + inset)}" y="${num(y + inset)}" width="${num(width - inset * 2)}" height="${num(height - inset * 2)}" rx="${num(rx)}"${paintAttrs('fill', look.fill)}${paintAttrs('stroke', look.stroke)}` +
-          (look.stroke ? ` stroke-width="${num(sw)}"` : '') +
-          (look.stroke && look.dashed ? ` stroke-dasharray="${num(sw * 3)} ${num(sw * 2)}"` : '') +
-          '/>'
+        body(
+          `<rect x="${num(x + inset)}" y="${num(y + inset)}" width="${num(width - inset * 2)}" height="${num(height - inset * 2)}" rx="${num(rx)}"${paintAttrs('fill', look.fill)}${paintAttrs('stroke', look.stroke)}` +
+            (look.stroke ? ` stroke-width="${num(sw)}"` : '') +
+            (look.stroke && look.dashed
+              ? ` stroke-dasharray="${num(sw * 3)} ${num(sw * 2)}"`
+              : '') +
+            '/>'
+        )
       )
     }
 
@@ -800,7 +892,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       z: laid.z,
       layer: 1,
       order: laid.order,
-      svg: `<g class="chd-${kind}" data-id="${esc(node.id)}"${transform}>${parts.join('')}</g>`
+      svg: `<g class="chd-${kind}" data-id="${esc(node.id)}"${pageAttrs(node.id, node.metadata)}${transform}>${parts.join('')}</g>`
     })
 
     if (rotated) {
@@ -887,13 +979,14 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       )
       for (const mark of [split.entry, split.exit]) extent.add(mark.x, mark.y, 20)
     } else {
-      line = `<path d="${strokedPath(d, look)}" fill="none"${applyStroke(look)}/>${arrowheadsFor(d, look)}`
+      const motion = page ? edgeMotion(edge.style, strokedPath(d, look), look) : undefined
+      line = `<path${motion?.line ?? ''} d="${strokedPath(d, look)}" fill="none"${applyStroke(look)}/>${motion?.pulse ?? ''}${arrowheadsFor(d, look)}`
     }
     drawn.push({
       z: laid.z,
       layer: 0,
       order: laid.order,
-      svg: `<g class="chd-edge" data-id="${esc(edge.id)}">${marks.under}${line}${marks.over}${options.crossings ? gatesFor(edge.source, edge.target, flat) : ''}</g>`
+      svg: `<g class="chd-edge" data-id="${esc(edge.id)}"${pageAttrs(edge.id, edge.metadata)}>${marks.under}${line}${marks.over}${options.crossings ? gatesFor(edge.source, edge.target, flat) : ''}</g>`
     })
     const pad =
       look.strokeWidth / 2 +

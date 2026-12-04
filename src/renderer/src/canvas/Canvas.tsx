@@ -2873,7 +2873,8 @@ function CanvasInner(): React.JSX.Element {
     isExportingPng,
     handleExportPng,
     handleExportSvg,
-    handleExportDrawio
+    handleExportDrawio,
+    handleExportHtml
   } = useImageExport(canvasApi, {
     nodes,
     edges,
@@ -3799,6 +3800,7 @@ function CanvasInner(): React.JSX.Element {
     handleClose,
     setExportDialogFormat,
     onExportDrawio: handleExportDrawio,
+    onExportHtml: handleExportHtml,
     undo,
     redo,
     cutSelection,

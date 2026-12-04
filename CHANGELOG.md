@@ -6,6 +6,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Added
 
+- **Export a diagram as a read-only HTML page.** File, Export, HTML page… (or `chd export <file.chd> -o <file>.html`) writes one self-contained file that anyone can open in a browser without the app: pan, zoom and fit, click or hover an element or a connection for its tags and its note, switch highlights (with a toggle-all per key), crossing gates and edge animation, and search over labels, tags and notes. It is a snapshot of what the app shows, in the theme shown, with the highlights, gates and animation as they are on the canvas; what the current view hides is left out. Notes are turned into cleaned HTML when the page is made, links show as text, and the page makes no network request and runs only its own script. Following links, stories, the threat matrix and a theme switch are not in it. See [the export notes](docs/architecture/export.md).
 - **Star a diagram to keep it in Recent Diagrams.** Each entry of File, Recent Diagrams has a star at its end, and File, Star this diagram (also in the command palette) stars the open one. Starred diagrams are listed first, stay however many others you open, do not count against "Recent diagrams to remember" and are not removed by Clear Recent; only unstarring one removes it. A starred diagram whose file has gone stays in the list until you unstar it, so a drive that is not connected does not lose its stars. The stars are kept in your preferences on this machine, not in the diagram file.
 
 ## 0.17.0 (2026-12-04)

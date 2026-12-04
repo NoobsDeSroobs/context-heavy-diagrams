@@ -2,7 +2,7 @@
 
 Real, working diagram files. Open any of them with **File → Open** (or drop it onto the window). Each `.chd` is plain JSON (see [`docs/file-format.md`](../docs/file-format.md)); notes sit in a folder beside their diagram, named after it.
 
-Every example also exports to draw.io, from **File → Export → draw.io…** or `chd export <file.chd> -o <file>.drawio`.
+Every example also exports to draw.io, from **File → Export → draw.io…** or `chd export <file.chd> -o <file>.drawio`, and to a read-only HTML page with its notes, from **File → Export → HTML page…** or `chd export <file.chd> -o <file>.html` (the features sheet shows the notes best).
 
 ## Start here
 

@@ -50,12 +50,12 @@ $ chd hash shop.chd
 
 ## `chd export`
 
-`chd export <file.chd> [options]` writes the diagram as an SVG, so an image in a README or wiki can be regenerated whenever the diagram changes, or as a draw.io (diagrams.net) file. It only reads the diagram and never overwrites one.
+`chd export <file.chd> [options]` writes the diagram as an SVG, so an image in a README or wiki can be regenerated whenever the diagram changes, as a draw.io (diagrams.net) file, or as one self-contained HTML page to read the diagram in a browser. It only reads the diagram and never overwrites one.
 
 | Option | Meaning |
 |---|---|
-| `--format svg\|drawio` | What to write; the default follows the `-o` extension (`.drawio` is draw.io), else SVG |
-| `-o`, `--output <file>` | Where to write (an `.svg` or `.drawio` file); the default is next to the diagram, `-` is standard output |
+| `--format svg\|drawio\|html` | What to write; the default follows the `-o` extension (`.drawio` is draw.io, `.html` the page), else SVG |
+| `-o`, `--output <file>` | Where to write (an `.svg`, `.drawio` or `.html` file); the default is next to the diagram, `-` is standard output |
 | `--theme light\|dark` | The look to draw (default light) |
 | `--highlight <key[=value]>` | Draw a highlight as if it were switched on; repeatable. `key` alone switches on every value of that key |
 | `--icon-packs <folder>` | The icon packs folder (the icon manager shows its path), so the icons of installed packs are drawn as the app draws them; without it they are left out, with a warning |
@@ -66,11 +66,14 @@ $ chd hash shop.chd
 
 A draw.io file is plain XML with one cell per line. Containers, connections with their attachment points and waypoints, labels, colours, fonts, arrowheads, icons and tags (as draw.io data) come across (an icon of an installed pack needs `--icon-packs`, as above); what draw.io has no place for, such as the legend, notes and the threat matrix, or can only approximate, such as curved routing, is listed on standard error as `chd: note: ...` and the exit code stays `0`.
 
+An HTML page is one file with the drawing, the icons and the notes, in the theme asked for and with the `--highlight` switches on. Click or hover an element or a connection for its tags and note; highlights, search, gates and edge animation can be switched in the page. The notes are the files beside the diagram (inside its folder only; others are left out with a warning) turned into cleaned HTML. The page makes no network request and runs only its own script, so it can be opened from disk or hosted as it is. Following links, stories and the threat matrix are not in it, and the SVG-only options above do not apply.
+
 Exit codes: `0`, `1` if the file cannot be read or written, `2`.
 
 ```
 $ chd export shop.chd --theme dark --highlight owner=team-a -o docs/shop-dark.svg
 $ chd export shop.chd -o shop.drawio
+$ chd export shop.chd -o shop.html
 ```
 
 ## `chd check`
