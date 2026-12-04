@@ -1,50 +1,57 @@
 # 0145: Read-only HTML export
 
 ## Status
-In progress, design pass (2026-12-04). First version not started.
+In progress, design settled (2026-12-04). First version not started.
 
 ## Goal
-Export a diagram as one self-contained HTML file that someone without the app opens in a browser and reads the way it is read in the app: pan and zoom, click an element for its tags and notes, switch highlights on and off, search, and later step through a story. Nothing to install, nothing sent anywhere.
+Export a diagram as one self-contained HTML file that someone without the app opens in a browser and reads: pan and zoom, click or hover an element or an edge for its tags and notes, switch highlights, gates and animation on and off, search. Nothing to install, nothing sent anywhere.
 
 ## Why
-The SVG export is a picture. A page can be read: the notes, tags, legend and links are what make these diagrams context-heavy, and they are lost in an image. The model is the HTML export of slides.com, which keeps a presentation's animations and features without the reader having the tool. It is also the way to hand a diagram to a colleague, a wiki or a static site.
+The SVG export is a picture. A page can be read: the notes, tags and legend are what make these diagrams context-heavy, and they are lost in an image. The model is the HTML export of slides.com, which keeps a presentation's animations and features without the reader having the tool. It is also the way to hand a diagram to a colleague, a wiki or a static site.
 
 ## Proposal
-- **One file.** The diagram, its notes, icons and reference images, and a small viewer script, all inside one `.html`. Links are not followed in the first version (neither the links in notes nor an element's link to another diagram): they show as text. Bundling the linked diagrams, with a switcher and a way back, is a later step.
-- **Built from what exists.** The drawing is the shared SVG renderer (`renderDiagramSvg`) the app and `chd export` already use, so the page looks like the export and the canvas. The behaviour (highlights, search, isolate, visibility sets, story steps, tag colours) is the pure code in `src/shared/`, bundled with a viewer written without React. It is not the app's React Flow canvas: that is a large bundle and an editor, and this is a reader.
+A static snapshot of what the app shows when the export is made, like the other exports. The page is a reader of that snapshot, not a second copy of the app.
+
+- **One file.** The drawing, its notes, icons and reference images, and a small fixed script, inside one `.html`. Links are not followed in the first version (neither the links in notes nor an element's link to another diagram): they show as text.
+- **Drawn at export, not in the page.** The drawing is the shared SVG renderer (`renderDiagramSvg`) that `chd export` already uses, in the theme the app is showing. The page does not bundle the renderer, so it has no drawing code and no Markdown parser.
+- **Toggles are CSS classes on what is already drawn.** Highlights and search work on `data-id` and tag data. Crossing gates are drawn (the renderer has the option) and hidden until switched on. Edge animation (flow and pulse) is dash keyframes with the speed and direction as CSS variables per edge, off under reduced motion. A feature that cannot be a CSS toggle is not in the export.
+- **What is hidden stays out.** Elements the current view hides are left out of the file, with their notes, not drawn at opacity 0. The gate layer is the exception: it holds nothing private.
+- **Notes become HTML at export,** in Node (the app and the command line), with scripts, event attributes and outside references removed, as the icon cleaner does for SVG. The page holds static markup and no Markdown renderer or cleaner.
 - **One implementation, two ways in.** Export from the File menu, and `chd export --format html`, from the same shared code ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)).
-- **Offline, in the page too.** No network request from the page ([ADR 0113](../../decisions/0113-enforced-offline-behaviour.md)): no CDN, font or image by address; a content security policy that allows only the page's own script. Nothing in the page is a link, so nothing leaves it.
+- **Offline, in the page too.** No network request from the page ([ADR 0113](../../decisions/0113-enforced-offline-behaviour.md)): no CDN, font or image by address; a content security policy that allows only the page's own script (by hash). Nothing in the page is a link, so nothing leaves it. Embedded data escapes `<` and `>`.
 
 ## First version
-Pan, zoom and fit; click an element to see its label, tags, notes (rendered Markdown) and links; the legend and highlight switches; search that dims what does not match; links shown as text; light and dark from the reader's system; edge animation that respects reduced motion. Not in it: editing, the threat matrix, compare, story authoring.
+Pan, zoom and fit; click or hover an element or an edge to see its label, tags, notes and links; highlight switches with several groups open at once and a toggle-all per group; the legend; search that dims what does not match; toggles for gates and animation; links shown as text; the theme the app was showing. Not in it: editing, stories and visibility sets, the threat matrix, compare, both themes, switching theme in the page.
 
 ## Next, if it earns it
-Following links (to bundled diagrams with a way back, and the links in notes), stories and the presenter (steps, focus, visibility sets), the crossings and portals, the minimap.
+Following links (to bundled diagrams with a way back, and the links in notes), both themes, stories and the presenter, portals, the minimap.
 
 ## Decisions for the maintainer
-- **What goes in the file.** An export is a publication, and a note or a tag can hold what the diagram's owner would not publish. An export dialog says what is included (notes, tags and metadata, the security matrix, hidden elements) and defaults to what the reader needs; a diagram's security data stays out unless asked for. Where the boundary is drawn is the first thing to settle.
+- **What goes in the file.** An export is a publication, and a note or a tag can hold what the diagram's owner would not publish. An export dialog says what is included (notes, tags and metadata, the security matrix) and defaults to what the reader needs; a diagram's security data stays out unless asked for. Where the boundary is drawn is the first thing to settle.
 - **How big.** One file with the images as data is simple to send and can reach many megabytes. A folder is lighter and breaks when one file is copied. Proposal: one file, with its size shown in the dialog and a warning above a limit.
-- **Notes need a Markdown renderer without React.** The app draws notes with `react-markdown`. The page needs the same Markdown turned into safe HTML at export time (or in the page), with scripts, event attributes and outside references removed, as the icon cleaner does for SVG. Which library, and whether the page ships it or the export renders the HTML, is open.
+- **Which Markdown library** turns notes into HTML in Node, and which cleaner. The `unified` family is installed; the app's `react-markdown` is built on it.
 - **Naming.** "Read-only" in the epic title is the page; the idea of a read-only mode in the app was retired.
 
 ## Mockup (2026-12-04)
-A working page of the Immich context diagram (9 elements, 9 notes, five tags) built from the real export, with pan, zoom, click for tags and notes, highlight switches, search and light/dark, run in jsdom without errors. What it showed:
-- **The SVG renderer is enough as the base.** Every element carries `data-id`, so selecting, dimming and highlighting need about 200 lines of plain script and no framework. The page was 52 KB.
-- **The theme is baked into the SVG's colours,** so light and dark need two drawings (28 of the 52 KB). The alternative is to bundle the renderer (pure TypeScript) and draw in the page, which also gives live highlights and isolate; the spike measures that bundle.
-- **A script hash in the content security policy works** for the one inline script, so the page can allow only that script.
-- **Notes were a toy Markdown subset.** The real page needs a vetted renderer and a cleaner, still open.
+A working page of the Immich context diagram (9 elements, 9 notes, tags) built from the real export, with pan, zoom, click and hover on elements and edges, highlight groups with toggle-all, search and light/dark, run in jsdom without errors. What it showed:
+- **The SVG renderer is enough as the base.** Every element and edge carries `data-id`, so selecting, dimming and highlighting need about 300 lines of plain script and no framework. The page was 56 KB, 28 of it the second theme, which is why one theme is exported.
+- **A script hash in the content security policy works** for the one inline script.
+- **Thin edges need a wider invisible copy** of the line to be clickable.
+- **Pointer capture:** capture the pointer only once a drag starts, or the click lands on the pan area instead of the element. jsdom does not show this; test in a real browser.
+- **Notes were a toy Markdown subset.** The real export renders them with a vetted library and a cleaner.
 
 ## Risks
-- **Two viewers to keep alike.** The page's behaviour must not drift from the app's. Keeping the logic pure in `src/shared/` and testing the bundle against it is the guard; behaviour that exists only inside React components cannot be reused and would be written again.
-- **Untrusted content in a file the reader opens from disk.** Notes, labels and icons come from a diagram that may have been written by someone else or by an assistant. Escaping the data embedded in the page (`</script>`), cleaning notes and icons, and the content security policy are part of the first version, not later.
-- **Size and speed** of a large diagram drawn as one SVG in a page; the app draws only the window above a size, and the page has no such trick yet.
+- **Untrusted content in a file the reader opens from disk.** Notes, labels and icons come from a diagram that may have been written by someone else or by an assistant. Escaping the embedded data, cleaning notes and icons at export, and the content security policy are part of the first version, with tests that a hostile note and icon do nothing.
+- **Drift from the app.** A new visual feature shows in the export only when the shared renderer draws it. Keeping the drawing in `src/shared/` keeps the export and the canvas alike.
+- **Size and speed** of a large diagram drawn as one SVG in a page; the app draws only the window above a size, and the page has no such trick.
 
 ## Related
-[Epic 0114, Android diagram viewer](later/0114-android-diagram-viewer.md) is another reader-only view and could reuse the viewer bundle. The SVG export and the command-line export are [epic 0144](../completed-epics.md#0144-svg-export-and-a-command-line-export).
+[Epic 0114, Android diagram viewer](later/0114-android-diagram-viewer.md) is another reader-only view. The SVG export and the command-line export are [epic 0144](../completed-epics.md#0144-svg-export-and-a-command-line-export).
 
 ## Tasks
+- [x] Design pass and mockup.
 - [ ] Settle the decisions above with the maintainer.
-- [ ] A spike: one diagram with notes as one page, pan and zoom and the click panel, measured in size and in a large diagram.
-- [ ] Notes as safe HTML, and the content security policy; tests that a hostile note and icon do nothing.
-- [ ] The viewer's behaviour from `src/shared/`, bundled; tests against the app's pure code.
+- [ ] A spike on the largest example (`features.chd`): the renderer with gates drawn and animation as CSS, the page's size, and the click and hover panel in a real browser.
+- [ ] Notes as safe HTML at export, and the content security policy; tests that a hostile note and icon do nothing.
+- [ ] The page script: pan, zoom, select, hover, highlights, search, gate and animation toggles.
 - [ ] The export dialog and `chd export --format html`; docs and the changelog; an example.
