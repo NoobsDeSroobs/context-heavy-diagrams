@@ -4,12 +4,14 @@ import type { Stamp } from '@shared/document/documentSave'
 import type { DiagramFile } from '@shared/diagram'
 import { showAlert } from '../ui/alerts'
 import type { AppPreferences } from '../preferences/preferences'
+import { toggleStarred } from '@shared/preferences/starredDiagrams'
 
 export interface DocumentCommands {
   handleOpen: () => Promise<void>
   handleNew: () => void
   handleOpenRecent: (path: string) => Promise<void>
   handleClearRecent: () => void
+  handleToggleStar: (path: string) => void
   handleClose: () => void
   handleReload: () => Promise<void>
 }
@@ -23,6 +25,7 @@ export function useDocumentCommands({
   hubDirty,
   loadDiagramIntoCanvas,
   reloadHubRef,
+  starredDiagrams,
   updatePreferences
 }: {
   nodes: Node[]
@@ -37,6 +40,7 @@ export function useDocumentCommands({
     opts?: { keepNoteShadows?: boolean }
   ) => void
   reloadHubRef: React.MutableRefObject<((path: string) => Promise<void>) | null>
+  starredDiagrams: string[] | undefined
   updatePreferences: (patch: Partial<AppPreferences>) => void
 }): DocumentCommands {
   // Opens (or focuses, if already open elsewhere) a new window — except
@@ -87,6 +91,12 @@ export function useDocumentCommands({
   const handleClearRecent = useCallback(() => {
     updatePreferences({ recentDiagrams: [] })
   }, [updatePreferences])
+
+  // A star on a Recent Diagrams entry, or File -> Star this diagram: a starred path stays in that list.
+  const handleToggleStar = useCallback(
+    (path: string) => updatePreferences({ starredDiagrams: toggleStarred(starredDiagrams, path) }),
+    [starredDiagrams, updatePreferences]
+  )
 
   // File -> Close does not close the OS window: a window is a diagram, not necessarily disposable.
   // It resets the current diagram to a blank one in the same window through loadDiagramIntoCanvas,
@@ -143,5 +153,13 @@ export function useDocumentCommands({
     }
   }, [loadDiagramIntoCanvas, reloadHubRef])
 
-  return { handleOpen, handleNew, handleOpenRecent, handleClearRecent, handleClose, handleReload }
+  return {
+    handleOpen,
+    handleNew,
+    handleOpenRecent,
+    handleClearRecent,
+    handleToggleStar,
+    handleClose,
+    handleReload
+  }
 }

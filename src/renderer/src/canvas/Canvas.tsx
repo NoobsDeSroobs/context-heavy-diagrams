@@ -3120,17 +3120,25 @@ function CanvasInner(): React.JSX.Element {
     performSaveNow
   })
 
-  const { handleOpen, handleNew, handleOpenRecent, handleClearRecent, handleClose, handleReload } =
-    useDocumentCommands({
-      nodes,
-      edges,
-      currentPath,
-      isDirty,
-      hubDirty,
-      loadDiagramIntoCanvas,
-      reloadHubRef,
-      updatePreferences
-    })
+  const {
+    handleOpen,
+    handleNew,
+    handleOpenRecent,
+    handleClearRecent,
+    handleToggleStar,
+    handleClose,
+    handleReload
+  } = useDocumentCommands({
+    nodes,
+    edges,
+    currentPath,
+    isDirty,
+    hubDirty,
+    loadDiagramIntoCanvas,
+    reloadHubRef,
+    starredDiagrams: preferences.starredDiagrams,
+    updatePreferences
+  })
 
   const { handleLinkClick } = useLinks({ nodes, currentPath, persistDiagram, openContextMenu })
 
@@ -3784,6 +3792,7 @@ function CanvasInner(): React.JSX.Element {
     handleOpen,
     handleOpenRecent,
     handleClearRecent,
+    handleToggleStar,
     handleSave,
     handleSaveAs,
     handleReload,

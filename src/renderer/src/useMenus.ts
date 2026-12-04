@@ -9,12 +9,16 @@ import { buildPaletteActions, type ExtraPaletteAction, type PaletteAction } from
 import type { AppPreferences } from './preferences/preferences'
 import { BETA_FEATURES } from '@shared/features/features'
 import { BETA_FEATURES_ANCHOR } from './preferences/betaFeaturesAnchor'
+import { isStarred, recentMenuEntries } from '@shared/preferences/starredDiagrams'
 
 // What the menus need from the canvas: values to label and disable items by, and the handlers
 // they run. Every item reuses an existing handler unchanged — the menus are a way to reach
 // actions, not a set of actions.
 export interface MenuInputs {
-  preferences: Pick<AppPreferences, 'recentDiagrams' | 'recentDiagramsLimit' | 'aiFeaturesEnabled'>
+  preferences: Pick<
+    AppPreferences,
+    'recentDiagrams' | 'recentDiagramsLimit' | 'starredDiagrams' | 'aiFeaturesEnabled'
+  >
   currentPath: string | null
   isDiagramPersona: boolean
   nodes: Node[]
@@ -29,6 +33,7 @@ export interface MenuInputs {
   handleOpen: () => Promise<void>
   handleOpenRecent: (path: string) => Promise<void>
   handleClearRecent: () => void
+  handleToggleStar: (path: string) => void
   handleSave: () => Promise<void>
   handleSaveAs: () => Promise<void>
   handleReload: () => Promise<void>
@@ -110,6 +115,7 @@ export function useMenus(inputs: MenuInputs): {
     handleOpen,
     handleOpenRecent,
     handleClearRecent,
+    handleToggleStar,
     handleSave,
     handleSaveAs,
     handleReload,
@@ -172,23 +178,30 @@ export function useMenus(inputs: MenuInputs): {
   // Sliced here too, not just in normalizePreferences — lowering the limit
   // in Preferences should shorten the menu immediately, before the next
   // full preferences reload normalizes the stored list.
-  const recentDiagrams = (preferences.recentDiagrams ?? []).slice(
-    0,
-    Math.max(1, preferences.recentDiagramsLimit)
+  const { starred, recent: recentDiagrams } = recentMenuEntries(
+    preferences.recentDiagrams,
+    preferences.starredDiagrams,
+    preferences.recentDiagramsLimit
   )
+  const recentEntry = (path: string, on: boolean, first = false): MenuBarItem => ({
+    label: path.split(/[\\/]/).slice(-2).join('/') || path,
+    title: path,
+    disabled: path === currentPath,
+    separatorBefore: first,
+    star: { on, onToggle: () => handleToggleStar(path) },
+    onSelect: () => handleOpenRecent(path)
+  })
   const recentDiagramsItem: MenuBarItem =
-    recentDiagrams.length === 0
+    recentDiagrams.length === 0 && starred.length === 0
       ? { label: 'Recent Diagrams', disabled: true }
       : {
           label: 'Recent Diagrams',
           notInPalette: true,
           submenu: [
-            ...recentDiagrams.map((path) => ({
-              label: path.split(/[\\/]/).slice(-2).join('/') || path,
-              title: path,
-              disabled: path === currentPath,
-              onSelect: () => handleOpenRecent(path)
-            })),
+            ...starred.map((path) => recentEntry(path, true)),
+            ...recentDiagrams.map((path, i) =>
+              recentEntry(path, false, i === 0 && starred.length > 0)
+            ),
             { label: 'Clear Recent', separatorBefore: true, onSelect: handleClearRecent }
           ]
         }
@@ -214,6 +227,17 @@ export function useMenus(inputs: MenuInputs): {
       },
       { label: 'Open…', accelerator: acceleratorFor('file.open'), onSelect: handleOpen },
       recentDiagramsItem,
+      {
+        label:
+          currentPath && isStarred(preferences.starredDiagrams, currentPath)
+            ? 'Unstar this diagram'
+            : 'Star this diagram',
+        title: 'A starred diagram stays in File, Recent Diagrams',
+        disabled: !currentPath,
+        onSelect: () => {
+          if (currentPath) handleToggleStar(currentPath)
+        }
+      },
       {
         label: 'Save',
         separatorBefore: true,

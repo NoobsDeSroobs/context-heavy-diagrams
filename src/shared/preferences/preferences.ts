@@ -168,6 +168,10 @@ export interface AppPreferences {
   // counts too. Deduped, clamped to `recentDiagramsLimit` at every normalize boundary. Written by
   // main; the list isn't user-facing, only its limit and "Clear Recent" are. Absent means none yet.
   recentDiagrams?: string[]
+  // Absolute paths of diagrams the person has starred in File -> Recent Diagrams (starredDiagrams.ts):
+  // always listed there, outside the limit and not cleared by Clear Recent. Per machine, in the order
+  // starred. Absent means none.
+  starredDiagrams?: string[]
   // How many entries File -> Recent Diagrams keeps. User-facing (unlike the
   // list). Lowering it trims the stored list at the next normalize; the
   // dropped entries don't come back if raised again. Absent means the
@@ -329,6 +333,11 @@ export function normalizePreferences(
       0,
       Math.max(MIN_RECENT_DIAGRAMS_LIMIT, merged.recentDiagramsLimit)
     )
+  }
+  if (merged.starredDiagrams) {
+    merged.starredDiagrams = [
+      ...new Set(merged.starredDiagrams.filter((p) => typeof p === 'string' && p !== ''))
+    ]
   }
   if (legacy && !rest.stylePalettes) {
     merged.stylePalettes = [
