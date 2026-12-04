@@ -51,6 +51,7 @@ A builder in Node using the shared renderer, the shared animation helpers and a 
 - **Notes:** `unified` with `remark-gfm` and `remark-rehype` (raw HTML is dropped), then a 40-line writer that emits only an allowlist of tags and escapes all text. Links and images become text. A hostile note (script, handlers, iframe, style, `javascript:` links, a tracking image, `</script>`) produces none of them. The page copies static `<template>` blocks and never parses a string into markup.
 - **Content security policy:** a script added to the page does not run and an outside image is blocked; both are reported as violations.
 - **Command line:** the Markdown packages bundle with esbuild and run from the bundle; they add about 360 KB to `resources/cli/export.mjs` (now 439 KB). `unified`, `remark-parse` and `remark-rehype` are installed only as dependencies of `react-markdown`, so they become direct dependencies (and a notices update).
+- **Task lists:** the spike's writer dropped the check boxes, so a checked item read as plain text; the real one should write a ticked and an empty box as text.
 - **Not tried:** icons (installed packs make the page larger), the dark theme, dots on edges, a diagram with images, and Linux.
 
 ## Risks

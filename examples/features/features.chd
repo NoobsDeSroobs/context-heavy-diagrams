@@ -1533,7 +1533,7 @@
       "id": "container-d1fbd6f3-b086-475b-a681-8fa271e466f2",
       "type": "container",
       "position": {
-        "x": 0,
+        "x": 880,
         "y": 1650
       },
       "size": {
@@ -1710,7 +1710,7 @@
       "id": "container-adea9bd2-9e55-41c3-9416-a3bf775852be",
       "type": "container",
       "position": {
-        "x": 880,
+        "x": 1760,
         "y": 1650
       },
       "size": {
@@ -1860,7 +1860,7 @@
       "id": "container-39810d41-27ba-4a30-a0ee-5b2d36c53d2b",
       "type": "container",
       "position": {
-        "x": 1760,
+        "x": 2640,
         "y": 1650
       },
       "size": {
@@ -1993,8 +1993,8 @@
       "id": "container-948a2aa3-c14c-4e18-86f4-97a2377f5c56",
       "type": "container",
       "position": {
-        "x": 2640,
-        "y": 1650
+        "x": 0,
+        "y": 2340
       },
       "size": {
         "width": 820,
@@ -2214,8 +2214,8 @@
       "id": "container-bc6c2ccf-976c-4eba-a9e6-5ff691d69a0d",
       "type": "container",
       "position": {
-        "x": 0,
-        "y": 2380
+        "x": 880,
+        "y": 2340
       },
       "size": {
         "width": 820,
@@ -2325,8 +2325,8 @@
       "id": "container-236f8c7b-bc53-4854-a576-9bb96f462d47",
       "type": "container",
       "position": {
-        "x": 880,
-        "y": 2380
+        "x": 1760,
+        "y": 2340
       },
       "size": {
         "width": 820,
@@ -2487,7 +2487,7 @@
       "type": "text",
       "position": {
         "x": 0,
-        "y": 2970
+        "y": 3110
       },
       "size": {
         "width": 205,
@@ -2507,7 +2507,7 @@
       "type": "container",
       "position": {
         "x": 0,
-        "y": 3050
+        "y": 3190
       },
       "size": {
         "width": 820,
@@ -2824,7 +2824,7 @@
       "type": "container",
       "position": {
         "x": 880,
-        "y": 3050
+        "y": 3190
       },
       "size": {
         "width": 820,
@@ -2996,7 +2996,7 @@
       "type": "container",
       "position": {
         "x": 1760,
-        "y": 3050
+        "y": 3190
       },
       "size": {
         "width": 820,
@@ -3181,7 +3181,7 @@
       "type": "container",
       "position": {
         "x": 2640,
-        "y": 3050
+        "y": 3190
       },
       "size": {
         "width": 820,
@@ -3319,7 +3319,7 @@
       "type": "container",
       "position": {
         "x": 0,
-        "y": 3690
+        "y": 3830
       },
       "size": {
         "width": 820,
@@ -3495,7 +3495,7 @@
       "type": "text",
       "position": {
         "x": 0,
-        "y": 4360
+        "y": 4500
       },
       "size": {
         "width": 399,
@@ -3515,7 +3515,7 @@
       "type": "container",
       "position": {
         "x": 0,
-        "y": 4440
+        "y": 4580
       },
       "size": {
         "width": 820,
@@ -3670,7 +3670,7 @@
       "type": "container",
       "position": {
         "x": 880,
-        "y": 4440
+        "y": 4580
       },
       "size": {
         "width": 820,
@@ -3803,7 +3803,7 @@
       "type": "container",
       "position": {
         "x": 1760,
-        "y": 4440
+        "y": 4580
       },
       "size": {
         "width": 820,
@@ -4089,6 +4089,163 @@
       },
       "data": {
         "label": "To"
+      }
+    },
+    {
+      "id": "container-c1c2df99-cf59-4916-8cdf-20cde88f81af",
+      "type": "container",
+      "position": {
+        "x": 0,
+        "y": 1650
+      },
+      "size": {
+        "width": 820,
+        "height": 520
+      },
+      "style": {
+        "fontSize": 22
+      },
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Notes"
+      }
+    },
+    {
+      "id": "text-e5122f8f-0883-4c17-93d8-d58f211b79de",
+      "type": "text",
+      "position": {
+        "x": 30,
+        "y": 55
+      },
+      "size": {
+        "width": 760,
+        "height": 110
+      },
+      "parentId": "container-c1c2df99-cf59-4916-8cdf-20cde88f81af",
+      "style": {
+        "fontSize": 18,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Context in depth keeps the canvas free from clutter. Right-click an element and choose Open note, or hold Ctrl (Cmd) over it to read its note without opening it."
+      }
+    },
+    {
+      "id": "entity-3085fdaa-71c0-4f29-9b71-3d4cbf487f59",
+      "type": "entity",
+      "position": {
+        "x": 40,
+        "y": 200
+      },
+      "size": {
+        "width": 150,
+        "height": 90
+      },
+      "parentId": "container-c1c2df99-cf59-4916-8cdf-20cde88f81af",
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Web app",
+        "notes": "features/notes/Web app-487f59.md"
+      }
+    },
+    {
+      "id": "entity-6201310f-552c-4d5e-9e90-7de39ca65729",
+      "type": "entity",
+      "position": {
+        "x": 40,
+        "y": 330
+      },
+      "size": {
+        "width": 150,
+        "height": 90
+      },
+      "parentId": "container-c1c2df99-cf59-4916-8cdf-20cde88f81af",
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Database"
+      }
+    },
+    {
+      "id": "container-db6977cd-1671-4e6a-a55c-0528b34b37a9",
+      "type": "container",
+      "position": {
+        "x": 260,
+        "y": 200
+      },
+      "size": {
+        "width": 500,
+        "height": 220
+      },
+      "parentId": "container-c1c2df99-cf59-4916-8cdf-20cde88f81af",
+      "style": {
+        "fontSize": 22
+      },
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Backend",
+        "notes": "features/notes/Backend-4b37a9.md"
+      }
+    },
+    {
+      "id": "entity-24f8e431-93c2-4c30-aa76-08efbe10f0a4",
+      "type": "entity",
+      "position": {
+        "x": 40,
+        "y": 70
+      },
+      "size": {
+        "width": 150,
+        "height": 90
+      },
+      "parentId": "container-db6977cd-1671-4e6a-a55c-0528b34b37a9",
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "API"
+      }
+    },
+    {
+      "id": "text-c9c36c2d-545b-4508-bd66-ca69a893f4a2",
+      "type": "text",
+      "position": {
+        "x": 30,
+        "y": 440
+      },
+      "size": {
+        "width": 760,
+        "height": 50
+      },
+      "parentId": "container-c1c2df99-cf59-4916-8cdf-20cde88f81af",
+      "style": {
+        "fontSize": 18,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "The Database has no note. Stencils, lines and text cannot have one."
       }
     }
   ],
@@ -4858,11 +5015,11 @@
       },
       "points": [
         {
-          "x": 1885,
+          "x": 2765,
           "y": 2000
         },
         {
-          "x": 2235,
+          "x": 3115,
           "y": 2000
         }
       ],
