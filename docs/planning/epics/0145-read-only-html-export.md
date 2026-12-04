@@ -40,6 +40,19 @@ A working page of the Immich context diagram (9 elements, 9 notes, tags) built f
 - **Pointer capture:** capture the pointer only once a drag starts, or the click lands on the pan area instead of the element. jsdom does not show this; test in a real browser.
 - **Notes were a toy Markdown subset.** The real export renders them with a vetted library and a cleaner.
 
+## Spike (2026-12-04)
+A builder in Node using the shared renderer, the shared animation helpers and a note converter, with a 150-line page script, tried in a real browser on `features.chd` (188 elements, 39 edges) and the Immich context diagram.
+- **Size:** `features.chd` is 205 KB (34 KB gzipped), without icons; Immich with 9 notes is 38 KB. Load is 28 ms and a search or a toggle-all over every element takes 1 ms. The page makes no request.
+- **Click and hover work** on elements and edges with real mouse events, with the pointer captured only once a drag starts.
+- **Gates:** `crossings: true` draws them; hidden by CSS, shown by a class. Works.
+- **Animation:** the app's own `edge-flow` keyframes, with the numbers from `flowLoop` and `pulseLoop`, work as a class on the drawing. A flowing solid line needs its dash pattern set by the class, and a pulse is a second stroke, hidden until switched on. It stands still under reduced motion.
+- **Highlights are the one thing a plain CSS toggle does not give.** The renderer draws a highlight from how many are on: one recolours the border or the line, two or more put a dot per match above the element. The page therefore needs the highlight ids on each element and about 30 lines to redo that rule; the colours and the width come from the file. Dots on an edge with two or more matches are not done.
+- **What the renderer must emit** (additively, behind an option so the SVG export is unchanged): `data-hl` and a search text on elements and edges, a class on the body shape, and the animation classes and variables. The spike added these by patching the string.
+- **Notes:** `unified` with `remark-gfm` and `remark-rehype` (raw HTML is dropped), then a 40-line writer that emits only an allowlist of tags and escapes all text. Links and images become text. A hostile note (script, handlers, iframe, style, `javascript:` links, a tracking image, `</script>`) produces none of them. The page copies static `<template>` blocks and never parses a string into markup.
+- **Content security policy:** a script added to the page does not run and an outside image is blocked; both are reported as violations.
+- **Command line:** the Markdown packages bundle with esbuild and run from the bundle; they add about 360 KB to `resources/cli/export.mjs` (now 439 KB). `unified`, `remark-parse` and `remark-rehype` are installed only as dependencies of `react-markdown`, so they become direct dependencies (and a notices update).
+- **Not tried:** icons (installed packs make the page larger), the dark theme, dots on edges, a diagram with images, and Linux.
+
 ## Risks
 - **Untrusted content in a file the reader opens from disk.** Notes, labels and icons come from a diagram that may have been written by someone else or by an assistant. Escaping the embedded data, cleaning notes and icons at export, and the content security policy are part of the first version, with tests that a hostile note and icon do nothing.
 - **Drift from the app.** A new visual feature shows in the export only when the shared renderer draws it. Keeping the drawing in `src/shared/` keeps the export and the canvas alike.
@@ -51,7 +64,7 @@ A working page of the Immich context diagram (9 elements, 9 notes, tags) built f
 ## Tasks
 - [x] Design pass and mockup.
 - [ ] Settle the decisions above with the maintainer.
-- [ ] A spike on the largest example (`features.chd`): the renderer with gates drawn and animation as CSS, the page's size, and the click and hover panel in a real browser.
+- [x] A spike on the largest example (`features.chd`): the renderer with gates drawn and animation as CSS, the page's size, and the click and hover panel in a real browser.
 - [ ] Notes as safe HTML at export, and the content security policy; tests that a hostile note and icon do nothing.
 - [ ] The page script: pan, zoom, select, hover, highlights, search, gate and animation toggles.
 - [ ] The export dialog and `chd export --format html`; docs and the changelog; an example.
