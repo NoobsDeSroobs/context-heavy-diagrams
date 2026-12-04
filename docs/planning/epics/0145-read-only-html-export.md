@@ -1,7 +1,7 @@
 # 0145: Read-only HTML export
 
 ## Status
-In progress (2026-12-04). First version built: the export, the command-line format and the docs are in; waiting for the maintainer to try it in the app.
+In progress (2026-12-04). First version built and tried in the app. To ship as a full feature (not a beta) once the two decisions below are settled.
 
 ## Goal
 Export a diagram as one self-contained HTML file that someone without the app opens in a browser and reads: pan and zoom, click or hover an element or an edge for its tags and notes, switch highlights, gates and animation on and off, search. Nothing to install, nothing sent anywhere.
@@ -69,7 +69,7 @@ A builder in Node using the shared renderer, the shared animation helpers and a 
 - [x] Notes as safe HTML at export, and the content security policy; tests that a hostile note does nothing.
 - [x] The page script: pan, zoom, select, hover, highlights, search, gate and animation toggles.
 - [x] File → Export → HTML page… and `chd export --format html`; docs and the changelog; the features sheet's Notes block as the example.
-- [ ] Try it in the app on Windows and Linux, in the dark theme, on a large diagram and with images in notes.
-- [ ] Dots on a connection with two or more highlight matches; pulse on portal connections.
-- [ ] A hostile icon test (the icon cleaner already runs; add a page test).
+- [x] Tried in the app by the maintainer: the menu export, a large diagram, the dark theme and portal connections (2026-12-04). Linux and images in notes not tried.
+- [x] Dots on a connection with two or more highlight matches (the page reads where from `data-at`, so an unlabelled connection has them too).
+- [x] A hostile icon test: a cleaned hostile icon, an image that is not a data URL, and a data URL that tries to leave its attribute.
 - [ ] Maintainer: what goes in the file (security data), the size policy, and whether it ships as a beta.

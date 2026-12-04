@@ -687,13 +687,20 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   const page = options.page
   const pageIndex = new Map((page?.highlights ?? []).map((h, i) => [highlightId(h), i]))
   const pageIds = new Set(pageIndex.keys())
-  const pageAttrs = (id: string, metadata: Parameters<typeof matchingHighlights>[0]): string => {
+  // `dotsAt` is where an edge's dots go when two or more highlights match it: its label's place,
+  // which the page cannot read from the drawing when the edge has no label.
+  const pageAttrs = (
+    id: string,
+    metadata: Parameters<typeof matchingHighlights>[0],
+    dotsAt?: { x: number; y: number }
+  ): string => {
     const text = page?.search.get(id)
     if (!page || text === undefined) return ''
     const found = matchingHighlights(metadata, [...page.highlights], pageIds).map((m) =>
       pageIndex.get(highlightId(m))
     )
-    return ` data-hl="${found.join(' ')}" data-q="${esc(text)}"`
+    const where = dotsAt ? ` data-at="${num(dotsAt.x)} ${num(dotsAt.y)}"` : ''
+    return ` data-hl="${found.join(' ')}" data-q="${esc(text)}"${where}`
   }
   // The body of an element is wrapped so a single highlight can recolour its border on the page.
   const body = (shape: string): string => (page ? `<g class="chd-body">${shape}</g>` : shape)
@@ -982,11 +989,12 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       const motion = page ? edgeMotion(edge.style, strokedPath(d, look), look) : undefined
       line = `<path${motion?.line ?? ''} d="${strokedPath(d, look)}" fill="none"${applyStroke(look)}/>${motion?.pulse ?? ''}${arrowheadsFor(d, look)}`
     }
+    const at = pointAtRatio(d, edge.style?.labelPosition ?? 0.5)
     drawn.push({
       z: laid.z,
       layer: 0,
       order: laid.order,
-      svg: `<g class="chd-edge" data-id="${esc(edge.id)}"${pageAttrs(edge.id, edge.metadata)}>${marks.under}${line}${marks.over}${options.crossings ? gatesFor(edge.source, edge.target, flat) : ''}</g>`
+      svg: `<g class="chd-edge" data-id="${esc(edge.id)}"${pageAttrs(edge.id, edge.metadata, { x: at.x, y: at.y - 14 })}>${marks.under}${line}${marks.over}${options.crossings ? gatesFor(edge.source, edge.target, flat) : ''}</g>`
     })
     const pad =
       look.strokeWidth / 2 +
@@ -1008,7 +1016,6 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
     }
 
     // Labels paint above everything, as in the canvas.
-    const at = pointAtRatio(d, edge.style?.labelPosition ?? 0.5)
     const label = edge.label ?? ''
     if (label !== '') {
       const labelLook = resolveEdgeLabelLook(edge.style, theme, family)

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseDiagram } from '../diagram/index.ts'
+import { cleanIcon } from '../icons/cleanIcon.ts'
 import { DEFAULT_SVG_EXPORT_OPTIONS, renderDiagramSvg } from './renderDiagram.ts'
 import { pageHighlights, renderDiagramHtml, safeColor } from './html.ts'
 import { PAGE_SCRIPT } from './htmlPageScript.ts'
@@ -167,6 +168,90 @@ test('gates and animation: drawn, and on or off as the app has them', () => {
   const still = html(diagramOf([entity('p', 0, 0)]))
   assert.match(still, /id="gates" disabled/)
   assert.match(still, /id="anim" disabled/)
+})
+
+// A hostile icon, cleaned as the app and `chd export` clean one, and one the cleaner never saw.
+test('a hostile icon adds nothing that runs or reaches out', () => {
+  const hostile =
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24" onload="alert(1)">' +
+    '<script>alert(2)</script><foreignObject width="9" height="9"><div onmouseover="alert(3)">x</div></foreignObject>' +
+    '<a xlink:href="javascript:alert(4)"><path d="M0 0h9v9z" onclick="alert(5)"/></a>' +
+    '<image href="https://evil.example/track.png" width="5" height="5"/>' +
+    '<use xlink:href="https://evil.example/x.svg#a"/>' +
+    '<style>path{fill:url(https://evil.example/f)}@import url(https://evil.example/s.css);</style>' +
+    '<circle r="3" style="fill:url(//evil.example/c)"/></svg>'
+  const markup = cleanIcon(hostile)
+  assert.notEqual(markup, null)
+  const icon = { source: 'builtin', id: 'x' }
+  const custom = { source: 'custom', path: 'a.png' }
+  const diagram = diagramOf([
+    entity('a', 0, 0, { data: { label: 'a', icons: { topLeft: icon, topRight: custom } } })
+  ])
+  for (const asset of [
+    { kind: 'svg', markup, place: 'x' },
+    // an image that is not a data URL is not drawn, and a data URL cannot leave its attribute
+    { kind: 'image', dataUrl: 'https://evil.example/track.png' },
+    { kind: 'image', dataUrl: 'data:image/png;base64,AAAA" onload="alert(6)' }
+  ]) {
+    const icons = new Map([
+      ['b:x', asset],
+      ['c:a.png', asset]
+    ])
+    const page = html(diagram, { icons })
+    assert.equal((page.match(/<script/g) ?? []).length, 1)
+    assert.doesNotMatch(page, /evil\.example|javascript:|foreignObject|<style[^>]*>[^<]*url\(/i)
+    assert.doesNotMatch(page, /<(?:a|iframe|object|embed|link)[\s>]/i)
+    // the cleaner keeps a <use> that points inside the icon, and nothing that points elsewhere
+    for (const m of page.matchAll(/<use\b([^>]*)>/gi)) {
+      assert.match(m[1], /^\s*(?:(?:xlink:)?href="#[^"]*")?\s*$/)
+    }
+    // attribute values are escaped, so with them blanked out nothing but real attributes is left
+    assert.doesNotMatch(page.replace(/="[^"]*"/g, '=""'), /<[a-z][^>]*\son[a-z]+\s*=/i)
+    // an image, when there is one, is a data URL
+    for (const m of page.matchAll(/<image\b[^>]*\bhref="([^"]*)"/g)) {
+      assert.match(m[1], /^data:image\//)
+    }
+  }
+})
+
+test('a connection that two highlights match carries where its dots go, with or without a label', () => {
+  const two = (label) =>
+    diagramOf(
+      [entity('p', 0, 0), entity('q', 300, 0)],
+      [
+        {
+          id: 'e',
+          source: 'p',
+          target: 'q',
+          ...(label ? { label } : {}),
+          metadata: { risk: tag('high'), team: tag('red') }
+        }
+      ],
+      {
+        highlights: [
+          { key: 'risk', value: 'high', color: '#ef4444' },
+          { key: 'team', value: 'red', color: '#3b82f6' }
+        ]
+      }
+    )
+  for (const label of ['', 'talks to']) {
+    const page = html(two(label))
+    const at =
+      /<g class="chd-edge" data-id="e" data-hl="0 1" data-q="[^"]*" data-at="([\d.-]+) ([\d.-]+)"/.exec(
+        page
+      )
+    assert.ok(at, `data-at present (label: '${label}')`)
+    // the same spot the SVG export puts its dots: the middle of the line, 14 above
+    const svg = renderDiagramSvg(two(label), {
+      ...DEFAULT_SVG_EXPORT_OPTIONS,
+      icons: new Map(),
+      enabledHighlightIds: ['risk::"high"', 'team::"red"']
+    })
+    const dots = [...svg.matchAll(/<circle cx="([\d.-]+)" cy="([\d.-]+)" r="4"/g)]
+    assert.equal(dots.length, 2)
+    assert.ok(Math.abs(Number(dots[0][2]) - Number(at[2])) < 0.01)
+    assert.ok(Math.abs((Number(dots[0][1]) + Number(dots[1][1])) / 2 - Number(at[1])) < 0.01)
+  }
 })
 
 test('the same input gives the same page', () => {

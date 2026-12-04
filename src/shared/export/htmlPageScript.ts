@@ -79,8 +79,8 @@ export const PAGE_SCRIPT = String.raw`
       } else if (list.length >= 2) {
         var at = null
         if (isEdge) {
-          var label = (byId[g.getAttribute('data-id')] || []).filter(function (e) { return e.classList.contains('chd-edge-label') })[0]
-          if (label) { var lb = label.getBBox(); at = { x: lb.x + lb.width / 2, y: lb.y + lb.height / 2 - 14 } }
+          var pos = (g.getAttribute('data-at') || '').split(' ')
+          if (pos.length === 2) at = { x: Number(pos[0]), y: Number(pos[1]) }
         } else {
           var bb = g.getBBox()
           at = { x: bb.x + bb.width / 2, y: bb.y - 3 }
