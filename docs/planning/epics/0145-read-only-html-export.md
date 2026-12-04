@@ -1,21 +1,43 @@
 # 0145: Read-only HTML export
 
 ## Status
-**Active (2026-11-30).** One benefit the SVG export cannot give: a page can be interactive. If that is possible within the offline rule, it needs another look.
-
-Parked (2026-11-09). The SVG export (and `chd export`) covers most of the need: a diagram a reader can open without the app. Revisit if people ask for pan, zoom and drill-down in a browser.
+In progress, design pass (2026-12-04). First version not started.
 
 ## Goal
-Export a diagram, with its linked diagrams, as a self-contained page that a reader without the app can open: pan and zoom, follow drill-down links, read the notes and switch highlights on and off.
+Export a diagram as one self-contained HTML file that someone without the app opens in a browser and reads the way it is read in the app: pan and zoom, click an element for its tags and notes, switch highlights on and off, follow a link to another diagram, step through a story. Nothing to install, nothing sent anywhere.
 
 ## Why
-There is no way to share a diagram with someone who does not have the app, apart from a PNG. A page could also be published as a static site or attached to a wiki.
+The SVG export is a picture. A page can be read: the notes, tags, legend and links are what make these diagrams context-heavy, and they are lost in an image. The model is the HTML export of slides.com, which keeps a presentation's animations and features without the reader having the tool. It is also the way to hand a diagram to a colleague, a wiki or a static site.
 
-## Open questions
-- Whether it can share the renderer chosen in [epic 0144](../completed-epics.md#0144-svg-export-and-a-command-line-export); probably it should wait for that.
-- How much interactivity is worth having (highlights, search, notes) against a plain page of SVG.
-- Whether it is one file or a folder, and how linked diagrams and notes are included.
-- How it relates to the offline rule: the page itself must make no network requests either.
+## Proposal
+- **One file.** The diagram, the diagrams it links to (reachable from it), their notes, icons and reference images, and a small viewer script, all inside one `.html`. Linked diagrams are switched in the page, with a way back.
+- **Built from what exists.** The drawing is the shared SVG renderer (`renderDiagramSvg`) the app and `chd export` already use, so the page looks like the export and the canvas. The behaviour (highlights, search, isolate, visibility sets, story steps, tag colours) is the pure code in `src/shared/`, bundled with a viewer written without React. It is not the app's React Flow canvas: that is a large bundle and an editor, and this is a reader.
+- **One implementation, two ways in.** Export from the File menu, and `chd export --format html`, from the same shared code ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)).
+- **Offline, in the page too.** No network request from the page ([ADR 0113](../../decisions/0113-enforced-offline-behaviour.md)): no CDN, font or image by address; a content security policy that allows only the page's own script. A link in a note is an anchor the reader follows; the page never fetches it.
+
+## First version
+Pan, zoom and fit; click an element to see its label, tags, notes (rendered Markdown) and links; the legend and highlight switches; search with isolate; following a link to a bundled diagram with a way back; light and dark from the reader's system; edge animation that respects reduced motion. Not in it: editing, the threat matrix, compare, story authoring.
+
+## Next, if it earns it
+Stories and the presenter (steps, focus, visibility sets), the crossings and portals, the minimap.
+
+## Decisions for the maintainer
+- **What goes in the file.** An export is a publication, and a note or a tag can hold what the diagram's owner would not publish. An export dialog says what is included (notes, tags and metadata, the security matrix, hidden elements) and defaults to what the reader needs; a diagram's security data stays out unless asked for. Where the boundary is drawn is the first thing to settle.
+- **How big.** One file with every linked diagram and image as data is simple to send and can reach many megabytes. A folder is lighter and breaks when one file is copied. Proposal: one file, with a size shown in the dialog and a warning above a limit.
+- **Notes need a Markdown renderer without React.** The app draws notes with `react-markdown`. The page needs the same Markdown turned into safe HTML at export time (or in the page), with scripts, event attributes and outside references removed, as the icon cleaner does for SVG. Which library, and whether the page ships it or the export renders the HTML, is open.
+- **Naming.** "Read-only" in the epic title is the page; the idea of a read-only mode in the app was retired.
+
+## Risks
+- **Two viewers to keep alike.** The page's behaviour must not drift from the app's. Keeping the logic pure in `src/shared/` and testing the bundle against it is the guard; behaviour that exists only inside React components cannot be reused and would be written again.
+- **Untrusted content in a file the reader opens from disk.** Notes, labels and icons come from a diagram that may have been written by someone else or by an assistant. Escaping the data embedded in the page (`</script>`), cleaning notes and icons, and the content security policy are part of the first version, not later.
+- **Size and speed** of a large diagram drawn as one SVG in a page; the app draws only the window above a size, and the page has no such trick yet.
 
 ## Related
-[Epic 0144](../completed-epics.md#0144-svg-export-and-a-command-line-export) epic 0114 (another reader-only view).
+[Epic 0114, Android diagram viewer](later/0114-android-diagram-viewer.md) is another reader-only view and could reuse the viewer bundle. The SVG export and the command-line export are [epic 0144](../completed-epics.md#0144-svg-export-and-a-command-line-export).
+
+## Tasks
+- [ ] Settle the decisions above with the maintainer.
+- [ ] A spike: one diagram with notes as one page, pan and zoom and the click panel, measured in size and in a large diagram.
+- [ ] Notes as safe HTML, and the content security policy; tests that a hostile note and icon do nothing.
+- [ ] The viewer's behaviour from `src/shared/`, bundled; tests against the app's pure code.
+- [ ] The export dialog and `chd export --format html`; docs and the changelog; an example.

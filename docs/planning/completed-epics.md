@@ -750,3 +750,15 @@ When an epic is done and confirmed, add an entry here (newest at the bottom) and
 ### 0227: Favourites in the recent diagrams
 
 *Done* (2026-12-04, in 0.18.0). A diagram can be starred, and a starred diagram stays in File, Recent Diagrams however many others are opened. Each entry has a star at its end (`MenuBarItem.star`), and File, Star this diagram (also in the command palette) stars the open one. The starred ones are listed first, in the order they were starred, then the rest; they do not count against "Recent diagrams to remember" and Clear Recent leaves them. A starred file that has gone stays listed and opening it says it was not found; its star unstars it. The stars are the `starredDiagrams` preference on the machine (`src/shared/preferences/starredDiagrams.ts`), never in the diagram file, so the file format is unchanged. No example: it is a preference of the app. The renderer tests also got a 20 second timeout, after the largest example timed out at 5 on busy machines.
+
+### 0228: tar 8 for the build tools
+
+*Done* (2026-12-04, in 0.18.0). Dependabot reopened the `tar` alerts the first fix had closed: GitHub widened their range to every `tar` 7, and `electron-builder` and `node-gyp` still ask for `^7.5.7`. An `overrides` entry in `package.json` forces `tar` ^8.1.2; `npm audit` no longer lists `tar` and the alerts closed after the merge. The risk is that `tar` 8 returns a promise from `tar.extract()` without a `file`, where `node-gyp` expects a stream, but that runs only to rebuild a native module (`npmRebuild: false`, and the app has none); the file forms `app-builder-lib` uses work on `tar` 8. Remove the override when the build tools ask for `tar` 8 themselves, and before the app gets a native module. Twelve findings in `minimatch`, `tmp` and `zod` stay, all in tools that only build or lint the app; the `minimatch` alert is dismissed on GitHub as not used (nothing calls `minimatch.escape()`).
+
+### 0111: User-registered favorite folders for quick navigation
+
+*Retired* (2026-12-04). Starred diagrams in Recent Diagrams ([0227](#0227-favourites-in-the-recent-diagrams)) cover keeping the diagrams a person returns to at hand, and the system file dialog has its own quick access for folders. Not built.
+
+### 0192: A view-only mode
+
+*Retired* (2026-12-04), until a need shows. A story with no steps in the presenter already gives a diagram that is read and not edited, and a locked element ([0212](#0212-lock-and-unlock-from-the-assistants-tools)) stays put. If it returns: a node's own `draggable` beats React Flow's global switch, so a lock has to set the per-node switches too, and every edit path that is not a canvas gesture (property fields, palette, paste, delete, undo) goes through one gate.
