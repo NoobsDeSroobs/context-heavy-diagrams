@@ -22,7 +22,7 @@ When something fails, a person can see that it did, and what to do about it, wit
 - [x] Audit the swallowed catches: silent, or a warning with a hint
 - [x] `--verbose` on the CLI and the MCP server, tests that stdout is unchanged
 - [x] Docs, changelog
-- [ ] Try it in the app: provoke a few (an unreadable preferences file, a missing note on export) and read the window
+- [x] Try it in the app: provoke a few (an unreadable preferences file, a missing note on export) and read the window
 
 ## Notes
 - The Diagnostics "missing files" section of a diagram surfaces one class of error; this is the general version, and a missing icon is the model for an entry with a hint.
