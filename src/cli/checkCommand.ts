@@ -9,6 +9,7 @@ import {
 } from '../shared/conformance/report.ts'
 import type { Metamodel } from '../shared/conformance/metamodel.ts'
 import { readStdin, STDIN, STDIN_LABEL } from './stdin.ts'
+import { cliLog } from './verbose.ts'
 
 // `chd check` (ADR 0131): diagrams against a diagram metamodel, for CI and for an AI assistant.
 // Bundled into resources/cli/check.mjs by scripts/build-cli.mjs; chd.mjs loads it only for this
@@ -149,6 +150,7 @@ export function runCheck(args: string[], env: CheckEnv = {}): number {
     return 2
   }
 
+  cliLog().debug(`check: ${parsed.inputs.length} diagram(s) against '${parsed.metamodel}'`)
   let status = 0
   const out: { file: string; result?: CheckResult; error?: string }[] = []
   for (const file of parsed.inputs) {

@@ -128,6 +128,38 @@ test('the server tells the assistant which build it is, so two installed builds 
   }
 })
 
+test('with CHD_LOG=debug the server says what each call was on standard error, and the protocol is unharmed', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'chd-ext-verbose-'))
+  try {
+    writeFileSync(join(folder, 'a.chd'), VALID)
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [sourceEntry, folder],
+      env: { ...process.env, CHD_LOG: 'debug' },
+      stderr: 'pipe'
+    })
+    let said = ''
+    transport.stderr.on('data', (chunk) => (said += chunk))
+    const client = new Client({ name: 'test-client', version: '1.0.0' })
+    await client.connect(transport)
+    try {
+      const read = await client.callTool({ name: 'read_file', arguments: { path: 'a.chd' } })
+      assert.equal(JSON.parse(textOf(read)).content, VALID)
+      const refused = await client.callTool({ name: 'read_file', arguments: { path: '../x.md' } })
+      assert.equal(refused.isError, true)
+    } finally {
+      await client.close()
+    }
+    assert.match(said, /^chd: \[debug\] tool read_file\(path\)$/m)
+    assert.match(said, /^chd: \[debug\] tool read_file ok in \d+ ms$/m)
+    assert.match(said, /^chd: \[debug\] tool read_file refused: /m)
+    // The value of an argument is the person's file name or text: only the names are said.
+    assert.doesNotMatch(said, /a\.chd/)
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
 test('starting without a folder, or with a missing one, fails cleanly', async () => {
   const { spawnSync } = await import('node:child_process')
   const r = spawnSync(process.execPath, [sourceEntry], { encoding: 'utf-8' })

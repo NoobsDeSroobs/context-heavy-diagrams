@@ -8,6 +8,7 @@ import {
   type AppPreferences
 } from '@shared/preferences/preferences'
 import { parseInstallOptions } from '@shared/ai/installOptions'
+import { log, reasonOf } from '../log/log'
 
 // Real per-OS preferences file — replaces the renderer's
 // former localStorage-only storage with a file under this OS's
@@ -30,7 +31,14 @@ export async function readPreferences(): Promise<AppPreferences | null> {
     // stored blob predates (same "absent means default" reasoning as the
     // chd format, ADR 0029) and runs the stylePalette migration.
     return normalizePreferences(JSON.parse(raw) as Partial<AppPreferences>)
-  } catch {
+  } catch (error) {
+    // No file yet is the normal first run; anything else means the settings were not loaded.
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      log.warn(
+        `The preferences could not be read, so the defaults are in use: ${reasonOf(error)}`,
+        'Set your preferences again in the Preferences panel; saving there writes a fresh file.'
+      )
+    }
     return null
   }
 }
@@ -91,8 +99,12 @@ export function updatePreferencesSync(patch: Partial<AppPreferences>): void {
       // No file yet, or one that does not parse: start from the defaults, as updatePreferences does.
     }
     writeFileSync(preferencesFile(), JSON.stringify({ ...current, ...patch }), 'utf-8')
-  } catch {
-    // Not writable: nothing to do at this point.
+  } catch (error) {
+    // Not writable: nothing to do at this point but say so.
+    log.warn(
+      `The window size could not be remembered: ${reasonOf(error)}`,
+      'Check that the preferences folder of the app is writable. The app works without it.'
+    )
   }
 }
 

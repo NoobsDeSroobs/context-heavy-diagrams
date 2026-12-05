@@ -17,6 +17,13 @@ import {
 const here = dirname(fileURLToPath(import.meta.url))
 const skillDir = join(here, '..', 'ai', 'skills', 'chd-diagrams')
 
+// --verbose (CHD_LOG=debug) says what a command is doing, on standard error only: standard output
+// stays what a pipeline reads. The same line format as src/shared/log/stderrLog.ts, which the bundled
+// commands use; this file has no build step to share it through.
+const debug = (message) => {
+  if (process.env.CHD_LOG === 'debug') process.stderr.write(`chd: [debug] ${message}\n`)
+}
+
 // What each `chd spec <topic>` prints. The default topic is only the skill
 // itself (the core rules) — the references are tens of KB, too much to pour
 // into an AI's context unasked, so they are opt-in. `about` is the line
@@ -107,7 +114,9 @@ Usage:
 What a command can change (chd <command> --help says how):
 ${levelOverview()}
 
-Every command also takes --help. A reference with examples: docs/cli-reference.md in the repository.
+Every command also takes --help, and --verbose (or CHD_LOG=debug in the environment), which writes
+what the command is doing to standard error and leaves standard output as it is. A reference with
+examples: docs/cli-reference.md in the repository.
 
 If you are an AI assistant: run \`chd spec\` first to learn the .chd format. Build and change a
 diagram with \`chd edit\` (operations in, what each made out) rather than writing the JSON; \`chd ask\`
@@ -390,7 +399,15 @@ async function mcpCommand(args) {
 }
 
 export async function run(argv) {
+  // A global flag, taken out before the command sees its arguments; the environment carries it to
+  // the bundled commands and to the MCP server.
+  if (argv.includes('--verbose')) {
+    process.env.CHD_LOG = 'debug'
+    argv = argv.filter((arg) => arg !== '--verbose')
+  }
   const [command, ...rest] = argv
+  if (command !== undefined)
+    debug(`chd ${appVersion()}, command '${command}', node ${process.version}`)
   switch (command) {
     case undefined:
     case '--help':

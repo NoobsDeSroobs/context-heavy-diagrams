@@ -11,6 +11,7 @@ import type { SaveDocumentRequest, SaveOutcome, Stamp } from '@shared/document/d
 import { DEFAULT_PREFERENCES, withRecentDiagram } from '@shared/preferences/preferences'
 import { registerWindowPath } from '../windows'
 import { deleteRecoverySnapshot } from './recovery'
+import { log, reasonOf } from '../log/log'
 import { readPreferences, updatePreferences } from '../preferences/appPreferences'
 import { fileStamp } from './fileStamp'
 import { executeSave } from './documentSaveExec'
@@ -53,8 +54,12 @@ async function iconPackNotes(diagram: DiagramFile): Promise<DiagramFile['iconPac
   let installed: PackSummary[] = []
   try {
     installed = await listPacks(iconPacksFolder())
-  } catch {
+  } catch (error) {
     // Nothing installed that can be read: keep what the file says.
+    log.warn(
+      `The icon pack folder could not be read while saving: ${reasonOf(error)}`,
+      'The diagram was saved with the icon pack notes it already had. Open the icon pack manager to see which folder the app uses and whether it can be read.'
+    )
   }
   return buildPackNotes(used, installed, diagram.iconPacks)
 }
@@ -144,6 +149,12 @@ export function registerDiagramHandlers(): void {
           }
         }
       )
+      if (outcome.status === 'failed') {
+        log.error(
+          `The diagram could not be saved: ${outcome.error}`,
+          'Your changes are still open in the window. Check that the folder is writable and the disk is not full, then save again, or use Save As to put a copy somewhere else.'
+        )
+      }
       if (outcome.status !== 'saved') return outcome
 
       const win = BrowserWindow.fromWebContents(event.sender)

@@ -4,6 +4,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { compactJson } from '../src/shared/edit/answers.ts'
 import { OPERATIONS_HELP } from '../src/shared/edit/help.ts'
+import { createStderrLog, verboseRequested } from '../src/shared/log/stderrLog.ts'
 import { INLINE_IMAGE_TYPES, ToolError } from './lib/fileRules.mjs'
 import { SPEC_TOPICS } from './lib/formatSpec.mjs'
 import { withLevel } from './lib/toolLevels.mjs'
@@ -45,12 +46,27 @@ function guarded(run) {
     } catch (error) {
       const message =
         error instanceof ToolError ? error.message : `internal error: ${error?.message ?? error}`
+      // A bug, not a refusal: the stack goes to standard error, where the app that started this
+      // server keeps its log, and not to the assistant. Never to standard output (the protocol).
+      if (!(error instanceof ToolError)) {
+        process.stderr.write(`context-heavy-diagrams: ${error?.stack ?? error}\n`)
+      }
       return { isError: true, content: [{ type: 'text', text: message }] }
     }
   }
 }
 
-export function createServer({ root, allowUpdate, specSources, version = '0.0.0' }) {
+export function createServer({
+  root,
+  allowUpdate,
+  specSources,
+  version = '0.0.0',
+  // --verbose or CHD_LOG=debug: each tool call, on standard error (never standard output: that is the
+  // protocol). `write` is where a line goes, for a test.
+  verbose = verboseRequested(process.argv, process.env),
+  write = (line) => process.stderr.write(`${line}\n`)
+}) {
+  const log = createStderrLog(verbose, write)
   const tools = createTools({ root, allowUpdate, specSources })
   const server = new McpServer(
     { name: 'context-heavy-diagrams', version },
@@ -64,7 +80,18 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
   // Every tool is registered with its level from toolLevels.mjs: the hints, and the words its
   // description starts with.
   const define = (name, config, handler) =>
-    server.registerTool(name, withLevel(name, config), handler)
+    server.registerTool(name, withLevel(name, config), traced(name, handler))
+  // What a call was (the tool and the names of its arguments, never their values: those are the
+  // person's files) and how it ended.
+  const traced = (name, handler) => async (args, extra) => {
+    if (!log.enabled) return handler(args, extra)
+    const started = Date.now()
+    log.debug(`tool ${name}(${Object.keys(args ?? {}).join(', ')})`)
+    const result = await handler(args, extra)
+    const how = result?.isError ? `refused: ${result.content?.[0]?.text?.slice(0, 200)}` : 'ok'
+    log.debug(`tool ${name} ${how} in ${Date.now() - started} ms`)
+    return result
+  }
 
   define(
     'list_files',

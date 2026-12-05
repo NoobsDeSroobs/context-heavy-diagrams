@@ -1,6 +1,7 @@
 import type { DiagramFile } from '@shared/diagram'
 import type { PullSource, PushRequest, PushResult } from '@shared/tagging/cascade'
 import type { CompareSession } from '@shared/compare/session'
+import type { LogEntry } from '@shared/log/logBuffer'
 import type {
   RevertChange,
   RevertIdMatches,
@@ -141,6 +142,11 @@ export interface DiagramApi {
   writePreferences(preferences: AppPreferences): Promise<void>
   onPreferencesChanged(callback: (preferences: AppPreferences) => void): () => void
   getAppVersion(): Promise<string>
+  listLog(): Promise<LogEntry[]>
+  clearLog(): Promise<void>
+  reportLog(level: 'warn' | 'error', message: string, hint?: string): void
+  onLogEntry(callback: (entry: LogEntry) => void): () => void
+  onLogCleared(callback: () => void): () => void
   enableAiInFolder(): Promise<AiFolderResult | null>
   installClaudeExtension(): Promise<ClaudeExtensionOutcome>
   mcpServerSettings(): Promise<McpSettingsResult>

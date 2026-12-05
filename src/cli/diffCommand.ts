@@ -13,6 +13,7 @@ import {
 import { containedPath } from '../main/containedPath.ts'
 import { buildGitSession } from '../main/compare/gitCompare.ts'
 import { readStdin, STDIN, STDIN_LABEL } from './stdin.ts'
+import { cliLog } from './verbose.ts'
 
 // `chd diff`: what changed in a diagram between two versions, the same review the app's compare
 // window gives, for a terminal, CI and an assistant that wants to tell a person what it changed.
@@ -165,6 +166,7 @@ export async function runDiff(args: string[]): Promise<number> {
     console.error(`chd: ${error.message}`)
     return 3
   }
+  cliLog().debug(`diff: ${hasChanges(result.classification) ? 'there are changes' : 'no changes'}`)
   console.log(parsed.json ? JSON.stringify(diffToJson(result), null, 2) : formatDiffText(result))
   return parsed.exitCode && hasChanges(result.classification) ? 1 : 0
 }

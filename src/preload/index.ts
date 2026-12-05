@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { DiagramFile } from '@shared/diagram'
 import type { PullSource, PushRequest, PushResult } from '@shared/tagging/cascade'
 import type { CompareSession } from '@shared/compare/session'
+import type { LogEntry } from '@shared/log/logBuffer'
 import type {
   RevertChange,
   RevertIdMatches,
@@ -406,6 +407,32 @@ const api = {
   // open, cheap enough not to bother.
   getAppVersion(): Promise<string> {
     return ipcRenderer.invoke('app:getVersion')
+  },
+
+  // Help -> Debug log: the warnings and errors since the app started, kept in memory by main only.
+  // The page reports its own errors one way (reportLog); main scrubs what it is given.
+  listLog(): Promise<LogEntry[]> {
+    return ipcRenderer.invoke('log:list')
+  },
+
+  clearLog(): Promise<void> {
+    return ipcRenderer.invoke('log:clear')
+  },
+
+  reportLog(level: 'warn' | 'error', message: string, hint?: string): void {
+    ipcRenderer.send('log:report', level, message, hint)
+  },
+
+  onLogEntry(callback: (entry: LogEntry) => void): () => void {
+    const listener = (_event: unknown, entry: LogEntry): void => callback(entry)
+    ipcRenderer.on('log:entry', listener)
+    return () => ipcRenderer.off('log:entry', listener)
+  },
+
+  onLogCleared(callback: () => void): () => void {
+    const listener = (): void => callback()
+    ipcRenderer.on('log:cleared', listener)
+    return () => ipcRenderer.off('log:cleared', listener)
   },
 
   // AI -> Set up a folder for AI agents: folder picker + file
