@@ -17,6 +17,11 @@ export function seedMetadata(
   return Object.keys(result).length > 0 ? result : undefined
 }
 
+// Text and line elements carry no tags, and a behaviour (a stencil) none either (ADR 0080); an entity
+// with no type is an entity. Edges always carry them.
+export const nodeCarriesTags = (type: string | undefined): boolean =>
+  type !== 'text' && type !== 'line' && type !== 'stencil'
+
 function isValidForTag(value: JsonValue, def: RequiredTagDefinition): boolean {
   // null is always valid, regardless of allowedValues — the implicit
   // "None" value every required tag carries, without

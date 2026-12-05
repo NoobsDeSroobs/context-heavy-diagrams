@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "cold",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "data": {
+        "label": "Cold storage"
+      }
+    },
+    {
+      "id": "restore",
+      "type": "entity",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "data": {
+        "label": "Restore job"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "labeled",
+      "source": "restore",
+      "target": "cold",
+      "sourceHandle": "right",
+      "targetHandle": "left"
+    }
+  ]
+}

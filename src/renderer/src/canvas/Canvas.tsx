@@ -241,6 +241,7 @@ import { notesPanelTitle, noteName, noteSaveState } from '../notes/notesLabels'
 import { toDiagramFile, fromDiagramFile } from '../document/diagramConversion'
 import { seedMetadata } from '@shared/tagging/metadataSync'
 import { syncEdgeMetadata, syncNodeMetadata } from '../tagging/syncElements'
+import { useTagCascade } from '../tagging/useTagCascade'
 
 // The minimap's size in pixels (React Flow's own default), fixed so the corner button knows where
 // the minimap's top-right corner is.
@@ -1288,66 +1289,13 @@ function CanvasInner(): React.JSX.Element {
     resetSearch
   } = useSearch(canvasApi, searchableNodes, searchableEdges, noteShadowsRef)
 
-  // Gathers this diagram's own direct linked-node relative paths (deeper
-  // levels are discovered from disk during the walk),
-  // previews the reachable subtree, confirms with the user, then copies.
-  // A link resolving outside this diagram's own directory tree is never
-  // followed or written to — reported as excluded, not silently skipped.
-  const copyRequiredTagsToChildren = useCallback(async () => {
-    if (!currentPath) {
-      showAlert('Save the diagram before copying required tags to linked children.')
-      return
-    }
-    const directChildRelativePaths = nodes
-      .map((n) =>
-        typeof n.data?.linkedDiagram === 'string' ? (n.data.linkedDiagram as string) : undefined
-      )
-      .filter((p): p is string => p !== undefined)
-    if (directChildRelativePaths.length === 0) {
-      showAlert('This diagram has no linked children yet.')
-      return
-    }
-    const preview = await window.api
-      .previewRequiredTagsChildren(currentPath, directChildRelativePaths)
-      .catch((error: unknown) => {
-        showAlert(
-          `Couldn't scan linked diagrams: ${error instanceof Error ? error.message : String(error)}`
-        )
-        return null
-      })
-    if (!preview) return
-    if (preview.reached.length === 0) {
-      showAlert('No linked diagrams to copy to (all links were external or unreadable).')
-      return
-    }
-    const externalNote =
-      preview.external.length > 0
-        ? `\n\nExcluded (not nested inside this diagram's own colocation folder):\n${preview.external.map((p) => `  ${p}`).join('\n')}`
-        : ''
-    const confirmMessage =
-      `Copy required tags to ${preview.reached.length} linked diagram(s)?\n\n` +
-      preview.reached.map((p) => `  ${p}`).join('\n') +
-      externalNote
-    if (!confirm(confirmMessage)) return
-    const result = await window.api
-      .copyRequiredTagsToChildren(currentPath, requiredTags, directChildRelativePaths)
-      .catch((error: unknown) => {
-        showAlert(
-          `Couldn't copy required tags: ${error instanceof Error ? error.message : String(error)}`
-        )
-        return null
-      })
-    if (!result) return
-    const unreadableNote =
-      result.unreadable.length > 0
-        ? `\n\nCouldn't be read, skipped:\n${result.unreadable.map((p) => `  ${p}`).join('\n')}`
-        : ''
-    showAlert(
-      `Copied required tags to ${result.reached.length} linked diagram(s):\n\n` +
-        result.reached.map((p) => `  ${p}`).join('\n') +
-        unreadableNote
-    )
-  }, [currentPath, nodes, requiredTags])
+  // Push and pull of required tags between this diagram and the diagrams its nodes link to (epic 0230).
+  const tagCascade = useTagCascade({
+    currentPath,
+    nodes,
+    requiredTags,
+    onChangeRequiredTags: updateRequiredTags
+  })
 
   const iconPickerNode = iconPicker ? nodes.find((n) => n.id === iconPicker.nodeId) : undefined
   const iconPickerIcons = (iconPickerNode?.data?.icons ?? {}) as Partial<Record<IconSlot, IconRef>>
@@ -4750,7 +4698,7 @@ function CanvasInner(): React.JSX.Element {
               requiredTags={requiredTags}
               usedTags={usedTags}
               onChangeRequiredTags={updateRequiredTags}
-              onCopyRequiredTagsToChildren={copyRequiredTagsToChildren}
+              tagCascade={tagCascade}
               gravityPresets={gravityPresets}
               onChangeGravityPresets={updateGravityPresets}
               gravityPresetsUserDefault={preferences.gravityPresetsUserDefault}

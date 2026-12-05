@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "requiredTags": [
+    {
+      "key": "pci scope",
+      "allowedValues": [
+        "In scope",
+        "Out of scope"
+      ],
+      "lock": "lockedEditable"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "form",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "pci scope": {
+          "value": "In scope",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Card form"
+      }
+    },
+    {
+      "id": "ledger",
+      "type": "entity",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "pci scope": {
+          "value": "Out of scope",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Ledger"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "labeled",
+      "source": "form",
+      "target": "ledger",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "metadata": {
+        "pci scope": {
+          "value": null,
+          "lock": "lockedEditable"
+        }
+      }
+    }
+  ]
+}

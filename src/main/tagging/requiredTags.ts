@@ -8,6 +8,12 @@ import {
   type DiagramFile,
   type RequiredTagDefinition
 } from '@shared/diagram'
+import {
+  pushToDiagram,
+  type PullSource,
+  type PushRequest,
+  type PushResult
+} from '@shared/tagging/cascade'
 import { resolveLinkPath } from '../links/linkPaths'
 
 function normalizePath(path: string): string {
@@ -26,127 +32,141 @@ function colocationDirFor(diagramPath: string): string {
 // A link can legitimately point entirely outside its own diagram's folder
 // (ADR 0005 — e.g. a diagram for an externally-maintained integrated
 // service), including as a plain sibling file sitting right next to it
-// rather than nested in its colocation folder. Propagating this diagram's
-// own required-tags template onto something like that would reach into a
-// file this diagram doesn't own — so the walk never crosses outside the
-// root diagram's own colocation folder. A same-level sibling .chd is
-// therefore treated as external too, not "under" the root, even though
+// rather than nested in its colocation folder. Pushing this diagram's required
+// tags onto something like that would reach into a file this diagram doesn't
+// own, so a link outside the diagram's own colocation folder is left alone
+// (ADR 0115). A same-level sibling .chd is therefore external too, even though
 // it's technically inside the same containing directory.
 function isUnderRoot(rootColocationDir: string, candidatePath: string): boolean {
   const rel = relative(rootColocationDir, candidatePath)
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }
 
-// Display form for the preview/result lists the renderer shows the user —
-// relative to the root diagram's own directory (not its colocation
-// folder), matching how a linkedDiagram path already reads on a node
-// (e.g. "main/internal.chd"), so an external path outside that tree
-// still reads sensibly instead of degenerating to "..".
+// Display form for the lists the renderer shows the user: relative to the
+// root diagram's own directory (not its colocation folder), matching how a
+// linkedDiagram path already reads on a node (e.g. "main/internal.chd").
 function toDisplayPath(rootDiagramPath: string, absolutePath: string): string {
   return relative(dirname(rootDiagramPath), absolutePath).split('\\').join('/')
 }
 
-function childRelativePaths(diagram: DiagramFile): string[] {
-  const paths: string[] = []
-  for (const node of diagram.nodes) {
-    if (typeof node.data?.linkedDiagram === 'string') paths.push(node.data.linkedDiagram)
-  }
-  return paths
+interface Linked {
+  path: string
+  display: string
 }
 
-// Parent wins on a key collision; a child's own extra required tags (keys
-// the parent doesn't have) survive — a sub-diagram's genuinely
-// diagram-specific fields aren't destroyed by a copy.
-function mergeRequiredTags(
-  parentTags: RequiredTagDefinition[],
-  childTags: RequiredTagDefinition[] | undefined
-): RequiredTagDefinition[] {
-  const parentKeys = new Set(parentTags.map((t) => t.key))
-  const childOnly = (childTags ?? []).filter((t) => !parentKeys.has(t.key))
-  return [...parentTags, ...childOnly]
-}
-
-// Paths here are display-relative (toDisplayPath), not absolute — the
-// only consumer is the renderer's preview/result UI.
-interface WalkResult {
-  reached: string[]
-  external: string[]
-  unreadable: string[]
-}
-
-// Shared by the read-only preview and the actual copy — visit() is called
-// once per reachable, in-tree, readable diagram; for the preview it's a
-// no-op read, for the copy it merges and writes. Cycle-guarded (visited,
-// keyed by normalized absolute path) even though links are only supposed
-// to point downward (ADR 0005) — a hand-edited file could still create
-// one, and two branches can legitimately share a child.
-async function walk(
+// The links of one diagram, resolved, each file once (two nodes can share a child), split into those
+// inside the diagram's own folder and those outside it.
+function resolveLinks(
   rootPath: string,
-  directChildRelativePaths: string[],
-  visit: (path: string, diagram: DiagramFile) => Promise<DiagramFile>
-): Promise<WalkResult> {
-  const rootColocationDir = colocationDirFor(rootPath)
-  const visited = new Set<string>()
-  const reached: string[] = []
+  relativePaths: string[]
+): { inside: Linked[]; external: string[] } {
+  const rootDir = colocationDirFor(rootPath)
+  const seen = new Set<string>()
+  const inside: Linked[] = []
   const external: string[] = []
-  const unreadable: string[] = []
-  const queue = directChildRelativePaths.map((rel) => resolveLinkPath(rootPath, rel))
-
-  while (queue.length > 0) {
-    const path = queue.shift() as string
+  for (const rel of relativePaths) {
+    const path = resolveLinkPath(rootPath, rel)
     const key = normalizePath(path)
-    if (visited.has(key)) continue
-    visited.add(key)
+    if (seen.has(key)) continue
+    seen.add(key)
+    const display = toDisplayPath(rootPath, path)
+    if (isUnderRoot(rootDir, path)) inside.push({ path, display })
+    else external.push(display)
+  }
+  return { inside, external }
+}
 
-    if (!isUnderRoot(rootColocationDir, path)) {
-      external.push(toDisplayPath(rootPath, path))
-      continue
-    }
+async function readDiagram(path: string): Promise<DiagramFile | null> {
+  try {
+    return parseDiagram(await readFile(path, 'utf-8'))
+  } catch {
+    return null
+  }
+}
 
-    let diagram: DiagramFile
-    try {
-      diagram = parseDiagram(await readFile(path, 'utf-8'))
-    } catch {
-      unreadable.push(toDisplayPath(rootPath, path))
-      continue
-    }
+async function readChildren(rootPath: string, relativePaths: string[]): Promise<PullSource> {
+  const { inside, external } = resolveLinks(rootPath, relativePaths)
+  const children: PullSource['children'] = []
+  const unreadable: string[] = []
+  for (const link of inside) {
+    const diagram = await readDiagram(link.path)
+    if (diagram) children.push({ path: link.display, requiredTags: diagram.requiredTags ?? [] })
+    else unreadable.push(link.display)
+  }
+  return { children, external, unreadable }
+}
 
-    const finalDiagram = await visit(path, diagram)
-    reached.push(toDisplayPath(rootPath, path))
-
-    for (const rel of childRelativePaths(finalDiagram)) {
-      queue.push(resolveLinkPath(path, rel))
-    }
+// The push as it would be written, without writing it: the result for the person, and the files to
+// write. A diagram linked from two nodes is pushed the tags either node has a value for.
+async function planPush(
+  rootPath: string,
+  requests: PushRequest[]
+): Promise<{ result: PushResult; writes: { path: string; diagram: DiagramFile }[] }> {
+  const { inside, external } = resolveLinks(
+    rootPath,
+    requests.map((r) => r.path)
+  )
+  const tagsByFile = new Map<string, Map<string, RequiredTagDefinition>>()
+  for (const request of requests) {
+    const key = normalizePath(resolveLinkPath(rootPath, request.path))
+    const tags = tagsByFile.get(key) ?? new Map<string, RequiredTagDefinition>()
+    for (const tag of request.tags) if (!tags.has(tag.key)) tags.set(tag.key, tag)
+    tagsByFile.set(key, tags)
   }
 
-  return { reached, external, unreadable }
+  const result: PushResult = { children: [], external, unreadable: [] }
+  const writes: { path: string; diagram: DiagramFile }[] = []
+  for (const link of inside) {
+    const tags = [...(tagsByFile.get(normalizePath(link.path))?.values() ?? [])]
+    const none = { created: [], updated: [], reset: 0, moved: 0, changed: false }
+    if (tags.length === 0) {
+      result.children.push({ path: link.display, tags: [], change: none })
+      continue
+    }
+    const diagram = await readDiagram(link.path)
+    if (!diagram) {
+      result.unreadable.push(link.display)
+      continue
+    }
+    const pushed = pushToDiagram(diagram, tags)
+    result.children.push({
+      path: link.display,
+      tags: tags.map((t) => t.key),
+      change: pushed.change
+    })
+    if (pushed.change.changed) {
+      writes.push({
+        path: link.path,
+        diagram: {
+          ...pushed.diagram,
+          savedWith: stampSavedWith(pushed.diagram.savedWith, app.getVersion())
+        }
+      })
+    }
+  }
+  return { result, writes }
 }
 
 export function registerRequiredTagsHandlers(): void {
   ipcMain.handle(
-    'requiredTags:previewChildren',
-    async (_event, diagramPath: string, directChildRelativePaths: string[]) =>
-      walk(diagramPath, directChildRelativePaths, async (_path, diagram) => diagram)
+    'requiredTags:readChildren',
+    async (_event, diagramPath: string, relativePaths: string[]) =>
+      readChildren(diagramPath, relativePaths)
   )
 
   ipcMain.handle(
-    'requiredTags:copyToChildren',
-    async (
-      _event,
-      diagramPath: string,
-      requiredTags: RequiredTagDefinition[],
-      directChildRelativePaths: string[]
-    ) =>
-      walk(diagramPath, directChildRelativePaths, async (path, diagram) => {
-        const merged = mergeRequiredTags(requiredTags, diagram.requiredTags)
-        if (JSON.stringify(merged) === JSON.stringify(diagram.requiredTags ?? [])) return diagram
-        const updated: DiagramFile = {
-          ...diagram,
-          requiredTags: merged,
-          savedWith: stampSavedWith(diagram.savedWith, app.getVersion())
-        }
-        await writeFile(path, serializeDiagram(updated), 'utf-8')
-        return updated
-      })
+    'requiredTags:previewPush',
+    async (_event, diagramPath: string, requests: PushRequest[]) =>
+      (await planPush(diagramPath, requests)).result
+  )
+
+  ipcMain.handle(
+    'requiredTags:push',
+    async (_event, diagramPath: string, requests: PushRequest[]) => {
+      const { result, writes } = await planPush(diagramPath, requests)
+      for (const write of writes)
+        await writeFile(write.path, serializeDiagram(write.diagram), 'utf-8')
+      return result
+    }
   )
 }

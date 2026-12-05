@@ -10,6 +10,7 @@ import { primaryFamily } from '@shared/styling/fontStack'
 import { CollapsibleSection, SelectField } from '../ui/fields'
 import { useFontOptions } from '../styling/useFontOptions'
 import RequiredTagsSection from '../tagging/RequiredTagsSection'
+import type { TagCascade } from '../tagging/useTagCascade'
 import GravityPresetsSection from '../nodes/GravityPresetsSection'
 import EdgeDirectionSetsSection from '../edges/EdgeDirectionSetsSection'
 
@@ -30,7 +31,7 @@ interface DiagramSettingsPanelProps {
   requiredTags: RequiredTagDefinition[]
   usedTags: { key: string; value: JsonValue }[]
   onChangeRequiredTags: (tags: RequiredTagDefinition[]) => void
-  onCopyRequiredTagsToChildren: () => void
+  tagCascade: TagCascade
   // --- Line bend presets section ---
   gravityPresets: GravityPreset[]
   onChangeGravityPresets: (presets: GravityPreset[]) => void
@@ -89,7 +90,7 @@ export default function DiagramSettingsPanel({
   requiredTags,
   usedTags,
   onChangeRequiredTags,
-  onCopyRequiredTagsToChildren,
+  tagCascade,
   gravityPresets,
   onChangeGravityPresets,
   gravityPresetsUserDefault,
@@ -176,7 +177,7 @@ export default function DiagramSettingsPanel({
             requiredTags={requiredTags}
             usedTags={usedTags}
             onChange={onChangeRequiredTags}
-            onCopyToChildren={onCopyRequiredTagsToChildren}
+            cascade={tagCascade}
           />
         </CollapsibleSection>
 

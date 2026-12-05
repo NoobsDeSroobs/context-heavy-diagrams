@@ -1,4 +1,5 @@
-import type { DiagramFile, RequiredTagDefinition } from '@shared/diagram'
+import type { DiagramFile } from '@shared/diagram'
+import type { PullSource, PushRequest, PushResult } from '@shared/tagging/cascade'
 import type { CompareSession } from '@shared/compare/session'
 import type {
   RevertChange,
@@ -37,12 +38,6 @@ import type { AppPreferences } from '@shared/preferences/preferences'
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { LinkedSearchLink, LinkedSearchResult } from '@shared/search/linkedSearch'
 import type { SearchCriteria } from '@shared/search/search'
-
-export interface RequiredTagsWalkResult {
-  reached: string[]
-  external: string[]
-  unreadable: string[]
-}
 
 export interface DiagramApi {
   openDiagramAtPath(path: string): Promise<{ diagram: DiagramFile; stamp: Stamp }>
@@ -126,15 +121,9 @@ export interface DiagramApi {
   ): Promise<void>
   onPerformSaveThenOpenDropped(callback: (path: string) => void): () => void
   confirmSavedThenOpen(path: string): Promise<void>
-  previewRequiredTagsChildren(
-    diagramPath: string,
-    directChildRelativePaths: string[]
-  ): Promise<RequiredTagsWalkResult>
-  copyRequiredTagsToChildren(
-    diagramPath: string,
-    requiredTags: RequiredTagDefinition[],
-    directChildRelativePaths: string[]
-  ): Promise<RequiredTagsWalkResult>
+  readLinkedRequiredTags(diagramPath: string, relativePaths: string[]): Promise<PullSource>
+  previewPushRequiredTags(diagramPath: string, requests: PushRequest[]): Promise<PushResult>
+  pushRequiredTags(diagramPath: string, requests: PushRequest[]): Promise<PushResult>
   writeRecoverySnapshot(
     path: string | null,
     sessionId: string,

@@ -5,3 +5,10 @@
   padding: 1px 4px;
   font-size: 11px;
 }
+
+.required-tag-value-confirm ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.4;
+}
