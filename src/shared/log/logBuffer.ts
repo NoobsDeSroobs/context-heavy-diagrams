@@ -89,15 +89,38 @@ export function formatTime(time: number): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}Z`
 }
 
-// The text the Copy button puts on the clipboard.
+// Entries that follow each other within this long belong to one incident: one failure usually
+// writes several lines (a refused request, the page's error about it, the rejected promise).
+export const INCIDENT_GAP_MS = 2000
+
+// The entries in groups, oldest first. Times only go forward in the list: the one entry that can
+// change is the last, and it takes the newest time.
+export function groupIncidents(entries: LogEntry[]): LogEntry[][] {
+  const groups: LogEntry[][] = []
+  for (const entry of entries) {
+    const group = groups[groups.length - 1]
+    const previous = group?.[group.length - 1]
+    if (group && previous && entry.time - previous.time <= INCIDENT_GAP_MS) group.push(entry)
+    else groups.push([entry])
+  }
+  return groups
+}
+
+// The text the Copy button puts on the clipboard. An incident and its entries are numbered (3, 3.1,
+// 3.2) so a person can point at one line of a pasted log.
 export function formatLog(entries: LogEntry[], header: string): string {
   const lines = [header]
-  for (const entry of entries) {
-    const times = entry.count > 1 ? ` (x${entry.count}, latest)` : ''
-    lines.push(
-      `${formatTime(entry.time)} ${entry.level.toUpperCase().padEnd(5)} [${entry.source}] ${entry.message.replace(/\n/g, '\n    ')}${times}`
-    )
-    if (entry.hint) lines.push(`    What to do: ${entry.hint}`)
-  }
+  groupIncidents(entries).forEach((group, g) => {
+    lines.push('', `Incident ${g + 1}`)
+    group.forEach((entry, i) => {
+      const number = `${g + 1}.${i + 1}`
+      const times = entry.count > 1 ? ` (x${entry.count}, latest)` : ''
+      const indent = ' '.repeat(number.length + 1)
+      lines.push(
+        `${number} ${formatTime(entry.time)} ${entry.level.toUpperCase().padEnd(5)} [${entry.source}] ${entry.message.replace(/\n/g, `\n${indent}`)}${times}`
+      )
+      if (entry.hint) lines.push(`${indent}What to do: ${entry.hint}`)
+    })
+  })
   return lines.join('\n')
 }

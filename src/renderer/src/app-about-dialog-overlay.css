@@ -137,14 +137,44 @@
   border-bottom: 1px solid var(--ev-c-divider, var(--color-border));
 }
 
+/* A fixed height, so the list scrolls inside the window however few or many entries there are. */
+.debug-log-dialog {
+  height: min(640px, calc(100vh - 64px));
+}
+
 .debug-log-body {
-  min-height: 120px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: scroll;
+}
+
+/* One incident: a heading and its entries as cards. */
+.debug-log-incident {
+  margin: 14px 0 0;
+}
+
+.debug-log-incident-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding-bottom: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--ev-c-gray-2);
+}
+
+.debug-log-incident-meta {
+  font-weight: 400;
+  color: var(--ev-c-text-3);
 }
 
 .debug-log-entry {
-  padding: 6px 0 8px 10px;
-  border-bottom: 1px solid var(--ev-c-divider, var(--color-border));
-  border-left: 3px solid transparent;
+  margin: 0 0 6px;
+  padding: 6px 10px 8px;
+  background: var(--color-background-mute);
+  border-left: 4px solid transparent;
+  border-radius: 3px;
 }
 
 .debug-log-warn {
@@ -157,9 +187,26 @@
 
 .debug-log-head {
   display: flex;
+  width: 100%;
   gap: 8px;
+  align-items: baseline;
+  padding: 0;
+  font: inherit;
   font-size: 11px;
+  text-align: left;
   color: var(--ev-c-text-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.debug-log-chevron {
+  width: 10px;
+}
+
+.debug-log-number {
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .debug-log-level {
@@ -167,11 +214,21 @@
   text-transform: uppercase;
 }
 
+/* Two lines until the entry is opened. */
 .debug-log-message {
-  margin-top: 2px;
+  margin-top: 3px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.debug-log-open .debug-log-message {
+  display: block;
+  overflow: visible;
 }
 
 .debug-log-hint {

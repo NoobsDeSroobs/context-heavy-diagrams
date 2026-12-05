@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { scrubText } from './scrub.ts'
-import { createLogBuffer, formatLog } from './logBuffer.ts'
+import { createLogBuffer, formatLog, groupIncidents } from './logBuffer.ts'
 import { createStderrLog, verboseRequested } from './stderrLog.ts'
 
 test('a path loses its folders, a name with spaces in the folder too', () => {
@@ -72,10 +72,31 @@ test('a copy of the log says what version made it and what to do', () => {
     formatLog(buffer.entries(), 'Context-Heavy Diagrams 0.19.0, win32'),
     [
       'Context-Heavy Diagrams 0.19.0, win32',
-      '2026-12-05 10:15:02Z WARN  [main] icon not found: db.svg',
+      '',
+      'Incident 1',
+      '1.1 2026-12-05 10:15:02Z WARN  [main] icon not found: db.svg',
       '    What to do: Link the icon again.'
     ].join('\n')
   )
+})
+
+test('entries close in time are one incident, and a pause starts the next', () => {
+  let t = Date.UTC(2026, 11, 5, 10, 0, 0)
+  const buffer = createLogBuffer({ now: () => t })
+  buffer.add('error', 'window', 'blocked')
+  t += 500
+  buffer.add('error', 'window', 'fetch failed')
+  t += 10_000
+  buffer.add('warn', 'main', 'later')
+  assert.deepEqual(
+    groupIncidents(buffer.entries()).map((g) => g.map((e) => e.message)),
+    [['blocked', 'fetch failed'], ['later']]
+  )
+  const copy = formatLog(buffer.entries(), 'h')
+  assert.match(copy, /^Incident 1$/m)
+  assert.match(copy, /^1\.2 .* fetch failed$/m)
+  assert.match(copy, /^Incident 2$/m)
+  assert.match(copy, /^2\.1 .* later$/m)
 })
 
 test('verbose output is off unless asked for, and goes to the writer it is given', () => {

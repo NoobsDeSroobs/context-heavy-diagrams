@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatLog, upsertEntry, type LogEntry } from '@shared/log/logBuffer'
+import { formatLog, groupIncidents, upsertEntry, type LogEntry } from '@shared/log/logBuffer'
 
 interface DebugLogDialogProps {
   onClose: () => void
@@ -11,6 +11,7 @@ interface DebugLogDialogProps {
 export default function DebugLogDialog({ onClose }: DebugLogDialogProps): React.JSX.Element {
   const [entries, setEntries] = useState<LogEntry[] | null>(null)
   const [copied, setCopied] = useState(false)
+  const [opened, setOpened] = useState<ReadonlySet<number>>(new Set())
   const dialogRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
 
@@ -61,10 +62,19 @@ export default function DebugLogDialog({ onClose }: DebugLogDialogProps): React.
   }
 
   const list = entries ?? []
+  const incidents = groupIncidents(list)
+
+  // A long message is cut to two lines until its entry is opened; the hint is always shown.
+  const toggle = (id: number): void =>
+    setOpened((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
 
   return (
     <div className="about-dialog-overlay">
-      <div ref={dialogRef} className="about-dialog shortcuts-dialog">
+      <div ref={dialogRef} className="about-dialog shortcuts-dialog debug-log-dialog">
         <div className="about-dialog-toolbar">
           <span className="about-dialog-title">Debug log</span>
           <button type="button" disabled={list.length === 0} onClick={() => void copy()}>
@@ -90,20 +100,49 @@ export default function DebugLogDialog({ onClose }: DebugLogDialogProps): React.
           {entries !== null && list.length === 0 && (
             <p className="shortcuts-dialog-empty">Nothing has gone wrong since the app started.</p>
           )}
-          {list.map((entry) => (
-            <div key={entry.id} className={`debug-log-entry debug-log-${entry.level}`}>
-              <div className="debug-log-head">
-                <span className="debug-log-level">{entry.level}</span>
-                <span className="debug-log-time">{new Date(entry.time).toLocaleTimeString()}</span>
-                {entry.count > 1 && <span className="debug-log-count">×{entry.count}</span>}
-              </div>
-              <div className="debug-log-message">{entry.message}</div>
-              {entry.hint && (
-                <div className="debug-log-hint">
-                  <strong>What to do:</strong> {entry.hint}
-                </div>
-              )}
-            </div>
+          {incidents.map((group, g) => (
+            <section key={group[0].id} className="debug-log-incident">
+              <h3 className="debug-log-incident-head">
+                Incident {g + 1}
+                <span className="debug-log-incident-meta">
+                  {new Date(group[0].time).toLocaleTimeString()} · {group.length}{' '}
+                  {group.length === 1 ? 'entry' : 'entries'}
+                </span>
+              </h3>
+              {group.map((entry, i) => {
+                const open = opened.has(entry.id)
+                return (
+                  <div
+                    key={entry.id}
+                    className={`debug-log-entry debug-log-${entry.level}${open ? ' debug-log-open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="debug-log-head"
+                      aria-expanded={open}
+                      title={open ? 'Show less' : 'Show all of it'}
+                      onClick={() => toggle(entry.id)}
+                    >
+                      <span className="debug-log-chevron">{open ? '▾' : '▸'}</span>
+                      <span className="debug-log-number">
+                        {g + 1}.{i + 1}
+                      </span>
+                      <span className="debug-log-level">{entry.level}</span>
+                      <span className="debug-log-time">
+                        {new Date(entry.time).toLocaleTimeString()}
+                      </span>
+                      {entry.count > 1 && <span className="debug-log-count">×{entry.count}</span>}
+                    </button>
+                    <div className="debug-log-message">{entry.message}</div>
+                    {entry.hint && (
+                      <div className="debug-log-hint">
+                        <strong>What to do:</strong> {entry.hint}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </section>
           ))}
         </div>
       </div>

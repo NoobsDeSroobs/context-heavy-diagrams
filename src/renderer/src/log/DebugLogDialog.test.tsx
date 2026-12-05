@@ -82,6 +82,28 @@ describe('the debug log window', () => {
     expect(api.clearLog).toHaveBeenCalledTimes(1)
   })
 
+  it('numbers incidents and their entries, and opens one entry at a time', async () => {
+    const t = Date.UTC(2026, 11, 5, 10, 0, 0)
+    mockApi([
+      entry({ id: 1, time: t, message: 'blocked' }),
+      entry({ id: 2, time: t + 400, message: 'fetch failed' }),
+      entry({ id: 3, time: t + 60_000, message: 'much later' })
+    ])
+    render(<DebugLogDialog onClose={vi.fn()} />)
+    await screen.findByText('much later')
+    expect(screen.getByText('Incident 1')).toBeTruthy()
+    expect(screen.getByText('Incident 2')).toBeTruthy()
+    expect(screen.getByText('1.1')).toBeTruthy()
+    expect(screen.getByText('1.2')).toBeTruthy()
+    expect(screen.getByText('2.1')).toBeTruthy()
+
+    const heads = screen.getAllByRole('button', { name: /^(▸|▾)/ })
+    expect(heads[0].getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(heads[0])
+    expect(heads[0].getAttribute('aria-expanded')).toBe('true')
+    expect(heads[1].getAttribute('aria-expanded')).toBe('false')
+  })
+
   it('closes on Escape', async () => {
     mockApi([])
     const onClose = vi.fn()

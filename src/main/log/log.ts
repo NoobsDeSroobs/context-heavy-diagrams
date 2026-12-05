@@ -83,6 +83,8 @@ export function watchProcessFailures(): void {
     contents.on('console-message', (event) => {
       if (event.level !== 'warning' && event.level !== 'error') return
       if (event.message.includes('ERR_BLOCKED_BY_CLIENT')) return
+      // DevTools' own pages talk to the engine and complain about commands it lacks (Autofill.enable).
+      if (event.sourceId?.startsWith('devtools://')) return
       const where = event.sourceId
         ? ` (${event.sourceId.split(/[\\/]/).pop()}:${event.lineNumber})`
         : ''
