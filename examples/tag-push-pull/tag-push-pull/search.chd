@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "requiredTags": [
+    {
+      "key": "personal data",
+      "allowedValues": [
+        "Personal",
+        "Public"
+      ],
+      "defaultValue": "Public",
+      "lock": "lockedEditable"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "index",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "personal data": {
+          "value": "Public",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Index"
+      }
+    },
+    {
+      "id": "query",
+      "type": "entity",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "personal data": {
+          "value": "Personal",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Query API"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "type": "labeled",
+      "source": "query",
+      "target": "index",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "metadata": {
+        "personal data": {
+          "value": "Public",
+          "lock": "lockedEditable"
+        }
+      }
+    }
+  ]
+}

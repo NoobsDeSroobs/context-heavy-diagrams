@@ -48,7 +48,7 @@ The `metadata` object on a node or edge ([docs/file-format.md](../file-format.md
 
 ## Required tags
 
-The diagram's own list of tags that every element carries, each with the values it allows. Set under View → Diagram settings.
+The diagram's own list of tags that every element carries, each with the values it allows. Set under View → Diagram settings, where **Push down** sends each tag to the diagrams its nodes link to (only where the node has a value for it, and replacing their definition of it), and **Pull up** adds the tags of those diagrams to this one and widens the values it allows. Each works one level, on the diagram's own links.
 
 ### For developers
 

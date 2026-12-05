@@ -767,6 +767,14 @@ When an epic is done and confirmed, add an entry here (newest at the bottom) and
 
 *Retired* (2026-12-04). Starred diagrams in Recent Diagrams ([0227](#0227-favourites-in-the-recent-diagrams)) cover keeping the diagrams a person returns to at hand, and the system file dialog has its own quick access for folders. Not built.
 
+### 0059: Aggregate tags up from a linked child diagram to its parent
+
+*Superseded* (2026-12-05) by 0230, push and pull of required tags between a diagram and its linked diagrams, which settled that pull widens the parent's required tags and moves no values.
+
+### 0112: Per-tag control over whether a required tag applies at linked-child depth
+
+*Superseded* (2026-12-05) by 0230. A node that holds None for a tag now leaves the diagram below it without the tag, and a push goes one level, which covers the case this was raised for without a new field.
+
 ### 0192: A view-only mode
 
 *Retired* (2026-12-04), until a need shows. A story with no steps in the presenter already gives a diagram that is read and not edited, and a locked element ([0212](#0212-lock-and-unlock-from-the-assistants-tools)) stays put. If it returns: a node's own `draggable` beats React Flow's global switch, so a lock has to set the per-node switches too, and every edit path that is not a canvas gesture (property fields, palette, paste, delete, undo) goes through one gate.

@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "requiredTags": [
+    {
+      "key": "personal data",
+      "allowedValues": [
+        "Sensitive",
+        "Personal",
+        "Anonymous"
+      ],
+      "lock": "lockedEditable"
+    }
+  ],
+  "highlights": [
+    {
+      "key": "personal data",
+      "value": "Sensitive",
+      "color": "#ef4444"
+    },
+    {
+      "key": "personal data",
+      "value": "Personal",
+      "color": "#f59e0b"
+    },
+    {
+      "key": "personal data",
+      "value": "Anonymous",
+      "color": "#22c55e"
+    },
+    {
+      "key": "personal data",
+      "value": null,
+      "color": "transparent"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gateway",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 120
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "personal data": {
+          "value": null,
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Gateway"
+      }
+    },
+    {
+      "id": "payments",
+      "type": "entity",
+      "position": {
+        "x": 320,
+        "y": 0
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "personal data": {
+          "value": "Sensitive",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Payments",
+        "linkedDiagram": "tag-push-pull/payments.chd"
+      }
+    },
+    {
+      "id": "search",
+      "type": "entity",
+      "position": {
+        "x": 320,
+        "y": 120
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "personal data": {
+          "value": "Personal",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Search",
+        "linkedDiagram": "tag-push-pull/search.chd"
+      }
+    },
+    {
+      "id": "archive",
+      "type": "entity",
+      "position": {
+        "x": 320,
+        "y": 240
+      },
+      "size": {
+        "width": 150,
+        "height": 70
+      },
+      "metadata": {
+        "personal data": {
+          "value": null,
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "Archive",
+        "linkedDiagram": "tag-push-pull/archive.chd"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-pay",
+      "type": "labeled",
+      "source": "gateway",
+      "target": "payments",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "metadata": {
+        "personal data": {
+          "value": null,
+          "lock": "lockedEditable"
+        }
+      }
+    },
+    {
+      "id": "e-search",
+      "type": "labeled",
+      "source": "gateway",
+      "target": "search",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "metadata": {
+        "personal data": {
+          "value": null,
+          "lock": "lockedEditable"
+        }
+      }
+    },
+    {
+      "id": "e-archive",
+      "type": "labeled",
+      "source": "gateway",
+      "target": "archive",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "metadata": {
+        "personal data": {
+          "value": null,
+          "lock": "lockedEditable"
+        }
+      }
+    }
+  ]
+}

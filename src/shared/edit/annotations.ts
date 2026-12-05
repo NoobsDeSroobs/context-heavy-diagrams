@@ -16,7 +16,7 @@ import { firstFreeName, labelToFileStem } from '../labelFileName.ts'
 import { derivedNoteFileNames } from '../notes/notePaths.ts'
 import { highlightId } from '../tagging/highlights.ts'
 import { withNewEdgeLine } from '../legend/newEdgeLine.ts'
-import { seedMetadata, syncElementMetadata } from '../tagging/metadataSync.ts'
+import { nodeCarriesTags, seedMetadata, syncElementMetadata } from '../tagging/metadataSync.ts'
 import {
   EDGE_STYLE,
   checkedStyle,
@@ -34,10 +34,7 @@ const MAX_NOTE_CHARS = 200_000
 
 const isEdge = (target: Tagged): target is DiagramEdge => 'source' in target
 
-// Text and line elements carry no tags, links or notes, and a behaviour (a stencil) no tags or notes but
-// one link (ADR 0080); an entity with no type is an entity.
-const carriesTags = (target: Tagged): boolean =>
-  isEdge(target) || (target.type !== 'text' && target.type !== 'line' && target.type !== 'stencil')
+const carriesTags = (target: Tagged): boolean => isEdge(target) || nodeCarriesTags(target.type)
 
 function summaryOf(target: Tagged): OperationResult['element'] {
   return { id: target.id }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { JsonValue, MetadataLock, RequiredTagDefinition } from '@shared/diagram'
 import { CollapsibleSection } from '../ui/fields'
+import type { TagCascade } from './useTagCascade'
 
 interface RequiredTagsSectionProps {
   requiredTags: RequiredTagDefinition[]
@@ -9,7 +10,7 @@ interface RequiredTagsSectionProps {
   // warn before an edit would invalidate an in-use value.
   usedTags: { key: string; value: JsonValue }[]
   onChange: (tags: RequiredTagDefinition[]) => void
-  onCopyToChildren: () => void
+  cascade: TagCascade
 }
 
 function stringifyDefault(value: JsonValue | undefined): string {
@@ -403,7 +404,7 @@ export default function RequiredTagsSection({
   requiredTags,
   usedTags,
   onChange,
-  onCopyToChildren
+  cascade
 }: RequiredTagsSectionProps): React.JSX.Element {
   const updateTag = (index: number, patch: Partial<RequiredTagDefinition>): void => {
     onChange(requiredTags.map((tag, i) => (i === index ? { ...tag, ...patch } : tag)))
@@ -428,13 +429,42 @@ export default function RequiredTagsSection({
       <div className="diagram-settings-section-actions">
         <button
           type="button"
-          onClick={onCopyToChildren}
+          onClick={cascade.startPush}
           disabled={requiredTags.length === 0}
-          title="Merge this template into every linked diagram in this diagram's own folder, recursively"
+          title="Send the tags each linked node has a value for to the diagram it links to, replacing their definition there"
         >
-          Copy to children
+          Push down
+        </button>
+        <button
+          type="button"
+          onClick={cascade.startPull}
+          title="Add the required tags of the linked diagrams to this diagram, widening their allowed values"
+        >
+          Pull up
         </button>
       </div>
+      {cascade.panel && (
+        <div className="required-tag-value-confirm">
+          <p>
+            <strong>{cascade.panel.title}</strong>
+          </p>
+          <ul>
+            {cascade.panel.lines.map((line, index) => (
+              <li key={index}>{line}</li>
+            ))}
+          </ul>
+          <div className="required-tag-value-confirm-actions">
+            {cascade.panel.confirm && (
+              <button type="button" onClick={cascade.confirm}>
+                {cascade.panel.confirm.label}
+              </button>
+            )}
+            <button type="button" onClick={cascade.dismiss}>
+              {cascade.panel.confirm ? 'Cancel' : 'Close'}
+            </button>
+          </div>
+        </div>
+      )}
       <p className="required-tags-panel-hint">
         Every Entity, Container, and Edge in this diagram always carries these keys. &ldquo;Locked,
         editable&rdquo; leaves the value for a human to fill in; &ldquo;locked, fixed&rdquo; always

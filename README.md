@@ -99,7 +99,7 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 - Help → Glossary explains the terms the app uses
 - Isolate mode
 - Peek card (hold ctrl on hover)
-- Required tags that propagate to children
+- Required tags you push down to the diagrams a diagram links to, and pull back up
 - Paste with retargeted paths
 - External change detection and change visualiser
 - File-version warning

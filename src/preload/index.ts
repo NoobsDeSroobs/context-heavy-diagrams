@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import type { DiagramFile, RequiredTagDefinition } from '@shared/diagram'
+import type { DiagramFile } from '@shared/diagram'
+import type { PullSource, PushRequest, PushResult } from '@shared/tagging/cascade'
 import type { CompareSession } from '@shared/compare/session'
 import type {
   RevertChange,
@@ -31,12 +32,6 @@ import type { AppPreferences } from '@shared/preferences/preferences'
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { LinkedSearchLink, LinkedSearchResult } from '@shared/search/linkedSearch'
 import type { SearchCriteria } from '@shared/search/search'
-
-interface RequiredTagsWalkResult {
-  reached: string[]
-  external: string[]
-  unreadable: string[]
-}
 
 // Custom APIs for renderer. See docs/decisions/0005-diagram-identity-and-linking.md
 // for the single-file model. pickSavePath and saveDocument are deliberately
@@ -319,28 +314,18 @@ const api = {
     return ipcRenderer.invoke('windows:confirmSavedThenOpen', path)
   },
 
-  // Propagating a required-tags template down the link tree — see
-  // directChildRelativePaths comes from the caller's own
-  // live node state (may include unsaved link edits); every deeper level
-  // is discovered by reading each reached diagram's own file.
-  previewRequiredTagsChildren(
-    diagramPath: string,
-    directChildRelativePaths: string[]
-  ): Promise<RequiredTagsWalkResult> {
-    return ipcRenderer.invoke('requiredTags:previewChildren', diagramPath, directChildRelativePaths)
+  // Moving required tags between a diagram and the diagrams its nodes link to, one level (epic 0230).
+  // The links and what to push come from the caller's own live state, which may hold unsaved edits.
+  readLinkedRequiredTags(diagramPath: string, relativePaths: string[]): Promise<PullSource> {
+    return ipcRenderer.invoke('requiredTags:readChildren', diagramPath, relativePaths)
   },
 
-  copyRequiredTagsToChildren(
-    diagramPath: string,
-    requiredTags: RequiredTagDefinition[],
-    directChildRelativePaths: string[]
-  ): Promise<RequiredTagsWalkResult> {
-    return ipcRenderer.invoke(
-      'requiredTags:copyToChildren',
-      diagramPath,
-      requiredTags,
-      directChildRelativePaths
-    )
+  previewPushRequiredTags(diagramPath: string, requests: PushRequest[]): Promise<PushResult> {
+    return ipcRenderer.invoke('requiredTags:previewPush', diagramPath, requests)
+  },
+
+  pushRequiredTags(diagramPath: string, requests: PushRequest[]): Promise<PushResult> {
+    return ipcRenderer.invoke('requiredTags:push', diagramPath, requests)
   },
 
   // Crash recovery — see ADR 0040. path is null for a diagram
