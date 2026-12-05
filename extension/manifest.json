@@ -72,7 +72,11 @@
     },
     {
       "name": "update_file",
-      "description": "Destructive: replaces existing content. Replace an existing file (only if you allow modifying files)."
+      "description": "Destructive: replaces or deletes existing files. Replace an existing file (only if you allow modifying files)."
+    },
+    {
+      "name": "delete_file",
+      "description": "Destructive: replaces or deletes existing files. Delete a note no diagram uses (only if you allow modifying files)."
     }
   ],
   "user_config": {

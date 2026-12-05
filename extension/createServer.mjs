@@ -353,6 +353,21 @@ export function createServer({
       },
       guarded((args) => tools.update_file(args))
     )
+    define(
+      'delete_file',
+      {
+        title: 'Delete a note',
+        description:
+          'Delete one note file (.md or .txt) that no diagram in the folder uses any more, for instance the one edit_diagram reports as left behind after you removed an element. Requires the fingerprint from your read of that file, so a note that changed since is not deleted; refused while any diagram still points at it. Nothing else can be deleted, and edit_diagram never deletes a file. The folder is assumed to be under version control, so this can be undone there.',
+        inputSchema: {
+          path,
+          base_fingerprint: z
+            .string()
+            .describe('Fingerprint returned by read_file for this note, taken just before')
+        }
+      },
+      guarded((args) => tools.delete_file(args))
+    )
   }
   return server
 }

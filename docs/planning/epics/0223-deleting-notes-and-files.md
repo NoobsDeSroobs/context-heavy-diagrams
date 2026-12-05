@@ -17,14 +17,20 @@ Today no tool deletes a file: `remove_note` only removes the reference from the 
 - **`delete_file(path, base_fingerprint)`**, level `delete`: conditional on the fingerprint of the version the assistant last read. It refuses a path outside the diagram's folder ([ADR 0115](../../decisions/0115-paths-stored-in-diagrams-are-untrusted.md)), a type other than `.md` or `.txt`, and a file any diagram in the folder still refers to (diagrams outside the folder cannot be seen, and the description says so). The one implementation sits in the shared code behind the command line and the MCP server ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)).
 - **Finding old orphans:** a read-only list of note files no diagram refers to. Decide once the rest exists whether it is needed.
 
-## Open questions
-- Why an entity ended up with two identical note files. A copy cannot do it. A guess, not checked: a label rename followed by `set_note` writes a new derived name and leaves the old file. Check that first; it may mean the rename itself should move or report the note.
-- A container's note goes with the container, but what was inside it moves up a level and keeps its own notes ([ADR 0012](../../decisions/0012-containers-are-connectable-not-rotatable-deletion-promotes-children-and-the-hierarchy-is-kept-honest.md)); check that nothing else is taken with it.
+## What was found
+- **The duplicates** most likely come from an assistant recreating an element (a `remove` and a new `add_entity`, so a new id and a new derived note name) while the first element's note stayed. A rename does not do it: `set_note` refuses an element that already has a note, and the editor moves the file at save. Not checked against the original case.
+- **A cut and paste in one diagram** keeps the note: the pasted element still points at the old file, so it is kept, and the save moves it to its own name. **Across diagrams** a cut deletes the note with the element, and the paste in the other diagram points at a file that is not there (a paste never carried note files; it relabels the path). Recoverable from version control; carrying the text with a paste is a separate piece of work.
+- **Undo after the save:** the removed element comes back with a note path and no file. The main process hands back the text it deleted, and the next save writes it again.
+- **A container** takes only its own note; what was inside moves up and keeps its notes.
 
 ## Tasks
-- [ ] Find where two identical note files came from (rename then `set_note`, or something else) and decide whether it needs its own fix.
-- [ ] The app: a deleted entity or container takes its note at save, with undo and cut and paste intact, and tests.
-- [ ] `delete_file` once in the shared code behind the command line and the MCP server, with tests (stale fingerprint, a file still referenced, a path outside the folder, a type that may not be deleted); the level table, manifest and help say `delete`.
-- [ ] `remove` and `remove_note` name the notes they leave and say to call `delete_file`.
-- [ ] A list of unreferenced notes, if still wanted.
-- [ ] Tool descriptions, the skill and the assistant guidance; changelog.
+- [x] Find where two identical note files came from
+- [x] The app: a deleted entity or container takes its note at save, never one another element points at, undo after the save writes it back; tests (pure rules, the save executor on a real folder, the canvas)
+- [x] `delete_file` in the extension (on only with `--allow-update`, level `delete`), tests; the level table, manifest and parity test say so. No command-line twin: a shell deletes files, as it writes them
+- [x] `remove` and `remove_note` name the note they leave (`leftBehind`, a notice), also on the command line
+- [x] Skill, levels document, changelog
+- [ ] Try it in the app: delete an element that has a note, save, and look in the folder; undo after the save and save again
+
+## Left out
+- A list of unreferenced notes in a folder. The answer to a `remove` names the note it left; old orphans can be found with a shell until someone needs better.
+- Notes travelling with a cut and paste between diagrams.

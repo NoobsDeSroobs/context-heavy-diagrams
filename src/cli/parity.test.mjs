@@ -46,6 +46,7 @@ const SERVER_ONLY = {
   read_file: 'a shell reads files (its fingerprint is chd hash)',
   create_file: 'a shell writes files (chd validate checks them, chd hash gives the fingerprint)',
   update_file: 'a shell writes files (chd validate checks them, chd hash gives the fingerprint)',
+  delete_file: 'a shell deletes files (chd hash gives the fingerprint, chd edit says what is left)',
   room_for_label: 'chd ask room',
   validate_metamodel: 'chd validate file.chdmeta'
 }

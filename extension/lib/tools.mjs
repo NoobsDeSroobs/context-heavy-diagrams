@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   rmSync,
   statSync,
   writeFileSync
@@ -27,6 +28,11 @@ import {
   MAX_OPERATIONS
 } from '../../src/shared/edit/answers.ts'
 import { applyOperations, OperationError } from '../../src/shared/edit/operations.ts'
+import {
+  comparablePath,
+  isNoteFileName,
+  referencedDocuments
+} from '../../src/shared/notes/orphanNotes.ts'
 import { metamodelFileBase } from '../../src/shared/conformance/metamodel.ts'
 import {
   checkDiagramText,
@@ -67,9 +73,11 @@ const LIST_DEFAULT = 100
 const LIST_COLLECT_LIMIT = 50000
 const LIST_MAX_DEPTH = 12
 
-function staleError(rel) {
+function staleError(rel, what = 'overwritten') {
   return new ToolError(
-    `"${rel}" has changed since you read it, so it was not overwritten. Call read_file again and redo your edit on the new content.`
+    what === 'overwritten'
+      ? `"${rel}" has changed since you read it, so it was not overwritten. Call read_file again and redo your edit on the new content.`
+      : `"${rel}" has changed since you read it, so it was not ${what}. Call read_file again and look at it before you decide.`
   )
 }
 
@@ -632,6 +640,81 @@ export function createTools({ root, allowUpdate, specSources }) {
     }
   }
 
+  // The diagrams in the folder that still point at a note, by path. A diagram that cannot be read is
+  // searched as text, so a broken file never makes a note look unused.
+  function diagramsUsingDocument(rel) {
+    const { found, capped, tooDeep } = visibleFiles(root, (name) =>
+      name.toLowerCase().endsWith('.chd')
+    )
+    if (capped || tooDeep) {
+      throw new ToolError(
+        'the folder is too large to check which diagrams still use this file, so it was not deleted'
+      )
+    }
+    const wanted = comparablePath(rel)
+    const users = []
+    for (const diagram of found) {
+      let text
+      try {
+        text = readFileSync(diagram.full, 'utf-8')
+      } catch {
+        users.push(diagram.path)
+        continue
+      }
+      const here = posix.dirname(diagram.path)
+      let refs
+      try {
+        refs = [...referencedDocuments(parseDiagram(text).nodes)]
+      } catch {
+        const fromHere = posix.relative(here, rel)
+        if (text.includes(fromHere) || text.includes(rel)) users.push(diagram.path)
+        continue
+      }
+      if (refs.some((ref) => comparablePath(posix.join(here, ref)) === wanted)) {
+        users.push(diagram.path)
+      }
+    }
+    return users
+  }
+
+  // Deletes one note file nothing refers to (epic 0223). A step of its own: no edit deletes a file.
+  // Like update_file it needs the fingerprint of the version the assistant read, and it is only on
+  // when changing existing files is allowed. The folder is assumed to be under version control, so
+  // what it deletes can be got back; there is no trash.
+  function deleteFile({ path, base_fingerprint: baseFingerprint }) {
+    if (!allowUpdate) {
+      throw new ToolError(
+        'Deleting files is turned off for this extension. The user can enable "Allow Claude to modify existing files" in the extension settings.'
+      )
+    }
+    const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: true })
+    assertFile(absolute, rel)
+    if (!isNoteFileName(rel)) {
+      throw new ToolError(
+        `"${rel}" is not a note: only .md and .txt files can be deleted here, and only when no diagram uses them.`
+      )
+    }
+    if (typeof baseFingerprint !== 'string' || !FINGERPRINT_PATTERN.test(baseFingerprint)) {
+      throw new ToolError(
+        'base_fingerprint is required: pass the fingerprint that read_file returned for this file, so a note that changed since you read it is not deleted.'
+      )
+    }
+    if (fingerprint(readFileSync(absolute)) !== baseFingerprint) throw staleError(rel, 'deleted')
+    const users = diagramsUsingDocument(rel)
+    if (users.length > 0) {
+      throw new ToolError(
+        `"${rel}" is still used by ${users.join(', ')}, so it was not deleted. Remove that reference first (remove_note), or leave the file.`
+      )
+    }
+    rmSync(absolute)
+    // The folder it leaves empty goes too, never the diagram folder itself.
+    for (let dir = dirname(absolute); dir.startsWith(root + sep); dir = dirname(dir)) {
+      if (readdirSync(dir).length > 0) break
+      rmdirSync(dir)
+    }
+    return { path: rel, deleted: true }
+  }
+
   // --- building a diagram step by step (epic 0165): operations that answer with what they made,
   // and questions about room and layout. The shared core is src/shared/edit.
 
@@ -786,6 +869,7 @@ export function createTools({ root, allowUpdate, specSources }) {
     diff_diagrams: diffDiagrams,
     read_file: readFile,
     create_file: createFile,
-    update_file: updateFile
+    update_file: updateFile,
+    delete_file: deleteFile
   }
 }

@@ -552,3 +552,95 @@ test('assets: a destination outside the new folder fails the save', async () => 
   assert.equal(out.status, 'failed')
   assert.match(out.error, /outside the diagram's folder/)
 })
+
+// --- the notes of removed elements go with them, once the diagram without them is written
+
+const deletable = { mayDelete: (rel) => rel.endsWith('.md') }
+
+test('a removed element takes its note: deleted after the diagram is written, text handed back', async () => {
+  await put('d/notes/Gone-1.md', 'what it said')
+  let seen
+  const r = await executeSave(
+    req({ writeHub: true, deleteNotes: ['d/notes/Gone-1.md'] }),
+    deps({
+      ...deletable,
+      serializeHub: () => {
+        seen = has('d/notes/Gone-1.md')
+        return 'HUB'
+      }
+    })
+  )
+  assert.equal(r.status, 'saved')
+  assert.equal(seen, true, 'the note still exists while the diagram is being written')
+  assert.equal(has('d/notes/Gone-1.md'), false)
+  assert.deepEqual(r.deletedNotes, [{ path: 'd/notes/Gone-1.md', content: 'what it said' }])
+  // The notes folder it leaves empty goes too, the diagram folder never.
+  assert.equal(has('d/notes'), false)
+})
+
+test('a note is kept while the diagram is held back, since the diagram on disk still points at it', async () => {
+  await put('d/notes/Gone-1.md', 'text')
+  await put('d.chd', 'changed outside')
+  const baseline = await stamp(diagram)
+  await put('d.chd', 'changed outside again')
+  const r = await executeSave(
+    req({ writeHub: true, expectedHubStamp: baseline, deleteNotes: ['d/notes/Gone-1.md'] }),
+    deps(deletable)
+  )
+  assert.equal(r.status, 'saved')
+  assert.equal(r.hubWritten, false)
+  assert.equal(has('d/notes/Gone-1.md'), true)
+  assert.deepEqual(r.deletedNotes, [])
+})
+
+test('nothing is deleted unless the caller says the note may go', async () => {
+  await put('d/notes/Gone-1.md', 'text')
+  await put('d/notes/Still-2.md', 'text')
+  const r = await executeSave(
+    req({ writeHub: true, deleteNotes: ['d/notes/Gone-1.md', 'd/notes/Still-2.md'] }),
+    deps({ mayDelete: (rel) => rel === 'd/notes/Gone-1.md' })
+  )
+  assert.equal(has('d/notes/Gone-1.md'), false)
+  assert.equal(has('d/notes/Still-2.md'), true)
+  assert.deepEqual(
+    r.deletedNotes.map((n) => n.path),
+    ['d/notes/Gone-1.md']
+  )
+  const none = await executeSave(
+    req({ writeHub: true, deleteNotes: ['d/notes/Still-2.md'] }),
+    deps()
+  )
+  assert.equal(has('d/notes/Still-2.md'), true)
+  assert.deepEqual(none.deletedNotes, [])
+})
+
+test('hostile delete: a path outside the folder is never touched', async () => {
+  const outside = join(dir, '..', 'chd-outside-note.md')
+  await writeFile(outside, 'not yours')
+  try {
+    const r = await executeSave(
+      req({ writeHub: true, deleteNotes: ['../chd-outside-note.md', outside] }),
+      deps(deletable)
+    )
+    assert.equal(r.status, 'saved')
+    assert.equal(await readFile(outside, 'utf-8'), 'not yours')
+    assert.deepEqual(r.deletedNotes, [])
+  } finally {
+    await rm(outside, { force: true })
+  }
+})
+
+test('a note this very save writes is never deleted, and a note already gone is no problem', async () => {
+  const r = await executeSave(
+    req({
+      writeHub: true,
+      ops: [write('n1', null, 'd/notes/Same-1.md', 'fresh')],
+      deleteNotes: ['d/notes/Same-1.md', 'd/notes/Missing-9.md']
+    }),
+    deps(deletable)
+  )
+  assert.equal(r.status, 'saved')
+  assert.equal(await read('d/notes/Same-1.md'), 'fresh')
+  assert.deepEqual(r.deletedNotes, [])
+  assert.deepEqual(r.warnings, [])
+})

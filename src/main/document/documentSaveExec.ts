@@ -3,6 +3,7 @@ import { dirname } from 'path'
 import type { AssetOp } from '../../shared/document/saveAsCopy'
 import type {
   Conflict,
+  DeletedNote,
   NoteOp,
   SavedNote,
   SaveOutcome,
@@ -33,6 +34,8 @@ export interface SaveRequest {
   copyFromDir?: string
   // Save As: files copied or written before the diagram, each to a place that is free.
   assets?: AssetOp[]
+  // Notes of removed elements, deleted last and only once the diagram without them is written.
+  deleteNotes?: string[]
 }
 
 export interface ExecDeps {
@@ -45,6 +48,9 @@ export interface ExecDeps {
   // back by a conflict) — the diagram must keep pointing at the old path (or at
   // nothing, for a brand-new note) instead of at a file that doesn't exist.
   serializeHub: (revertNodeIds: string[]) => string
+  // Whether a note of a removed element may be deleted: it is a note file, and the diagram being
+  // saved no longer refers to it. Without it nothing is deleted.
+  mayDelete?: (relativePath: string) => boolean
 }
 
 // Both sides known and different. Unknown baseline (null) or a vanished file is
@@ -217,6 +223,30 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     }
   }
 
+  // 4b. The notes of removed elements, now that the diagram no longer points at them. Never a file
+  //     a note op just wrote, never one outside the folder, and nothing at all while the diagram is
+  //     held back (the diagram on disk still points at them). The text is handed back so undoing the
+  //     removal can write it again.
+  const deletedNotes: DeletedNote[] = []
+  if (hubWritten && deps.mayDelete) {
+    const written = new Set(runNow.map((op) => op.to.toLowerCase()))
+    for (const rel of req.deleteNotes ?? []) {
+      if (written.has(rel.toLowerCase()) || !deps.mayDelete(rel)) continue
+      const file = inside(rel)
+      if (file === null) continue
+      try {
+        const content = await readFile(file, 'utf-8')
+        await unlink(file)
+        deletedNotes.push({ path: rel, content })
+        emptied.add(dirname(file))
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+          warnings.push(`Couldn't delete the note ${rel}`)
+        }
+      }
+    }
+  }
+
   // 5. A folder the moves left empty goes too (notes moving from details/ to notes/ would
   //    otherwise leave the old folder behind). rmdir refuses a folder that still has anything
   //    in it, so this never removes content; the diagram's own folder is never a candidate.
@@ -240,6 +270,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     remaining: {
       hub: (req.writeHub && !hubWritten) || pending.some(changesReference),
       nodeIds: pending.map((op) => op.nodeId)
-    }
+    },
+    deletedNotes
   }
 }

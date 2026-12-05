@@ -166,6 +166,21 @@ test('a refused edit takes back the notes it made', () => {
   assert.ok(first.fingerprint)
 })
 
+test('removing an element names the note it left, and the file is still there', () => {
+  const first = answer(
+    edit('shop.chd', [
+      { op: 'add_entity', as: '$api', label: 'API', x: 0, y: 0 },
+      { op: 'set_note', id: '$api', text: 'about the api' }
+    ])
+  )
+  const api = madeBy(first).api
+  const note = first.results.find((r) => r.op === 'set_note').note
+  const removed = answer(edit('shop.chd', [{ op: 'remove', id: api }], '--base', first.fingerprint))
+  assert.deepEqual(removed.results[0].leftBehind, [note])
+  assert.match(removed.results[0].notices[0], /was left in place/)
+  assert.equal(existsSync(join(dir, note)), true, 'an edit never deletes a file')
+})
+
 test('chd edit works inside the current folder, on .chd files, and says how to use it', () => {
   mkdirSync(join(dir, 'sub'))
   const inside = edit('sub/deep/x.chd', BUILD)

@@ -46,7 +46,8 @@ const saved = {
   skippedMoves: [],
   warnings: [],
   conflicts: [],
-  remaining: { hub: false, nodeIds: [] }
+  remaining: { hub: false, nodeIds: [] },
+  deletedNotes: []
 }
 
 describe('stencils on the canvas (ADR 0080)', () => {

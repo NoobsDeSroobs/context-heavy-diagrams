@@ -20,6 +20,7 @@ import {
   newNoteShadow,
   orphanedNoteEdits,
   recoveredNoteShadow,
+  type DeletedNote,
   type NoteShadow,
   type Stamp
 } from '@shared/document/documentSave'
@@ -224,6 +225,7 @@ import { useMenus } from '../useMenus'
 import { useModifierDragDuplicate } from './useModifierDragDuplicate'
 import { useNotesPeek } from '../notes/useNotesPeek'
 import PeekCard from '../notes/PeekCard'
+import { notePathsOf } from '@shared/notes/orphanNotes'
 import RevisionDialog from '../compare/RevisionDialog'
 import { effectiveStylePalette, usePreferences } from '../preferences/preferences'
 import ThreatMatrixView from '../threat-matrix/ThreatMatrixView'
@@ -274,6 +276,11 @@ function CanvasInner(): React.JSX.Element {
   // What this window last read or wrote of the diagram file: the baseline the window-focus check
   // and the save-time conflict check compare against (ADR 0040).
   const hubBaselineRef = useRef<{ path: string | null; stamp: Stamp }>({ path: null, stamp: null })
+  // The note each element pointed at when the diagram was loaded or last saved, and the text of the
+  // notes deleted with their element since: what an element removed at the next save takes with it,
+  // and what undoing the removal gets back. Refs, not state: nothing renders from them.
+  const savedNotePathsRef = useRef<Record<string, string>>({})
+  const deletedNotesRef = useRef<Record<string, DeletedNote>>({})
   // Diagram-level metadata/requiredTags (ADR 0022) — analogous to
   // currentPath: file-scoped state with no React Flow home of its own,
   // reset on every load, carried into every save via toDiagramFile.
@@ -2811,6 +2818,8 @@ function CanvasInner(): React.JSX.Element {
       iconPackNotes,
       reloadHubRef,
       hubBaselineRef,
+      savedNotePathsRef,
+      deletedNotesRef,
       clearOutsideChanges
     }
   )
@@ -2882,6 +2891,11 @@ function CanvasInner(): React.JSX.Element {
         stories: openedStories,
         hierarchyNotes: openedHierarchyNotes
       } = fromDiagramFile(diagram)
+      // The notes on disk right now, as the elements point at them: what a removal is judged against.
+      // Recovered content loaded over a path already read keeps the baseline of the file on disk.
+      if (stamp !== undefined) savedNotePathsRef.current = notePathsOf(openedNodes)
+      else if (path === null) savedNotePathsRef.current = {}
+      if (stamp !== undefined || path === null) deletedNotesRef.current = {}
       // Anything the load repaired by itself (a dangling container reference, a missing zIndex, a
       // required tag reset, a stale security reference, ...) makes the file differ from what is on
       // disk, so it counts as a change to save (ADR 0040): compare what a save would write with

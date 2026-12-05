@@ -36,7 +36,8 @@ const saved = {
   skippedMoves: [],
   warnings: [],
   conflicts: [],
-  remaining: { hub: false, nodeIds: [] }
+  remaining: { hub: false, nodeIds: [] },
+  deletedNotes: []
 }
 
 describe('adding, undoing and redoing', () => {

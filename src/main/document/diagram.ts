@@ -8,6 +8,7 @@ import type { PackSummary } from '@shared/icons/installedPacks'
 import { iconPacksFolder } from '../icons/packManager'
 import { listPacks } from '../icons/packStore'
 import type { SaveDocumentRequest, SaveOutcome, Stamp } from '@shared/document/documentSave'
+import { comparablePath, isNoteFileName, referencedDocuments } from '@shared/notes/orphanNotes'
 import { DEFAULT_PREFERENCES, withRecentDiagram } from '@shared/preferences/preferences'
 import { registerWindowPath } from '../windows'
 import { deleteRecoverySnapshot } from './recovery'
@@ -123,6 +124,7 @@ export function registerDiagramHandlers(): void {
           ops: request.ops,
           overwrite: request.overwrite,
           assets: request.assets,
+          deleteNotes: request.deleteNotes,
           copyFromDir: request.previousDiagramPath
             ? dirname(request.previousDiagramPath)
             : undefined
@@ -130,6 +132,9 @@ export function registerDiagramHandlers(): void {
         {
           contain: containedPath,
           stamp: fileStamp,
+          // A note file, and one the diagram being saved no longer points at.
+          mayDelete: (rel) =>
+            isNoteFileName(rel) && !referencedDocuments(diagram.nodes).has(comparablePath(rel)),
           serializeHub: (revertNodeIds) => {
             // A note that did not reach its new path (no source to move, or held
             // back by a conflict) must not leave the diagram pointing at a file
