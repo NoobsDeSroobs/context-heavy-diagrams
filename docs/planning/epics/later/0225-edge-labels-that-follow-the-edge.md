@@ -13,7 +13,7 @@ In the diagram the small model made, five connections left the same side of one 
 - Labels today are HTML boxes in a layer above the edges (`EdgeLabels.tsx`); text on a path is SVG, so a second way to draw, edit, select and hit-test a label.
 - Hard to read on steep or right-to-left edges (upside down or turned); most edges here are straight or step-routed, and text along right angles does not work, so it only suits curved and straight diagonal edges.
 - The label must fit along the edge: a long label on a short edge shrinks or runs past the end.
-- draw.io has no text on a path, so that export needs a fallback (a horizontal label at the middle, with a note, as for the free label in [0189](0189-where-a-label-goes.md)); the SVG and PNG exports and the compare view need the same drawing.
+- draw.io has no text on a path, so that export needs a fallback (a horizontal label at the middle, with a note, as for the free label in [0189](../../completed-epics.md#0189-where-a-label-goes)); the SVG and PNG exports and the compare view need the same drawing.
 - The layout check judges a label as a rectangle (label over edge, on a container border, over another label); curved text has none.
 
 ## Cheaper ways to the same end (try first)
