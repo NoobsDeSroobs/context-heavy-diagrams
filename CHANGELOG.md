@@ -7,6 +7,8 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Added
 
 - **Pull required tags up from the diagrams a diagram links to.** In View, Diagram settings, Required tags, **Pull up** adds the required tags of the diagrams this one links to, and widens each tag's allowed values to cover theirs. It never removes a tag or a value, and leaves this diagram's own defaults and locks alone. A preview lists what it adds, and nothing changes until you confirm. See [Required tags](docs/architecture/glossary.md#required-tags) and the example `tag-push-pull`.
+- **A debug log in the app.** Help, Debug log… lists the warnings and errors since the app started, from the app itself and from its windows, each with what to do about it, and a Copy log button to paste it into a bug report. Until now a failure that was not shown in a dialog went nowhere, and F12 only opens the developer tools in a development build. The list is kept in memory only: it is never written to a file or sent anywhere, it is gone when the app closes, and it holds file names and reasons, not the content of a diagram or a note. It should be safe to share; look it over before you paste it.
+- **`--verbose` for the command line and the MCP server.** `chd <command> --verbose` (or `CHD_LOG=debug` in the environment) writes what the command is doing to standard error, so the result on standard output, which a pipeline reads, is exactly what it was. `chd mcp` and the extension's server say each tool call the same way, and always write the stack of an internal error there.
 
 ### Changed
 

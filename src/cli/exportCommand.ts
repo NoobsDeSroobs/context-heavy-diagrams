@@ -20,6 +20,7 @@ import {
 } from '../shared/export/renderDiagram.ts'
 import { renderDiagramDrawio } from '../shared/export/drawio.ts'
 import { renderDiagramHtml } from '../shared/export/html.ts'
+import { cliLog } from './verbose.ts'
 
 // `chd export` (ADR 0124): a .chd file to an SVG image without opening the app, so a README or a
 // wiki image can be regenerated whenever the diagram changes, to a draw.io file, or to a read-only HTML page
@@ -362,6 +363,9 @@ ${EXPORT_USAGE}`)
     return 2
   }
 
+  cliLog().debug(
+    `export: ${basename(input)} as ${format} to ${output === '-' ? 'standard output' : basename(output)}`
+  )
   const enabled = enabledHighlightIds(diagram, parsed.highlights)
   const warn = (message: string): void => console.error(`chd: ${message}`)
   let text: string

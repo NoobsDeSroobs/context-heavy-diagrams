@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron'
+import { app, BrowserWindow, session } from 'electron'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { registerDiagramHandlers } from './document/diagram'
 import { registerIconHandlers } from './icons/icons'
@@ -23,6 +23,7 @@ import {
 } from './preferences/appPreferences'
 import { DEFAULT_PREFERENCES } from '@shared/preferences/preferences'
 import { registerAppInfoHandlers } from './appInfo'
+import { registerLogHandlers, watchProcessFailures } from './log/log'
 import { registerStylePaletteHandlers } from './styling/stylePalette'
 import { registerExportHandlers } from './export/export'
 import { registerSecurityHandlers } from './threat-matrix/security'
@@ -77,9 +78,8 @@ app.whenReady().then(async () => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
-
+  watchProcessFailures()
+  registerLogHandlers()
   registerDiagramHandlers()
   registerIconHandlers()
   registerIconPackHandlers()

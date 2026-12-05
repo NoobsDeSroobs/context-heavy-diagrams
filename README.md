@@ -97,6 +97,7 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 - Save As that asks what to copy (notes, images, linked diagrams) into a folder named after the new diagram
 - A highlight can have no colour, to leave an element out (a system boundary, say)
 - Help → Glossary explains the terms the app uses
+- Help → Debug log lists what went wrong since the app started, with what to do about it, kept in memory only
 - Isolate mode
 - Peek card (hold ctrl on hover)
 - Required tags you push down to the diagrams a diagram links to, and pull back up

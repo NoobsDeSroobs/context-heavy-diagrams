@@ -25,6 +25,7 @@ import { groupMessages } from '../shared/edit/issues.ts'
 import { applyOperations, OperationError } from '../shared/edit/operations.ts'
 import { containedPath } from '../main/containedPath.ts'
 import { readStdin } from './stdin.ts'
+import { cliLog } from './verbose.ts'
 
 // `chd edit` and `chd ask`: build a diagram step by step, and ask about its layout, from the command
 // line, with the same operations and the same answers as the Claude Desktop extension's
@@ -191,6 +192,10 @@ function runEditOnFile(parsed: EditArgs, operations: unknown[], env: EditEnv): u
   }
   const dir = dirname(absolute)
   const exists = existsSync(absolute)
+  const log = cliLog()
+  log.debug(
+    `edit: ${fromRoot} ${exists ? 'exists, checking the fingerprint' : 'is new'}, ${operations.length} operation(s)`
+  )
   let diagram: DiagramFile
   if (exists) {
     if (!statSync(absolute).isFile()) throw new Refused(`'${fromRoot}' is not a file`)
@@ -241,6 +246,9 @@ function runEditOnFile(parsed: EditArgs, operations: unknown[], env: EditEnv): u
     throw error
   }
   const content = serializeDiagram(applied.diagram)
+  log.debug(
+    `edit: operations applied, ${applied.files.length} new note file(s), ${content.length} characters to write`
+  )
 
   // New notes first, each created and never overwritten; if the diagram is then refused (the file
   // changed, an invalid result) the notes made for it are removed again.
@@ -270,6 +278,9 @@ function runEditOnFile(parsed: EditArgs, operations: unknown[], env: EditEnv): u
     if (createdDir) madeDirs.push(createdDir)
     writeFileSync(temp, content, 'utf-8')
     const checked = env.validateFile(temp, false)
+    log.debug(
+      `edit: structural check found ${checked.errors.length} error(s), ${checked.warnings.length} warning(s)`
+    )
     const tidy = tidier(root, temp, fromRoot)
     if (checked.errors.length > 0) {
       throw new Refused(
@@ -291,6 +302,7 @@ function runEditOnFile(parsed: EditArgs, operations: unknown[], env: EditEnv): u
         throw error
       }
     }
+    log.debug(`edit: wrote ${fromRoot}`)
     return {
       path: fromRoot,
       fingerprint: fingerprintOf(readFileSync(absolute)),

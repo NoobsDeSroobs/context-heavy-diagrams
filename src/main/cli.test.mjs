@@ -35,6 +35,25 @@ test('--version prints the package version', async () => {
   assert.equal(run('--version').stdout.trim(), pkg.version)
 })
 
+test('--verbose and CHD_LOG=debug write to standard error only, and the flag is not an argument', async () => {
+  const file = join(dir, 'a.chd')
+  await writeFile(file, '{}')
+  const quiet = run('hash', file)
+  assert.equal(quiet.stderr, '')
+
+  const flagged = run('hash', file, '--verbose')
+  assert.equal(flagged.status, 0)
+  assert.equal(flagged.stdout, quiet.stdout)
+  assert.match(flagged.stderr, /^chd: \[debug\] chd .*command 'hash'/m)
+
+  const fromEnv = spawnSync(process.execPath, [cli, 'hash', file], {
+    encoding: 'utf-8',
+    env: { ...process.env, CHD_LOG: 'debug' }
+  })
+  assert.equal(fromEnv.stdout, quiet.stdout)
+  assert.match(fromEnv.stderr, /\[debug\]/)
+})
+
 test('spec prints the skill without its frontmatter, and points at the topics', () => {
   const r = run('spec')
   assert.equal(r.status, 0)

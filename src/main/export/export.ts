@@ -1,6 +1,7 @@
 import { dialog, ipcMain } from 'electron'
 import { readFile, stat, writeFile } from 'fs/promises'
 import { containedPath } from '../containedPath'
+import { log } from '../log/log'
 import { dirname } from 'path'
 
 // PNG export — same "renderer produces bytes, main
@@ -78,10 +79,20 @@ export function registerExportHandlers(): void {
         const full = containedPath(dirname(diagramPath), relative)
         if (!full) continue
         try {
-          if ((await stat(full)).size > MAX_EXPORT_NOTE_BYTES) continue
+          if ((await stat(full)).size > MAX_EXPORT_NOTE_BYTES) {
+            log.warn(
+              `A note was left out of the export because it is too large: ${relative}`,
+              'Shorten the note, or split it into two, then export again.'
+            )
+            continue
+          }
           found[relative] = await readFile(full, 'utf-8')
         } catch {
           // Missing or unreadable: the element has no note in the page.
+          log.warn(
+            `A note was left out of the export because it could not be read: ${relative}`,
+            'Check that the file is still next to the diagram. Diagnostics lists the files a diagram refers to that are missing.'
+          )
         }
       }
       return found

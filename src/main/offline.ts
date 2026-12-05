@@ -1,4 +1,5 @@
 import { app, type Session } from 'electron'
+import { log } from './log/log'
 import { isRequestAllowed } from './offlinePolicy'
 
 // The app is offline by design; this makes it a guarantee rather than a habit
@@ -18,7 +19,12 @@ export function disableProxyDiscovery(): void {
 export function enforceOffline(session: Session, devServerUrl: string | undefined): void {
   session.webRequest.onBeforeRequest((details, callback) => {
     const allowed = isRequestAllowed(details.url, devServerUrl)
-    if (!allowed) console.warn(`[offline] blocked request: ${details.method} ${details.url}`)
+    if (!allowed) {
+      log.warn(
+        `Blocked a network request: ${details.method} ${details.url}`,
+        'This app never uses the network, so nothing was sent. If it keeps happening after a restart, copy this log into a bug report.'
+      )
+    }
     callback({ cancel: !allowed })
   })
 }

@@ -16,6 +16,8 @@
 
 **Level** says what a command can change, and every command says it in its own help too. `read` changes nothing. `write` creates files, or changes a diagram only with the fingerprint of the version the edit was based on ([ADR 0109](decisions/0109-stale-edit-check-for-every-ai-write-path.md)); no command deletes a file. `export` creates or replaces the file it writes and never a diagram, and `edit` never replaces a note file. `mcp` serves the tools that write; with `--allow-update` it can also replace existing files. The MCP server says the same for each of its tools, in the protocol's hints (`readOnlyHint`, `destructiveHint`), in the first words of the description and in `_meta` under `chd/level` (`read`, `write` or `delete`, meaning destructive: it replaces or deletes existing content); only `update_file`, which needs `--allow-update`, is `delete`. The removal of an element inside a diagram, which `edit` and `edit_diagram` can do, is a change to that diagram, not a deleted file; a note it pointed at stays on disk.
 
+**`--verbose`** (or `CHD_LOG=debug` in the environment) goes with any command and writes what it is doing to standard error: which file, how many operations, what was refused, how long a tool call took. Standard output is unchanged, so a pipeline still reads the result alone, and no label, note or other content of a diagram is repeated. For `chd mcp` it is the tool calls (the names of the arguments, never their values).
+
 **Exit codes** are the same everywhere: `0` ok, `1` the command found something or could not finish (an error in a diagram, a refused edit, an unreadable file), `2` it was used wrongly. Each command lists the exceptions. A pipeline can rely on them.
 
 ## Getting `chd`

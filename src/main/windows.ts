@@ -17,6 +17,7 @@ import {
 import { resolveLinkPath } from './links/linkPaths'
 import { isSafeExternalUrl, isSameDocument } from './navigationGuard'
 import { offerDefaultPacks } from './icons/packManager'
+import { log } from './log/log'
 
 const FILTERS = [{ name: 'Diagram', extensions: ['chd'] }]
 
@@ -131,6 +132,20 @@ function offerDefaultIconPacksOnce(win: BrowserWindow): void {
   })
 }
 
+// Only the kind of address is logged, not the address: it may be written in a person's own note.
+function logRefusedLink(url: string): void {
+  let kind = 'unknown'
+  try {
+    kind = new URL(url).protocol
+  } catch {
+    // Not an address at all.
+  }
+  log.warn(
+    `A link was not opened because the app only opens web and mail links (${kind}).`,
+    'Open the address in your browser yourself, or change the link to an http(s) or mailto address.'
+  )
+}
+
 // initialPath, when given, is passed to the renderer via a ?path= query
 // string rather than read here — the new window's own mount effect loads
 // it through the existing diagram:openPath IPC, reusing tested code
@@ -184,12 +199,14 @@ export function createWindow(initialPath?: string): BrowserWindow {
   // browser instead, and only for web/mail URLs (ADR 0112).
   win.webContents.setWindowOpenHandler((details) => {
     if (isSafeExternalUrl(details.url)) shell.openExternal(details.url)
+    else logRefusedLink(details.url)
     return { action: 'deny' }
   })
   win.webContents.on('will-navigate', (event, url) => {
     if (isSameDocument(url, win.webContents.getURL())) return
     event.preventDefault()
     if (isSafeExternalUrl(url)) shell.openExternal(url)
+    else logRefusedLink(url)
   })
 
   if (initialPath) {

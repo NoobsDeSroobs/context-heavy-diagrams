@@ -82,6 +82,7 @@ export interface MenuInputs {
   setCommandPaletteOpen: (open: boolean) => void
   setShortcutsDialogOpen: (open: boolean) => void
   setGlossaryDialogOpen: (open: boolean) => void
+  setDebugLogDialogOpen: (open: boolean) => void
   setAboutDialogOpen: (open: boolean) => void
   // Opens the Preferences panel (without toggling it shut).
   showPreferencesPanel: () => void
@@ -160,6 +161,7 @@ export function useMenus(inputs: MenuInputs): {
     setCommandPaletteOpen,
     setShortcutsDialogOpen,
     setGlossaryDialogOpen,
+    setDebugLogDialogOpen,
     setAboutDialogOpen,
     showPreferencesPanel
   } = inputs
@@ -460,6 +462,11 @@ export function useMenus(inputs: MenuInputs): {
       ...(BETA_FEATURES.length > 0
         ? [{ label: 'Beta features…', onSelect: showBetaFeatures }]
         : []),
+      {
+        label: 'Debug log…',
+        title: 'Warnings and errors since the app started, with what to do about them',
+        onSelect: () => setDebugLogDialogOpen(true)
+      },
       { label: 'About', separatorBefore: true, onSelect: () => setAboutDialogOpen(true) }
     ]
   }

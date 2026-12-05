@@ -17,6 +17,7 @@ import { isSafeExternalUrl, isSameDocument } from '../navigationGuard'
 import { installPack, listPacks, packFoldersByName, readPackIcon, removePack } from './packStore'
 import { addMiscIcon, iconSvgFromFile } from './miscIcon'
 import { readTablerVersion, stageTablerPack, tablerPackageFolder } from './tablerPack'
+import { log, reasonOf } from '../log/log'
 
 // The icon pack manager (ADR 0188): the one place packs are installed, updated and removed. Its own
 // window with its own small bridge (src/preload/iconPacks.ts); the editor windows can open it and
@@ -125,6 +126,10 @@ async function runInstall(
     if (result.status === 'installed') announceChange()
     return ended(win, result)
   } catch (error) {
+    log.warn(
+      `An icon pack could not be installed: ${reasonOf(error)}`,
+      'Nothing was changed. Check that the folder holds SVG icons and that the icon packs folder is writable, then try again.'
+    )
     return ended(win, {
       status: 'failed',
       message: error instanceof Error ? error.message : String(error)
@@ -238,6 +243,10 @@ export function registerIconPackHandlers(): void {
       if (result.status === 'added') announceChange()
       return result
     } catch (error) {
+      log.warn(
+        `An icon could not be added: ${reasonOf(error)}`,
+        'Choose an SVG file of an ordinary size and check that the icon packs folder is writable.'
+      )
       return { status: 'failed', message: error instanceof Error ? error.message : String(error) }
     }
   })

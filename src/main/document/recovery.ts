@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'crypto'
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { normalizeLegacyFields, type DiagramFile } from '@shared/diagram'
+import { log, reasonOf } from '../log/log'
 import type { NoteBaseline, RecoverySnapshot } from '@shared/document/documentSave'
 
 // Crash-recovery snapshots (ADR 0040). Stored centrally under userData, never beside the real .chd:
@@ -81,7 +82,15 @@ async function readEnvelope(file: string): Promise<RecoveryEnvelope | null> {
       diagram: normalizeLegacyFields(envelope.diagram),
       noteDrafts: envelope.noteDrafts ?? envelope.detailsDrafts ?? {}
     }
-  } catch {
+  } catch (error) {
+    // No snapshot is the usual case; one that is there but cannot be used is worth a word.
+    const code = (error as NodeJS.ErrnoException).code
+    if (code !== 'ENOENT') {
+      log.warn(
+        `A saved copy of unsaved changes could not be read (${code ?? 'not valid'}).`,
+        'The changes from the session that wrote it cannot be restored. Nothing else is affected.'
+      )
+    }
     return null
   }
 }
@@ -208,7 +217,15 @@ export function registerRecoveryHandlers(): void {
       noteDrafts: Record<string, string>,
       noteBaselines?: Record<string, NoteBaseline>
     ) => {
-      await writeRecoverySnapshot(path, sessionId, diagram, noteDrafts, noteBaselines)
+      try {
+        await writeRecoverySnapshot(path, sessionId, diagram, noteDrafts, noteBaselines)
+      } catch (error) {
+        log.warn(
+          `The automatic backup of your unsaved changes failed: ${reasonOf(error)}`,
+          'Save the diagram now. The backup is what restores your work after a crash, and it is not working; check that the disk has room.'
+        )
+        throw error
+      }
     }
   )
 

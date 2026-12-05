@@ -73,6 +73,19 @@ test('chd edit reads the operations from a file, as a list or as {"operations": 
   assert.equal(answer(done).results.length, 3)
 })
 
+test('--verbose says what chd edit does on standard error and leaves the answer on standard output as it was', () => {
+  const quiet = edit('quiet.chd', BUILD)
+  assert.equal(quiet.stderr, '')
+
+  const loud = edit('loud.chd', BUILD, '--verbose')
+  assert.equal(loud.status, 0, loud.stderr)
+  assert.equal(answer(loud).results.length, 3, 'standard output is still the JSON answer alone')
+  assert.match(loud.stderr, /^chd: \[debug\] chd .*command 'edit'/m)
+  assert.match(loud.stderr, /^chd: \[debug\] edit: loud\.chd is new, 3 operation\(s\)$/m)
+  assert.match(loud.stderr, /^chd: \[debug\] edit: wrote loud\.chd$/m)
+  assert.doesNotMatch(loud.stderr, /Web|API|requests/, 'no label of the diagram is repeated')
+})
+
 test('a create fails if the file exists, and a change needs the fingerprint it is based on', () => {
   const first = answer(edit('shop.chd', BUILD))
   const more = [{ op: 'add_entity', as: '$db', label: 'DB', x: 640, y: 0 }]

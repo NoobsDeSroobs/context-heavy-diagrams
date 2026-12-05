@@ -138,6 +138,7 @@ import AlignDistributePanel from '../alignment/AlignDistributePanel'
 import AboutDialog from '../AboutDialog'
 import ShortcutsDialog from '../ShortcutsDialog'
 import GlossaryDialog from '../GlossaryDialog'
+import DebugLogDialog from '../log/DebugLogDialog'
 import CommandPalette from '../CommandPalette'
 import { findKeyCommand, type CommandId } from '../commands'
 import { connectionToNewEntity, reconnectToNewEntity } from './edgeDrop'
@@ -315,6 +316,7 @@ function CanvasInner(): React.JSX.Element {
   const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
   const [shortcutsDialogOpen, setShortcutsDialogOpen] = useState(false)
   const [glossaryDialogOpen, setGlossaryDialogOpen] = useState(false)
+  const [debugLogDialogOpen, setDebugLogDialogOpen] = useState(false)
   // Command palette.
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   // Which git revision to compare with (ADR 0132): the dialog that asks.
@@ -3786,6 +3788,7 @@ function CanvasInner(): React.JSX.Element {
     setCommandPaletteOpen,
     setShortcutsDialogOpen,
     setGlossaryDialogOpen,
+    setDebugLogDialogOpen,
     setAboutDialogOpen
   })
 
@@ -4745,6 +4748,7 @@ function CanvasInner(): React.JSX.Element {
         {aboutDialogOpen && <AboutDialog onClose={() => setAboutDialogOpen(false)} />}
         {shortcutsDialogOpen && <ShortcutsDialog onClose={() => setShortcutsDialogOpen(false)} />}
         {glossaryDialogOpen && <GlossaryDialog onClose={() => setGlossaryDialogOpen(false)} />}
+        {debugLogDialogOpen && <DebugLogDialog onClose={() => setDebugLogDialogOpen(false)} />}
         {commandPaletteOpen && (
           <CommandPalette actions={paletteActions} onClose={() => setCommandPaletteOpen(false)} />
         )}

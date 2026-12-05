@@ -127,6 +127,59 @@
   color: var(--ev-c-text-3);
 }
 
+/* Help -> Debug log (log/DebugLogDialog.tsx) — the shortcuts window's shell, one block per entry. */
+.debug-log-notice {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ev-c-text-3);
+  border-bottom: 1px solid var(--ev-c-divider, var(--color-border));
+}
+
+.debug-log-body {
+  min-height: 120px;
+}
+
+.debug-log-entry {
+  padding: 6px 0 8px 10px;
+  border-bottom: 1px solid var(--ev-c-divider, var(--color-border));
+  border-left: 3px solid transparent;
+}
+
+.debug-log-warn {
+  border-left-color: #d9a400;
+}
+
+.debug-log-error {
+  border-left-color: #d64545;
+}
+
+.debug-log-head {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ev-c-text-3);
+}
+
+.debug-log-level {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.debug-log-message {
+  margin-top: 2px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.debug-log-hint {
+  margin-top: 3px;
+  font-size: 12px;
+  user-select: text;
+}
+
 /* Help -> Glossary (GlossaryDialog.tsx) — the shortcuts window's shell, one section per term. */
 .glossary-term {
   padding: 4px 0 8px;
