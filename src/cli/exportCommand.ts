@@ -19,16 +19,18 @@ import {
   type SvgExportOptions
 } from '../shared/export/renderDiagram.ts'
 import { renderDiagramDrawio } from '../shared/export/drawio.ts'
+import { renderDiagramHtml } from '../shared/export/html.ts'
 
 // `chd export` (ADR 0124): a .chd file to an SVG image without opening the app, so a README or a
-// wiki image can be regenerated whenever the diagram changes, or to a draw.io file (docs/architecture/export.md).
+// wiki image can be regenerated whenever the diagram changes, to a draw.io file, or to a read-only HTML page
+// (docs/architecture/export.md).
 // Bundled into resources/cli/export.mjs by scripts/build-cli.mjs; chd.mjs loads it only for this
 // command. Read-only on the diagram, so the stale-edit rule (ADR 0109) does not apply; the output
-// must be an .svg or .drawio, so it can never overwrite a diagram.
+// must be an .svg, .drawio or .html, so it can never overwrite a diagram.
 
 export const EXPORT_USAGE = `Usage: chd export <file.chd> [options]
 
-  --format svg|drawio       What to write (default: from the -o extension, else svg)
+  --format svg|drawio|html  What to write (default: from the -o extension, else svg)
   -o, --output <file>       Where to write (default: next to the diagram, same name). '-' is stdout.
   --theme light|dark        Which look to draw (default: light)
   --highlight <key[=value]> Draw a highlight as if it were switched on (repeatable); 'key' alone
@@ -43,8 +45,12 @@ export const EXPORT_USAGE = `Usage: chd export <file.chd> [options]
 
 Writes an .svg next to the diagram (or where -o says), so an image in a README or wiki can be
 regenerated whenever the diagram changes. With --format drawio (or an output ending in .drawio) it
-writes a draw.io / diagrams.net file instead; what draw.io cannot hold is listed on stderr. It needs
-no display and only reads the diagram; it never overwrites a diagram.
+writes a draw.io / diagrams.net file instead; what draw.io cannot hold is listed on stderr. With
+--format html (or an output ending in .html) it writes one self-contained page that anyone can open
+in a browser to read the diagram: click or hover an element for its tags and notes, switch
+highlights, gates and edge animation, and search. The notes come from the files beside the diagram
+(inside its folder only). The page makes no network request. It needs no display and only reads the
+diagram; it never overwrites a diagram.
 
 Exit codes: 0 ok, 1 if the file can't be read or written, 2 usage error.
 `
@@ -57,7 +63,7 @@ export interface ExportEnv {
   iconDir?: string
 }
 
-type Format = 'svg' | 'drawio'
+type Format = 'svg' | 'drawio' | 'html'
 
 interface Parsed {
   input: string
@@ -98,7 +104,8 @@ function parseArgs(args: string[]): Parsed {
       i += 1
     } else if (arg === '--format') {
       const v = value(i, arg)
-      if (v !== 'svg' && v !== 'drawio') throw new UsageError(`--format must be svg or drawio`)
+      if (v !== 'svg' && v !== 'drawio' && v !== 'html')
+        throw new UsageError(`--format must be svg, drawio or html`)
       parsed.format = v
       i += 1
     } else if (arg === '--theme') {
@@ -168,6 +175,39 @@ function enabledHighlightIds(diagram: DiagramFile, requested: string[]): string[
     }
   }
   return [...ids]
+}
+
+// The notes of an HTML page, by node id. A note path stored in the diagram is untrusted (ADR 0115) and
+// the page is a file that gets shared, so a note is read only from inside the diagram's folder, as a
+// text file of a reasonable size; any other is left out with a warning.
+const MAX_NOTE_BYTES = 1_000_000
+
+function loadNotes(
+  diagram: DiagramFile,
+  diagramDir: string,
+  warn: (message: string) => void
+): Map<string, string> {
+  const notes = new Map<string, string>()
+  for (const node of diagram.nodes) {
+    const path = node.data.notes
+    if (!path) continue
+    const full = containedPath(diagramDir, path)
+    if (!full) {
+      warn(`note '${path}' skipped: not inside the diagram's folder`)
+      continue
+    }
+    try {
+      if (statSync(full).size > MAX_NOTE_BYTES) {
+        warn(`note '${path}' skipped: larger than ${MAX_NOTE_BYTES} bytes`)
+        continue
+      }
+      const text = readFileSync(full, 'utf-8')
+      if (text.trim() !== '') notes.set(node.id, text)
+    } catch {
+      warn(`note '${path}' skipped: not readable`)
+    }
+  }
+  return notes
 }
 
 // An icon of a pack, as the app draws it: its file cleaned by the same function (ADR 0188), still
@@ -278,14 +318,16 @@ export async function runExport(args: string[], env: ExportEnv = {}): Promise<nu
     parsed.format ??
     (parsed.output && parsed.output !== '-' && extname(parsed.output).toLowerCase() === '.drawio'
       ? 'drawio'
-      : 'svg')
-  if (format === 'drawio' && parsed.svgOnly.length > 0) {
+      : parsed.output && parsed.output !== '-' && extname(parsed.output).toLowerCase() === '.html'
+        ? 'html'
+        : 'svg')
+  if (format !== 'svg' && parsed.svgOnly.length > 0) {
     console.error(
-      `chd: ${parsed.svgOnly.join(', ')} only apply to an SVG, not to --format drawio\n\n${EXPORT_USAGE}`
+      `chd: ${parsed.svgOnly.join(', ')} only apply to an SVG, not to --format ${format}\n\n${EXPORT_USAGE}`
     )
     return 2
   }
-  const extension = format === 'drawio' ? '.drawio' : '.svg'
+  const extension = format === 'drawio' ? '.drawio' : format === 'html' ? '.html' : '.svg'
 
   let iconPacks: string | undefined
   if (parsed.iconPacks !== undefined) {
@@ -315,7 +357,7 @@ ${EXPORT_USAGE}`)
       : resolve(parsed.output ?? join(dirname(input), basename(input, extname(input)) + extension))
   if (output !== '-' && extname(output).toLowerCase() !== extension) {
     console.error(
-      `chd: the output must be ${format === 'drawio' ? 'a .drawio' : 'an .svg'} file (it never overwrites a diagram): '${output}'`
+      `chd: the output must be ${format === 'drawio' ? 'a .drawio' : format === 'html' ? 'an .html' : 'an .svg'} file (it never overwrites a diagram): '${output}'`
     )
     return 2
   }
@@ -332,6 +374,17 @@ ${EXPORT_USAGE}`)
     })
     for (const note of result.notes) warn(`note: ${note}`)
     text = result.xml
+  } else if (format === 'html') {
+    const legendItems = defaultLegendItems(diagram, enabled)
+    text = renderDiagramHtml(diagram, {
+      theme: parsed.theme,
+      icons: await loadIcons(diagram, dirname(input), legendItems, env, iconPacks, warn),
+      notes: loadNotes(diagram, dirname(input), warn),
+      enabledHighlightIds: enabled,
+      edgeStraightSegmentLength: DEFAULT_SVG_EXPORT_OPTIONS.edgeStraightSegmentLength,
+      title: basename(input, extname(input)),
+      madeWith: `Context-Heavy Diagrams (chd export) on ${new Date().toISOString().slice(0, 10)}`
+    })
   } else {
     const legendItems = parsed.legend ? defaultLegendItems(diagram, enabled) : []
     text = renderDiagramSvg(diagram, {

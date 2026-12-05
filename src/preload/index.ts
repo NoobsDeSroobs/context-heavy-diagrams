@@ -488,6 +488,16 @@ const api = {
   exportDrawioToFile(xml: string, suggestedFilename: string): Promise<boolean> {
     return ipcRenderer.invoke('export:drawioToFile', xml, suggestedFilename)
   },
+  // The HTML export: the finished page, and the notes it holds (read only from inside the diagram's folder).
+  exportHtmlToFile(html: string, suggestedFilename: string): Promise<boolean> {
+    return ipcRenderer.invoke('export:htmlToFile', html, suggestedFilename)
+  },
+  readNotesForExport(
+    diagramPath: string,
+    relativePaths: string[]
+  ): Promise<Record<string, string>> {
+    return ipcRenderer.invoke('export:readNotes', diagramPath, relativePaths)
+  },
 
   // Copy/paste — the real OS clipboard. The preload is
   // sandboxed (ADR 0112), which has no `clipboard` module, so main does it

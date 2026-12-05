@@ -40,6 +40,7 @@ export interface MenuInputs {
   handleClose: () => void
   setExportDialogFormat: (format: 'png' | 'svg') => void
   onExportDrawio: () => void
+  onExportHtml: () => void
   undo: () => void
   redo: () => void
   cutSelection: () => void
@@ -122,6 +123,7 @@ export function useMenus(inputs: MenuInputs): {
     handleClose,
     setExportDialogFormat,
     onExportDrawio,
+    onExportHtml,
     undo,
     redo,
     cutSelection,
@@ -266,6 +268,11 @@ export function useMenus(inputs: MenuInputs): {
                   label: 'draw.io…',
                   disabled: nodes.length === 0,
                   onSelect: onExportDrawio
+                },
+                {
+                  label: 'HTML page…',
+                  disabled: nodes.length === 0,
+                  onSelect: onExportHtml
                 }
               ]
             }

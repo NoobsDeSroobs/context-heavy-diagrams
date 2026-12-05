@@ -25,6 +25,7 @@ import { visibleFilter } from '@shared/visibility/visibility'
 import { setIdsOf } from '../visibility/hiding'
 import { buildDiagramSvg } from './exportSvg'
 import { buildDiagramDrawio } from './exportDrawio'
+import { buildDiagramHtml } from './exportHtml'
 import { captureDiagramPng, resolveEffectiveBackgroundColor, rgbStringToHex } from './exportPng'
 
 export interface ImageExportInputs {
@@ -49,7 +50,7 @@ export interface ImageExportInputs {
   theme: Theme
   preferences: Pick<
     AppPreferences,
-    'edgeStraightSegmentLength' | 'defaultFontFamily' | 'portalMark'
+    'edgeStraightSegmentLength' | 'defaultFontFamily' | 'portalMark' | 'animateEdges'
   >
   flowWrapperRef: React.RefObject<HTMLDivElement | null>
   updateNodeInternals: (nodeIds: string[]) => void
@@ -63,6 +64,7 @@ export interface ImageExportState {
   handleExportPng: (choice: ImageExportChoice) => Promise<void>
   handleExportSvg: (choice: ImageExportChoice) => Promise<void>
   handleExportDrawio: () => Promise<void>
+  handleExportHtml: () => Promise<void>
 }
 
 // Exporting the diagram as a PNG or an SVG (ADR 0124).
@@ -325,6 +327,44 @@ export function useImageExport(
     preferences.defaultFontFamily
   ])
 
+  // HTML export: no dialog either. The page is a snapshot of what is shown now, in the theme shown,
+  // with the highlights, gates and edge animation as they are on the canvas.
+  const handleExportHtml = useCallback(async () => {
+    try {
+      const diagram = currentDiagram()
+      const fileName = (currentPath ? currentPath.split(/[\\/]/).pop()! : 'diagram.chd').replace(
+        /\.chd$/,
+        ''
+      )
+      const html = await buildDiagramHtml(diagram, {
+        theme,
+        enabledHighlightIds: [...enabledHighlightIds],
+        crossings: showCrossings,
+        animate: preferences.animateEdges !== 'off',
+        edgeStraightSegmentLength: preferences.edgeStraightSegmentLength,
+        portalMark: preferences.portalMark,
+        diagramPath: currentPath,
+        fontFamily: effectiveDiagramFont(diagramFontFamily, preferences.defaultFontFamily),
+        title: fileName,
+        madeWith: `Context-Heavy Diagrams on ${new Date().toISOString().slice(0, 10)}`
+      })
+      await window.api.exportHtmlToFile(html, fileName + '.html')
+    } catch (error) {
+      showAlert(`HTML export failed: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }, [
+    currentDiagram,
+    currentPath,
+    theme,
+    enabledHighlightIds,
+    showCrossings,
+    diagramFontFamily,
+    preferences.animateEdges,
+    preferences.edgeStraightSegmentLength,
+    preferences.portalMark,
+    preferences.defaultFontFamily
+  ])
+
   // Refs can't be read during render (React lint rule, and genuinely
   // unsafe under concurrent rendering) — so ExportImageDialog's color-swatch
   // preview is computed here, once, right as the dialog opens, rather than
@@ -344,6 +384,7 @@ export function useImageExport(
     isExportingPng,
     handleExportPng,
     handleExportSvg,
-    handleExportDrawio
+    handleExportDrawio,
+    handleExportHtml
   }
 }

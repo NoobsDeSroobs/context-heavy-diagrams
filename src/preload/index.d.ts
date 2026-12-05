@@ -165,6 +165,8 @@ export interface DiagramApi {
   exportPngToFile(dataUrl: string, suggestedFilename: string): Promise<boolean>
   exportSvgToFile(svg: string, suggestedFilename: string): Promise<boolean>
   exportDrawioToFile(xml: string, suggestedFilename: string): Promise<boolean>
+  exportHtmlToFile(html: string, suggestedFilename: string): Promise<boolean>
+  readNotesForExport(diagramPath: string, relativePaths: string[]): Promise<Record<string, string>>
   copyToClipboard(text: string): void
   readClipboardText(): string
   platform: NodeJS.Platform
