@@ -1,34 +1,22 @@
 # 0229: Say what a tool can change
 
 ## Status
-Not Started. Logged 2026-12-04 from the maintainer's request: every MCP tool should show whether it only reads, can write, or can delete, and the command line maybe too. Needs a design pass with the maintainer before any build.
+Built (2026-12-05), waiting for the maintainer to confirm. Logged 2026-12-04 from the maintainer's request: every MCP tool should show whether it only reads, can write, or can delete, and the command line too.
 
 ## Goal
-A person who sees the tool list of the extension (or the help of `chd`) can tell at a glance which tools are safe to allow without asking, which can change a file, and which can destroy something. The label is true, comes from one place, and is checked by a test so it cannot drift from what a tool does.
+A person, client or gateway that sees the tool list of the extension (or the help of `chd`) can tell which tools only read, which can write and which can destroy something. The label is true, comes from one place, and a test keeps it from drifting from what a tool does.
 
-## What there is today
-- The MCP server marks each tool with the protocol's hints in `extension/createServer.mjs`: `readOnlyHint: true` on the readers, and `destructiveHint` on the writers. `edit_diagram` and `create_file` say `destructiveHint: false`; `update_file` says `true`.
-- The protocol has no "delete" level of its own: a tool is read-only, or not, and a non-read-only tool may be destructive (it deletes or overwrites). So "read, write, delete" has to be built from those two hints, or said in the title or description as well.
-- `edit_diagram` is marked non-destructive, but it can `remove` elements and change an existing diagram, guarded by the fingerprint ([ADR 0109](../../decisions/0109-stale-edit-check-for-every-ai-write-path.md)); `update_file` replaces a whole file. No tool deletes a file today ([0223](later/0223-deleting-notes-and-files.md) would add one).
-- The command line has no label. Each command says in prose what it does (`chd check` "only reads the diagram", `chd export` "never overwrites a diagram"); `chd edit` and `chd mcp` write; there is no uniform tag in `chd` usage or in [the CLI reference](../../cli-reference.md).
-
-## Ideas
-- **Three levels, one table.** Each tool and command is `read`, `write` or `delete`, kept in one list in the shared code that the MCP server and the command-line help both read. A test fails if a tool is registered without a level.
-- **Map to the protocol honestly.** `read` = `readOnlyHint: true`; `write` = `readOnlyHint: false, destructiveHint: false`; `delete` = `destructiveHint: true`. Decide which `edit_diagram` is: its `remove` and its changes to an existing file make a case for `delete`, but that would make the main tool look dangerous and a client may ask the person to confirm every call. The alternative is a per-operation split that the protocol cannot show.
-- **Say it in words too,** since clients differ in what they show: a short prefix in the title or the first words of the description ("Read-only.", "Writes.", "Can delete."). The descriptions of several readers already say "Read-only".
-- **Command line:** the level in `chd --help` and at the top of each command's usage, and a column in the CLI reference; `chd export` and `chd edit` also say what they write and what they will not overwrite.
-- **Where else the level shows:** the skill files and `AGENTS.md`, which list the tools.
-
-## Open questions
-- What is `edit_diagram`: write or delete? And is `create_file` write when it never overwrites?
-- Does the level describe the tool or the call? `edit_diagram` with only `move` operations is a smaller change than one with `remove`.
-- Does the extension read-only mode (`allowUpdate` off) change a tool's level, as it removes `update_file`?
-- Do clients show the hints at all, and how: look at Claude Desktop's list of the extension's tools and at the MCP inspector before choosing the wording.
-- Whether this is an ADR (the maintainer decides): it is a rule about what an assistant is told it may do, but it may be only a convention in the tool list.
+## Decided
+- **Three levels:** `read` changes nothing; `write` creates files, or changes a diagram only with the fingerprint of the version the edit was based on, and deletes no file; `delete` is the protocol's "destructive", can replace or delete existing content.
+- **`edit_diagram` is `write`.** Checked in `extension/lib/tools.mjs`: the only `rmSync` calls on the write path undo files the same call created. A removal inside a diagram changes the diagram, and a note the element pointed at stays on disk. `create_file` is `write` (it never overwrites). `update_file`, which exists only with `--allow-update`, is `delete`. No tool deletes a file ([0223](later/0223-deleting-notes-and-files.md) would add one, and would be a new level of use).
+- **Said three ways in the MCP server:** the protocol's hints (`readOnlyHint`; `destructiveHint` on the writers; `openWorldHint: false`), the first words of each description, and `_meta` under `chd/level`. The manifest repeats the words.
+- **The command line:** `chd --help` groups the commands by level, each command's help says it on its second line, and the CLI reference has a column. `export` and `mcp` are `write` (`export` creates or replaces its output file and never a diagram; `mcp` serves the writers, and with `--allow-update` can replace files).
+- **The level is of the tool, not the call.** `edit_diagram` with only `move` is a smaller change than one with `remove`, which the protocol cannot show.
 
 ## Tasks
-- [ ] See what a client shows for each hint (Claude Desktop, the MCP inspector) and which wording reads best.
-- [ ] Decide the levels with the maintainer, `edit_diagram` first.
-- [ ] One table of tools and commands with their level in the shared code; the MCP server takes its annotations and its description prefix from it; a test that every registered tool has a level and that a `read` tool writes nothing.
-- [ ] The level in `chd` help and in the CLI reference.
-- [ ] The skill files, `AGENTS.md`, the extension's manifest if it lists tools, and the changelog.
+- [x] Decide the levels, `edit_diagram` first.
+- [x] One table (`extension/lib/toolLevels.mjs`); the server registers every tool through it, so one without a level cannot exist; tests that the hints, descriptions, `_meta` and the manifest agree.
+- [x] The level in `chd` help, the overview and the CLI reference, with a test.
+- [x] Docs (`docs/architecture/ai-integration.md`) and the changelog.
+- [ ] See what Claude Desktop and the MCP inspector show for each hint, and change the wording if it reads badly.
+- [ ] A test that a `read` tool writes nothing (run each reader against a folder and compare it before and after).

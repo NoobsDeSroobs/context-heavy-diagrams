@@ -55,6 +55,21 @@ test('every option in a command’s help is in its section', () => {
   }
 })
 
+test('every command says its level in its help, in the overview and in the sheet', () => {
+  const overviewText = chd('--help')
+  for (const command of overview()) {
+    const said = /^Level: (read|write),/m.exec(chd('help', command))
+    assert.ok(said, `chd help ${command} does not say its level`)
+    const level = said[1]
+    assert.match(overviewText, new RegExp(`^ {2}${level} .*\\b${command}\\b`, 'm'), command)
+    assert.match(
+      sheet,
+      new RegExp(`^\\| \\[\`${command}\`\\]\\([^)]*\\) \\| ${level} \\|`, 'm'),
+      command
+    )
+  }
+})
+
 test('every edit operation is in the sheet and in the operations help', () => {
   for (const name of OPERATION_NAMES) {
     assert.ok(section('edit').includes(`\`${name}\``), `the sheet does not list ${name}`)

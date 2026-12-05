@@ -6,6 +6,7 @@ import { compactJson } from '../src/shared/edit/answers.ts'
 import { OPERATIONS_HELP } from '../src/shared/edit/help.ts'
 import { INLINE_IMAGE_TYPES, ToolError } from './lib/fileRules.mjs'
 import { SPEC_TOPICS } from './lib/formatSpec.mjs'
+import { withLevel } from './lib/toolLevels.mjs'
 import { createTools } from './lib/tools.mjs'
 
 const INSTRUCTIONS = `Tools for the user's Context-Heavy Diagrams diagrams (.chd files) and the supporting documents in one folder they chose. Everything is relative to that folder.
@@ -60,9 +61,12 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
   )
   const path = z.string().describe('Path of the file, relative to the diagram folder')
   const content = z.string()
-  const readOnly = { readOnlyHint: true, openWorldHint: false }
+  // Every tool is registered with its level from toolLevels.mjs: the hints, and the words its
+  // description starts with.
+  const define = (name, config, handler) =>
+    server.registerTool(name, withLevel(name, config), handler)
 
-  server.registerTool(
+  define(
     'list_files',
     {
       title: 'List files',
@@ -89,12 +93,11 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
           .int()
           .optional()
           .describe('At most this many files, default 100, up to 300')
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.list_files(args))
   )
-  server.registerTool(
+  define(
     'search_files',
     {
       title: 'Search the text of the files',
@@ -109,23 +112,21 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
         context: z.number().int().optional().describe('Lines before and after each match, 0 to 5'),
         max_matches: z.number().int().optional().describe('At most this many matches, default 50'),
         files_only: z.boolean().optional()
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.search_files(args))
   )
-  server.registerTool(
+  define(
     'get_format_spec',
     {
       title: 'Get the .chd format spec',
       description:
         'The rules for the .chd diagram format. Topic "build" is the page you need to build a diagram with edit_diagram. Call it without a topic (the core rules) before writing a diagram by hand with create_file or update_file. Read the detailed references one topic at a time (build, fields, authoring, layout, conformance); "all" returns the core rules and an index of the topics, not the references themselves.',
-      inputSchema: { topic: z.enum(['core', ...SPEC_TOPICS]).optional() },
-      annotations: readOnly
+      inputSchema: { topic: z.enum(['core', ...SPEC_TOPICS]).optional() }
     },
     guarded((args) => tools.get_format_spec(args))
   )
-  server.registerTool(
+  define(
     'validate_diagram',
     {
       title: 'Validate a diagram',
@@ -136,23 +137,21 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
         content: content
           .optional()
           .describe('The diagram to validate, as .chd text (instead of path)')
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.validate_diagram(args))
   )
-  server.registerTool(
+  define(
     'validate_metamodel',
     {
       title: 'Validate a diagram metamodel',
       description:
         'Is this metamodel well-formed? Checks a .chdmeta file against the metamodel format and lists every problem in it. The same list as "chd validate" gives for a metamodel. It does not apply the metamodel to a diagram (check_diagram does).',
-      inputSchema: { path },
-      annotations: readOnly
+      inputSchema: { path }
     },
     guarded((args) => tools.validate_metamodel(args))
   )
-  server.registerTool(
+  define(
     'check_diagram',
     {
       title: 'Check a diagram against a metamodel',
@@ -166,12 +165,11 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
         metamodel: z
           .string()
           .describe('A built-in metamodel name, or the path of a .chdmeta file in the folder')
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.check_diagram(args))
   )
-  server.registerTool(
+  define(
     'diff_diagrams',
     {
       title: 'See what changed in a diagram',
@@ -202,12 +200,11 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
           .boolean()
           .optional()
           .describe('Pair removed and added elements with the same type and similar name and place')
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.diff_diagrams(args))
   )
-  server.registerTool(
+  define(
     'edit_diagram',
     {
       title: 'Build or change a diagram step by step',
@@ -227,12 +224,11 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
           .describe(
             'Required for a diagram that exists: the fingerprint from your last edit_diagram or inspect_diagram answer (or read_file). Leave out to create a new diagram.'
           )
-      },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+      }
     },
     guarded((args) => tools.edit_diagram(args))
   )
-  server.registerTool(
+  define(
     'inspect_diagram',
     {
       title: 'List the elements of a diagram',
@@ -262,12 +258,11 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
           .describe(
             'Only this container, everything inside it, the edges that touch them, and their problems'
           )
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.inspect_diagram(args))
   )
-  server.registerTool(
+  define(
     'room_for_label',
     {
       title: 'How much room an edge label needs',
@@ -282,12 +277,11 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
         startMarker: z.string().optional(),
         endMarker: z.string().optional(),
         position: z.number().optional()
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.room_for_label(args))
   )
-  server.registerTool(
+  define(
     'read_file',
     {
       title: 'Read a file',
@@ -301,24 +295,22 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
           .optional()
           .describe('First line to read (1 is the first line)'),
         end_line: z.number().int().optional().describe('Last line to read, included')
-      },
-      annotations: readOnly
+      }
     },
     guarded((args) => tools.read_file(args))
   )
-  server.registerTool(
+  define(
     'create_file',
     {
       title: 'Create a file',
       description:
         'Create a new .chd, .md, .txt, .svg or .chdmeta (diagram metamodel) file. Fails if the name already exists. A .chd or a metamodel is validated first and refused if it has errors. Missing folders are created.',
-      inputSchema: { path, content: z.string().describe('The complete file content') },
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+      inputSchema: { path, content: z.string().describe('The complete file content') }
     },
     guarded((args) => tools.create_file(args))
   )
   if (allowUpdate) {
-    server.registerTool(
+    define(
       'update_file',
       {
         title: 'Update a file',
@@ -330,8 +322,7 @@ export function createServer({ root, allowUpdate, specSources, version = '0.0.0'
           base_fingerprint: z
             .string()
             .describe('Fingerprint returned by read_file (or a previous write) for this file')
-        },
-        annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }
+        }
       },
       guarded((args) => tools.update_file(args))
     )
