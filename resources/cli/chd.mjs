@@ -50,6 +50,44 @@ const SPEC_TOPICS = {
 }
 const SPEC_TOPIC_NAMES = Object.keys(SPEC_TOPICS)
 
+// What each command can change, said in its help and in the overview (the MCP server's tools say the
+// same in extension/lib/toolLevels.mjs). A `read` command changes nothing; a `write` command creates
+// files or changes a diagram it was given the fingerprint of, and deletes no file.
+export const COMMAND_LEVELS = {
+  spec: ['read', 'changes nothing.'],
+  validate: ['read', 'changes nothing.'],
+  hash: ['read', 'changes nothing.'],
+  check: ['read', 'changes nothing.'],
+  diff: ['read', 'changes nothing; it reads git, it does not change it.'],
+  ask: ['read', 'changes nothing.'],
+  export: ['write', 'creates or replaces the file it writes, never a diagram; deletes no file.'],
+  edit: [
+    'write',
+    'creates a diagram, or changes one only with the fingerprint of the version it was based on; creates new note files, never replaces one; deletes no file.'
+  ],
+  mcp: [
+    'write',
+    'serves the tools that create files and change a diagram it has read; with --allow-update it can also replace existing files (destructive).'
+  ]
+}
+const levelOverview = () =>
+  ['read', 'write']
+    .map(
+      (level) =>
+        `  ${level.padEnd(6)} ${Object.keys(COMMAND_LEVELS)
+          .filter((name) => COMMAND_LEVELS[name][0] === level)
+          .join(', ')}`
+    )
+    .join('\n')
+
+// A command's help with its level on the second line.
+function helpWithLevel(command, text) {
+  const [level, what] = COMMAND_LEVELS[command]
+  const end = text.indexOf('\n')
+  return `${text.slice(0, end)}\nLevel: ${level}, ${what}${text.slice(end)}`
+}
+const printHelp = (command, text) => console.log(helpWithLevel(command, text))
+
 const HELP = `chd — command-line companion to Context-Heavy Diagrams
 
 Usage:
@@ -65,6 +103,9 @@ Usage:
   chd help <command>                       Details, options and exit codes of one command
   chd --version
   chd --help
+
+What a command can change (chd <command> --help says how):
+${levelOverview()}
 
 Every command also takes --help. A reference with examples: docs/cli-reference.md in the repository.
 
@@ -225,7 +266,7 @@ async function exportCommand(args) {
     return 1
   }
   if (wantsHelp(args)) {
-    console.log(bundle.EXPORT_USAGE)
+    printHelp('export', bundle.EXPORT_USAGE)
     return 0
   }
   return bundle.runExport(args, { iconDir: builtinIconDir() })
@@ -265,7 +306,7 @@ async function checkCommand(args) {
   if (!bundle) return 1
   const env = { metamodelsDir: join(here, '..', 'metamodels') }
   if (wantsHelp(args)) {
-    console.log(bundle.usage(env))
+    printHelp('check', bundle.usage(env))
     return 0
   }
   return bundle.runCheck(args, env)
@@ -284,7 +325,7 @@ async function diffCommand(args) {
     return 1
   }
   if (wantsHelp(args)) {
-    console.log(bundle.DIFF_USAGE)
+    printHelp('diff', bundle.DIFF_USAGE)
     return 0
   }
   return bundle.runDiff(args)
@@ -307,7 +348,7 @@ async function editCommand(args) {
   const bundle = await editBundle('edit')
   if (!bundle) return 1
   if (wantsHelp(args)) {
-    console.log(bundle.EDIT_HELP)
+    printHelp('edit', bundle.EDIT_HELP)
     return 0
   }
   return bundle.runEdit(args, { validateFile })
@@ -317,7 +358,7 @@ async function askCommand(args) {
   const bundle = await editBundle('ask')
   if (!bundle) return 1
   if (wantsHelp(args)) {
-    console.log(bundle.ASK_USAGE)
+    printHelp('ask', bundle.ASK_USAGE)
     return 0
   }
   return bundle.runAsk(args)
@@ -328,7 +369,7 @@ async function askCommand(args) {
 // else may be written to standard output.
 async function mcpCommand(args) {
   if (wantsHelp(args)) {
-    console.log(COMMAND_HELP.mcp)
+    printHelp('mcp', COMMAND_HELP.mcp)
     return 0
   }
   const allowUpdate = args.includes('--allow-update')
@@ -374,13 +415,13 @@ export async function run(argv) {
       return 0
     case 'spec':
       if (wantsHelp(rest)) {
-        console.log(COMMAND_HELP.spec)
+        printHelp('spec', COMMAND_HELP.spec)
         return 0
       }
       return spec(rest[0])
     case 'validate':
       if (wantsHelp(rest)) {
-        console.log(COMMAND_HELP.validate)
+        printHelp('validate', COMMAND_HELP.validate)
         return 0
       }
       if (rest.filter((a) => !a.startsWith('--')).length === 0) {
@@ -390,7 +431,7 @@ export async function run(argv) {
       return validateCommand(rest)
     case 'hash':
       if (wantsHelp(rest)) {
-        console.log(COMMAND_HELP.hash)
+        printHelp('hash', COMMAND_HELP.hash)
         return 0
       }
       if (rest.length !== 1) {

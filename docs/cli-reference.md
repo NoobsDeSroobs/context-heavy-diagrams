@@ -2,17 +2,19 @@
 
 `chd` is the app's command-line companion. It needs no display and no separate Node, and it never changes a diagram unless you run `chd edit`. `chd help <command>` (or `chd <command> --help`) prints one command's options; this page shows how the commands fit together. Nothing here is a network call: the tool stays offline ([ADR 0113](decisions/0113-enforced-offline-behaviour.md)).
 
-| Command | What it does |
-|---|---|
-| [`spec`](#chd-spec) | Print the `.chd` file format reference |
-| [`validate`](#chd-validate) | Is a diagram or metamodel well-formed? (its structure) |
-| [`hash`](#chd-hash) | Print a file's fingerprint (SHA-256 of its bytes) |
-| [`export`](#chd-export) | Draw a diagram as an SVG image |
-| [`check`](#chd-check) | Does a diagram follow the rules of a diagram metamodel? (its architecture) |
-| [`diff`](#chd-diff) | What changed between two versions of a diagram |
-| [`edit`](#chd-edit) | Build or change a diagram with a list of operations |
-| [`ask`](#chd-ask) | Ask about a diagram's layout while you build it |
-| [`mcp`](#chd-mcp) | Run the MCP server for one folder, for an app to start |
+| Command | Level | What it does |
+|---|---|---|
+| [`spec`](#chd-spec) | read | Print the `.chd` file format reference |
+| [`validate`](#chd-validate) | read | Is a diagram or metamodel well-formed? (its structure) |
+| [`hash`](#chd-hash) | read | Print a file's fingerprint (SHA-256 of its bytes) |
+| [`export`](#chd-export) | write | Draw a diagram as an SVG image, a draw.io file or an HTML page |
+| [`check`](#chd-check) | read | Does a diagram follow the rules of a diagram metamodel? (its architecture) |
+| [`diff`](#chd-diff) | read | What changed between two versions of a diagram |
+| [`edit`](#chd-edit) | write | Build or change a diagram with a list of operations |
+| [`ask`](#chd-ask) | read | Ask about a diagram's layout while you build it |
+| [`mcp`](#chd-mcp) | write | Run the MCP server for one folder, for an app to start |
+
+**Level** says what a command can change, and every command says it in its own help too. `read` changes nothing. `write` creates files, or changes a diagram only with the fingerprint of the version the edit was based on ([ADR 0109](decisions/0109-stale-edit-check-for-every-ai-write-path.md)); no command deletes a file. `export` creates or replaces the file it writes and never a diagram, and `edit` never replaces a note file. `mcp` serves the tools that write; with `--allow-update` it can also replace existing files. The MCP server says the same for each of its tools, in the protocol's hints (`readOnlyHint`, `destructiveHint`), in the first words of the description and in `_meta` under `chd/level` (`read`, `write` or `delete`, meaning destructive: it replaces or deletes existing content); only `update_file`, which needs `--allow-update`, is `delete`. The removal of an element inside a diagram, which `edit` and `edit_diagram` can do, is a change to that diagram, not a deleted file; a note it pointed at stays on disk.
 
 **Exit codes** are the same everywhere: `0` ok, `1` the command found something or could not finish (an error in a diagram, a refused edit, an unreadable file), `2` it was used wrongly. Each command lists the exceptions. A pipeline can rely on them.
 

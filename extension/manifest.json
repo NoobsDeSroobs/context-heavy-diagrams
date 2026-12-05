@@ -24,49 +24,55 @@
   "tools": [
     {
       "name": "list_files",
-      "description": "List the files in the folder, or the folders one level at a time, with a filter and in pages."
+      "description": "Read-only. List the files in the folder, or the folders one level at a time, with a filter and in pages."
     },
     {
       "name": "search_files",
-      "description": "Find lines of text in the files of the folder, like grep."
+      "description": "Read-only. Find lines of text in the files of the folder, like grep."
     },
-    { "name": "get_format_spec", "description": "The rules of the .chd diagram format." },
-    { "name": "validate_diagram", "description": "Check a .chd file for structural problems." },
+    {
+      "name": "get_format_spec",
+      "description": "Read-only. The rules of the .chd diagram format."
+    },
+    {
+      "name": "validate_diagram",
+      "description": "Read-only. Check a .chd file for structural problems."
+    },
     {
       "name": "validate_metamodel",
-      "description": "Check a .chdmeta file against the metamodel format."
+      "description": "Read-only. Check a .chdmeta file against the metamodel format."
     },
     {
       "name": "check_diagram",
-      "description": "Check a .chd file, or a draft as text, against a diagram metamodel."
+      "description": "Read-only. Check a .chd file, or a draft as text, against a diagram metamodel."
     },
     {
       "name": "diff_diagrams",
-      "description": "See what changed in a diagram: between two files or drafts, or since a commit in git."
+      "description": "Read-only. See what changed in a diagram: between two files or drafts, or since a commit in git."
     },
     {
       "name": "edit_diagram",
-      "description": "Build or change a diagram step by step: add, connect, move, restyle, tag, link, note, route and delete elements, and learn what is wrong with the layout."
+      "description": "Writes; deletes no file. Build or change a diagram step by step: add, connect, move, restyle, tag, link, note, route and delete elements, and learn what is wrong with the layout."
     },
     {
       "name": "inspect_diagram",
-      "description": "List the elements of a diagram with their positions and connection points."
+      "description": "Read-only. List the elements of a diagram with their positions and connection points."
     },
     {
       "name": "room_for_label",
-      "description": "How much space two connected elements need for an edge label."
+      "description": "Read-only. How much space two connected elements need for an edge label."
     },
     {
       "name": "read_file",
-      "description": "Read a file, or a range of its lines: text with its fingerprint, pictures as images, other binary files such as PDFs as attachments."
+      "description": "Read-only. Read a file, or a range of its lines: text with its fingerprint, pictures as images, other binary files such as PDFs as attachments."
     },
     {
       "name": "create_file",
-      "description": "Create a new .chd, .md, .txt, .svg or .chdmeta file."
+      "description": "Writes; deletes no file. Create a new .chd, .md, .txt, .svg or .chdmeta file."
     },
     {
       "name": "update_file",
-      "description": "Replace an existing file (only if you allow modifying files)."
+      "description": "Destructive: replaces existing content. Replace an existing file (only if you allow modifying files)."
     }
   ],
   "user_config": {
