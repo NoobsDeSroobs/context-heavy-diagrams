@@ -433,14 +433,14 @@ export default function RequiredTagsSection({
           disabled={requiredTags.length === 0}
           title="Send the tags each linked node has a value for to the diagram it links to, replacing their definition there"
         >
-          Push to linked diagrams
+          Push down
         </button>
         <button
           type="button"
           onClick={cascade.startPull}
           title="Add the required tags of the linked diagrams to this diagram, widening their allowed values"
         >
-          Pull from linked diagrams
+          Pull up
         </button>
       </div>
       {cascade.panel && (

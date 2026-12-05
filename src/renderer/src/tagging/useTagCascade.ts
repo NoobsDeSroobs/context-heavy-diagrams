@@ -73,10 +73,20 @@ export function useTagCascade({
   }
 
   const startPush = (): void => {
-    const title = 'Push to linked diagrams'
+    const title = 'Push down'
     const ready = prepare(title)
     if (!ready) return
     const requests = pushRequests(requiredTags, ready.links)
+    if (requests.every((request) => request.tags.length === 0)) {
+      setPanel({
+        title,
+        lines: [
+          'Nothing to push: every node that links to another diagram holds None for every required tag.',
+          'A tag is pushed to the diagram a node links to only when that node has a value for it. Give the node a value, then push again.'
+        ]
+      })
+      return
+    }
     window.api
       .previewPushRequiredTags(ready.path, requests)
       .then((preview) => {
@@ -102,7 +112,7 @@ export function useTagCascade({
   }
 
   const startPull = (): void => {
-    const title = 'Pull from linked diagrams'
+    const title = 'Pull up'
     const ready = prepare(title)
     if (!ready) return
     window.api

@@ -6,11 +6,11 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Added
 
-- **Pull required tags up from the diagrams a diagram links to.** In View, Diagram settings, Required tags, **Pull from linked diagrams** adds the required tags of the diagrams this one links to, and widens each tag's allowed values to cover theirs. It never removes a tag or a value, and leaves this diagram's own defaults and locks alone. A preview lists what it adds, and nothing changes until you confirm. See [Required tags](docs/architecture/glossary.md#required-tags) and the example `tag-push-pull`.
+- **Pull required tags up from the diagrams a diagram links to.** In View, Diagram settings, Required tags, **Pull up** adds the required tags of the diagrams this one links to, and widens each tag's allowed values to cover theirs. It never removes a tag or a value, and leaves this diagram's own defaults and locks alone. A preview lists what it adds, and nothing changes until you confirm. See [Required tags](docs/architecture/glossary.md#required-tags) and the example `tag-push-pull`.
 
 ### Changed
 
-- **"Copy to children" is now "Push to linked diagrams", and goes one level.** A diagram's tags are pushed to the diagrams its own nodes link to, and no further: each of those pushes to its own links. A tag goes only where the linking node has a value for it, so a node that holds None for a tag leaves the diagram below without it. The linked diagram's definition of the tag is replaced by this one (allowed values, default and lock) instead of the tag staying as it was, and its elements are brought in line at once: a value that is still allowed stays, any other resets to the tag's default, and a free tag with the same name moves aside as `name (demoted)`. The preview in the panel lists what changes in each diagram, and the values it resets, before anything is written.
+- **"Copy to children" is now "Push down", and goes one level.** A diagram's tags are pushed to the diagrams its own nodes link to, and no further: each of those pushes to its own links. A tag goes only where the linking node has a value for it, so a node that holds None for a tag leaves the diagram below without it. The linked diagram's definition of the tag is replaced by this one (allowed values, default and lock) instead of the tag staying as it was, and its elements are brought in line at once: a value that is still allowed stays, any other resets to the tag's default, and a free tag with the same name moves aside as `name (demoted)`. The preview in the panel lists what changes in each diagram, and the values it resets, before anything is written.
 
 ## 0.18.0 (2026-12-05)
 
