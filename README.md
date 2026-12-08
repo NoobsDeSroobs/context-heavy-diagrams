@@ -4,7 +4,7 @@
 
 > **Early open-source release (0.x).** It is built and tested mainly on Windows. macOS has had a light test (installed from the DMG, a basic diagram drawn, the advanced features not tried), and Linux is a supported target, but not yet verified. A Windows installer is on the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases) ([download](#download)); on other systems you build it from source (below). File compatibility is a priority, but expect rough edges. `1.0.0` is reserved for when the tool is feature-complete.
 
-![Context-Heavy Diagrams showing the Meridian Rail landscape in dark mode, with the notes panel open on the Customer Profile Service](docs/images/hero.png)
+![Context-Heavy Diagrams showing the Immich containers diagram in dark mode, with a highlight by language on, a legend, and the note of the immich-server container open](docs/images/hero.png)
 
 https://github.com/user-attachments/assets/50d4d6b5-6aeb-47e9-b7b5-9f252e3970c4
 
@@ -57,6 +57,10 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 - **History you can rewind.** Every change is a small diff with a commit message saying why, and you can check out any earlier state of a diagram and open it.
 - **Review and branching.** Propose a change to an architecture in a pull request, compare branches, and merge, like any other change. The built-in change visualizer makes this a breeze.
 - **Diagrams that live with the code.** Keep the diagram and its notes in the same repository as the code, so they change in the same commit, get reviewed together and evolve together instead of drifting apart. This also enables CI/CD pipeline checks, such as diagram validation that can update documentation automatically and fail the deploy if it is non-compliant or does not match the code.
+
+![The review window after an assistant edited a diagram: one element added in green, one removed in red, one relabelled in yellow, with the list of changes on the right](docs/images/review-window.png)
+
+*The change visualizer after an assistant edit: what was added, removed and changed, each change reviewable one by one.*
 
 - **Plain-text `.chd` files:** deterministic JSON with a fixed key order and no embedded binaries, built to be both human readable and easy to diff and merge.
 - **The format is a standalone spec** ([docs/file-format.md](docs/file-format.md)). A third party can read or write it without this codebase.
