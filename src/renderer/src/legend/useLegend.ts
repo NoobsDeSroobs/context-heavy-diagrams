@@ -8,11 +8,10 @@ export interface LegendState {
   setLegend: React.Dispatch<React.SetStateAction<LegendEntry[]>>
   legendPanelOpen: boolean
   setLegendPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
-  legendPanelAnchor: DOMRect | null
   addLegendEntry: (entry: Omit<LegendEntry, 'id'>) => void
   updateLegendEntry: (id: string, patch: Partial<Omit<LegendEntry, 'id'>>) => void
   removeLegendEntry: (id: string) => void
-  toggleLegendPanel: (anchorRect: DOMRect) => void
+  toggleLegendPanel: () => void
 }
 
 export function useLegend({ markDirty }: CanvasApi): LegendState {
@@ -22,9 +21,6 @@ export function useLegend({ markDirty }: CanvasApi): LegendState {
   // session-local instead.
   const [legend, setLegend] = useState<LegendEntry[]>([])
   const [legendPanelOpen, setLegendPanelOpen] = useState(false)
-  // Anchors the floating panel next to whichever <ControlButton> opened it —
-  // same convention as iconPicker/colorPicker/linePicker's own anchorRect.
-  const [legendPanelAnchor, setLegendPanelAnchor] = useState<DOMRect | null>(null)
 
   // Legend CRUD — no uniqueness constraint (unlike highlights, two entries
   // can legitimately look identical, e.g. two red dots explaining two
@@ -54,10 +50,7 @@ export function useLegend({ markDirty }: CanvasApi): LegendState {
     [markDirty]
   )
 
-  // Anchors the floating panel to whichever element opened it — same
-  // convention as iconPicker/colorPicker/linePicker's own anchorRect.
-  const toggleLegendPanel = useCallback((anchorRect: DOMRect) => {
-    setLegendPanelAnchor(anchorRect)
+  const toggleLegendPanel = useCallback(() => {
     setLegendPanelOpen((open) => !open)
   }, [])
 
@@ -66,7 +59,6 @@ export function useLegend({ markDirty }: CanvasApi): LegendState {
     setLegend,
     legendPanelOpen,
     setLegendPanelOpen,
-    legendPanelAnchor,
     addLegendEntry,
     updateLegendEntry,
     removeLegendEntry,

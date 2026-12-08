@@ -21,8 +21,7 @@ export interface HighlightsState {
   setEnabledHighlightIds: React.Dispatch<React.SetStateAction<Set<string>>>
   highlightsPanelOpen: boolean
   setHighlightsPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
-  highlightsPanelAnchor: DOMRect | null
-  toggleHighlightsPanel: (anchorRect: DOMRect) => void
+  toggleHighlightsPanel: () => void
   addHighlight: (key: string, value: JsonValue, color: string) => void
   updateHighlightColor: (id: string, color: string) => void
   removeHighlight: (id: string) => void
@@ -47,17 +46,8 @@ export function useHighlights(
   const [highlights, setHighlights] = useState<HighlightDefinition[]>([])
   const [enabledHighlightIds, setEnabledHighlightIds] = useState<Set<string>>(new Set())
   const [highlightsPanelOpen, setHighlightsPanelOpen] = useState(false)
-  // Floating popup next to Legend's, in the bottom-left <Controls> cluster
-  // (fix/highlights-free-tags-and-toggle) — same anchorRect convention as
-  // legendPanelAnchor, no longer the fixed-position UtilityDock shell
-  // it used to be.
-  const [highlightsPanelAnchor, setHighlightsPanelAnchor] = useState<DOMRect | null>(null)
 
-  // Anchors the floating panel to whichever element opened it — same
-  // convention as toggleLegendPanel/iconPicker/colorPicker/linePicker's own
-  // anchorRect.
-  const toggleHighlightsPanel = useCallback((anchorRect: DOMRect) => {
-    setHighlightsPanelAnchor(anchorRect)
+  const toggleHighlightsPanel = useCallback(() => {
     setHighlightsPanelOpen((open) => !open)
   }, [])
 
@@ -225,7 +215,6 @@ export function useHighlights(
     setEnabledHighlightIds,
     highlightsPanelOpen,
     setHighlightsPanelOpen,
-    highlightsPanelAnchor,
     toggleHighlightsPanel,
     addHighlight,
     updateHighlightColor,

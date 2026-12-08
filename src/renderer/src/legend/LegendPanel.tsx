@@ -37,7 +37,6 @@ interface LegendPanelProps {
   stencilRows: StencilLegendRow[]
   showStencilKinds: boolean
   onToggleStencilKinds: () => void
-  anchorRect: DOMRect | null
   onAdd: (entry: Omit<LegendEntry, 'id'>) => void
   onUpdate: (id: string, patch: Partial<Omit<LegendEntry, 'id'>>) => void
   onRemove: (id: string) => void
@@ -49,7 +48,6 @@ interface LegendPanelProps {
   onClose: () => void
 }
 
-const PANEL_WIDTH = 300
 const DEFAULT_COLOR = '#e6194b'
 
 // The routing a line can carry; none means the personal default routing.
@@ -220,7 +218,6 @@ export default function LegendPanel({
   stencilRows,
   showStencilKinds,
   onToggleStencilKinds,
-  anchorRect,
   onAdd,
   onUpdate,
   onRemove,
@@ -241,10 +238,6 @@ export default function LegendPanel({
   // what the swatch shows rather than on an unrelated red.
   const defaultColorFor = (kind: LegendEntryKind): string =>
     kind === 'line' ? EDGE_STYLE_DEFAULTS.stroke[theme] : DEFAULT_COLOR
-
-  const rect = anchorRect ?? new DOMRect(0, 0, 0, 0)
-  const left = Math.min(rect.right + 8, window.innerWidth - PANEL_WIDTH - 8)
-  const bottom = Math.max(window.innerHeight - rect.bottom, 8)
 
   const resetDraft = (): void => {
     setPickingKind(false)
@@ -289,7 +282,7 @@ export default function LegendPanel({
   }
 
   return (
-    <div className="legend-panel nodrag nopan" style={{ left, bottom, width: PANEL_WIDTH }}>
+    <div className="legend-panel nodrag nopan">
       <div className="legend-panel-toolbar">
         <span className="legend-panel-title">Legend</span>
         <div className="notes-panel-spacer" />
