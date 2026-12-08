@@ -216,3 +216,13 @@
   padding: 4px 6px;
   color: var(--ev-c-text-3);
 }
+
+.expandable-hint-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ev-c-text-2);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

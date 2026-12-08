@@ -24,8 +24,7 @@ export interface SetMember {
 export interface VisibilitySetsState {
   panelOpen: boolean
   setPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
-  panelAnchor: DOMRect | null
-  togglePanel: (anchorRect: DOMRect) => void
+  togglePanel: () => void
   // Both return why the name was refused, or null when it was taken (a name is unique, ignoring case).
   addSet: (name: string) => string | null
   renameSet: (id: string, name: string) => string | null
@@ -58,9 +57,7 @@ export function useVisibilitySets(
   setHiddenSetIds: React.Dispatch<React.SetStateAction<Set<string>>>
 ): VisibilitySetsState {
   const [panelOpen, setPanelOpen] = useState(false)
-  const [panelAnchor, setPanelAnchor] = useState<DOMRect | null>(null)
-  const togglePanel = useCallback((anchorRect: DOMRect) => {
-    setPanelAnchor(anchorRect)
+  const togglePanel = useCallback(() => {
     setPanelOpen((open) => !open)
   }, [])
 
@@ -336,7 +333,6 @@ export function useVisibilitySets(
   return {
     panelOpen,
     setPanelOpen,
-    panelAnchor,
     togglePanel,
     addSet,
     renameSet,

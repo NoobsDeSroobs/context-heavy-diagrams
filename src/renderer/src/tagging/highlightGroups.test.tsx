@@ -78,7 +78,6 @@ describe('the group header', () => {
         ]}
         enabledIds={new Set()}
         usedTags={[]}
-        anchorRect={null}
         onAdd={vi.fn()}
         onUpdateColor={vi.fn()}
         onRemove={vi.fn()}

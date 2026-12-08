@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ExpandableHint from '../ui/ExpandableHint'
 import type { HighlightDefinition, JsonValue } from '@shared/diagram'
 import {
   DEFAULT_HIGHLIGHT_COLOR,
@@ -11,7 +12,6 @@ interface HighlightsPanelProps {
   highlights: HighlightDefinition[]
   enabledIds: Set<string>
   usedTags: { key: string; value: JsonValue }[]
-  anchorRect: DOMRect | null
   onAdd: (key: string, value: JsonValue, color: string) => void
   onUpdateColor: (id: string, color: string) => void
   onRemove: (id: string) => void
@@ -25,8 +25,6 @@ interface HighlightsPanelProps {
   onAddOrResyncGroup: (key: string) => void
   onClose: () => void
 }
-
-const PANEL_WIDTH = 300
 
 // Same stringify-for-display convention as MetadataSection/RequiredTagsPanel
 // (small independent copy, not a shared import — this codebase's existing
@@ -131,16 +129,13 @@ function GroupCheckbox({
   )
 }
 
-// Small floating panel next to the canvas's bottom-left <Controls> widget,
-// alongside LegendPanel — see ADR 0025 for the feature itself.
-// A floating popup next to the Legend toggle, not a fixed-position UtilityDock shell like
-// RequiredTagsPanel/DiagnosticsPanel. Both add flows stay inline searchable
-// lists (not a second nested floating popup like IconPicker) — they never needed their own anchor.
+// A panel of the bottom-left stack (BottomLeftPanelStack), which places it — see ADR 0025 for the
+// feature itself. Both add flows stay inline searchable lists (not a second nested floating
+// popup like IconPicker).
 export default function HighlightsPanel({
   highlights,
   enabledIds,
   usedTags,
-  anchorRect,
   onAdd,
   onUpdateColor,
   onRemove,
@@ -155,18 +150,6 @@ export default function HighlightsPanel({
   const [addingGroup, setAddingGroup] = useState(false)
   const [groupQuery, setGroupQuery] = useState('')
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
-
-  const rect = anchorRect ?? new DOMRect(0, 0, 0, 0)
-  const left = Math.min(rect.right + 8, window.innerWidth - PANEL_WIDTH - 8)
-  const bottom = Math.max(window.innerHeight - rect.bottom, 8)
-  // Was a flat 320px cap (main.css), too small once a diagram has enough
-  // highlight groups/entries to matter (36 across 5 groups, for example) —
-  // grow to whatever room actually exists above the anchor instead, so it's
-  // only ever as tall as the window allows, never a fixed guess. The CSS's
-  // own overflow-y: auto on .highlights-panel-body already handles
-  // scrolling correctly beyond that; it just rarely got exercised before
-  // since 320px was hit so rarely.
-  const maxHeight = Math.max(window.innerHeight - bottom - 16, 200)
 
   const catalogIds = new Set(highlights.map(highlightId))
   const availableTags = usedTags.filter((t) => !catalogIds.has(highlightId(t)))
@@ -197,10 +180,7 @@ export default function HighlightsPanel({
   const groups = groupByKey(highlights)
 
   return (
-    <div
-      className="highlights-panel nodrag nopan"
-      style={{ left, bottom, width: PANEL_WIDTH, maxHeight }}
-    >
+    <div className="highlights-panel nodrag nopan">
       <div className="highlights-panel-toolbar">
         <span className="highlights-panel-title">Highlights</span>
         <div className="notes-panel-spacer" />
@@ -209,13 +189,11 @@ export default function HighlightsPanel({
         </button>
       </div>
       <div className="highlights-panel-body">
-        <p className="highlights-panel-hint">
-          Each highlight colors every Entity, Container, or Edge tagged with an exact key = value
-          match. A single matching highlight recolors the element&rsquo;s border; two or more show
-          as small color chips instead. A highlight set to no color (∅) leaves its elements as they
-          are, for a value like N/A. Enabled/disabled state isn&rsquo;t saved with the file —
-          everyone starts with highlights off.
-        </p>
+        <ExpandableHint
+          className="highlights-panel-hint"
+          lead="Each highlight colors every Entity, Container, or Edge tagged with an exact key = value match."
+          more="A single matching highlight recolors the element’s border; two or more show as small color chips instead. A highlight set to no color (∅) leaves its elements as they are, for a value like N/A. Enabled/disabled state isn’t saved with the file — everyone starts with highlights off."
+        />
         {highlights.length === 0 && <p className="highlights-panel-hint">No highlights yet.</p>}
         {[...groups.entries()].map(([key, members]) => {
           if (members.length === 1) {

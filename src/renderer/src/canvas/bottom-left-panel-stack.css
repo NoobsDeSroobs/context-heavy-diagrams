@@ -1,0 +1,25 @@
+/* One column for the panels of the bottom-left corner. column-reverse puts the first child at the
+   bottom. The panels give up their own fixed placement here; the same classes still place the
+   threat matrix panels on their own. With the default flex-shrink, a column too short for its
+   panels takes height from each in proportion to its natural height, which is the share each one
+   keeps; a panel's body scrolls. */
+.bottom-left-panel-stack {
+  position: fixed;
+  /* Right of the canvas <Controls> column (15px margin, 26px wide) with the usual 8px gap. */
+  left: 49px;
+  bottom: 15px;
+  z-index: 30;
+  width: 300px;
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+
+.bottom-left-panel-stack > .legend-panel,
+.bottom-left-panel-stack > .highlights-panel {
+  position: static;
+  max-height: none;
+  min-height: 0;
+  flex: 0 1 auto;
+}

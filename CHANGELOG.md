@@ -12,6 +12,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **The Legend, Highlights and Visibility sets panels stack in the bottom-left corner.** Open together, they used to start from nearly the same spot and cover each other. They now sit in one column beside the canvas controls, bottom to top in that order, all the same width, and closing one lets the others drop down. In a window too short for all of them, each keeps a share of the height in proportion to its own and scrolls inside itself. The long explanations of Highlights and Visibility sets are one line with a **Read more**.
 - **"Copy to children" is now "Push down", and goes one level.** A diagram's tags are pushed to the diagrams its own nodes link to, and no further: each of those pushes to its own links. A tag goes only where the linking node has a value for it, so a node that holds None for a tag leaves the diagram below without it. The linked diagram's definition of the tag is replaced by this one (allowed values, default and lock) instead of the tag staying as it was, and its elements are brought in line at once: a value that is still allowed stays, any other resets to the tag's default, and a free tag with the same name moves aside as `name (demoted)`. The preview in the panel lists what changes in each diagram, and the values it resets, before anything is written.
 
 ## 0.18.0 (2026-12-05)

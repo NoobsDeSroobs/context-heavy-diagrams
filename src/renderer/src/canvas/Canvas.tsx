@@ -108,6 +108,7 @@ import ChangesPanel, { type NotesChangedEntry } from '../document/ChangesPanel'
 import HighlightsPanel from '../tagging/HighlightsPanel'
 import SearchOverlay from '../search/SearchOverlay'
 import LegendPanel from '../legend/LegendPanel'
+import BottomLeftPanelStack from './BottomLeftPanelStack'
 import MenuBar from '../MenuBar'
 import LayerPanel from '../layers/LayerPanel'
 import { reorderZIndex } from '@shared/canvas/zIndexOrdering'
@@ -478,7 +479,6 @@ function CanvasInner(): React.JSX.Element {
     setLegend,
     legendPanelOpen,
     setLegendPanelOpen,
-    legendPanelAnchor,
     addLegendEntry,
     updateLegendEntry,
     removeLegendEntry,
@@ -534,7 +534,6 @@ function CanvasInner(): React.JSX.Element {
     setEnabledHighlightIds,
     highlightsPanelOpen,
     setHighlightsPanelOpen,
-    highlightsPanelAnchor,
     toggleHighlightsPanel,
     addHighlight,
     updateHighlightColor,
@@ -4157,9 +4156,7 @@ function CanvasInner(): React.JSX.Element {
                       title={`Visibility sets${visibilitySets.length > 0 ? ` (${visibilitySets.length})` : ''}${hiddenSetIds.size > 0 ? ', some hidden' : ''}`}
                       aria-label="Show visibility sets"
                       aria-pressed={hiddenSetIds.size > 0}
-                      onClick={(event) =>
-                        visibilitySetsUi.togglePanel(event.currentTarget.getBoundingClientRect())
-                      }
+                      onClick={visibilitySetsUi.togglePanel}
                     >
                       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                         <path
@@ -4186,9 +4183,7 @@ function CanvasInner(): React.JSX.Element {
                     <ControlButton
                       title={`Highlights${highlights.length > 0 ? ` (${highlights.length})` : ''}`}
                       aria-label="Show highlights"
-                      onClick={(event) =>
-                        toggleHighlightsPanel(event.currentTarget.getBoundingClientRect())
-                      }
+                      onClick={toggleHighlightsPanel}
                     >
                       <svg viewBox="0 0 24 24" width="16" height="16">
                         <path
@@ -4234,9 +4229,7 @@ function CanvasInner(): React.JSX.Element {
                     <ControlButton
                       title="Show legend"
                       aria-label="Show legend"
-                      onClick={(event) =>
-                        toggleLegendPanel(event.currentTarget.getBoundingClientRect())
-                      }
+                      onClick={toggleLegendPanel}
                     >
                       <svg viewBox="0 0 24 24" width="16" height="16">
                         <circle cx="5" cy="7" r="2.5" fill="currentColor" />
@@ -4430,57 +4423,56 @@ function CanvasInner(): React.JSX.Element {
               onClose={() => setDefaultEdgeStylePicker(null)}
             />
           )}
-          {legendPanelOpen && (
-            <LegendPanel
-              diagramPath={currentPath}
-              legend={legend}
-              directionSetRow={directionSetRow}
-              stencilRows={stencilRows}
-              showStencilKinds={showStencilLegend}
-              onToggleStencilKinds={() => setShowStencilLegend((v) => !v)}
-              anchorRect={legendPanelAnchor}
-              onAdd={addLegendEntry}
-              onUpdate={updateLegendEntry}
-              onRemove={removeLegendEntry}
-              onRequestLinePick={requestLegendLinePick}
-              onCancelLinePick={cancelLegendLinePick}
-              onClose={() => setLegendPanelOpen(false)}
-            />
-          )}
-          {highlightsPanelOpen && (
-            <HighlightsPanel
-              highlights={highlights}
-              enabledIds={enabledHighlightIds}
-              usedTags={usedTags}
-              anchorRect={highlightsPanelAnchor}
-              onAdd={addHighlight}
-              onUpdateColor={updateHighlightColor}
-              onRemove={removeHighlight}
-              onRemoveGroup={removeHighlightGroup}
-              onToggle={toggleHighlightEnabled}
-              onToggleGroup={toggleHighlightGroup}
-              onAddOrResyncGroup={addOrResyncHighlightGroup}
-              onClose={() => setHighlightsPanelOpen(false)}
-            />
-          )}
-          {visibilitySetsUi.panelOpen && (
-            <VisibilitySetsPanel
-              sets={visibilitySets}
-              hiddenIds={hiddenSetIds}
-              members={visibilitySetsUi.members}
-              selectionCount={visibilitySetsUi.selectionCount}
-              anchorRect={visibilitySetsUi.panelAnchor}
-              onAdd={visibilitySetsUi.addSet}
-              onRename={visibilitySetsUi.renameSet}
-              onDelete={visibilitySetsUi.deleteSet}
-              onToggle={visibilitySetsUi.toggleShown}
-              onAddSelection={visibilitySetsUi.addSelectionTo}
-              onRemoveSelection={visibilitySetsUi.removeSelectionFrom}
-              onRemoveMember={visibilitySetsUi.removeMemberFrom}
-              onSelectMember={visibilitySetsUi.selectMember}
-              onClose={() => setVisibilitySetsPanelOpen(false)}
-            />
-          )}
+          <BottomLeftPanelStack>
+            {legendPanelOpen && (
+              <LegendPanel
+                diagramPath={currentPath}
+                legend={legend}
+                directionSetRow={directionSetRow}
+                stencilRows={stencilRows}
+                showStencilKinds={showStencilLegend}
+                onToggleStencilKinds={() => setShowStencilLegend((v) => !v)}
+                onAdd={addLegendEntry}
+                onUpdate={updateLegendEntry}
+                onRemove={removeLegendEntry}
+                onRequestLinePick={requestLegendLinePick}
+                onCancelLinePick={cancelLegendLinePick}
+                onClose={() => setLegendPanelOpen(false)}
+              />
+            )}
+            {highlightsPanelOpen && (
+              <HighlightsPanel
+                highlights={highlights}
+                enabledIds={enabledHighlightIds}
+                usedTags={usedTags}
+                onAdd={addHighlight}
+                onUpdateColor={updateHighlightColor}
+                onRemove={removeHighlight}
+                onRemoveGroup={removeHighlightGroup}
+                onToggle={toggleHighlightEnabled}
+                onToggleGroup={toggleHighlightGroup}
+                onAddOrResyncGroup={addOrResyncHighlightGroup}
+                onClose={() => setHighlightsPanelOpen(false)}
+              />
+            )}
+            {visibilitySetsUi.panelOpen && (
+              <VisibilitySetsPanel
+                sets={visibilitySets}
+                hiddenIds={hiddenSetIds}
+                members={visibilitySetsUi.members}
+                selectionCount={visibilitySetsUi.selectionCount}
+                onAdd={visibilitySetsUi.addSet}
+                onRename={visibilitySetsUi.renameSet}
+                onDelete={visibilitySetsUi.deleteSet}
+                onToggle={visibilitySetsUi.toggleShown}
+                onAddSelection={visibilitySetsUi.addSelectionTo}
+                onRemoveSelection={visibilitySetsUi.removeSelectionFrom}
+                onRemoveMember={visibilitySetsUi.removeMemberFrom}
+                onSelectMember={visibilitySetsUi.selectMember}
+                onClose={() => setVisibilitySetsPanelOpen(false)}
+              />
+            )}
+          </BottomLeftPanelStack>
           {storiesPresenting && storiesUi.story && (
             <PresenterBar
               name={storiesUi.story.name}

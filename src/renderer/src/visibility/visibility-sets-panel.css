@@ -1,10 +1,16 @@
 /* The visibility sets panel (ADR 0194) reuses the floating box of the highlights panel; only the
    rows are its own. */
 .visibility-set-row,
-.visibility-set-add {
+.visibility-set-add,
+.visibility-set-actions {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* the actions sit under the name, in line with it, so the name keeps its room in a narrow panel */
+.visibility-set-actions {
+  margin: 2px 0 2px 26px;
 }
 
 .visibility-set-name {
@@ -39,6 +45,7 @@
 }
 
 .visibility-set-row button,
+.visibility-set-actions button,
 .visibility-set-add button {
   cursor: pointer;
   border: 1px solid var(--ev-c-gray-2);
@@ -51,12 +58,14 @@
 }
 
 .visibility-set-row button:disabled,
+.visibility-set-actions button:disabled,
 .visibility-set-add button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
 .visibility-set-row button:not(:disabled):hover,
+.visibility-set-actions button:not(:disabled):hover,
 .visibility-set-add button:not(:disabled):hover {
   background: var(--ev-button-alt-hover-bg);
 }

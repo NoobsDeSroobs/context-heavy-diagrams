@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ExpandableHint from '../ui/ExpandableHint'
 import type { VisibilitySet } from '@shared/diagram'
 import type { SetMember } from './useVisibilitySets'
 
@@ -7,7 +8,6 @@ interface VisibilitySetsPanelProps {
   hiddenIds: Set<string>
   members: Map<string, SetMember[]>
   selectionCount: number
-  anchorRect: DOMRect | null
   // Both return why a name was refused, or null.
   onAdd: (name: string) => string | null
   onRename: (id: string, name: string) => string | null
@@ -19,8 +19,6 @@ interface VisibilitySetsPanelProps {
   onSelectMember: (member: SetMember) => void
   onClose: () => void
 }
-
-const PANEL_WIDTH = 470
 
 function SetRow({
   set,
@@ -94,6 +92,17 @@ function SetRow({
         />
         <button
           type="button"
+          className="highlight-row-remove"
+          title="Delete this set"
+          aria-label={`Delete ${set.name}`}
+          onClick={onDelete}
+        >
+          ×
+        </button>
+      </div>
+      <div className="visibility-set-actions">
+        <button
+          type="button"
           title="Put the selected elements in this set"
           aria-label={`Add the selection to ${set.name}`}
           disabled={!hasSelection}
@@ -109,15 +118,6 @@ function SetRow({
           onClick={onRemoveSelection}
         >
           Remove selected
-        </button>
-        <button
-          type="button"
-          className="highlight-row-remove"
-          title="Delete this set"
-          aria-label={`Delete ${set.name}`}
-          onClick={onDelete}
-        >
-          ×
         </button>
       </div>
       {open && (
@@ -159,7 +159,7 @@ function SetRow({
   )
 }
 
-// A floating panel next to the corner buttons, with the highlights (ADR 0194): the sets of the
+// A panel of the bottom-left stack, above the highlights (ADR 0194): the sets of the
 // diagram, each shown or hidden with its checkbox, what is in each, and the means to make one and
 // to put the selected elements in or out of it.
 export default function VisibilitySetsPanel({
@@ -167,7 +167,6 @@ export default function VisibilitySetsPanel({
   hiddenIds,
   members,
   selectionCount,
-  anchorRect,
   onAdd,
   onRename,
   onDelete,
@@ -181,10 +180,6 @@ export default function VisibilitySetsPanel({
   const [name, setName] = useState('')
   // Why the last name was refused; cleared by the next one that is taken.
   const [message, setMessage] = useState<string | null>(null)
-  const rect = anchorRect ?? new DOMRect(0, 0, 0, 0)
-  const left = Math.min(rect.right + 8, window.innerWidth - PANEL_WIDTH - 8)
-  const bottom = Math.max(window.innerHeight - rect.bottom, 8)
-  const maxHeight = Math.max(window.innerHeight - bottom - 16, 200)
   const submit = (): void => {
     if (!name.trim()) return
     const refused = onAdd(name)
@@ -192,10 +187,7 @@ export default function VisibilitySetsPanel({
     if (!refused) setName('')
   }
   return (
-    <div
-      className="highlights-panel visibility-sets-panel nodrag nopan"
-      style={{ left, bottom, width: PANEL_WIDTH, maxHeight }}
-    >
+    <div className="highlights-panel visibility-sets-panel nodrag nopan">
       <div className="highlights-panel-toolbar">
         <span className="highlights-panel-title">Visibility sets</span>
         <div className="notes-panel-spacer" />
@@ -204,11 +196,11 @@ export default function VisibilitySetsPanel({
         </button>
       </div>
       <div className="highlights-panel-body">
-        <p className="highlights-panel-hint">
-          A set shows or hides the elements in it together. An element in no set is always shown;
-          one in several is shown while any of them is. Which sets are shown is not saved with the
-          file: everything is shown when a diagram opens.
-        </p>
+        <ExpandableHint
+          className="highlights-panel-hint"
+          lead="A set shows or hides the elements in it together."
+          more="An element in no set is always shown; one in several is shown while any of them is. Which sets are shown is not saved with the file: everything is shown when a diagram opens."
+        />
         {sets.length === 0 && <p className="highlights-panel-hint">No sets yet.</p>}
         {sets.map((set) => (
           <SetRow
