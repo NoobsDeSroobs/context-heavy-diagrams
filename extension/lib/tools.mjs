@@ -677,7 +677,7 @@ export function createTools({ root, allowUpdate, specSources }) {
     return users
   }
 
-  // Deletes one note file nothing refers to (epic 0223). A step of its own: no edit deletes a file.
+  // Deletes one note file nothing refers to. A step of its own: no edit deletes a file.
   // Like update_file it needs the fingerprint of the version the assistant read, and it is only on
   // when changing existing files is allowed. The folder is assumed to be under version control, so
   // what it deletes can be got back; there is no trash.
