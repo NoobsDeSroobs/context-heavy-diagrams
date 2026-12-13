@@ -285,6 +285,8 @@ export interface Conflict {
 
 export type SavedNote = { path: string; stamp: Stamp }
 
+export type DeletedNote = { path: string; content: string }
+
 export type SaveOutcome =
   // Everything that could be saved was. `conflicts` lists what was held back
   // (changed on disk AND edited here); `remaining` is what a second request with
@@ -298,6 +300,9 @@ export type SaveOutcome =
       warnings: string[]
       conflicts: Conflict[]
       remaining: { hub: boolean; nodeIds: string[] }
+      // The notes of removed elements that were deleted, with the text they held, so that undoing the
+      // removal can write them back. Kept in memory only.
+      deletedNotes: DeletedNote[]
     }
   | {
       status: 'failed'
@@ -323,6 +328,9 @@ export interface SaveDocumentRequest {
   overwrite: boolean
   // Save As: the diagram file this window had before, whose folder the `copy` ops read from.
   previousDiagramPath: string | null
+  // The notes of elements removed since the diagram was last loaded or saved, to delete once the
+  // diagram without those elements is on disk (src/shared/notes/orphanNotes.ts).
+  deleteNotes?: string[]
   // Save As: the images, linked diagrams and the notes of those, copied before the diagram is written
   // (saveAsCopy.ts). Never replaces a file.
   assets?: AssetOp[]

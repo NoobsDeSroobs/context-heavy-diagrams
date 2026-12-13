@@ -46,7 +46,8 @@ const saved = {
   skippedMoves: [],
   warnings: [],
   conflicts: [],
-  remaining: { hub: false, nodeIds: [] }
+  remaining: { hub: false, nodeIds: [] },
+  deletedNotes: []
 }
 
 describe('stencils on the canvas (ADR 0080)', () => {
@@ -228,6 +229,8 @@ describe('stencils on the canvas (ADR 0080)', () => {
     for (const id of ['check', 'work']) {
       fireEvent.click(container.querySelector(`.react-flow__node[data-id="${id}"]`) as Element)
       key('c')
+      // The copy is asynchronous: the notes of the elements are read first.
+      await waitFor(() => expect(copyToClipboard).toHaveBeenCalledTimes(id === 'check' ? 1 : 2))
       const payload = JSON.parse(copyToClipboard.mock.calls.at(-1)?.[0] as string)
       expect(payload.nodes.map((n: { id: string }) => n.id)).toEqual([id])
     }
@@ -256,6 +259,7 @@ describe('stencils on the canvas (ADR 0080)', () => {
     expect(window.getSelection()?.toString()).toBe('')
     fireEvent.click(node)
     key('c')
+    await waitFor(() => expect(clipboard).not.toBe(''))
     key('v')
     await waitFor(() => expect(container.querySelectorAll('.stencil-node')).toHaveLength(4))
   })
@@ -271,6 +275,7 @@ describe('stencils on the canvas (ADR 0080)', () => {
     await screen.findByText('Do the work')
     fireEvent.click(container.querySelector('.react-flow__node[data-id="check"]') as Element)
     key('c')
+    await waitFor(() => expect(clipboard).not.toBe(''))
     key('v')
     await waitFor(() => expect(container.querySelectorAll('.stencil-node')).toHaveLength(4))
   })

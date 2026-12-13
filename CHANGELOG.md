@@ -2,16 +2,23 @@
 
 What changed for people using the tool, one entry per minor or major release. The reasons are in [docs/decisions/](docs/decisions/); the full history is in `git log`.
 
-## 0.19.0 (unreleased)
+## 0.19.0 (2026-12-13)
 
 ### Added
 
 - **Pull required tags up from the diagrams a diagram links to.** In View, Diagram settings, Required tags, **Pull up** adds the required tags of the diagrams this one links to, and widens each tag's allowed values to cover theirs. It never removes a tag or a value, and leaves this diagram's own defaults and locks alone. A preview lists what it adds, and nothing changes until you confirm. See [Required tags](docs/architecture/glossary.md#required-tags) and the example `tag-push-pull`.
 - **A debug log in the app.** Help, Debug log… lists the warnings and errors since the app started, from the app itself and from its windows, each with what to do about it, and a Copy log button to paste it into a bug report. Until now a failure that was not shown in a dialog went nowhere, and F12 only opens the developer tools in a development build. The list is kept in memory only: it is never written to a file or sent anywhere, it is gone when the app closes, and it holds file names and reasons, not the content of a diagram or a note. It should be safe to share; look it over before you paste it.
 - **`--verbose` for the command line and the MCP server.** `chd <command> --verbose` (or `CHD_LOG=debug` in the environment) writes what the command is doing to standard error, so the result on standard output, which a pipeline reads, is exactly what it was. `chd mcp` and the extension's server say each tool call the same way, and always write the stack of an internal error there.
+- **Deleting an element in the editor deletes its note.** The note file goes when you save, so Ctrl+Z still brings the element and its note back until then, and also after the save: the text is kept in memory and written again at the next save. A note another element still points at is kept, and Save As never deletes anything.
+- **An assistant that removes an element is told which note it left, and can delete it as a step of its own.** `remove` and `remove_note` answer with `leftBehind` and a notice; they never delete a file. The new `delete_file` tool (on only with "Allow Claude to modify existing files", level `delete`) deletes one `.md` or `.txt` file that no diagram in the folder uses, with the fingerprint of the version the assistant read, and nothing else. The folder is assumed to be under version control, so there is no trash; on the command line, delete the file yourself.
+
+### Fixed
+
+- **A save no longer takes a note from another diagram.** Saving a diagram moved a note to its own name and removed the old file, even when another diagram in the same folder still named it, and the same went for the note of a removed element. Such a note is now copied or kept, and the other diagram still finds it. Copying an element with a note into a diagram that shared it could lose the note altogether.
 
 ### Changed
 
+- **A copy of an element gets a note of its own.** Copy, cut, Ctrl+D and Alt+drag make a new note for the copy, with the same text, instead of pointing at the original's file, so two elements never share a note, within a diagram or across diagrams. The note is written when you save, under the copy's own name. A cut element's note is deleted at save as before, and its copy keeps the text.
 - **The Legend, Highlights and Visibility sets panels stack in the bottom-left corner.** Open together, they used to start from nearly the same spot and cover each other. They now sit in one column beside the canvas controls, bottom to top in that order, all the same width, and closing one lets the others drop down. In a window too short for all of them, each keeps a share of the height in proportion to its own and scrolls inside itself. The long explanations of Highlights and Visibility sets are one line with a **Read more**.
 - **"Copy to children" is now "Push down", and goes one level.** A diagram's tags are pushed to the diagrams its own nodes link to, and no further: each of those pushes to its own links. A tag goes only where the linking node has a value for it, so a node that holds None for a tag leaves the diagram below without it. The linked diagram's definition of the tag is replaced by this one (allowed values, default and lock) instead of the tag staying as it was, and its elements are brought in line at once: a value that is still allowed stays, any other resets to the tag's default, and a free tag with the same name moves aside as `name (demoted)`. The preview in the panel lists what changes in each diagram, and the values it resets, before anything is written.
 

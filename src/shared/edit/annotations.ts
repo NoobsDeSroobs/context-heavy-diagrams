@@ -14,6 +14,7 @@ import type {
 } from '../diagram/index.ts'
 import { firstFreeName, labelToFileStem } from '../labelFileName.ts'
 import { derivedNoteFileNames } from '../notes/notePaths.ts'
+import { comparablePath, referencedDocuments } from '../notes/orphanNotes.ts'
 import { highlightId } from '../tagging/highlights.ts'
 import { withNewEdgeLine } from '../legend/newEdgeLine.ts'
 import { nodeCarriesTags, seedMetadata, syncElementMetadata } from '../tagging/metadataSync.ts'
@@ -534,13 +535,43 @@ function setNote(model: Model, reader: Reader): OperationResult {
   return { op: 'set_note', element: { id: node.id }, note: path }
 }
 
+// The note file an operation took the last reference to, if there is one to say something about.
+// This executor never deletes a file: the answer names it, and deleting it is a step of its own
+// (delete_file). A note this very call made is simply not written, and a file that is not there
+// needs nothing.
+export function leftBehindNotes(
+  model: Model,
+  path: string | undefined
+): Pick<OperationResult, 'leftBehind' | 'notices'> {
+  if (!path) return {}
+  const key = comparablePath(path)
+  if (referencedDocuments(model.nodes).has(key)) return {}
+  const made = model.files.findIndex((file) => comparablePath(file.path) === key)
+  if (made >= 0) {
+    model.files.splice(made, 1)
+    return {}
+  }
+  if (model.options.fileExists?.(path) === false) return {}
+  return {
+    leftBehind: [path],
+    notices: [
+      `${path} is not used by any element now and was left in place. This edit never deletes a file: delete it with delete_file (the command line: delete it yourself) if it is not needed.`
+    ]
+  }
+}
+
 // Only the reference goes: the note file stays where it is, and this tool never deletes a file.
 function removeNote(model: Model, reader: Reader): OperationResult {
   const node = linkable(model, reader, true)
   if (!node.data.notes) reader.fail(`"${node.id}" has no note`)
   const was = node.data.notes
   delete node.data.notes
-  return { op: 'remove_note', element: { id: node.id }, removed: [was] }
+  return {
+    op: 'remove_note',
+    element: { id: node.id },
+    removed: [was],
+    ...leftBehindNotes(model, was)
+  }
 }
 
 export const ANNOTATION_OPERATIONS: Record<

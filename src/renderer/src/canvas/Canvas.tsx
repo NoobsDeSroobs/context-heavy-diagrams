@@ -20,6 +20,7 @@ import {
   newNoteShadow,
   orphanedNoteEdits,
   recoveredNoteShadow,
+  type DeletedNote,
   type NoteShadow,
   type Stamp
 } from '@shared/document/documentSave'
@@ -224,6 +225,7 @@ import { useMenus } from '../useMenus'
 import { useModifierDragDuplicate } from './useModifierDragDuplicate'
 import { useNotesPeek } from '../notes/useNotesPeek'
 import PeekCard from '../notes/PeekCard'
+import { notePathsOf } from '@shared/notes/orphanNotes'
 import RevisionDialog from '../compare/RevisionDialog'
 import { effectiveStylePalette, usePreferences } from '../preferences/preferences'
 import ThreatMatrixView from '../threat-matrix/ThreatMatrixView'
@@ -274,6 +276,11 @@ function CanvasInner(): React.JSX.Element {
   // What this window last read or wrote of the diagram file: the baseline the window-focus check
   // and the save-time conflict check compare against (ADR 0040).
   const hubBaselineRef = useRef<{ path: string | null; stamp: Stamp }>({ path: null, stamp: null })
+  // The note each element pointed at when the diagram was loaded or last saved, and the text of the
+  // notes deleted with their element since: what an element removed at the next save takes with it,
+  // and what undoing the removal gets back. Refs, not state: nothing renders from them.
+  const savedNotePathsRef = useRef<Record<string, string>>({})
+  const deletedNotesRef = useRef<Record<string, DeletedNote>>({})
   // Diagram-level metadata/requiredTags (ADR 0022) — analogous to
   // currentPath: file-scoped state with no React Flow home of its own,
   // reset on every load, carried into every save via toDiagramFile.
@@ -2308,6 +2315,63 @@ function CanvasInner(): React.JSX.Element {
     setEdges((eds) => eds.map((e) => (e.selected ? { ...e, selected: false } : e)))
   }, [setNodes, setEdges])
 
+  // The text of each element's note, by element id: what is being edited if the note is loaded, the
+  // text a save took with a removed element (undo brings the element back), else the file. An empty
+  // or unreadable note gives nothing.
+  const readNoteTexts = useCallback(
+    async (list: Node[]): Promise<Record<string, string>> => {
+      const out: Record<string, string> = {}
+      await Promise.all(
+        list.map(async (n) => {
+          const path = typeof n.data?.notes === 'string' ? n.data.notes : undefined
+          let text = noteShadowsRef.current[n.id]?.content ?? deletedNotesRef.current[n.id]?.content
+          if (text === undefined && path && currentPath) {
+            try {
+              text = (await window.api.readNotesWithStamp(currentPath, path)).content
+            } catch {
+              // A file that cannot be read has no text to carry.
+            }
+          }
+          if (text) out[n.id] = text
+        })
+      )
+      return out
+    },
+    [currentPath, noteShadowsRef]
+  )
+
+  // A copy never shares its original's note file (two elements pointing at one note look as if the
+  // note belonged to both): its text is kept as an unsaved note with no file yet, which the next
+  // save writes under the copy's own name (ADR 0040), like a note typed into a new element.
+  const keepNewNotes = useCallback(
+    (textById: Record<string, string>) => {
+      const entries = Object.entries(textById)
+      if (entries.length === 0) return
+      setNoteShadows((prev) => ({
+        ...prev,
+        ...Object.fromEntries(
+          entries.map(([id, text]) => [id, recoveredNoteShadow(id, null, text)])
+        )
+      }))
+    },
+    [setNoteShadows]
+  )
+
+  // Copies made inside this diagram (Ctrl+D, Alt+drag): the clone is on the canvas at once and its
+  // note follows as soon as the original's text has been read.
+  const carryNotes = useCallback(
+    (pairs: { from: Node; to: string }[]) => {
+      void readNoteTexts(pairs.map((p) => p.from)).then((texts) =>
+        keepNewNotes(
+          Object.fromEntries(
+            pairs.flatMap((p) => (p.from.id in texts ? [[p.to, texts[p.from.id]]] : []))
+          )
+        )
+      )
+    },
+    [readNoteTexts, keepNewNotes]
+  )
+
   // No clipboard involved (deliberately simpler than real copy/paste),
   // just clones selected nodes in place with a small offset and
   // selects the clones so they're immediately draggable. Edges between
@@ -2315,21 +2379,25 @@ function CanvasInner(): React.JSX.Element {
   // work: that's real clipboard-shaped complexity this shortcut isn't
   // trying to take on.
   const duplicateSelected = useCallback(() => {
-    if (!nodes.some((n) => n.selected)) return
+    const selected = nodes.filter((n) => n.selected)
+    if (selected.length === 0) return
     pushSnapshot()
-    setNodes((nds) => {
-      const selected = nds.filter((n) => n.selected)
-      if (selected.length === 0) return nds
-      const clones = selected.map((n) => ({
+    // Ids are made here, not in the updater, which may run more than once and whose ids the notes
+    // below are kept by.
+    const clones = selected.map((n) => {
+      const data = { ...n.data }
+      delete data.notes
+      return {
         ...n,
         id: newNodeId(n.type ?? 'entity'),
         position: { x: n.position.x + 20, y: n.position.y + 20 },
         selected: true,
-        data: { ...n.data }
-      }))
-      return [...nds.map((n) => (n.selected ? { ...n, selected: false } : n)), ...clones]
+        data
+      }
     })
-  }, [nodes, setNodes, pushSnapshot])
+    setNodes((nds) => [...nds.map((n) => (n.selected ? { ...n, selected: false } : n)), ...clones])
+    carryNotes(selected.map((from, i) => ({ from, to: clones[i].id })))
+  }, [nodes, setNodes, pushSnapshot, carryNotes])
 
   // Multi-select resize: every selected node shows its own
   // NodeResizer, but React Flow only resizes the one being dragged. These
@@ -2418,19 +2486,19 @@ function CanvasInner(): React.JSX.Element {
     }
     const idMap = new Map<string, string>()
     for (const n of all) if (ids.has(n.id)) idMap.set(n.id, newNodeId(n.type ?? 'entity'))
-    const clones = all
-      .filter((n) => ids.has(n.id))
-      .map((n) => {
-        const clone: Node = {
-          ...n,
-          id: idMap.get(n.id)!,
-          selected: true,
-          dragging: false,
-          data: structuredClone(n.data)
-        }
-        if (n.parentId) clone.parentId = idMap.get(n.parentId) ?? n.parentId
-        return clone
-      })
+    const sources = all.filter((n) => ids.has(n.id))
+    const clones = sources.map((n) => {
+      const clone: Node = {
+        ...n,
+        id: idMap.get(n.id)!,
+        selected: true,
+        dragging: false,
+        data: structuredClone(n.data)
+      }
+      delete clone.data.notes
+      if (n.parentId) clone.parentId = idMap.get(n.parentId) ?? n.parentId
+      return clone
+    })
     const edgeClones = allEdges
       .filter((e) => ids.has(e.source) && ids.has(e.target))
       .map((e) => {
@@ -2453,6 +2521,7 @@ function CanvasInner(): React.JSX.Element {
       ])
     )
     if (edgeClones.length > 0) setEdges((eds) => [...eds, ...edgeClones])
+    carryNotes(sources.map((from) => ({ from, to: idMap.get(from.id)! })))
     return idMap.get(grabbedId) ?? null
   })
 
@@ -2544,14 +2613,17 @@ function CanvasInner(): React.JSX.Element {
 
   // Real clipboard copy/paste. Copy is a pure read (no
   // undo snapshot needed, diagram state doesn't change); paste/cut do.
-  const copySelection = useCallback(() => {
+  // The note text goes in the payload (read first, so this is asynchronous): a paste, here or in
+  // another diagram, makes the note anew whatever has become of the original, a cut one included.
+  const copySelection = useCallback(async (): Promise<void> => {
     const selected = nodes.filter((n) => n.selected)
     if (selected.length === 0) return
-    const payload = buildClipboardPayload(selected, edges, currentPath)
+    const notes = await readNoteTexts(selected)
+    const payload = buildClipboardPayload(selected, edges, currentPath, notes)
     window.api.copyToClipboard(JSON.stringify(payload))
     // A fresh copy starts a new paste-cascade sequence.
     lastPasteRef.current = null
-  }, [nodes, edges, currentPath])
+  }, [nodes, edges, currentPath, readNoteTexts])
 
   const pasteFromClipboard = useCallback(() => {
     const text = window.api.readClipboardText()
@@ -2567,7 +2639,11 @@ function CanvasInner(): React.JSX.Element {
     // remapForPaste's own comment.
     const center = rfInstance.screenToFlowPosition(visibleCanvasCenter(true))
     const offset = cascade * 20
-    const { nodes: pastedNodes, edges: pastedEdges } = remapForPaste(
+    const {
+      nodes: pastedNodes,
+      edges: pastedEdges,
+      notes: pastedNotes
+    } = remapForPaste(
       payload,
       newNodeId,
       { x: center.x + offset, y: center.y + offset },
@@ -2592,6 +2668,7 @@ function CanvasInner(): React.JSX.Element {
       ...eds.map((e) => (e.selected ? { ...e, selected: false } : e)),
       ...pastedEdges
     ])
+    keepNewNotes(pastedNotes)
     // A cross-diagram paste can introduce a resource path (icon/notes/
     // linkedDiagram/reference) that doesn't resolve at the new location —
     // rescan immediately rather than waiting for the next load or manual
@@ -2600,12 +2677,22 @@ function CanvasInner(): React.JSX.Element {
     // (clipboard.ts) never makes a broken reference resolve on its own, so
     // this is still the only thing that actually tells the user.
     void scanMissingFiles(nextNodes, legend, currentPath)
-  }, [rfInstance, pushSnapshot, setNodes, setEdges, currentPath, legend, scanMissingFiles])
+  }, [
+    rfInstance,
+    pushSnapshot,
+    setNodes,
+    setEdges,
+    currentPath,
+    legend,
+    scanMissingFiles,
+    keepNewNotes
+  ])
 
-  const cutSelection = useCallback(() => {
+  const cutSelection = useCallback(async (): Promise<void> => {
     const selectedNodes = nodes.filter((n) => n.selected)
     if (selectedNodes.length === 0) return
-    copySelection()
+    // The clipboard holds the notes' text before anything is removed.
+    await copySelection()
     // deleteElements, not a hand-rolled filter — reuses the exact same
     // cascade React Flow's own Delete-key handling uses (container
     // children promotion, ADR 0012, is wired into onNodesChange, which
@@ -2811,6 +2898,8 @@ function CanvasInner(): React.JSX.Element {
       iconPackNotes,
       reloadHubRef,
       hubBaselineRef,
+      savedNotePathsRef,
+      deletedNotesRef,
       clearOutsideChanges
     }
   )
@@ -2882,6 +2971,11 @@ function CanvasInner(): React.JSX.Element {
         stories: openedStories,
         hierarchyNotes: openedHierarchyNotes
       } = fromDiagramFile(diagram)
+      // The notes on disk right now, as the elements point at them: what a removal is judged against.
+      // Recovered content loaded over a path already read keeps the baseline of the file on disk.
+      if (stamp !== undefined) savedNotePathsRef.current = notePathsOf(openedNodes)
+      else if (path === null) savedNotePathsRef.current = {}
+      if (stamp !== undefined || path === null) deletedNotesRef.current = {}
       // Anything the load repaired by itself (a dangling container reference, a missing zIndex, a
       // required tag reset, a stale security reference, ...) makes the file differ from what is on
       // disk, so it counts as a change to save (ADR 0040): compare what a save would write with
@@ -3155,7 +3249,7 @@ function CanvasInner(): React.JSX.Element {
       // text at all.
       'edit.copy': () => {
         if ((window.getSelection()?.toString().length ?? 0) > 0) return false
-        copySelection()
+        void copySelection()
         return true
       },
       'edit.paste': pasteFromClipboard,

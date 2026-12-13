@@ -963,3 +963,20 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 **Lesson:** read the breaking-changes notes of every Electron version crossed before running `npm audit fix --force`, not after.
 
 **References:** `package.json` (`postinstall`)
+
+---
+
+## A copy of an element shared its original's note, and a save moved or deleted the file
+
+**Status:** Solved (2026-12)
+**Found:** 2026-12-13, by copying an entity with a note from one diagram into the other, in `examples/review`
+
+**Symptom:** after the paste and a save, the copied entity had a note but the original diagram's note file was gone, and the other entity of that name pointed at nothing.
+
+**Cause:** paste, Ctrl+D and Alt+drag copied the node's `data.notes` path, so two elements pointed at one file. A save plans a *move* of each note to the name derived from its label and id, and removes the old name afterwards; the second element's move removed the file the first had just been given. The example also had one diagram naming a note in the other's folder, so any save of it moved that file away from the first diagram.
+
+**Fix:** a copy never carries the path. Copy and cut put the note's text on the clipboard; a paste, Ctrl+D and Alt+drag make an unsaved note of its own for each copy, which the next save writes under the copy's own name (the same path a note typed into a new element takes). A save also leaves an old note name, and does not delete the note of a removed element, while another diagram in the folder still names the file.
+
+**Lesson:** a field that names a file is shared by whoever copies it. A copy of such an element has to make the file, not copy the name; and a save that moves or deletes a file must check who else names it.
+
+**References:** `src/renderer/src/canvas/clipboard.ts` (`remapForPaste`), `src/renderer/src/canvas/Canvas.tsx` (`keepNewNotes`, `carryNotes`), `src/main/document/documentSaveExec.ts` (`namedByAnotherDiagram`)

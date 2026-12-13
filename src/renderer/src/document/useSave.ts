@@ -5,7 +5,9 @@ import {
   HUB_KEY,
   markSaved,
   planSave,
+  recoveredNoteShadow,
   resolveConflicts,
+  type DeletedNote,
   type NoteBaseline,
   type NoteShadow,
   type PlanNoteInput,
@@ -21,6 +23,7 @@ import {
   type SaveAsPlan
 } from '@shared/document/saveAsCopy'
 import { derivedNotesPaths, type NoteOwner } from '@shared/notes/notePaths'
+import { comparablePath, notePathsOf, notesOfRemovedElements } from '@shared/notes/orphanNotes'
 import type {
   DiagramFile,
   DiagramSecurity,
@@ -78,6 +81,12 @@ export interface SaveInputs {
   // loadDiagramIntoCanvas exists (it is declared after persistDiagram).
   reloadHubRef: React.MutableRefObject<((path: string) => Promise<void>) | null>
   hubBaselineRef: React.MutableRefObject<{ path: string | null; stamp: Stamp }>
+  // What each element's note pointed at when the diagram was last loaded or saved: an element that
+  // is gone from the diagram at the next save takes its note file with it.
+  savedNotePathsRef: React.MutableRefObject<Record<string, string>>
+  // The text of notes deleted that way, by the id of their element, so undoing the removal gets the
+  // note back at the next save. In memory only.
+  deletedNotesRef: React.MutableRefObject<Record<string, DeletedNote>>
   // The diagram was written: the outside-change notice no longer applies to it.
   clearOutsideChanges: () => void
 }
@@ -126,6 +135,8 @@ export function useSave(
     iconPackNotes,
     reloadHubRef,
     hubBaselineRef,
+    savedNotePathsRef,
+    deletedNotesRef,
     clearOutsideChanges
   }: SaveInputs
 ): SaveState {
@@ -188,12 +199,24 @@ export function useSave(
       }
       // Names are made for all the notes together, so two never end up with the same one.
       const desiredPaths = derivedNotesPaths(path, owners)
+      // An element brought back by undo after its note was deleted at an earlier save: the note's
+      // text is written again, unless the person has edited it since.
+      const shadowOf = (id: string): NoteShadow | undefined => {
+        const shadow = noteShadows[id]
+        const deleted = deletedNotesRef.current[id]
+        return deleted && !shadow?.dirty ? recoveredNoteShadow(id, null, deleted.content) : shadow
+      }
       const notes: PlanNoteInput[] = owners.map((o) => ({
         nodeId: o.id,
         desiredPath: desiredPaths.get(o.id) as string,
         nodeNotesPath: o.nodeNotesPath,
-        shadow: noteShadows[o.id]
+        shadow: shadowOf(o.id)
       }))
+      // The notes of elements removed since the diagram was loaded or last saved go with them. Not
+      // for a Save As: the old paths belong to the other folder.
+      const deleteNotes = newLocation
+        ? []
+        : notesOfRemovedElements(savedNotePathsRef.current, savedNodes)
       const plan = planSave({
         hubDirty: hubDirty || !!opts?.forceHub || newLocation || stagedFileRemovals.length > 0,
         newLocation,
@@ -251,6 +274,7 @@ export function useSave(
         fallbackPaths,
         overwrite: false,
         previousDiagramPath: newLocation ? baseline.path : null,
+        deleteNotes,
         assets: saveAs?.plan.assets
       }
 
@@ -278,6 +302,14 @@ export function useSave(
       const applySaved = (o: Extract<SaveOutcome, { status: 'saved' }>): void => {
         applyNoteResults(o.notes)
         for (const id of Object.keys(o.notes)) completed.add(id)
+        // Remember the text of each deleted note under the element that owned it.
+        for (const gone of o.deletedNotes) {
+          for (const [id, path] of Object.entries(savedNotePathsRef.current)) {
+            if (comparablePath(path) === comparablePath(gone.path)) {
+              deletedNotesRef.current[id] = gone
+            }
+          }
+        }
         if (o.hubWritten) {
           hubBaselineRef.current = { path, stamp: o.hubStamp }
           hubWrittenEver = true
@@ -408,6 +440,10 @@ export function useSave(
       // there was nothing to write). If it was held back it stays dirty and
       // staged removals stay staged, so the next save retries them.
       if (hubWrittenEver || !plan.writeHub) {
+        // The next removal is judged against what is on disk now; a note written back is no longer
+        // waiting for it.
+        savedNotePathsRef.current = notePathsOf(savedNodes)
+        for (const id of completed) delete deletedNotesRef.current[id]
         setNodes(savedNodes)
         if (legendToSave !== legend) setLegend(legendToSave)
         if (stagedFileRemovals.length > 0) {
@@ -459,6 +495,8 @@ export function useSave(
       setNoteShadows,
       setReferenceWindows,
       hubBaselineRef,
+      savedNotePathsRef,
+      deletedNotesRef,
       clearOutsideChanges,
       sessionIdRef,
       loadedSavedWithRef,

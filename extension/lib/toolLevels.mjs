@@ -8,7 +8,8 @@
 //   delete  can overwrite or delete what exists: the protocol's "destructive".
 //
 // A removal inside a diagram (the `remove` operation of edit_diagram) is a change to the diagram, so
-// edit_diagram is `write`; a note file an element pointed at stays on disk.
+// edit_diagram is `write`; a note file an element pointed at stays on disk, and the answer says so.
+// Deleting it is delete_file, a step of its own.
 export const TOOL_LEVELS = {
   list_files: 'read',
   search_files: 'read',
@@ -22,7 +23,8 @@ export const TOOL_LEVELS = {
   read_file: 'read',
   edit_diagram: 'write',
   create_file: 'write',
-  update_file: 'delete'
+  update_file: 'delete',
+  delete_file: 'delete'
 }
 
 // The words a description starts with, and the name of the field in `_meta`, for a gateway that wants
@@ -30,7 +32,7 @@ export const TOOL_LEVELS = {
 export const LEVEL_WORDS = {
   read: 'Read-only.',
   write: 'Writes; deletes no file.',
-  delete: 'Destructive: replaces existing content.'
+  delete: 'Destructive: replaces or deletes existing files.'
 }
 export const LEVEL_META_KEY = 'chd/level'
 

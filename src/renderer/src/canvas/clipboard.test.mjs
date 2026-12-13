@@ -2,7 +2,7 @@
 // centred on the paste point, not hang its top-left corner there.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { remapForPaste } from './clipboard.ts'
+import { buildClipboardPayload, remapForPaste } from './clipboard.ts'
 
 let counter = 0
 const newId = (prefix) => `${prefix}-new-${++counter}`
@@ -79,4 +79,33 @@ test('a child inside a copied container keeps its parent-relative position', () 
   const child = nodes.find((n) => n.parentId)
   assert.deepEqual(child.position, { x: 20, y: 30 })
   assert.deepEqual(centreOf(nodes.find((n) => !n.parentId)), { x: 1000, y: 500 })
+})
+
+test('a pasted node never points at the copied node note, and its text comes back by the new id', () => {
+  const copied = entity('a', 0, 0, 100, 60, {
+    data: { label: 'Payments', notes: 'shop-before/notes/Payments-pay.md' }
+  })
+  const withText = {
+    ...payload([copied]),
+    sourceDiagramBaseName: 'shop-before',
+    notes: { a: 'text' }
+  }
+  const { nodes, notes } = remapForPaste(withText, newId, { x: 0, y: 0 }, '/x/shop-after.chd')
+  assert.equal(nodes[0].data.notes, undefined)
+  assert.deepEqual(notes, { [nodes[0].id]: 'text' })
+  // The copied node itself is not changed.
+  assert.equal(copied.data.notes, 'shop-before/notes/Payments-pay.md')
+})
+
+test('a pasted node has no note path either when the payload carries no text', () => {
+  const copied = entity('a', 0, 0, 100, 60, { data: { label: 'Old', notes: 'x/notes/Old-a.md' } })
+  const { nodes, notes } = remapForPaste(payload([copied]), newId, { x: 0, y: 0 }, null)
+  assert.equal(nodes[0].data.notes, undefined)
+  assert.deepEqual(notes, {})
+})
+
+test('the clipboard holds the note text only for elements that have some', () => {
+  const nodes = [entity('a', 0, 0, 100, 60), entity('b', 0, 0, 100, 60)]
+  assert.equal(buildClipboardPayload(nodes, [], null).notes, undefined)
+  assert.deepEqual(buildClipboardPayload(nodes, [], null, { a: 'x' }).notes, { a: 'x' })
 })

@@ -44,7 +44,7 @@ import {
   type StencilKind
 } from '../stencils/kinds.ts'
 import { kindListText } from '../features/features.ts'
-import { ANNOTATION_OPERATIONS, startingTags } from './annotations.ts'
+import { ANNOTATION_OPERATIONS, leftBehindNotes, startingTags } from './annotations.ts'
 import { choosePoints } from './choosePoints.ts'
 import { routeEdges } from './routeEdges.ts'
 import { layOutLevel } from '../layout/nestedLayout.ts'
@@ -962,7 +962,7 @@ function remove(model: Model, reader: Reader): OperationResult {
     }
   }
   model.nodes.splice(model.nodes.indexOf(node), 1)
-  return { op: 'remove', removed }
+  return { op: 'remove', removed, ...leftBehindNotes(model, node.data.notes) }
 }
 
 // Locks or unlocks elements as the editor's lock does: a block on drag, resize, rotate and an accidental

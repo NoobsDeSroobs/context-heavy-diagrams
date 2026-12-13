@@ -81,6 +81,9 @@ export interface OperationResult {
   as?: string
   // For `remove`: everything that went with the element (its edges).
   removed?: string[]
+  // For `remove` and `remove_note`: the note file nothing in the diagram points at any more. It is
+  // left in place; deleting it is a step of its own (relative to the diagram, with "/").
+  leftBehind?: string[]
   // For `set_locked`: the lock state asked for, and the elements whose state changed (those that
   // already had it are left out).
   locked?: boolean

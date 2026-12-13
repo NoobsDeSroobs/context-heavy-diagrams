@@ -52,7 +52,8 @@ const saved = {
   skippedMoves: [],
   warnings: [],
   conflicts: [],
-  remaining: { hub: false, nodeIds: [] }
+  remaining: { hub: false, nodeIds: [] },
+  deletedNotes: []
 }
 
 // The bridge stand-in answers every property, `then` included, so it must not be returned from an
@@ -90,6 +91,8 @@ describe('Save As', () => {
     expect(request.diagramPath).toBe('/other/copy.chd')
     expect(request.previousDiagramPath).toBe('/demo/test.chd')
     expect(request.assets).toEqual(plan.assets)
+    // The old folder's notes are not the copy's to delete.
+    expect(request.deleteNotes).toEqual([])
     // The diagram refers to the copies, and the note goes with it under the new name.
     expect(request.diagram.nodes[0].data).toMatchObject({
       linkedDiagram: 'copy/child.chd',

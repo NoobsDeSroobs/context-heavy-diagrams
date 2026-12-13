@@ -1,8 +1,9 @@
-import { copyFile, mkdir, readFile, rmdir, stat, unlink, writeFile } from 'fs/promises'
-import { dirname } from 'path'
+import { copyFile, mkdir, readdir, readFile, rmdir, stat, unlink, writeFile } from 'fs/promises'
+import { basename, dirname, join } from 'path'
 import type { AssetOp } from '../../shared/document/saveAsCopy'
 import type {
   Conflict,
+  DeletedNote,
   NoteOp,
   SavedNote,
   SaveOutcome,
@@ -33,6 +34,8 @@ export interface SaveRequest {
   copyFromDir?: string
   // Save As: files copied or written before the diagram, each to a place that is free.
   assets?: AssetOp[]
+  // Notes of removed elements, deleted last and only once the diagram without them is written.
+  deleteNotes?: string[]
 }
 
 export interface ExecDeps {
@@ -45,6 +48,9 @@ export interface ExecDeps {
   // back by a conflict) — the diagram must keep pointing at the old path (or at
   // nothing, for a brand-new note) instead of at a file that doesn't exist.
   serializeHub: (revertNodeIds: string[]) => string
+  // Whether a note of a removed element may be deleted: it is a note file, and the diagram being
+  // saved no longer refers to it. Without it nothing is deleted.
+  mayDelete?: (relativePath: string) => boolean
 }
 
 // Both sides known and different. Unknown baseline (null) or a vanished file is
@@ -80,6 +86,25 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     if (path === null)
       throw new Error(`"${rel}" is outside the diagram's folder, so it was not touched`)
     return path
+  }
+  // The other diagrams in this folder, read once and only if a file is about to be removed. A note
+  // one of them still names is never removed here: the file may be shared (a diagram made from
+  // another keeps pointing at its notes), and a move or a delete in this diagram must not take it
+  // from that one.
+  let siblingTexts: string[] | null = null
+  const namedByAnotherDiagram = async (rel: string): Promise<boolean> => {
+    if (siblingTexts === null) {
+      siblingTexts = []
+      try {
+        for (const name of await readdir(baseDir)) {
+          if (!/\.chd$/i.test(name) || name === basename(req.diagramPath)) continue
+          siblingTexts.push(await readFile(join(baseDir, name), 'utf-8').catch(() => ''))
+        }
+      } catch {
+        // A folder that cannot be listed has no neighbours to protect.
+      }
+    }
+    return siblingTexts.some((text) => text.includes(rel))
   }
 
   // 1. Find what conflicts — but don't stop: everything else still saves.
@@ -206,13 +231,37 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     if (op.kind === 'copy' || op.from === null || op.from === op.to || !(op.nodeId in notes))
       continue
     const from = inside(op.from)
-    if (from === null) continue
+    if (from === null || (await namedByAnotherDiagram(op.from))) continue
     try {
       await unlink(from)
       emptied.add(dirname(from))
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
         warnings.push(`Couldn't remove the old file ${op.from}`)
+      }
+    }
+  }
+
+  // 4b. The notes of removed elements, now that the diagram no longer points at them. Never a file
+  //     a note op just wrote, never one outside the folder, and nothing at all while the diagram is
+  //     held back (the diagram on disk still points at them). The text is handed back so undoing the
+  //     removal can write it again.
+  const deletedNotes: DeletedNote[] = []
+  if (hubWritten && deps.mayDelete) {
+    const written = new Set(runNow.map((op) => op.to.toLowerCase()))
+    for (const rel of req.deleteNotes ?? []) {
+      if (written.has(rel.toLowerCase()) || !deps.mayDelete(rel)) continue
+      const file = inside(rel)
+      if (file === null || (await namedByAnotherDiagram(rel))) continue
+      try {
+        const content = await readFile(file, 'utf-8')
+        await unlink(file)
+        deletedNotes.push({ path: rel, content })
+        emptied.add(dirname(file))
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+          warnings.push(`Couldn't delete the note ${rel}`)
+        }
       }
     }
   }
@@ -240,6 +289,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     remaining: {
       hub: (req.writeHub && !hubWritten) || pending.some(changesReference),
       nodeIds: pending.map((op) => op.nodeId)
-    }
+    },
+    deletedNotes
   }
 }
