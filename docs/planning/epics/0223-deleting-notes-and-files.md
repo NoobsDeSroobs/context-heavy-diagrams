@@ -31,7 +31,7 @@ Today no tool deletes a file: `remove_note` only removes the reference from the 
 - [x] `remove` and `remove_note` name the note they leave (`leftBehind`, a notice), also on the command line
 - [x] Skill, levels document, changelog
 - [x] Copy, cut, Ctrl+D and Alt+drag give the copy a note of its own; a save keeps a file another diagram still names; tests
-- [ ] Try it in the app: delete an element that has a note, save, and look in the folder; undo after the save and save again; copy and cut Payments from shop-before into shop-after (examples/review), save, and look in both folders
+- [x] Tried by the maintainer in the app (2026-12-13): delete an element with a note and save, undo after the save and save again, copy and cut Payments between the review diagrams, Ctrl+D, Alt+drag, undo of a paste, and `delete_file` and `remove` from an assistant. Not tried: Linux
 
 ## Left out
 - A list of unreferenced notes in a folder. The answer to a `remove` names the note it left; old orphans can be found with a shell until someone needs better.
