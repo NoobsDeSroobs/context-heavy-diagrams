@@ -787,6 +787,10 @@ When an epic is done and confirmed, add an entry here (newest at the bottom) and
 
 *Superseded* (2026-12-05) by 0230. A node that holds None for a tag now leaves the diagram below it without the tag, and a push goes one level, which covers the case this was raised for without a new field.
 
+### 0231: Stack the bottom-left panels
+
+*Done* (2026-12-13, in 0.19.0). Logged 2026-12-08, found while taking screenshots for the website: the Legend, Highlights and Visibility sets panels were each placed from their own button, so open together they covered each other. They now render inside one stack fixed in the bottom-left corner beside the canvas controls (`flex-direction: column-reverse`: Legend at the bottom, then Highlights, then Visibility sets), all one width, with no placement of their own. Closing one lets the others drop down; opening one moves none. When the panels together are taller than the window each shrinks in proportion to its own height and scrolls inside itself (a flex column's default, no code of its own). The long explanation of Highlights and Visibility sets is one line with a **Read more** that expands it in place. Tests cover the order, no overlap, closing, and the expander. Not done: nothing is closed for the person in a very short window.
+
 ### 0192: A view-only mode
 
 *Retired* (2026-12-04), until a need shows. A story with no steps in the presenter already gives a diagram that is read and not edited, and a locked element ([0212](#0212-lock-and-unlock-from-the-assistants-tools)) stays put. If it returns: a node's own `draggable` beats React Flow's global switch, so a lock has to set the per-node switches too, and every edit path that is not a canvas gesture (property fields, palette, paste, delete, undo) goes through one gate.
