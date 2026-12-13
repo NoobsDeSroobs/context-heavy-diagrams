@@ -644,3 +644,44 @@ test('a note this very save writes is never deleted, and a note already gone is 
   assert.deepEqual(r.deletedNotes, [])
   assert.deepEqual(r.warnings, [])
 })
+
+// A note two diagrams share is never taken from the other one.
+test('a move leaves the old name when another diagram in the folder still names it', async () => {
+  await put('before/notes/Pay-1.md', 'charges a card')
+  await put('before.chd', '{"notes": "before/notes/Pay-1.md"}')
+  const r = await executeSave(
+    req({ ops: [move('n1', 'before/notes/Pay-1.md', 'd/notes/Pay-1.md')] }),
+    deps()
+  )
+  assert.equal(r.status, 'saved')
+  assert.equal(await read('d/notes/Pay-1.md'), 'charges a card')
+  assert.equal(await read('before/notes/Pay-1.md'), 'charges a card')
+})
+
+test('a move removes the old name when no other diagram names it', async () => {
+  await put('before/notes/Pay-1.md', 'charges a card')
+  await put('other.chd', '{"notes": "other/notes/Else-9.md"}')
+  await executeSave(req({ ops: [move('n1', 'before/notes/Pay-1.md', 'd/notes/Pay-1.md')] }), deps())
+  assert.equal(await read('d/notes/Pay-1.md'), 'charges a card')
+  assert.equal(has('before/notes/Pay-1.md'), false)
+})
+
+test('the diagram being saved does not protect its own old name', async () => {
+  await put('d/notes/Old-1.md', 'text')
+  await put('d.chd', '{"notes": "d/notes/Old-1.md"}')
+  await executeSave(req({ ops: [move('n1', 'd/notes/Old-1.md', 'd/notes/New-1.md')] }), deps())
+  assert.equal(has('d/notes/Old-1.md'), false)
+  assert.equal(await read('d/notes/New-1.md'), 'text')
+})
+
+test('the note of a removed element stays when another diagram in the folder names it', async () => {
+  await put('d/notes/Shared-1.md', 'shared')
+  await put('friend.chd', '{"notes": "d/notes/Shared-1.md"}')
+  const r = await executeSave(
+    req({ writeHub: true, deleteNotes: ['d/notes/Shared-1.md'] }),
+    deps(deletable)
+  )
+  assert.equal(r.status, 'saved')
+  assert.deepEqual(r.deletedNotes, [])
+  assert.equal(has('d/notes/Shared-1.md'), true)
+})

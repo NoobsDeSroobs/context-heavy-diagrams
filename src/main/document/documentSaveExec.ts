@@ -1,5 +1,5 @@
-import { copyFile, mkdir, readFile, rmdir, stat, unlink, writeFile } from 'fs/promises'
-import { dirname } from 'path'
+import { copyFile, mkdir, readdir, readFile, rmdir, stat, unlink, writeFile } from 'fs/promises'
+import { basename, dirname, join } from 'path'
 import type { AssetOp } from '../../shared/document/saveAsCopy'
 import type {
   Conflict,
@@ -86,6 +86,25 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     if (path === null)
       throw new Error(`"${rel}" is outside the diagram's folder, so it was not touched`)
     return path
+  }
+  // The other diagrams in this folder, read once and only if a file is about to be removed. A note
+  // one of them still names is never removed here: the file may be shared (a diagram made from
+  // another keeps pointing at its notes), and a move or a delete in this diagram must not take it
+  // from that one.
+  let siblingTexts: string[] | null = null
+  const namedByAnotherDiagram = async (rel: string): Promise<boolean> => {
+    if (siblingTexts === null) {
+      siblingTexts = []
+      try {
+        for (const name of await readdir(baseDir)) {
+          if (!/\.chd$/i.test(name) || name === basename(req.diagramPath)) continue
+          siblingTexts.push(await readFile(join(baseDir, name), 'utf-8').catch(() => ''))
+        }
+      } catch {
+        // A folder that cannot be listed has no neighbours to protect.
+      }
+    }
+    return siblingTexts.some((text) => text.includes(rel))
   }
 
   // 1. Find what conflicts — but don't stop: everything else still saves.
@@ -212,7 +231,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     if (op.kind === 'copy' || op.from === null || op.from === op.to || !(op.nodeId in notes))
       continue
     const from = inside(op.from)
-    if (from === null) continue
+    if (from === null || (await namedByAnotherDiagram(op.from))) continue
     try {
       await unlink(from)
       emptied.add(dirname(from))
@@ -233,7 +252,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     for (const rel of req.deleteNotes ?? []) {
       if (written.has(rel.toLowerCase()) || !deps.mayDelete(rel)) continue
       const file = inside(rel)
-      if (file === null) continue
+      if (file === null || (await namedByAnotherDiagram(rel))) continue
       try {
         const content = await readFile(file, 'utf-8')
         await unlink(file)

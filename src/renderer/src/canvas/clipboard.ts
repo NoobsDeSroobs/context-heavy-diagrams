@@ -21,6 +21,10 @@ export interface ClipboardPayload {
   // written by an older build (before this field existed) still parses —
   // paste then just leaves resource paths untouched, today's behavior.
   sourceDiagramBaseName: string | null
+  // The text of each copied element's note, by the element's id, so a paste can make a note of its
+  // own: two elements never share a note file. Absent in a payload from an older build (the pasted
+  // elements then have no note) and for elements whose note is empty or cannot be read.
+  notes?: Record<string, string>
 }
 
 // path.basename(p, path.extname(p)) without importing Node's `path` module
@@ -41,7 +45,8 @@ export function diagramBaseName(diagramPath: string | null): string | null {
 export function buildClipboardPayload(
   selectedNodes: Node[],
   allEdges: Edge[],
-  sourceDiagramPath: string | null
+  sourceDiagramPath: string | null,
+  notes: Record<string, string> = {}
 ): ClipboardPayload {
   const selectedIds = new Set(selectedNodes.map((n) => n.id))
   const edges = allEdges.filter((e) => selectedIds.has(e.source) && selectedIds.has(e.target))
@@ -50,7 +55,8 @@ export function buildClipboardPayload(
     version: 1,
     nodes: selectedNodes,
     edges,
-    sourceDiagramBaseName: diagramBaseName(sourceDiagramPath)
+    sourceDiagramBaseName: diagramBaseName(sourceDiagramPath),
+    ...(Object.keys(notes).length > 0 ? { notes } : {})
   }
 }
 
@@ -79,7 +85,11 @@ export function parseClipboardPayload(text: string): ClipboardPayload | null {
 // diagram). Connection point ids are left alone: they are only looked up together with
 // their owning node's id, so two nodes both having a "cp-3" is normal, not a collision.
 //
-// A node's four resource-path fields (`linkedDiagram`, `notes`, a custom `icons[slot].path`, each
+// A node's note is never shared: the pasted node gets no `notes` path, and the text that came with
+// the copy (`payload.notes`) is returned by new id for the caller to keep as an unsaved note, which
+// the next save writes to a file of its own (ADR 0040).
+//
+// The other resource-path fields (`linkedDiagram`, a custom `icons[slot].path`, each
 // entry of `references`) are stored relative to the diagram file that owns them
 // (docs/file-format.md, "Linking and file organization"). Paste never copies or moves the file a
 // path points at, so it can't make a broken reference resolve; whether a paste should share, fork
@@ -120,7 +130,6 @@ function retargetNodeData(
     retargetResourcePath(p, sourceDiagramBaseName, destDiagramBaseName)
   const next = { ...data }
   if (typeof next.linkedDiagram === 'string') next.linkedDiagram = retarget(next.linkedDiagram)
-  if (typeof next.notes === 'string') next.notes = retarget(next.notes)
   const icons = next.icons as Partial<Record<IconSlot, IconRef>> | undefined
   if (icons) {
     next.icons = Object.fromEntries(
@@ -148,7 +157,7 @@ export function remapForPaste(
   newId: (prefix: string) => string,
   center: { x: number; y: number },
   destDiagramPath: string | null
-): { nodes: Node[]; edges: Edge[] } {
+): { nodes: Node[]; edges: Edge[]; notes: Record<string, string> } {
   const idMap = new Map<string, string>()
   for (const n of payload.nodes) idMap.set(n.id, newId(n.type ?? 'entity'))
   const destDiagramBaseName = diagramBaseName(destDiagramPath)
@@ -174,13 +183,13 @@ export function remapForPaste(
     ? { x: (left + right) / 2, y: (top + bottom) / 2 }
     : { x: 0, y: 0 }
 
+  const notes: Record<string, string> = {}
   const nodes = payload.nodes.map((n) => {
-    const base = {
-      ...n,
-      id: idMap.get(n.id)!,
-      selected: true,
-      data: retargetNodeData(n.data, payload.sourceDiagramBaseName, destDiagramBaseName)
-    }
+    const data = { ...retargetNodeData(n.data, payload.sourceDiagramBaseName, destDiagramBaseName) }
+    delete data.notes
+    const text = payload.notes?.[n.id]
+    if (typeof text === 'string' && text !== '') notes[idMap.get(n.id)!] = text
+    const base = { ...n, id: idMap.get(n.id)!, selected: true, data }
     if (hasParentInPayload(n)) {
       return { ...base, parentId: idMap.get(n.parentId!)! }
     }
@@ -213,5 +222,5 @@ export function remapForPaste(
     }
   })
 
-  return { nodes, edges }
+  return { nodes, edges, notes }
 }
