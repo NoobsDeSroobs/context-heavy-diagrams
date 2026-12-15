@@ -12,7 +12,7 @@ In the diagram the small model made, five connections left the same side of one 
 ## The model (maintainer, 2026-12-15)
 Two modes per label: **Horizontal** (today, the default) and **Following** (the text bent along the edge). A turned straight label ("Aligned") was tried in the mock-ups and dropped.
 - **Backgrounds belong to the mode.** Horizontal: box (the default) or shrinkwrap. Following: none or shrinkwrap (a box cannot bend), shrinkwrap the default. They are two optional settings of the diagram, stored in the file and not personal preferences, so the exports and `chd` draw what the author chose. Choosing them is [0232](later/0232-choose-the-background-of-an-edge-label.md); this epic draws Following with the shrinkwrap.
-- **Offset (Following only):** pixels across the edge, 0 on the line, positive raising the text, negative lowering it. A signed number; "Above" and "On the line" are presets of it. Above is 15 at the default 12px font, measured to the label's centre. Default for a Following label: 15. Proposal: the Above preset is 1.25 times the label's font size, written into the field as pixels when chosen; On the line is always 0.
+- **Offset (Following only):** called "offset": the distance across the edge as a **multiple of the label's font size** (maintainer), so it follows the font size dynamically. 0 is on the line, positive raises the text, negative lowers it; measured to the label's centre. A signed number; "Above" (1.25, which is 15px at the default 12px font) and "On the line" (0) are presets of it, and the number can be changed. Default for a Following label: 1.25. The hover text of the field says it is a multiple of the font size.
 - **Position:** Alt+drag slides a Following label along the edge, as it does a horizontal one (the label position is a fraction of the path's length, as today). It sets only the position along the edge, never the offset; the offset is set in the properties panel.
 - **Reading direction.** Text reads left to right whatever the edge's direction (a right-to-left edge is not turned over); a vertical stretch reads bottom to top, as a container's label on its left side does ([`containerLabelTurn`](../../../src/shared/nodes/containerLabel.ts)). It depends on geometry only, so switching direction sets does not move or flip a label, and "above" is always the side the text's top faces.
 - **More than one line:** a Following label is one line; lines are joined with a space when drawn and the stored text is unchanged.
@@ -27,7 +27,7 @@ Step and smoothstep are one case (maintainer): both have sharp corners as far as
 - The start of the label respects the reading direction; where the route bends backwards, the end of the label goes upside down.
 - A label too long for the whole route runs on straight, as if the line continued from the connection point without bending.
 - Portals do not affect labels, as today (maintainer).
-- Still to decide: the shortest run worth placing, that is, the least text put on one segment.
+- The shortest run (maintainer): ideally one whole word; failing that, 5 letters. A segment too short for that after the corner clearance is skipped, to be confirmed when the layout function is written.
 - The pieces that exist: `orthogonalRouteVertices` gives the segments; `textLayout.ts` has the deterministic per-character width estimate and a greedy `wrapText`. The estimate is the one measure the canvas, the exports and `chd` can all share, so every break comes out the same everywhere; real text differs from it by a few percent, so runs get slack.
 
 ## Drawing it, and the exports
@@ -53,7 +53,7 @@ Following on curves and straight edges (the layout function for one run, the can
 
 ## Tasks
 - [x] A quick mock-up, then mock-ups of the label types; the model above.
-- [ ] Settle the open points above (the Above preset and the font size, the shortest run) and try `<textPath>` in a PNG capture.
+- [ ] Try `<textPath>` in a PNG capture, and what a skipped short segment does to the flow.
 - [ ] Following on curves and straight edges: layout function, canvas, SVG and HTML export, draw.io fallback, compare view, layout check, property panel, file format, an example diagram.
 - [ ] Following on step and smoothstep edges: the segment flow.
 - [ ] The command line and MCP checks.
