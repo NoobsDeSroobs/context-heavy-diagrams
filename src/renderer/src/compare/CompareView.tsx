@@ -22,6 +22,7 @@ import {
 import DiagramContext, { type DiagramContextValue } from '../canvas/DiagramContext'
 import { DEFAULT_EDGE_OPTIONS, edgeTypes, HIDE_ATTRIBUTION, nodeTypes } from '../canvas/flowTypes'
 import { useNotesPeek } from '../notes/useNotesPeek'
+import type { EdgeLabelBackground } from '@shared/diagram'
 import { fromDiagramFile } from '../document/diagramConversion'
 import EdgeMarkerDefs from '../edges/edgeMarkers'
 import { effectiveStylePalette } from '@shared/preferences/preferences'
@@ -42,7 +43,8 @@ const STATUS_ORDER: CompareStatus[] = ['added', 'removed', 'links', 'content', '
 // no-op: this window draws a diagram, it never changes one.
 function useReadOnlyContext(
   diagramPath: string | null,
-  portalNumberMap: ReadonlyMap<string, number>
+  portalNumberMap: ReadonlyMap<string, number>,
+  edgeLabelBackground: EdgeLabelBackground | undefined
 ): DiagramContextValue {
   const { theme } = useTheme()
   const { preferences } = useReadOnlyPreferences()
@@ -76,6 +78,7 @@ function useReadOnlyContext(
       paletteColors: palette.colors,
       paletteFonts: palette.fonts,
       diagramFontFamily: preferences.defaultFontFamily,
+      edgeLabelBackground,
       gravityPresets: effectiveGravityPresets([], preferences.gravityPresetsUserDefault),
       searchMatchIds: new Set<string>(),
       isolateActive: false,
@@ -88,7 +91,7 @@ function useReadOnlyContext(
       clearPendingLabelEdit: noop,
       peekBindings: { onNodeMouseEnter: noop, onNodeMouseLeave: noop }
     }),
-    [diagramPath, preferences, theme, palette, portalNumberMap]
+    [diagramPath, preferences, theme, palette, portalNumberMap, edgeLabelBackground]
   )
 }
 
@@ -155,7 +158,11 @@ function CompareCanvas({
   const { theme } = useTheme()
   const { preferences } = useReadOnlyPreferences()
   const portalNumberMap = useMemo(() => portalNumbers(classification.view.edges), [classification])
-  const context = useReadOnlyContext(session.diagramPath, portalNumberMap)
+  const context = useReadOnlyContext(
+    session.diagramPath,
+    portalNumberMap,
+    classification.view.edgeLabelBackground
+  )
   const { peek, bindings } = useNotesPeek()
   const [showCosmetic, setShowCosmetic] = useState(true)
   const [edgePointer, setEdgePointer] = useState({ x: 0, y: 0 })

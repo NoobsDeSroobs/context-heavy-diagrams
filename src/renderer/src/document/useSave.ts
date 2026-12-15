@@ -28,6 +28,7 @@ import type {
   DiagramFile,
   DiagramSecurity,
   EdgeDirectionSet,
+  EdgeLabelBackground,
   GravityPreset,
   VisibilitySet,
   Story,
@@ -59,6 +60,7 @@ export interface SaveInputs {
   gravityPresets: GravityPreset[]
   diagramMaxConnectionPointsPerSide: number | undefined
   diagramFontFamily: string | undefined
+  diagramEdgeLabelBackground: EdgeLabelBackground | undefined
   visibilitySets: VisibilitySet[]
   stories: Story[]
   edgeDirectionSets: EdgeDirectionSet[]
@@ -117,6 +119,7 @@ export function useSave(
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
+    diagramEdgeLabelBackground,
     visibilitySets,
     stories,
     edgeDirectionSets,
@@ -259,7 +262,8 @@ export function useSave(
           security,
           diagramFontFamily,
           visibilitySets,
-          stories
+          stories,
+          diagramEdgeLabelBackground
         ),
         savedWith: loadedSavedWithRef.current,
         iconPacks: iconPackNotes
@@ -483,6 +487,7 @@ export function useSave(
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
+      diagramEdgeLabelBackground,
       visibilitySets,
       stories,
       edgeDirectionSets,

@@ -1,0 +1,34 @@
+# 0235: Redesign the Diagram settings and Preferences panels
+
+## Status
+Not Started. Raised 2026-12-15 by the maintainer: both panels are messy and hard to navigate.
+
+## Goal
+Make the two panels easy to find things in: someone looking for a setting knows which panel it is in, where in it, and whether it changes this diagram or their own copy of the app.
+
+## Why
+What the panels are today (2026-12-15):
+- **Preferences** ([`PreferencesPanel.tsx`](../../../src/renderer/src/preferences/PreferencesPanel.tsx)) is one long column of about fifteen unrelated controls with no grouping: zoom limits, the hover card's size, isolate opacity, edge lead-in, max connection points, default edge routing, animate edges, portal mark, default font, startup scan, the AI menu, recent diagrams, drag-select, the selected edge colour, and the beta features at the end.
+- **Diagram settings** ([`DiagramSettingsPanel.tsx`](../../../src/renderer/src/diagram-settings/DiagramSettingsPanel.tsx)) mixes two kinds of thing: overrides of a preference (max connection points, font), each with its own wording for "overridden or not", and settings that exist only in the diagram (the two label backgrounds, required tags, line bend presets, edge direction sets), some in collapsible sections and some not.
+- The same setting sits in both (max connection points, font) with different wording, and nothing says which panel to look in. Settings that are also "settings" sit elsewhere again: style palettes, the default edge style, the legend and highlights.
+- Both are narrow side panels with a long scroll, and neither can be searched.
+
+The tiers themselves ([ADR 0052](../../decisions/0052-settings-ownership-tiers.md): the diagram's value, else the person's default, else the built-in one) are right; it is how they are shown that makes the panels hard to read.
+
+## Questions for the design pass
+- Group by topic (Canvas, Edges, Fonts, Files, AI, Beta) in one scroll, in tabs, or in a dialog with a list at the side? A side panel is narrow for fifteen groups.
+- One search box over both panels, and an entry in the command palette for each setting?
+- One way to show the tier of a setting that exists in both: "this diagram" with a "use my default" action, and the default shown beside it.
+- Where do the settings that are their own panels today belong: style palettes, the default edge style, legend and highlights?
+- Which Preferences are rarely touched and can sit under "Advanced"?
+- Does it need an addendum to ADR 0052 (the maintainer decides; no ADR is written without a yes)?
+
+## Tasks
+- [ ] An inventory: every setting in both panels (and the ones that live in other panels), its tier, its wording, and how often it is likely to be touched.
+- [ ] Mock-ups of two or three structures to choose from, on the real controls (as for 0225).
+- [ ] The design pass with the maintainer: structure, search, how the tier is shown, the wording.
+- [ ] Build it; keep every stored name and file field as it is (nothing here changes the file format or the saved preferences).
+- [ ] Tests for what moves, and the documentation that names the panels (the glossary, the changelog, the README of the examples that say "View, Diagram settings").
+
+## Notes
+- Vocabulary stays: Properties, Diagram settings, Preferences, Views.

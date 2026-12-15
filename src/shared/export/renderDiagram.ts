@@ -15,6 +15,7 @@ import {
   followsItsEdge
 } from '../edges/followingLabel.ts'
 import { layoutFollowingOnRoute } from '../edges/segmentedLabel.ts'
+import { layoutHorizontalLabel, resolveLabelBackground } from '../edges/labelBackground.ts'
 import { highlightId, matchingHighlights } from '../tagging/highlights.ts'
 import { styledNodeType } from '../styling/styleDefaults.ts'
 import {
@@ -690,6 +691,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   const theme = options.theme
   const tokens = PAGE_TOKENS[theme]
   const family = options.fontFamily ?? diagram.fontFamily ?? DEFAULT_FONT_FAMILY
+  const labelBackground = resolveLabelBackground(diagram.edgeLabelBackground)
   const enabled = new Set(options.enabledHighlightIds ?? [])
   const highlights = diagram.highlights ?? []
   // What the page needs on each element: the highlights it matches (every one, as the page switches
@@ -1042,7 +1044,15 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
             edge.style?.labelOffset ?? DEFAULT_FOLLOWING_OFFSET
           )
         : undefined
-      if (followed) {
+      // Text drawn as strokes and not in a box: a label that follows its edge, and a horizontal one
+      // whose background is the shrinkwrap.
+      const shrunk =
+        followed ??
+        (labelBackground.horizontal === 'shrinkwrap'
+          ? layoutHorizontalLabel(at, label, labelLook.font)
+          : undefined)
+      const background = followed ? labelBackground.following : 'shrinkwrap'
+      if (shrunk) {
         usesXlink = true
         const pathId = `chd-label-path-${laid.order}`
         const strokes = followingStrokes(labelLook.font.size)
@@ -1050,10 +1060,10 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
         // One <text> per run: the runs are on separate paths, and each is anchored at its middle.
         const runId = (i: number): string => `${pathId}-${i}`
         const onRuns = (attrs: string): string =>
-          followed.runs
+          shrunk.runs
             .map(
               (run, i) =>
-                `<text ${attrs} text-anchor="middle"><textPath href="#${runId(i)}" xlink:href="#${runId(i)}" startOffset="${num(run.startOffset)}"><tspan dy="${num(followed.dy)}">${esc(run.text)}</tspan></textPath></text>`
+                `<text ${attrs} text-anchor="middle"><textPath href="#${runId(i)}" xlink:href="#${runId(i)}" startOffset="${num(run.startOffset)}"><tspan dy="${num(shrunk.dy)}">${esc(run.text)}</tspan></textPath></text>`
             )
             .join('')
         const outline = (color: string, width: number): string =>
@@ -1061,15 +1071,16 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
             `${font} stroke="${esc(color)}" stroke-width="${num(width)}" stroke-linejoin="round" stroke-linecap="round"`
           )
         labels.push(
-          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><defs>${followed.runs
+          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><defs>${shrunk.runs
             .map((run, i) => `<path id="${runId(i)}" d="${esc(run.d)}"/>`)
             .join('')}</defs>` +
-            outline(tokens.border, strokes.border) +
-            outline(tokens.soft, strokes.background) +
+            (background === 'shrinkwrap'
+              ? outline(tokens.border, strokes.border) + outline(tokens.soft, strokes.background)
+              : '') +
             onRuns(fontAttrs(labelLook.font, labelLook.fill)) +
             '</g>'
         )
-        extent.rect(followed.box.x, followed.box.y, followed.box.width, followed.box.height)
+        extent.rect(shrunk.box.x, shrunk.box.y, shrunk.box.width, shrunk.box.height)
       } else {
         const lines = wrapText(label, 0, labelLook.font)
         const lineHeight = labelLook.font.size * LINE_HEIGHT_EM

@@ -4,6 +4,7 @@ import type { Edge, Node } from '@xyflow/react'
 import type {
   DiagramSecurity,
   EdgeDirectionSet,
+  EdgeLabelBackground,
   GravityPreset,
   VisibilitySet,
   HighlightDefinition,
@@ -38,6 +39,7 @@ export interface ImageExportInputs {
   gravityPresets: GravityPreset[]
   diagramMaxConnectionPointsPerSide: number | undefined
   diagramFontFamily: string | undefined
+  diagramEdgeLabelBackground: EdgeLabelBackground | undefined
   visibilitySets: VisibilitySet[]
   // Which sets are hidden now: the exports draw what is shown (ADR 0194).
   hiddenSetIds: Set<string>
@@ -80,6 +82,7 @@ export function useImageExport(
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
+    diagramEdgeLabelBackground,
     visibilitySets,
     hiddenSetIds,
     edgeDirectionSets,
@@ -236,7 +239,8 @@ export function useImageExport(
       diagramFontFamily,
       visibilitySets,
       // Exports draw the diagram, not its stories (ADR 0194).
-      []
+      [],
+      diagramEdgeLabelBackground
     )
     return filterToVisible(file, hiddenSetIds)
   }, [
@@ -249,6 +253,7 @@ export function useImageExport(
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
+    diagramEdgeLabelBackground,
     visibilitySets,
     hiddenSetIds,
     edgeDirectionSets,

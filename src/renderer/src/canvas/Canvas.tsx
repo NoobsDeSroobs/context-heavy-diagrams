@@ -61,6 +61,7 @@ import {
   type ConnectionPoint,
   type ConnectionPointSide,
   type DiagramFile,
+  type EdgeLabelBackground,
   type EdgeStyle,
   type GravityPreset,
   type VisibilitySet,
@@ -307,6 +308,9 @@ function CanvasInner(): React.JSX.Element {
   >(undefined)
   // The diagram's own font, same file-scoped treatment as the override above.
   const [diagramFontFamily, setDiagramFontFamily] = useState<string | undefined>(undefined)
+  const [diagramEdgeLabelBackground, setDiagramEdgeLabelBackground] = useState<
+    EdgeLabelBackground | undefined
+  >(undefined)
   // The catalogue of visibility sets (ADR 0194): file-scoped and persisted like the legend, reset
   // on load. Which sets are shown is session state and is not kept here.
   const [visibilitySets, setVisibilitySets] = useState<VisibilitySet[]>([])
@@ -1073,7 +1077,8 @@ function CanvasInner(): React.JSX.Element {
         security,
         diagramFontFamily,
         visibilitySets,
-        stories
+        stories,
+        diagramEdgeLabelBackground
       ),
     [
       nodes,
@@ -1085,6 +1090,7 @@ function CanvasInner(): React.JSX.Element {
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
+      diagramEdgeLabelBackground,
       visibilitySets,
       stories,
       edgeDirectionSets,
@@ -1259,6 +1265,14 @@ function CanvasInner(): React.JSX.Element {
   const updateDiagramFontFamily = useCallback(
     (value: string | undefined) => {
       setDiagramFontFamily(value)
+      markDirty()
+    },
+    [markDirty]
+  )
+
+  const updateDiagramEdgeLabelBackground = useCallback(
+    (value: EdgeLabelBackground | undefined) => {
+      setDiagramEdgeLabelBackground(value)
       markDirty()
     },
     [markDirty]
@@ -2886,6 +2900,7 @@ function CanvasInner(): React.JSX.Element {
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
+      diagramEdgeLabelBackground,
       visibilitySets,
       stories,
       edgeDirectionSets,
@@ -2929,6 +2944,7 @@ function CanvasInner(): React.JSX.Element {
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
+    diagramEdgeLabelBackground,
     visibilitySets,
     hiddenSetIds,
     edgeDirectionSets,
@@ -2970,6 +2986,7 @@ function CanvasInner(): React.JSX.Element {
         gravityPresets: openedGravityPresets,
         maxConnectionPointsPerSide: openedMaxConnectionPointsPerSide,
         fontFamily: openedFontFamily,
+        edgeLabelBackground: openedEdgeLabelBackground,
         edgeDirectionSets: openedEdgeDirectionSets,
         activeEdgeDirectionSetId: openedActiveEdgeDirectionSetId,
         security: openedSecurity,
@@ -3000,7 +3017,8 @@ function CanvasInner(): React.JSX.Element {
         openedSecurity,
         openedFontFamily,
         openedVisibilitySets,
-        openedStories
+        openedStories,
+        openedEdgeLabelBackground
       )
       // savedWith and iconPacks are written by the save itself, and a zIndex the file leaves out is a
       // default that never changes how the diagram looks (diagrams written by hand or by
@@ -3046,6 +3064,7 @@ function CanvasInner(): React.JSX.Element {
       setGravityPresets(openedGravityPresets)
       setDiagramMaxConnectionPointsPerSide(openedMaxConnectionPointsPerSide)
       setDiagramFontFamily(openedFontFamily)
+      setDiagramEdgeLabelBackground(openedEdgeLabelBackground)
       setVisibilitySets(openedVisibilitySets)
       setStories(openedStories)
       setHiddenSetIds(new Set())
@@ -3157,6 +3176,7 @@ function CanvasInner(): React.JSX.Element {
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
+    diagramEdgeLabelBackground,
     visibilitySets,
     stories,
     edgeDirectionSets,
@@ -3760,7 +3780,8 @@ function CanvasInner(): React.JSX.Element {
             security,
             diagramFontFamily,
             visibilitySets,
-            stories
+            stories,
+            diagramEdgeLabelBackground
           )
         : null,
     [
@@ -3778,7 +3799,8 @@ function CanvasInner(): React.JSX.Element {
       security,
       diagramFontFamily,
       visibilitySets,
-      stories
+      stories,
+      diagramEdgeLabelBackground
     ]
   )
   const conformanceResult = useMemo(
@@ -3940,6 +3962,7 @@ function CanvasInner(): React.JSX.Element {
       paletteColors: activeStylePalette.colors,
       paletteFonts: activeStylePalette.fonts,
       diagramFontFamily: effectiveFontFamily,
+      edgeLabelBackground: diagramEdgeLabelBackground,
       gravityPresets: effectiveGravityPresets(
         gravityPresets,
         preferences.gravityPresetsUserDefault
@@ -3981,6 +4004,7 @@ function CanvasInner(): React.JSX.Element {
       entityHighlightNodeId,
       activeStylePalette,
       effectiveFontFamily,
+      diagramEdgeLabelBackground,
       gravityPresets,
       preferences.gravityPresetsUserDefault,
       searchMatchIds,
@@ -4790,6 +4814,8 @@ function CanvasInner(): React.JSX.Element {
               fontFamily={diagramFontFamily}
               preferencesFontFamily={preferences.defaultFontFamily}
               onChangeFontFamily={updateDiagramFontFamily}
+              edgeLabelBackground={diagramEdgeLabelBackground}
+              onChangeEdgeLabelBackground={updateDiagramEdgeLabelBackground}
               requiredTags={requiredTags}
               usedTags={usedTags}
               onChangeRequiredTags={updateRequiredTags}

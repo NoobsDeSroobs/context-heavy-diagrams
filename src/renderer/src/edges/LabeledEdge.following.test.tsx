@@ -56,7 +56,8 @@ const context = {
 function draw(
   style: object,
   label = 'reads from',
-  target: { x: number; y: number } = { x: 400, y: 30 }
+  target: { x: number; y: number } = { x: 400, y: 30 },
+  value: DiagramContextValue = context
 ): HTMLElement {
   const props = {
     id: 'e1',
@@ -73,7 +74,7 @@ function draw(
   } as unknown as EdgeProps
   return render(
     <ReactFlowProvider>
-      <DiagramContext.Provider value={context}>
+      <DiagramContext.Provider value={value}>
         <div>
           <LabeledEdge {...props} />
         </div>
@@ -137,5 +138,55 @@ describe('a label that follows its edge', () => {
     fireEvent.keyDown(field, { key: 'Enter' })
     expect(updateEdgeData).toHaveBeenCalledWith('e1', { label: 'writes to' })
     await waitFor(() => expect(container.querySelector('textPath')).not.toBeNull())
+  })
+
+  it('is drawn without a background when the diagram says none, and can still be grabbed', () => {
+    const container = draw(
+      { labelMode: 'following' },
+      'reads from',
+      { x: 400, y: 30 },
+      {
+        ...context,
+        edgeLabelBackground: { following: 'none' }
+      }
+    )
+    const layers = [...container.querySelectorAll<SVGElement>('.edge-label-following text')]
+    expect(layers).toHaveLength(2)
+    expect(layers[0].style.stroke).toBe('transparent')
+    expect(layers[0].style.pointerEvents).toBe('all')
+    expect(layers[1].style.stroke).toBe('none')
+  })
+})
+
+describe('a horizontal label whose background is the shrinkwrap', () => {
+  const shrinkwrap = {
+    ...context,
+    edgeLabelBackground: { horizontal: 'shrinkwrap' }
+  } as DiagramContextValue
+
+  it('is drawn as text on a path for each line, in the same way as one that follows its edge', () => {
+    const container = draw({}, 'reads from\nthe queue', { x: 400, y: 30 }, shrinkwrap)
+    expect(container.querySelector('.edge-label-shrinkwrap')).not.toBeNull()
+    expect(container.querySelector('.edge-label-text')).toBeNull()
+    // the border, the background and the text, each drawn for both lines
+    expect(container.querySelectorAll('textPath')).toHaveLength(6)
+    for (const text of container.querySelectorAll('.edge-label-shrinkwrap text')) {
+      expect(text.getAttribute('class')).toBeNull()
+    }
+  })
+
+  it('keeps the box when the diagram sets nothing, and for an empty label', () => {
+    expect(draw({}, 'reads from').querySelector('.edge-label-text')).not.toBeNull()
+    cleanup()
+    const empty = draw({}, '', { x: 400, y: 30 }, shrinkwrap)
+    expect(empty.querySelector('.edge-label-shrinkwrap')).toBeNull()
+    expect(empty.querySelector('textPath')).toBeNull()
+  })
+
+  it('is flattened to a box to be edited on a double-click', async () => {
+    const container = draw({}, 'reads from', { x: 400, y: 30 }, shrinkwrap)
+    fireEvent.doubleClick(container.querySelector('.edge-label-shrinkwrap text') as Element)
+    await waitFor(() => expect(container.querySelector('textarea')).not.toBeNull())
+    expect(container.querySelector('textPath')).toBeNull()
   })
 })
