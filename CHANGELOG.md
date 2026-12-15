@@ -17,6 +17,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **File, Star this diagram is gone.** A diagram is still starred with the star at the end of its entry in File, Recent Diagrams.
 - **The Linux and macOS download names no longer say how far they have been tried.** People have tried them on real hardware and report that they work as intended; the release notes say so. The macOS app is still not notarised. ([ADR 0139](docs/decisions/0139-releases-are-built-by-ci-from-a-version-tag-and-say-how-far-they-have-been-tried.md))
 
 ## 0.19.0 (2026-12-13)

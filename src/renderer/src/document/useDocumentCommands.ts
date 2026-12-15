@@ -92,7 +92,7 @@ export function useDocumentCommands({
     updatePreferences({ recentDiagrams: [] })
   }, [updatePreferences])
 
-  // A star on a Recent Diagrams entry, or File -> Star this diagram: a starred path stays in that list.
+  // A star on a Recent Diagrams entry: a starred path stays in that list.
   const handleToggleStar = useCallback(
     (path: string) => updatePreferences({ starredDiagrams: toggleStarred(starredDiagrams, path) }),
     [starredDiagrams, updatePreferences]
