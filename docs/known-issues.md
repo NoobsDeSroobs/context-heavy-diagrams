@@ -995,3 +995,18 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 **Lesson:** anything the canvas derives and puts on an element it gives React Flow comes back in the changes React Flow reports; check what a change carries before applying it.
 
 **References:** `src/renderer/src/canvas/keepAutoEnds.ts`, `src/renderer/src/canvas/Canvas.tsx` (`onEdgesChange`)
+
+## A PNG showed black discs and a solid line at a portal
+
+**Status:** Solved (2026-12)
+**Found:** 2026-12-15, in the PNG of `examples/immich-c4/Components.chd`
+
+**Symptom:** in a PNG export only, each mark of a portal had a black disc around it and the hidden part of the edge was a solid line between the marks.
+
+**Cause:** html-to-image copies the inside of an `<svg>` as it is, with no computed styles and no `filter`, so a style that comes from a CSS class is lost and an element falls back to the SVG defaults. The invisible hit circle (`fill: transparent`) was painted black, and the hidden part (`opacity: 0`) was drawn.
+
+**Fix:** what is drawn is painted by attributes and inline styles (`PortalMarks.tsx`), and the capture hides the hit circles and the hidden part while it runs (`hideOnScreenAids`).
+
+**Lesson:** inside an `<svg>` that has to survive the PNG capture, paint with attributes or inline styles, and hide what is only there for the pointer by attribute; a class and `filter` do not reach it. The same was found for the Following label.
+
+**References:** `src/renderer/src/edges/PortalMarks.tsx`, `src/renderer/src/export/exportPng.ts`

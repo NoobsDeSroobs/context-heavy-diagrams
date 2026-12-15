@@ -11,6 +11,8 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Fixed
 
 - **An entity whose text was deleted can get its label back.** Double-click the entity to write one.
+- **A PNG export draws a portal as it looks on screen.** Each mark had a black disc around it and the hidden part of the edge showed as a solid line.
+- **Sliding an edge's label no longer fixes its connection points.** An end that attached by itself stays automatic.
 
 ### Changed
 

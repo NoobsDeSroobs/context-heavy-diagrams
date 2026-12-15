@@ -88,6 +88,29 @@ describe('a portal on an edge', () => {
     ).toEqual(['4', '4'])
   })
 
+  it('paints the marks by attributes and inline styles, which the PNG export keeps (a class would not)', () => {
+    const tilde = draw({ portalStart: 0.4, portalEnd: 0.6 })
+    for (const mark of tilde.querySelectorAll('.edge-portal-tilde')) {
+      expect(mark.getAttribute('fill')).toBe('none')
+      expect(mark.getAttribute('stroke-linecap')).toBe('round')
+    }
+    for (const number of tilde.querySelectorAll<SVGElement>('.edge-portal-number')) {
+      expect(number.style.fontSize).toBe('12px')
+      expect(number.style.fontWeight).toBe('600')
+    }
+    cleanup()
+    const oval = draw({ portalStart: 0.4, portalEnd: 0.6 }, false, {
+      ...context,
+      portalMark: 'oval'
+    })
+    const ovals = oval.querySelectorAll<SVGElement>('.edge-portal-oval')
+    expect(ovals).toHaveLength(2)
+    for (const mark of ovals) {
+      expect(mark.style.fill).toBe('var(--color-background)')
+      expect(mark.getAttribute('stroke-width')).not.toBeNull()
+    }
+  })
+
   it('draws the whole edge when there is no portal, or only half of one', () => {
     for (const style of [{}, { portalStart: 0.4 }, { portalStart: 0.6, portalEnd: 0.4 }]) {
       const container = draw(style)

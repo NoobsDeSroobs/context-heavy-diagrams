@@ -71,6 +71,26 @@ export function rgbStringToHex(rgb: string): string {
   return `#${toHex(match[1])}${toHex(match[2])}${toHex(match[3])}`
 }
 
+// Parts of the canvas that are there to be hovered and clicked, not to be seen: a portal's hidden
+// part (dashed while the edge is selected, and hidden on screen by a class) and the invisible circle
+// that makes a portal mark easy to grab. html-to-image copies the inside of an <svg> as it is, with
+// no per-element style and no filter, so a class cannot hide them and they would be painted: the
+// capture hides them itself, and shows them again when it is done.
+const ON_SCREEN_AIDS = '.edge-portal-gap, .edge-portal-hit'
+export function hideOnScreenAids(viewportEl: HTMLElement): () => void {
+  const hidden = [...viewportEl.querySelectorAll(ON_SCREEN_AIDS)].map((el) => ({
+    el,
+    was: el.getAttribute('display')
+  }))
+  for (const { el } of hidden) el.setAttribute('display', 'none')
+  return () => {
+    for (const { el, was } of hidden) {
+      if (was === null) el.removeAttribute('display')
+      else el.setAttribute('display', was)
+    }
+  }
+}
+
 // This app's edge markers (edgeMarkers.tsx) use the SVG `context-fill`/`context-stroke` keywords so
 // one marker def serves edges of any colour. That works on screen but not through html-to-image's
 // toPng(): a <marker>'s content is template content, outside the normal painted tree, so the "which
@@ -280,6 +300,7 @@ export async function captureDiagramPng(
   // Needs the clone's own <defs> in place first — see resolveMarkersForExport's
   // own comment for why context-stroke needs resolving to literal colors here.
   const restoreMarkers = markerDefsClone ? resolveMarkersForExport(viewportEl) : () => {}
+  const showAids = hideOnScreenAids(viewportEl)
 
   try {
     return await toPng(viewportEl, {
@@ -295,6 +316,7 @@ export async function captureDiagramPng(
     })
   } finally {
     restoreMarkers()
+    showAids()
     if (markerDefsClone) viewportEl.removeChild(markerDefsClone)
     if (legendEl) viewportEl.removeChild(legendEl)
   }
