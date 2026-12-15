@@ -64,6 +64,58 @@ export function flattenPath(d: string): Point[] {
   return points
 }
 
+const round3 = (n: number): number => Math.round(n * 1000) / 1000
+
+// The same path drawn from its end to its start (M, L, C and Q only; one subpath). A path with a Z
+// or a second M comes back as its flattened polyline reversed.
+export function reversePath(d: string): string {
+  const tokens = d.match(/[MLCQZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? []
+  const nodes: Point[] = []
+  const segments: { command: 'L' | 'C' | 'Q'; controls: Point[] }[] = []
+  let command = ''
+  let i = 0
+  const point = (): Point => ({ x: Number(tokens[i++]), y: Number(tokens[i++]) })
+  let simple = true
+  while (i < tokens.length && simple) {
+    const token = tokens[i]
+    if (/^[MLCQZ]$/i.test(token)) {
+      command = token.toUpperCase()
+      i += 1
+      if (command === 'Z' || (command === 'M' && nodes.length > 0)) simple = false
+      continue
+    }
+    if (command === 'M' || command === 'L') {
+      nodes.push(point())
+      if (command === 'M') command = 'L'
+      else segments.push({ command: 'L', controls: [] })
+    } else if (command === 'C') {
+      const controls = [point(), point()]
+      nodes.push(point())
+      segments.push({ command: 'C', controls })
+    } else if (command === 'Q') {
+      const controls = [point()]
+      nodes.push(point())
+      segments.push({ command: 'Q', controls })
+    } else {
+      simple = false
+    }
+  }
+  if (!simple || nodes.length === 0) {
+    const flat = flattenPath(d).reverse()
+    return flat.map((p, n) => `${n === 0 ? 'M' : 'L'}${round3(p.x)},${round3(p.y)}`).join(' ')
+  }
+  const at = (p: Point): string => `${round3(p.x)},${round3(p.y)}`
+  let out = `M${at(nodes[nodes.length - 1])}`
+  for (let s = segments.length - 1; s >= 0; s--) {
+    const { command: c, controls } = segments[s]
+    out +=
+      c === 'L'
+        ? ` L${at(nodes[s])}`
+        : ` ${c}${[...controls].reverse().map(at).join(' ')} ${at(nodes[s])}`
+  }
+  return out
+}
+
 // The inverse of pointAtRatio: the fraction (0-1) of the path's length at the point of the path
 // nearest to `target`. Dragging an edge label uses it. A path that doubles back over
 // itself has several answers; the first of equal distance wins.

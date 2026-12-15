@@ -32,6 +32,13 @@ import {
   type OrthoSegment
 } from '@shared/geometry/orthogonalPath'
 import EditableLabel from '../ui/EditableLabel'
+import FollowingLabel from './FollowingLabel'
+import {
+  DEFAULT_FOLLOWING_OFFSET,
+  followingText,
+  followsItsEdge,
+  layoutFollowingLabel
+} from '@shared/edges/followingLabel'
 import HighlightChips from '../tagging/HighlightChips'
 import { useDiagramContext } from '../canvas/useDiagramContext'
 import { useEdgeGates } from './useEdgeGates'
@@ -278,6 +285,48 @@ function LabeledEdge({
     [edgePath, labelRatio]
   )
 
+  // A following label bends its text along the edge. A step or smoothstep edge draws its label
+  // horizontal, and so does one with no text; while the text is being edited the label is flat
+  // too, so it can be written. The label the person typed keeps its lines: it is only drawn as
+  // one line.
+  const label = String(data?.label ?? '')
+  const labelSize = edgeStyle?.fontSize ?? EDGE_STYLE_DEFAULTS.fontSize
+  const labelWeight = edgeStyle?.fontWeight ?? EDGE_STYLE_DEFAULTS.fontWeight
+  const labelFamily = edgeStyle?.fontFamily
+  const labelOffset = edgeStyle?.labelOffset ?? DEFAULT_FOLLOWING_OFFSET
+  const wantsFollowing = followsItsEdge(edgeStyle)
+  const followed = followingText(label)
+  const followLayout = useMemo(
+    () =>
+      wantsFollowing
+        ? layoutFollowingLabel(
+            edgePath,
+            labelRatio ?? 0.5,
+            followed,
+            { size: labelSize, weight: labelWeight, family: labelFamily },
+            labelOffset
+          )
+        : undefined,
+    [
+      wantsFollowing,
+      edgePath,
+      labelRatio,
+      followed,
+      labelSize,
+      labelWeight,
+      labelFamily,
+      labelOffset
+    ]
+  )
+  const [flatEditing, setFlatEditing] = useState(false)
+  const onFlatEditStarted = useCallback(() => {
+    setFlatEditing(true)
+    clearPendingLabelEdit()
+  }, [clearPendingLabelEdit, setFlatEditing])
+  const onFlatEditEnd = useCallback(() => setFlatEditing(false), [setFlatEditing])
+  const flat = flatEditing || pendingLabelEditId === id
+  const followingShown = followLayout !== undefined && !flat
+
   // Alt+drag on the label slides it along the path. A native capture-phase listener, as
   // for the duplicate drag, so the press never reaches the label editor or React Flow's pane pan.
   // The point grabbed stays under the pointer, and the undo step opens on the first real change,
@@ -321,6 +370,7 @@ function LabeledEdge({
     el.addEventListener('mousedown', onDown, true)
     return () => el.removeEventListener('mousedown', onDown, true)
   }, [
+    followingShown,
     edgePath,
     labelRatio,
     edgeStyle,
@@ -757,26 +807,57 @@ function LabeledEdge({
         onPointerLeave={() => setHovered(false)}
       />
       <EdgeLabels>
-        <div
-          ref={labelRef}
-          className={`edge-label${data?.compareClass ? ` ${data.compareClass}` : ''}${data?.fadeClass ? ` ${data.fadeClass}` : ''}`}
-          style={{
-            position: 'absolute',
-            transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
-            pointerEvents: 'all'
-          }}
-        >
-          <EditableLabel
-            className="edge-label-text"
-            inputClassName="edge-label-input"
-            multiline
-            autoEdit={pendingLabelEditId === id}
-            onAutoEditStarted={clearPendingLabelEdit}
-            style={labelStyle}
-            value={String(data?.label ?? '')}
-            onCommit={(label) => updateEdgeData(id, { label })}
-          />
-        </div>
+        {followLayout && followingShown ? (
+          // The wrapper is the drawing's own box (the PNG export crops to the label boxes) and
+          // lets pointer events through; only the text takes them.
+          <div
+            ref={labelRef}
+            className={`edge-label edge-label-following${data?.compareClass ? ` ${data.compareClass}` : ''}${data?.fadeClass ? ` ${data.fadeClass}` : ''}`}
+            style={{
+              position: 'absolute',
+              left: followLayout.box.x,
+              top: followLayout.box.y,
+              width: followLayout.box.width,
+              height: followLayout.box.height,
+              pointerEvents: 'none'
+            }}
+          >
+            <FollowingLabel
+              layout={followLayout}
+              text={followed}
+              fontSize={labelSize}
+              fontWeight={labelStyle.fontWeight?.toString()}
+              fontFamily={labelFamily}
+              color={String(labelStyle.color ?? 'var(--default-edge-label-font-color)')}
+              onDoubleClick={(event) => {
+                event.stopPropagation()
+                setFlatEditing(true)
+              }}
+            />
+          </div>
+        ) : (
+          <div
+            ref={labelRef}
+            className={`edge-label${data?.compareClass ? ` ${data.compareClass}` : ''}${data?.fadeClass ? ` ${data.fadeClass}` : ''}`}
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+              pointerEvents: 'all'
+            }}
+          >
+            <EditableLabel
+              className="edge-label-text"
+              inputClassName="edge-label-input"
+              multiline
+              autoEdit={flat}
+              onAutoEditStarted={onFlatEditStarted}
+              onEditEnd={onFlatEditEnd}
+              style={labelStyle}
+              value={label}
+              onCommit={(text) => updateEdgeData(id, { label: text })}
+            />
+          </div>
+        )}
         {highlightMatches.length >= 2 && (
           // Offset above the label point, same anchor coordinates — an
           // edge has no "corner" the way a node does, so this is the

@@ -359,6 +359,31 @@ test('set_label and set_style change nodes and edges, check the fields and null 
   assertValid(diagram)
 })
 
+test('set_style sets a label that follows its edge, with its offset, and checks them', () => {
+  const base = run(
+    start(),
+    { op: 'add_entity', as: '$a', label: 'A', x: 0, y: 0 },
+    { op: 'add_entity', as: '$b', label: 'B', x: 300, y: 0 },
+    { op: 'connect', as: '$e', from: 'a', to: 'b', label: 'reads' }
+  ).diagram
+  const { diagram } = run(base, {
+    op: 'set_style',
+    id: 'e',
+    style: { labelMode: 'following', labelOffset: -0.5 }
+  })
+  assert.equal(diagram.edges[0].style.labelMode, 'following')
+  assert.equal(diagram.edges[0].style.labelOffset, -0.5)
+  assertValid(diagram)
+  assert.throws(
+    () => run(base, { op: 'set_style', id: 'e', style: { labelMode: 'bent' } }),
+    /one of horizontal, following/
+  )
+  assert.throws(
+    () => run(base, { op: 'set_style', id: 'a', style: { labelMode: 'following' } }),
+    /not a style field/
+  )
+})
+
 test('add_line stores the points relative to the line and its bounding box', () => {
   const { diagram, results } = run(start(), {
     op: 'add_line',

@@ -33,6 +33,12 @@
   background: var(--ev-button-alt-hover-bg);
 }
 
+/* Preset buttons for the field above them, side by side. */
+.property-button-row {
+  display: flex;
+  gap: 8px;
+}
+
 /* "Copy style" and "Set as default style" share one row at the top of the panel;
    wraps onto a second line only if the panel is ever too narrow for both. */
 .property-style-actions {

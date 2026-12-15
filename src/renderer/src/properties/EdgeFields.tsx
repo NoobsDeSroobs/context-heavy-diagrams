@@ -11,6 +11,7 @@ import { MARKER_OPTIONS } from '../edges/edgeStyleOptions'
 import { defaultFontLabel, useFontOptions } from '../styling/useFontOptions'
 import { edgeStyleOf } from './styleAccess'
 import { defaultPortal, movePortalEnd, readPortal } from '@shared/portals/portals'
+import { ABOVE_OFFSET } from '@shared/edges/followingLabel'
 
 // '' means the field is absent: a real style.routingStyle value, not a placeholder (the same '' ===
 // "no override" pattern as fontFamily below). 'straight'/'step'/'smoothstep' are React Flow's
@@ -27,6 +28,15 @@ const ROUTING_STYLE_OPTIONS: {
   { value: 'step', label: 'Step' },
   { value: 'smoothstep', label: 'Smoothstep' },
   { value: 'catmullRom', label: 'Catmull-Rom (gravity)' }
+]
+
+// 'horizontal' is the field absent in the file.
+const LABEL_MODE_OPTIONS: {
+  value: NonNullable<EdgeStyle['labelMode']>
+  label: string
+}[] = [
+  { value: 'horizontal', label: 'Horizontal' },
+  { value: 'following', label: 'Following the edge' }
 ]
 
 // '' is no animation: the field is absent in the file.
@@ -111,6 +121,9 @@ export function EdgeFields({
     edges,
     (e) => edgeStyleOf(e).labelPosition ?? D.labelPosition
   )
+  const labelMode = computeFieldValue(edges, (e) => edgeStyleOf(e).labelMode ?? 'horizontal')
+  const labelOffset = computeFieldValue(edges, (e) => edgeStyleOf(e).labelOffset ?? D.labelOffset)
+  const anyFollowing = edges.some((e) => edgeStyleOf(e).labelMode === 'following')
 
   // A portal is set on one edge at a time: its gap is a length along that edge's own path.
   const single = edges.length === 1 ? edges[0] : undefined
@@ -370,6 +383,52 @@ export function EdgeFields({
           onSessionStart={beginContinuousEdit}
           onSessionEnd={endContinuousEdit}
         />
+        <SelectField
+          label="Type"
+          value={labelMode.value}
+          mixed={labelMode.mixed}
+          options={LABEL_MODE_OPTIONS}
+          onChange={(v) => updateStyle({ labelMode: v === 'horizontal' ? undefined : v })}
+          pushSnapshot={pushSnapshot}
+        />
+        {anyFollowing && (
+          <>
+            <NumberField
+              label="Offset"
+              hint="How far the text is from the line, as a multiple of the font size: 0 on the line, positive above it, negative below it."
+              value={labelOffset.value}
+              mixed={labelOffset.mixed}
+              step={0.25}
+              onChange={(v) => updateStyle({ labelOffset: v })}
+              onSessionStart={beginContinuousEdit}
+              onSessionEnd={endContinuousEdit}
+            />
+            <div className="property-button-row">
+              <button
+                type="button"
+                className="property-set-default"
+                title="Put the text on the line"
+                onClick={() => {
+                  pushSnapshot()
+                  updateStyle({ labelOffset: 0 })
+                }}
+              >
+                On the line
+              </button>
+              <button
+                type="button"
+                className="property-set-default"
+                title={`Raise the text clear of the line (${ABOVE_OFFSET} times the font size)`}
+                onClick={() => {
+                  pushSnapshot()
+                  updateStyle({ labelOffset: undefined })
+                }}
+              >
+                Above
+              </button>
+            </div>
+          </>
+        )}
         <SelectField
           label="Font"
           value={fontFamily.value ?? ''}

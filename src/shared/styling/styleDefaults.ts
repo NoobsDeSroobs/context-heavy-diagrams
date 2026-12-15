@@ -89,6 +89,8 @@ export interface EdgeStyleDefaults {
   endMarker: MarkerKind
   // 0-1, like the stored field.
   labelPosition: number
+  // A multiple of the font size, like the stored field.
+  labelOffset: number
   fontColor: ThemedValue
   fontOpacity: number
   fontSize: number
@@ -103,6 +105,7 @@ export const EDGE_STYLE_DEFAULTS: EdgeStyleDefaults = {
   startMarker: 'none',
   endMarker: 'arrowClosed',
   labelPosition: 0.5,
+  labelOffset: 1.25,
   fontColor: TEXT,
   fontOpacity: TEXT_OPACITY,
   fontSize: 12,

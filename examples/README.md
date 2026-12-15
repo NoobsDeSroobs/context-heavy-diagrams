@@ -23,7 +23,7 @@ Drawn from Immich 3.4 (AGPL-3.0), a self-hosted photo app by FUTO. They are our 
 |---|---|
 | [`immich-c4/Context.chd`](immich-c4/Context.chd) | C4 level 1: Immich, the people around it and the systems it reaches, with what it reaches by default and what only if you set it up as a highlight. Immich links down to the containers. |
 | [`immich-c4/Containers.chd`](immich-c4/Containers.chd) | C4 level 2: the server, the web and phone apps, the database, the job queue and storage, with tags and highlights as perspectives (by language, by what each holds), notes, a legend and a tour as a story. |
-| [`immich-c4/Components.chd`](immich-c4/Components.chd) | C4 level 3: the components of the server, by layer, linked from the server in the containers diagram. |
+| [`immich-c4/Components.chd`](immich-c4/Components.chd) | C4 level 3: the components of the server, by layer, linked from the server in the containers diagram. The labels of the edges that fan out (the three clients, and the services that run jobs) follow their edges. |
 | [`immich-upload-flow/immich-upload-flow.chd`](immich-upload-flow/immich-upload-flow.chd) | What happens when a photo is uploaded: behaviours in four lanes, with a start, steps, decisions and events, three steps that link down to the containers diagram, and a story. Switch on **Mark crossings** to see where an edge crosses a lane. |
 
 ## Grayjay

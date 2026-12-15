@@ -4,6 +4,14 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ## 0.20.0 (unreleased)
 
+### Added
+
+- **An edge label can follow its edge.** In the edge's Label properties, set **Type** to *Following the edge*: the text bends along the edge on a background that wraps the letters, so in a fan of edges a label no longer covers its neighbours. It reads left to right whatever the edge's direction. **Offset** sets how far the text is from the line, as a multiple of the font size (0 on the line, 1.25 above it, negative below it), and Alt+drag still slides the label along the edge. The SVG, PNG and HTML exports draw it; draw.io gets the label horizontal, with a note. A step or smoothstep edge keeps its label horizontal for now. The "immich-c4/Components" example shows it. In the file format: the edge style's `labelMode` and `labelOffset`.
+
+### Fixed
+
+- **An entity whose text was deleted can get its label back.** Double-click the entity to write one.
+
 ### Changed
 
 - **The Linux and macOS download names no longer say how far they have been tried.** People have tried them on real hardware and report that they work as intended; the release notes say so. The macOS app is still not notarised. ([ADR 0139](docs/decisions/0139-releases-are-built-by-ci-from-a-version-tag-and-say-how-far-they-have-been-tried.md))

@@ -1439,7 +1439,10 @@
       },
       "visibilitySetIds": [
         "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
-      ]
+      ],
+      "style": {
+        "labelMode": "following"
+      }
     },
     {
       "id": "edge-87c156d6-2065-47f5-91f0-25d21e9a087a",
@@ -1457,7 +1460,10 @@
       },
       "visibilitySetIds": [
         "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
-      ]
+      ],
+      "style": {
+        "labelMode": "following"
+      }
     },
     {
       "id": "edge-05ba8eb7-5945-4800-92df-fdf4a3311be5",
@@ -1475,7 +1481,10 @@
       },
       "visibilitySetIds": [
         "vis-a2bb95dd-dbd0-495a-9d62-43fe41d13d8c"
-      ]
+      ],
+      "style": {
+        "labelMode": "following"
+      }
     },
     {
       "id": "edge-f25a13ab-65b5-46dd-8711-729dd8890d43",
@@ -1639,7 +1648,8 @@
       "targetHandle": "left",
       "label": "media work",
       "style": {
-        "labelPosition": 0.78
+        "labelPosition": 0.78,
+        "labelMode": "following"
       },
       "metadata": {
         "layer": {
@@ -1660,7 +1670,8 @@
       "targetHandle": "left",
       "label": "asks for inference",
       "style": {
-        "labelPosition": 0.78
+        "labelPosition": 0.78,
+        "labelMode": "following"
       },
       "metadata": {
         "layer": {
@@ -1681,7 +1692,8 @@
       "targetHandle": "left",
       "label": "sends mail",
       "style": {
-        "labelPosition": 0.78
+        "labelPosition": 0.78,
+        "labelMode": "following"
       },
       "metadata": {
         "layer": {
@@ -1836,7 +1848,8 @@
       "sourceHandle": "jr1",
       "label": "files",
       "style": {
-        "labelPosition": 0.78
+        "labelPosition": 0.78,
+        "labelMode": "following"
       },
       "metadata": {
         "layer": {
@@ -1880,7 +1893,8 @@
       "targetHandle": "left",
       "label": "reads and writes",
       "style": {
-        "labelPosition": 0.835
+        "labelPosition": 0.835,
+        "labelMode": "following"
       },
       "metadata": {
         "layer": {

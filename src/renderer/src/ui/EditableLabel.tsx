@@ -30,6 +30,9 @@ interface EditableLabelProps {
   // reset whatever flag drove `autoEdit`.
   autoEdit?: boolean
   onAutoEditStarted?: () => void
+  // Fires when editing ends, by Enter, blur or Escape: for an owner that draws the label some
+  // other way while it is not being edited.
+  onEditEnd?: () => void
 }
 
 // Double-click to edit, Enter/blur commits, Escape cancels. dir="auto" so
@@ -46,7 +49,8 @@ export default function EditableLabel({
   style,
   multiline = false,
   autoEdit = false,
-  onAutoEditStarted
+  onAutoEditStarted,
+  onEditEnd
 }: EditableLabelProps): React.JSX.Element {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
@@ -92,11 +96,13 @@ export default function EditableLabel({
   const commit = (): void => {
     setEditing(false)
     if (draft !== value) onCommit(draft)
+    onEditEnd?.()
   }
 
   const cancel = (): void => {
     setEditing(false)
     setDraft(value)
+    onEditEnd?.()
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>): void => {

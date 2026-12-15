@@ -63,18 +63,25 @@ export function CollapsibleSection({
 export function FieldRow({
   label,
   children,
-  scrub
+  scrub,
+  hint
 }: {
   label: string
   children: ReactNode
   scrub?: ScrubConfig
+  // What the field means, shown as the label's hover text.
+  hint?: string
 }): React.JSX.Element {
   const handlers = useScrub(scrub)
   return (
     <label className="property-field">
       <span
         className={scrub ? 'property-field-label scrubbable' : 'property-field-label'}
-        title={scrub ? 'Drag to change. Shift: finer, Ctrl: coarser' : undefined}
+        title={
+          [hint, scrub ? 'Drag to change. Shift: finer, Ctrl: coarser' : undefined]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         {...(scrub ? handlers : {})}
       >
         {label}
@@ -219,6 +226,7 @@ export function NumberField({
   min,
   max,
   step,
+  hint,
   onChange,
   onSessionStart,
   onSessionEnd
@@ -231,6 +239,8 @@ export function NumberField({
   // The arrow keys' and spinner's step; the browser's own default is 1, which suits a size or a
   // width and not a field that is a fraction or a multiplier.
   step?: number
+  // Hover text for the label.
+  hint?: string
   onChange: (value: number | undefined) => void
   onSessionStart: () => void
   onSessionEnd: () => void
@@ -242,6 +252,7 @@ export function NumberField({
   return (
     <FieldRow
       label={label}
+      hint={hint}
       scrub={{ value, mixed, min, max, step, onChange, onSessionStart, onSessionEnd }}
     >
       <input
