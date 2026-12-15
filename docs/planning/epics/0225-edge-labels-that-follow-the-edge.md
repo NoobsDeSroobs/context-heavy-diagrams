@@ -27,14 +27,14 @@ Step and smoothstep are one case (maintainer): both have sharp corners as far as
 - The start of the label respects the reading direction; where the route bends backwards, the end of the label goes upside down.
 - A label too long for the whole route runs on straight, as if the line continued from the connection point without bending.
 - Portals do not affect labels, as today (maintainer).
-- The shortest run (maintainer): ideally one whole word; failing that, 5 letters. A segment too short for that after the corner clearance is skipped, to be confirmed when the layout function is written.
+- The shortest run (maintainer): ideally one whole word; failing that, 5 letters. A segment too short for that after the corner clearance is skipped entirely and the text flows on to the next. Any offset clears the neighbouring runs, since 3 letters are wider than they are tall; the person adjusts the rest and is responsible for it (maintainer).
 - The pieces that exist: `orthogonalRouteVertices` gives the segments; `textLayout.ts` has the deterministic per-character width estimate and a greedy `wrapText`. The estimate is the one measure the canvas, the exports and `chd` can all share, so every break comes out the same everywhere; real text differs from it by a few percent, so runs get slack.
 
 ## Drawing it, and the exports
 - **One layout function in `src/shared`** gives, for a label, its runs: the text, the path piece it sits on, its angle and flip. The canvas and the SVG export both draw from it, so they agree. It is pure and tested with `node --test`.
 - **Canvas** (`LabeledEdge.tsx`): a Following label is a small self-contained `<svg>` in the label layer, with its own copy of the path in `<defs>` and `<text><textPath>` on it (so nothing refers to an id outside it). The path is the edge's path with a straight continuation past both ends, so a long label runs on instead of being cut off.
 - **SVG and HTML exports** (`renderDiagram.ts`, shared with `chd export`): the same markup, from the same layout function. The HTML page marks the label with the edge's `data-id` as today, so hover, click and search keep working.
-- **PNG** is not made from the SVG: it is captured from the live canvas (`captureDiagramPng`, a clone of the viewport). A Following label therefore shows in the PNG as it does on screen, provided the capture copes with `<textPath>`, stroked text and the font; to be tried in the app before relying on it.
+- **PNG** is not made from the SVG: it is captured from the live canvas (`captureDiagramPng`, a clone of the viewport). Tried 2026-12-15 on a stand-in page with the same `toPng` call (html-to-image 1.11.13): `<textPath>`, the thick-stroke shrinkwrap, the offset and the font all capture correctly, **provided the SVG parts carry their styles inline** (`style="fill:…;stroke:…"`, colours as `var(--…)`). The capture copies computed styles onto HTML elements only, so a class-based style inside the SVG is lost: the label's text came out plain and the edge paths became black fills. The Following label is therefore drawn with inline styles, never CSS classes. The crop (`includeEdgesInBounds`) measures `.edge-label` boxes, and an overflowing SVG has a box of 0 by 0, so the label's wrapper must be sized to the text's bounding box. Not yet tried in the app itself.
 - **draw.io** has no text on a path: the horizontal label at the same position, with a note, as in [0189](../completed-epics.md#0189-where-a-label-goes).
 - **Shrinkwrap uses one method for every label, horizontal, following, straight or curved** (maintainer): the text stroked thick in the background colour, so the background is the letters blown up (the outline is slightly wavy, as in the mock-up). A rounded rectangle for straight runs is not used, so the look is the same everywhere. Other ways of drawing the same look are to be looked into when the work starts.
 - **Layout check** (`labelClearance.ts`) and the tidy's label gaps: a Following label needs its text length along the path, not a rectangle; the gaps keep treating it as horizontal, the safe over-estimate. The command line and MCP checks are to be done carefully, after the canvas and exports work.
@@ -53,7 +53,8 @@ Following on curves and straight edges (the layout function for one run, the can
 
 ## Tasks
 - [x] A quick mock-up, then mock-ups of the label types; the model above.
-- [ ] Try `<textPath>` in a PNG capture, and what a skipped short segment does to the flow.
+- [x] Try `<textPath>` in a PNG capture (works with inline styles; see Drawing it).
+- [x] An entity whose label was emptied could not get its label back: a double-click on the entity now opens the label for editing, as it does on a behaviour or an edge.
 - [ ] Following on curves and straight edges: layout function, canvas, SVG and HTML export, draw.io fallback, compare view, layout check, property panel, file format, an example diagram.
 - [ ] Following on step and smoothstep edges: the segment flow.
 - [ ] The command line and MCP checks.

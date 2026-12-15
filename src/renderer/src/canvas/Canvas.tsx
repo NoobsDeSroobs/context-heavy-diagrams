@@ -810,13 +810,13 @@ function CanvasInner(): React.JSX.Element {
     []
   )
 
-  // A double-click on a behaviour or an edge opens its label for writing, empty or not: the label of
-  // a small shape sits outside it and an empty one has nothing to hit. A double-click on a label
-  // already open is the text field's own (selecting a word), and is left alone.
+  // A double-click on an entity, a behaviour or an edge opens its label for writing, empty or not: an
+  // empty label has nothing to hit (and the label of a small shape sits outside it). A double-click on
+  // a label already open is the text field's own (selecting a word), and is left alone.
   const onLabelDoubleClick = useCallback(
     (event: React.MouseEvent, element: Node | Edge): void => {
       if (storiesPresenting) return
-      if (element.type !== 'stencil' && !('source' in element)) return
+      if (element.type !== 'entity' && element.type !== 'stencil' && !('source' in element)) return
       if ((event.target as HTMLElement).closest('textarea, input')) return
       setPendingLabelEditId(element.id)
     },
