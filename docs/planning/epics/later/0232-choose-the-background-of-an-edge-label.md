@@ -1,7 +1,7 @@
 # 0232: Choose the background of an edge label
 
 ## Status
-Parked, logged 2026-12-15 from the mock-ups of [0225](../0225-edge-labels-that-follow-the-edge.md). Independent of 0225 for the Horizontal setting; the Following setting needs Following labels.
+Parked, logged 2026-12-15 from the mock-ups of [0225](../../completed-epics.md#0225-edge-labels-that-follow-the-edge). Independent of 0225 for the Horizontal setting; the Following setting needs Following labels.
 
 ## Goal
 Two optional settings of the diagram, so its author can choose what sits behind the text of an edge label: the background of Horizontal labels (box, the default, or shrinkwrap) and the background of Following labels (none, or shrinkwrap, the default).

@@ -1,7 +1,7 @@
 # 0233: Portal marks come out black in a PNG
 
 ## Status
-Not Started. Found 2026-12-15 while trying the PNG capture for [0225](0225-edge-labels-that-follow-the-edge.md); the bug is older than that epic.
+Not Started. Found 2026-12-15 while trying the PNG capture for [0225](../completed-epics.md#0225-edge-labels-that-follow-the-edge); the bug is older than that epic.
 
 ## Goal
 A PNG export draws the marks of a portal's gap (the ovals or tildes and their numbers) as they look on the canvas. Today each shows a solid black disc of about 15 px radius around it, which hides the line and the number's neighbourhood.
