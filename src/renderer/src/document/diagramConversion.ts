@@ -5,6 +5,7 @@ import type {
   DiagramSecurity,
   EdgeDirection,
   EdgeDirectionSet,
+  EdgeLabelBackground,
   EdgeStyle,
   GravityPreset,
   HighlightDefinition,
@@ -27,6 +28,7 @@ import {
   switchActiveDirectionSet
 } from '../edges/edgeDirectionSets'
 import { offsetOf } from '@shared/stencils/labelPlacement'
+import { cleanLabelBackground } from '@shared/edges/labelBackground'
 import { carriesIconsAndLink } from '@shared/nodes/containerFields'
 import { applyZIndexBackfill, nodeMetadataEligible } from '../canvas/nodeFields'
 import { sortNodesForHierarchy, healHierarchy } from '../canvas/hierarchy'
@@ -51,7 +53,8 @@ export function toDiagramFile(
   security: DiagramSecurity,
   fontFamily: string | undefined,
   visibilitySets: VisibilitySet[],
-  stories: Story[]
+  stories: Story[],
+  edgeLabelBackground?: EdgeLabelBackground
 ): DiagramFile {
   // Edge direction sets: on disk, every edge is stored in the
   // *base* (first) set's orientation regardless of which set is active, so
@@ -83,6 +86,7 @@ export function toDiagramFile(
     gravityPresets: gravityPresets.length > 0 ? gravityPresets : undefined,
     maxConnectionPointsPerSide,
     fontFamily,
+    edgeLabelBackground,
     // serializeDiagram drops these below 2 sets — pass them through as-is.
     edgeDirectionSets: edgeDirectionSets.length > 0 ? edgeDirectionSets : undefined,
     activeEdgeDirectionSetId,
@@ -185,6 +189,7 @@ export function fromDiagramFile(diagram: DiagramFile): {
   gravityPresets: GravityPreset[]
   maxConnectionPointsPerSide: number | undefined
   fontFamily: string | undefined
+  edgeLabelBackground: EdgeLabelBackground | undefined
   edgeDirectionSets: EdgeDirectionSet[]
   activeEdgeDirectionSetId: string | undefined
   security: DiagramSecurity
@@ -357,6 +362,7 @@ export function fromDiagramFile(diagram: DiagramFile): {
     gravityPresets: diagram.gravityPresets ?? [],
     maxConnectionPointsPerSide: diagram.maxConnectionPointsPerSide,
     fontFamily: diagram.fontFamily || undefined,
+    edgeLabelBackground: cleanLabelBackground(diagram.edgeLabelBackground),
     edgeDirectionSets: directionSets.length >= 1 ? directionSets : [],
     activeEdgeDirectionSetId,
     security,

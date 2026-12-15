@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import {
   PORTAL_COLOR,
   PORTAL_MARK_WIDTH,
@@ -14,6 +14,16 @@ import type { Theme } from '../styling/theme'
 // The two ends of a portal's gap (the gates of marked crossings are the other thing drawn on an edge like this):
 // a mark and the number at each. The oval at the exit is drawn under the edge, so the line comes out
 // of it, and the oval at the entry over it, so the line goes into it; everything else is drawn over.
+// What is drawn is painted by attributes and inline styles, never by a class: the PNG export copies
+// computed styles onto HTML elements only, so a class inside an SVG loses its paint there.
+// The oval hides the line behind it with the page colour.
+const OVAL_FILL: CSSProperties = { fill: 'var(--color-background)' }
+const NUMBER_FONT: CSSProperties = {
+  fontFamily: 'system-ui, sans-serif',
+  fontSize: 12,
+  fontWeight: 600
+}
+
 export default function PortalMarks({
   split,
   kind,
@@ -54,7 +64,9 @@ export default function PortalMarks({
           rx={PORTAL_OVAL.rx}
           ry={PORTAL_OVAL.ry}
           className="edge-portal-oval"
+          style={OVAL_FILL}
           stroke={color}
+          strokeWidth={2}
         />
         <circle r={15} className="edge-portal-hit" />
       </g>
@@ -78,6 +90,8 @@ export default function PortalMarks({
                 <path
                   d={PORTAL_TILDE_PATH}
                   className="edge-portal-tilde"
+                  fill="none"
+                  strokeLinecap="round"
                   stroke={color}
                   strokeWidth={width}
                 />
@@ -88,6 +102,7 @@ export default function PortalMarks({
                     rx={PORTAL_OVAL.rx}
                     ry={PORTAL_OVAL.ry}
                     className="edge-portal-oval"
+                    style={OVAL_FILL}
                     stroke={color}
                     strokeWidth={hot ? 3 : 2}
                   />
@@ -95,7 +110,14 @@ export default function PortalMarks({
               )}
               <circle r={15} className="edge-portal-hit" />
             </g>
-            <text x={at.x} y={at.y} textAnchor="middle" className="edge-portal-number" fill={color}>
+            <text
+              x={at.x}
+              y={at.y}
+              textAnchor="middle"
+              className="edge-portal-number"
+              style={NUMBER_FONT}
+              fill={color}
+            >
               {number}
             </text>
           </g>

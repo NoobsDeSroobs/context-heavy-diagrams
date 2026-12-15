@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { includeEdgesInBounds } from './exportPng'
+import { hideOnScreenAids, includeEdgesInBounds } from './exportPng'
 
 // jsdom has no SVG geometry, so each path is given the box the browser would report for it.
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -93,5 +93,31 @@ describe('includeEdgesInBounds', () => {
       ({ left: 9000, top: 9000, right: 9100, bottom: 9100 }) as DOMRect
     viewport.appendChild(label)
     expect(includeEdgesInBounds(nodes, viewport)).toEqual(nodes)
+  })
+})
+
+describe('hideOnScreenAids', () => {
+  const add = (viewport: HTMLElement, className: string, display?: string): Element => {
+    const svg = document.createElementNS(SVG_NS, 'svg')
+    const el = document.createElementNS(SVG_NS, 'path')
+    el.setAttribute('class', className)
+    if (display) el.setAttribute('display', display)
+    svg.appendChild(el)
+    viewport.appendChild(svg)
+    return el
+  }
+
+  it('hides what is there to be hovered and clicked, not seen, and shows it again afterwards', () => {
+    const viewport = viewportWith()
+    const gap = add(viewport, 'edge-portal-gap')
+    const hit = add(viewport, 'edge-portal-hit', 'inline')
+    const oval = add(viewport, 'edge-portal-oval')
+    const show = hideOnScreenAids(viewport)
+    expect(gap.getAttribute('display')).toBe('none')
+    expect(hit.getAttribute('display')).toBe('none')
+    expect(oval.getAttribute('display')).toBeNull()
+    show()
+    expect(gap.getAttribute('display')).toBeNull()
+    expect(hit.getAttribute('display')).toBe('inline')
   })
 })

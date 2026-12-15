@@ -223,6 +223,29 @@ test('diagram-level changes are listed by collection', () => {
   assert.equal(byName['Highlights'], undefined)
 })
 
+test('a change of label background is listed, and writing out a default is not a change', () => {
+  const base = diagram([node('a')], [], {})
+  const same = diagram([node('a')], [], {
+    edgeLabelBackground: { horizontal: 'box', following: 'shrinkwrap' }
+  })
+  assert.equal(
+    diffCollections(base, same).some((c) => /label background/.test(c.name)),
+    false
+  )
+  const next = diagram([node('a')], [], {
+    edgeLabelBackground: { horizontal: 'shrinkwrap', following: 'none' }
+  })
+  const byName = Object.fromEntries(diffCollections(base, next).map((c) => [c.name, c]))
+  assert.deepEqual(byName['Horizontal label background'].setting, {
+    before: 'box',
+    after: 'shrinkwrap'
+  })
+  assert.deepEqual(byName['Following label background'].setting, {
+    before: 'shrinkwrap',
+    after: 'none'
+  })
+})
+
 test('every edge is drawable: a connection point the node lacks is moved to one it has', () => {
   // Right side holds custom points only, so the implicit "right" handle does not exist.
   const system = node('sys', {

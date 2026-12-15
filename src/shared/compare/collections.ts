@@ -4,6 +4,7 @@
 
 import type { DiagramFile } from '../diagram'
 import { deepEqual } from '../document/changesSinceSave.ts'
+import { resolveLabelBackground } from '../edges/labelBackground.ts'
 
 export interface CollectionChange {
   name: string
@@ -137,6 +138,17 @@ export function diffCollections(base: DiagramFile, next: DiagramFile): Collectio
       next.maxConnectionPointsPerSide
     ),
     setting('Diagram font', base.fontFamily, next.fontFamily),
+    // Compared as the diagram reads them, so a default written out is no change.
+    setting(
+      'Horizontal label background',
+      resolveLabelBackground(base.edgeLabelBackground).horizontal,
+      resolveLabelBackground(next.edgeLabelBackground).horizontal
+    ),
+    setting(
+      'Following label background',
+      resolveLabelBackground(base.edgeLabelBackground).following,
+      resolveLabelBackground(next.edgeLabelBackground).following
+    ),
     setting(
       'Security hidden threats',
       base.security?.hiddenThreatIds,

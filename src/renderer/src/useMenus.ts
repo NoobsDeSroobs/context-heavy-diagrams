@@ -9,7 +9,7 @@ import { buildPaletteActions, type ExtraPaletteAction, type PaletteAction } from
 import type { AppPreferences } from './preferences/preferences'
 import { BETA_FEATURES } from '@shared/features/features'
 import { BETA_FEATURES_ANCHOR } from './preferences/betaFeaturesAnchor'
-import { isStarred, recentMenuEntries } from '@shared/preferences/starredDiagrams'
+import { recentMenuEntries } from '@shared/preferences/starredDiagrams'
 
 // What the menus need from the canvas: values to label and disable items by, and the handlers
 // they run. Every item reuses an existing handler unchanged — the menus are a way to reach
@@ -231,17 +231,6 @@ export function useMenus(inputs: MenuInputs): {
       },
       { label: 'Open…', accelerator: acceleratorFor('file.open'), onSelect: handleOpen },
       recentDiagramsItem,
-      {
-        label:
-          currentPath && isStarred(preferences.starredDiagrams, currentPath)
-            ? 'Unstar this diagram'
-            : 'Star this diagram',
-        title: 'A starred diagram stays in File, Recent Diagrams',
-        disabled: !currentPath,
-        onSelect: () => {
-          if (currentPath) handleToggleStar(currentPath)
-        }
-      },
       {
         label: 'Save',
         separatorBefore: true,

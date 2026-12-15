@@ -143,3 +143,17 @@ test('the list of icon packs and an installed icon survive a save and a load; an
     !('iconPacks' in JSON.parse(serializeDiagram(parseDiagram(minimal({ iconPacks: [] })))))
   )
 })
+
+test('the label backgrounds survive a save and a load; a value not known is dropped and nothing is written for none', () => {
+  const read = (edgeLabelBackground) =>
+    JSON.parse(serializeDiagram(parseDiagram(minimal({ edgeLabelBackground }))))
+  assert.deepEqual(read({ horizontal: 'shrinkwrap', following: 'none' }).edgeLabelBackground, {
+    horizontal: 'shrinkwrap',
+    following: 'none'
+  })
+  assert.deepEqual(read({ following: 'none', horizontal: 'glow', extra: 1 }).edgeLabelBackground, {
+    following: 'none'
+  })
+  assert.ok(!('edgeLabelBackground' in read({})))
+  assert.ok(!('edgeLabelBackground' in read(undefined)))
+})

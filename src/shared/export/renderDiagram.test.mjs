@@ -523,6 +523,52 @@ test('a horizontal label keeps the box', () => {
   assert.doesNotMatch(render(followingDiagram({})), /xmlns:xlink=/)
 })
 
+// ---- what sits behind a label: the diagram's setting --------------------------------------------------
+
+const withBackground = (edgeLabelBackground, style, label = 'reads from') =>
+  diagramOf(
+    [entity('a', 0, 0), entity('b', 400, 0)],
+    [{ id: 'e1', source: 'a', target: 'b', label, style: { routingStyle: 'straight', ...style } }],
+    { edgeLabelBackground }
+  )
+
+test('a horizontal label has a box unless the diagram says shrinkwrap', () => {
+  for (const setting of [undefined, {}, { horizontal: 'box' }, { following: 'none' }]) {
+    const label = labelMarkup(render(withBackground(setting, {})))
+    assert.match(label, /<rect/)
+    assert.doesNotMatch(label, /textPath/)
+  }
+})
+
+test('a horizontal shrinkwrap is the text on a path for each line, with the strokes and no box', () => {
+  const svg = render(withBackground({ horizontal: 'shrinkwrap' }, {}, 'reads from\nthe queue'))
+  const label = labelMarkup(svg)
+  assert.doesNotMatch(label, /<rect/)
+  assert.equal((label.match(/<path id="chd-label-path-\d+-\d"/g) ?? []).length, 2)
+  // the border, the background and the text, each drawn for both lines
+  assert.equal((label.match(/<textPath/g) ?? []).length, 6)
+  assert.match(label, /stroke-width="11"[\s\S]*stroke-width="9"[\s\S]*<text [^>]*fill="#/)
+  assert.match(svg, /xmlns:xlink=/)
+  // it does not touch a label that follows its edge
+  const following = labelMarkup(
+    render(withBackground({ horizontal: 'shrinkwrap' }, { labelMode: 'following' }))
+  )
+  assert.equal((following.match(/<textPath/g) ?? []).length, 3)
+})
+
+test('a following label has the shrinkwrap unless the diagram says none', () => {
+  const style = { labelMode: 'following' }
+  for (const setting of [undefined, { following: 'shrinkwrap' }, { horizontal: 'shrinkwrap' }]) {
+    const label = labelMarkup(render(withBackground(setting, style)))
+    assert.equal((label.match(/<textPath/g) ?? []).length, 3)
+  }
+  const bare = labelMarkup(render(withBackground({ following: 'none' }, style)))
+  assert.equal((bare.match(/<textPath/g) ?? []).length, 1)
+  assert.doesNotMatch(bare, /stroke-width/)
+  assert.doesNotMatch(bare, /<rect/)
+  assert.match(bare, />reads from<\/tspan>/)
+})
+
 test('a following label with no text is not drawn, and one of several lines is joined', () => {
   assert.equal(labelMarkup(render(followingDiagram({ labelMode: 'following' }, ''))), '')
   const joined = labelMarkup(render(followingDiagram({ labelMode: 'following' }, 'one\ntwo')))

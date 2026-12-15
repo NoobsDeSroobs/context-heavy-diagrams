@@ -9,6 +9,7 @@ import type { DiagramSecurity, RiskCell } from '../threat-matrix/schema.ts'
 import type { StoryAction } from '../visibility/schema.ts'
 import { stepNameOf } from '../visibility/story.ts'
 import { carriesIconsAndLink } from '../nodes/containerFields.ts'
+import { cleanLabelBackground } from '../edges/labelBackground.ts'
 import type { DiagramFile } from './file.ts'
 
 // Recursively sorts object keys alphabetically — applied to metadata dicts
@@ -212,6 +213,7 @@ export function serializeDiagram(diagram: DiagramFile): string {
         : undefined,
     maxConnectionPointsPerSide: diagram.maxConnectionPointsPerSide,
     fontFamily: diagram.fontFamily || undefined,
+    edgeLabelBackground: cleanLabelBackground(diagram.edgeLabelBackground),
     iconPacks:
       diagram.iconPacks && diagram.iconPacks.length > 0
         ? diagram.iconPacks.map((p) => ({

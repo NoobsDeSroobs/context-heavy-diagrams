@@ -91,3 +91,16 @@ export interface DiagramEdge {
   // two endpoints.
   points?: LinePoint[]
 }
+
+// What sits behind the text of an edge label, a setting of the whole diagram
+// (`DiagramFile.edgeLabelBackground`). A label has one of two modes (`EdgeStyle.labelMode`) and each
+// mode has its own choices: a horizontal label has a box around all its lines or a shrinkwrap round
+// each line's letters; a label that follows its edge has no background or the shrinkwrap (a box cannot
+// bend). Absent means the box and the shrinkwrap; a value a reader does not know is read as the
+// default.
+export type HorizontalLabelBackground = 'box' | 'shrinkwrap'
+export type FollowingLabelBackground = 'none' | 'shrinkwrap'
+export interface EdgeLabelBackground {
+  horizontal?: HorizontalLabelBackground
+  following?: FollowingLabelBackground
+}

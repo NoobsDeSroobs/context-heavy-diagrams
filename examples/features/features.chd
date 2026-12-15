@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "savedWith": "0.18.0",
+  "savedWith": "0.20.0",
   "requiredTags": [
     {
       "key": "status",
@@ -1352,7 +1352,7 @@
       },
       "size": {
         "width": 820,
-        "height": 730
+        "height": 855
       },
       "zIndex": 130,
       "locked": true,
@@ -1437,6 +1437,52 @@
       }
     },
     {
+      "id": "entity-c8e37779-3f2c-474a-aec2-22d82243a061",
+      "type": "entity",
+      "position": {
+        "x": 40,
+        "y": 350
+      },
+      "size": {
+        "width": 100,
+        "height": 56
+      },
+      "zIndex": 100330,
+      "parentId": "container-3c9201ef-25b2-4e6e-83de-ac433c766c43",
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "From"
+      }
+    },
+    {
+      "id": "entity-87507804-d4ef-4b45-a42c-73239ff5df38",
+      "type": "entity",
+      "position": {
+        "x": 480,
+        "y": 390
+      },
+      "size": {
+        "width": 100,
+        "height": 56
+      },
+      "zIndex": 100340,
+      "parentId": "container-3c9201ef-25b2-4e6e-83de-ac433c766c43",
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "data": {
+        "label": "To"
+      }
+    },
+    {
       "id": "entity-e1f38cbf-9ad4-46af-9137-e2cf3a3a2533",
       "type": "entity",
       "position": {
@@ -1487,7 +1533,7 @@
       "type": "entity",
       "position": {
         "x": 40,
-        "y": 350
+        "y": 475
       },
       "size": {
         "width": 100,
@@ -1510,7 +1556,7 @@
       "type": "entity",
       "position": {
         "x": 480,
-        "y": 350
+        "y": 475
       },
       "size": {
         "width": 100,
@@ -1533,7 +1579,7 @@
       "type": "entity",
       "position": {
         "x": 40,
-        "y": 445
+        "y": 570
       },
       "size": {
         "width": 100,
@@ -1556,7 +1602,7 @@
       "type": "entity",
       "position": {
         "x": 480,
-        "y": 445
+        "y": 570
       },
       "size": {
         "width": 100,
@@ -4193,7 +4239,7 @@
       "type": "entity",
       "position": {
         "x": 40,
-        "y": 540
+        "y": 665
       },
       "size": {
         "width": 100,
@@ -4216,7 +4262,7 @@
       "type": "entity",
       "position": {
         "x": 480,
-        "y": 540
+        "y": 665
       },
       "size": {
         "width": 100,
@@ -4239,7 +4285,7 @@
       "type": "entity",
       "position": {
         "x": 40,
-        "y": 635
+        "y": 760
       },
       "size": {
         "width": 100,
@@ -4262,7 +4308,7 @@
       "type": "entity",
       "position": {
         "x": 480,
-        "y": 635
+        "y": 760
       },
       "size": {
         "width": 100,
@@ -4845,11 +4891,11 @@
       "points": [
         {
           "x": 2020,
-          "y": 1120
+          "y": 1238.7167155823179
         },
         {
           "x": 2300,
-          "y": 1240
+          "y": 1238.7167155823179
         }
       ],
       "directionSets": {
@@ -4894,6 +4940,38 @@
         "set-2": {
           "source": "entity-050c5a66-a064-404c-9cba-09fd8faadc8c",
           "target": "entity-9ca6400a-0cc4-4723-b20b-6da0abacf6c3",
+          "sourceHandle": "right",
+          "targetHandle": "left"
+        }
+      }
+    },
+    {
+      "id": "edge-fbfee004-6dce-4994-8075-5ef318fa9963",
+      "type": "labeled",
+      "source": "entity-c8e37779-3f2c-474a-aec2-22d82243a061",
+      "target": "entity-87507804-d4ef-4b45-a42c-73239ff5df38",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "follows its edge",
+      "style": {
+        "labelMode": "following"
+      },
+      "metadata": {
+        "status": {
+          "value": "N/A",
+          "lock": "lockedEditable"
+        }
+      },
+      "directionSets": {
+        "set-1": {
+          "source": "entity-c8e37779-3f2c-474a-aec2-22d82243a061",
+          "target": "entity-87507804-d4ef-4b45-a42c-73239ff5df38",
+          "sourceHandle": "right",
+          "targetHandle": "left"
+        },
+        "set-2": {
+          "source": "entity-c8e37779-3f2c-474a-aec2-22d82243a061",
+          "target": "entity-87507804-d4ef-4b45-a42c-73239ff5df38",
           "sourceHandle": "right",
           "targetHandle": "left"
         }

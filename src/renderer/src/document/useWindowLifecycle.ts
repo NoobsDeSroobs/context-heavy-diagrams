@@ -11,6 +11,7 @@ import {
   type DiagramFile,
   type DiagramSecurity,
   type EdgeDirectionSet,
+  type EdgeLabelBackground,
   type GravityPreset,
   type VisibilitySet,
   type Story,
@@ -36,6 +37,7 @@ export interface WindowLifecycleInputs {
   gravityPresets: GravityPreset[]
   diagramMaxConnectionPointsPerSide: number | undefined
   diagramFontFamily: string | undefined
+  diagramEdgeLabelBackground: EdgeLabelBackground | undefined
   visibilitySets: VisibilitySet[]
   stories: Story[]
   edgeDirectionSets: EdgeDirectionSet[]
@@ -69,6 +71,7 @@ export function useWindowLifecycle(
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
+    diagramEdgeLabelBackground,
     visibilitySets,
     stories,
     edgeDirectionSets,
@@ -154,6 +157,7 @@ export function useWindowLifecycle(
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
+    diagramEdgeLabelBackground,
     visibilitySets,
     stories,
     edgeDirectionSets,
@@ -174,6 +178,7 @@ export function useWindowLifecycle(
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
+      diagramEdgeLabelBackground,
       visibilitySets,
       stories,
       edgeDirectionSets,
@@ -205,7 +210,8 @@ export function useWindowLifecycle(
           s.security,
           s.diagramFontFamily,
           s.visibilitySets,
-          s.stories
+          s.stories,
+          s.diagramEdgeLabelBackground
         ),
         savedWith: loadedSavedWithRef.current
       }
@@ -257,7 +263,8 @@ export function useWindowLifecycle(
         s.security,
         s.diagramFontFamily,
         s.visibilitySets,
-        s.stories
+        s.stories,
+        s.diagramEdgeLabelBackground
       )
       return summarizeChanges(diffDiagrams(saved, current)) || undefined
     } catch {

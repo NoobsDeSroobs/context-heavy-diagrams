@@ -32,13 +32,14 @@ import {
   type OrthoSegment
 } from '@shared/geometry/orthogonalPath'
 import EditableLabel from '../ui/EditableLabel'
-import FollowingLabel from './FollowingLabel'
+import SvgLabel from './SvgLabel'
 import {
   DEFAULT_FOLLOWING_OFFSET,
   followingText,
   followsItsEdge
 } from '@shared/edges/followingLabel'
 import { layoutFollowingOnRoute } from '@shared/edges/segmentedLabel'
+import { layoutHorizontalLabel, resolveLabelBackground } from '@shared/edges/labelBackground'
 import HighlightChips from '../tagging/HighlightChips'
 import { useDiagramContext } from '../canvas/useDiagramContext'
 import { useEdgeGates } from './useEdgeGates'
@@ -151,7 +152,8 @@ function LabeledEdge({
     clearPendingLabelEdit,
     portalMark = 'tilde',
     portalNumbers,
-    edgeLengths
+    edgeLengths,
+    edgeLabelBackground
   } = useDiagramContext()
   const edgeStyle = data?.style as EdgeStyle | undefined
   const routingStyle = edgeStyle?.routingStyle
@@ -320,6 +322,23 @@ function LabeledEdge({
       labelOffset
     ]
   )
+  // The text drawn as strokes and not in a box: a label that follows its edge, or a horizontal one
+  // whose background is the shrinkwrap (one run for each line, centred on the label's place).
+  const labelBackground = resolveLabelBackground(edgeLabelBackground)
+  const wantsShrinkwrap = !wantsFollowing && labelBackground.horizontal === 'shrinkwrap'
+  const flatLayout = useMemo(
+    () =>
+      wantsShrinkwrap
+        ? layoutHorizontalLabel({ x: labelX, y: labelY }, label, {
+            size: labelSize,
+            weight: labelWeight,
+            family: labelFamily
+          })
+        : undefined,
+    [wantsShrinkwrap, labelX, labelY, label, labelSize, labelWeight, labelFamily]
+  )
+  const svgLayout = followLayout ?? flatLayout
+  const svgBackground = followLayout ? labelBackground.following : 'shrinkwrap'
   const [flatEditing, setFlatEditing] = useState(false)
   const onFlatEditStarted = useCallback(() => {
     setFlatEditing(true)
@@ -327,7 +346,7 @@ function LabeledEdge({
   }, [clearPendingLabelEdit, setFlatEditing])
   const onFlatEditEnd = useCallback(() => setFlatEditing(false), [setFlatEditing])
   const flat = flatEditing || pendingLabelEditId === id
-  const followingShown = followLayout !== undefined && !flat
+  const svgShown = svgLayout !== undefined && !flat
 
   // Alt+drag on the label slides it along the path. A native capture-phase listener, as
   // for the duplicate drag, so the press never reaches the label editor or React Flow's pane pan.
@@ -372,7 +391,7 @@ function LabeledEdge({
     el.addEventListener('mousedown', onDown, true)
     return () => el.removeEventListener('mousedown', onDown, true)
   }, [
-    followingShown,
+    svgShown,
     edgePath,
     labelRatio,
     edgeStyle,
@@ -809,23 +828,24 @@ function LabeledEdge({
         onPointerLeave={() => setHovered(false)}
       />
       <EdgeLabels>
-        {followLayout && followingShown ? (
+        {svgLayout && svgShown ? (
           // The wrapper is the drawing's own box (the PNG export crops to the label boxes) and
           // lets pointer events through; only the text takes them.
           <div
             ref={labelRef}
-            className={`edge-label edge-label-following${data?.compareClass ? ` ${data.compareClass}` : ''}${data?.fadeClass ? ` ${data.fadeClass}` : ''}`}
+            className={`edge-label ${followLayout ? 'edge-label-following' : 'edge-label-shrinkwrap'}${data?.compareClass ? ` ${data.compareClass}` : ''}${data?.fadeClass ? ` ${data.fadeClass}` : ''}`}
             style={{
               position: 'absolute',
-              left: followLayout.box.x,
-              top: followLayout.box.y,
-              width: followLayout.box.width,
-              height: followLayout.box.height,
+              left: svgLayout.box.x,
+              top: svgLayout.box.y,
+              width: svgLayout.box.width,
+              height: svgLayout.box.height,
               pointerEvents: 'none'
             }}
           >
-            <FollowingLabel
-              layout={followLayout}
+            <SvgLabel
+              layout={svgLayout}
+              background={svgBackground}
               fontSize={labelSize}
               fontWeight={labelStyle.fontWeight?.toString()}
               fontFamily={labelFamily}

@@ -2,17 +2,35 @@ import { useEffect, useRef, useState } from 'react'
 import type {
   EdgeDirectionSet,
   EdgeDirectionSetStyle,
+  EdgeLabelBackground,
+  FollowingLabelBackground,
   GravityPreset,
+  HorizontalLabelBackground,
   JsonValue,
   RequiredTagDefinition
 } from '@shared/diagram'
 import { primaryFamily } from '@shared/styling/fontStack'
+import {
+  DEFAULT_FOLLOWING_BACKGROUND,
+  DEFAULT_HORIZONTAL_BACKGROUND,
+  cleanLabelBackground,
+  resolveLabelBackground
+} from '@shared/edges/labelBackground'
 import { CollapsibleSection, SelectField } from '../ui/fields'
 import { useFontOptions } from '../styling/useFontOptions'
 import RequiredTagsSection from '../tagging/RequiredTagsSection'
 import type { TagCascade } from '../tagging/useTagCascade'
 import GravityPresetsSection from '../nodes/GravityPresetsSection'
 import EdgeDirectionSetsSection from '../edges/EdgeDirectionSetsSection'
+
+const HORIZONTAL_OPTIONS: { value: HorizontalLabelBackground; label: string }[] = [
+  { value: 'box', label: 'Box (default)' },
+  { value: 'shrinkwrap', label: 'Shrinkwrap' }
+]
+const FOLLOWING_OPTIONS: { value: FollowingLabelBackground; label: string }[] = [
+  { value: 'shrinkwrap', label: 'Shrinkwrap (default)' },
+  { value: 'none', label: 'None' }
+]
 
 interface DiagramSettingsPanelProps {
   // --- Max connection points per side ---
@@ -27,6 +45,10 @@ interface DiagramSettingsPanelProps {
   fontFamily: string | undefined
   preferencesFontFamily: string | undefined
   onChangeFontFamily: (value: string | undefined) => void
+  // --- Edge label background ---
+  // Raw diagram value; absent means the defaults.
+  edgeLabelBackground: EdgeLabelBackground | undefined
+  onChangeEdgeLabelBackground: (value: EdgeLabelBackground | undefined) => void
   // --- Required tags section ---
   requiredTags: RequiredTagDefinition[]
   usedTags: { key: string; value: JsonValue }[]
@@ -87,6 +109,8 @@ export default function DiagramSettingsPanel({
   fontFamily,
   preferencesFontFamily,
   onChangeFontFamily,
+  edgeLabelBackground,
+  onChangeEdgeLabelBackground,
   requiredTags,
   usedTags,
   onChangeRequiredTags,
@@ -110,6 +134,7 @@ export default function DiagramSettingsPanel({
   const [draft, setDraft, onFocus, onBlur] = useDraft(
     String(maxConnectionPointsPerSide ?? preferencesDefault)
   )
+  const labelBackground = resolveLabelBackground(edgeLabelBackground)
   const fontOptions = useFontOptions(
     [fontFamily],
     preferencesFontFamily ? `My default (${primaryFamily(preferencesFontFamily)})` : 'Built-in font'
@@ -170,6 +195,42 @@ export default function DiagramSettingsPanel({
           Used for every label in this diagram unless an element sets its own. A font installed on
           your computer may look different on another one; the fallback after the name keeps it
           close.
+        </p>
+
+        <SelectField<HorizontalLabelBackground>
+          label="Horizontal label background"
+          value={labelBackground.horizontal}
+          mixed={false}
+          options={HORIZONTAL_OPTIONS}
+          onChange={(v) =>
+            onChangeEdgeLabelBackground(
+              cleanLabelBackground({
+                ...edgeLabelBackground,
+                horizontal: v === DEFAULT_HORIZONTAL_BACKGROUND ? undefined : v
+              })
+            )
+          }
+          pushSnapshot={() => {}}
+        />
+        <SelectField<FollowingLabelBackground>
+          label="Following label background"
+          value={labelBackground.following}
+          mixed={false}
+          options={FOLLOWING_OPTIONS}
+          onChange={(v) =>
+            onChangeEdgeLabelBackground(
+              cleanLabelBackground({
+                ...edgeLabelBackground,
+                following: v === DEFAULT_FOLLOWING_BACKGROUND ? undefined : v
+              })
+            )
+          }
+          pushSnapshot={() => {}}
+        />
+        <p className="required-tags-panel-hint">
+          What sits behind the text of an edge label. A horizontal label has a box round all its
+          lines, or a shrinkwrap round the letters of each line. A label set to follow its edge has
+          the shrinkwrap or nothing: a box cannot bend.
         </p>
 
         <CollapsibleSection title="Required tags" sectionKey="diagram-settings-required-tags">

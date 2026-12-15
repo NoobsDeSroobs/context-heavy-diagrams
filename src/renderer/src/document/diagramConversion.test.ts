@@ -22,7 +22,8 @@ const roundTrip = (file: DiagramFile): DiagramFile => {
     r.security,
     r.fontFamily,
     r.visibilitySets,
-    r.stories
+    r.stories,
+    r.edgeLabelBackground
   )
 }
 
@@ -35,6 +36,7 @@ const fixture = (): DiagramFile => ({
   gravityPresets: [{ id: 'g1', label: 'Tight', value: 0.2 }],
   maxConnectionPointsPerSide: 3,
   fontFamily: "'Georgia', serif",
+  edgeLabelBackground: { horizontal: 'shrinkwrap', following: 'none' },
   visibilitySets: [
     { id: 'vis-1', name: 'Today' },
     { id: 'vis-2', name: 'Proposed' }

@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "edgeLabelBackground": {
+    "horizontal": "shrinkwrap",
+    "following": "none"
+  },
+  "nodes": [
+    {
+      "id": "title",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 200,
+        "height": 56
+      },
+      "style": {
+        "fontSize": 28,
+        "fontWeight": "bold",
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Edge labels"
+      }
+    },
+    {
+      "id": "intro",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": 64
+      },
+      "size": {
+        "width": 1000,
+        "height": 64
+      },
+      "style": {
+        "fontSize": 14,
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "View, Diagram settings sets what sits behind an edge label. Here a horizontal label has a shrinkwrap round the letters of each of its lines, where the default is one box, and a label that follows its edge has no background, where the default is the shrinkwrap. Set them back to compare."
+      }
+    },
+    {
+      "id": "left-title",
+      "type": "text",
+      "position": {
+        "x": 0,
+        "y": 190
+      },
+      "size": {
+        "width": 200,
+        "height": 36
+      },
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Horizontal labels"
+      }
+    },
+    {
+      "id": "orders",
+      "type": "entity",
+      "position": {
+        "x": 0,
+        "y": 340
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Orders"
+      }
+    },
+    {
+      "id": "billing",
+      "type": "entity",
+      "position": {
+        "x": 380,
+        "y": 230
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Billing"
+      }
+    },
+    {
+      "id": "stock",
+      "type": "entity",
+      "position": {
+        "x": 380,
+        "y": 340
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Stock"
+      }
+    },
+    {
+      "id": "courier",
+      "type": "entity",
+      "position": {
+        "x": 380,
+        "y": 450
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Courier"
+      }
+    },
+    {
+      "id": "right-title",
+      "type": "text",
+      "position": {
+        "x": 660,
+        "y": 190
+      },
+      "size": {
+        "width": 330,
+        "height": 36
+      },
+      "style": {
+        "fontSize": 20,
+        "fontWeight": "bold",
+        "textAlign": "start"
+      },
+      "data": {
+        "label": "Labels that follow their edge"
+      }
+    },
+    {
+      "id": "gateway",
+      "type": "entity",
+      "position": {
+        "x": 660,
+        "y": 340
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Gateway"
+      }
+    },
+    {
+      "id": "clients",
+      "type": "entity",
+      "position": {
+        "x": 1020,
+        "y": 230
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Clients"
+      }
+    },
+    {
+      "id": "data",
+      "type": "entity",
+      "position": {
+        "x": 1020,
+        "y": 340
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Data"
+      }
+    },
+    {
+      "id": "models",
+      "type": "entity",
+      "position": {
+        "x": 1020,
+        "y": 450
+      },
+      "size": {
+        "width": 140,
+        "height": 70
+      },
+      "data": {
+        "label": "Models"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-billing",
+      "type": "labeled",
+      "source": "orders",
+      "target": "billing",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "charges the card\nand sends a receipt"
+    },
+    {
+      "id": "e-stock",
+      "type": "labeled",
+      "source": "orders",
+      "target": "stock",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "reserves the items"
+    },
+    {
+      "id": "e-courier",
+      "type": "labeled",
+      "source": "orders",
+      "target": "courier",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "books a pickup"
+    },
+    {
+      "id": "e-clients",
+      "type": "labeled",
+      "source": "gateway",
+      "target": "clients",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "REST API",
+      "style": {
+        "labelMode": "following"
+      }
+    },
+    {
+      "id": "e-data",
+      "type": "labeled",
+      "source": "gateway",
+      "target": "data",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "reads and writes",
+      "style": {
+        "labelMode": "following"
+      }
+    },
+    {
+      "id": "e-models",
+      "type": "labeled",
+      "source": "gateway",
+      "target": "models",
+      "sourceHandle": "right",
+      "targetHandle": "left",
+      "label": "asks for inference",
+      "style": {
+        "labelMode": "following"
+      }
+    }
+  ]
+}

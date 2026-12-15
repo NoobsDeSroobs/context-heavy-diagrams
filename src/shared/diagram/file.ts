@@ -2,7 +2,7 @@
 // later work adds fields here (style, notes, linkedDiagram) additively,
 // not as a rewrite. `size`/`rotation`, `icons`.
 
-import type { EdgeDirectionSet, DiagramEdge } from '../edges/schema.ts'
+import type { EdgeDirectionSet, DiagramEdge, EdgeLabelBackground } from '../edges/schema.ts'
 import type { IconPackNote } from '../icons/schema.ts'
 import type { LegendEntry } from '../legend/schema.ts'
 import type { DiagramNode, GravityPreset } from '../nodes/schema.ts'
@@ -50,6 +50,10 @@ export interface DiagramFile {
   // A raw CSS font-family value, like NodeStyle.fontFamily. Absent means the opening app's own
   // personal default, then the built-in font.
   fontFamily?: string
+  // What sits behind the text of an edge label: the background of a horizontal label (a box or a
+  // shrinkwrap) and of one that follows its edge (none or a shrinkwrap). Absent means the box and the
+  // shrinkwrap. Stored in the file, not in the preferences, so every reader draws what the author chose.
+  edgeLabelBackground?: EdgeLabelBackground
   // The installed icon packs the diagram's icons come from, as the app saw them at the last save
   // (ADR 0188). Information for a machine that lacks a pack, never needed to draw: written from the
   // icons present on each save, so a reader may leave it out.

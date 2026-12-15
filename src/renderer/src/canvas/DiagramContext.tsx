@@ -1,6 +1,11 @@
 import { createContext } from 'react'
 import type { ResizeParams } from '@xyflow/react'
-import type { GravityPreset, HighlightDefinition, MetadataEntry } from '@shared/diagram'
+import type {
+  EdgeLabelBackground,
+  GravityPreset,
+  HighlightDefinition,
+  MetadataEntry
+} from '@shared/diagram'
 import type { PortalMarkKind } from '@shared/portals/portals'
 import type { ContextMenuItem } from '../ui/ContextMenu'
 import type { Theme } from '../styling/theme'
@@ -96,6 +101,9 @@ export interface DiagramContextValue {
   // personal default. undefined means the built-in font. The property panel shows it
   // for an element with no font of its own.
   diagramFontFamily: string | undefined
+  // What sits behind the text of an edge label, as the diagram sets it; absent means the defaults
+  // (resolveLabelBackground).
+  edgeLabelBackground?: EdgeLabelBackground
   // Diagram-level catalog, already resolved to this
   // app's built-in four if the diagram hasn't defined its own — see
   // lineGravityPresets.ts's effectiveGravityPresets. LineNode's point
