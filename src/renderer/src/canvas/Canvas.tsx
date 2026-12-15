@@ -37,6 +37,7 @@ import {
   ConnectionMode,
   SelectionMode,
   addEdge,
+  applyEdgeChanges,
   reconnectEdge,
   useNodesState,
   useEdgesState,
@@ -52,6 +53,7 @@ import {
   type OnBeforeDelete,
   type OnConnectStartParams
 } from '@xyflow/react'
+import { keepAutoEnds } from './keepAutoEnds'
 import '@xyflow/react/dist/style.css'
 import {
   createEmptyDiagram,
@@ -748,9 +750,13 @@ function CanvasInner(): React.JSX.Element {
       // A gesture that opened its undo step (beginContinuousEdit) already has its snapshot, so an
       // edge-data update inside it, such as sliding a label, does not add one per move.
       if (changes.some((change) => change.type !== 'select') && !isContinuousEdit()) pushSnapshot()
-      onEdgesChangeBase(changes)
+      // An edge updating its own data comes back as a `replace` with the ends the canvas attached by
+      // itself filled in; the stored edge keeps them empty.
+      if (changes.some((change) => change.type === 'replace')) {
+        setEdges((stored) => applyEdgeChanges(keepAutoEnds(changes, stored), stored))
+      } else onEdgesChangeBase(changes)
     },
-    [onEdgesChangeBase, pushSnapshot, isContinuousEdit]
+    [onEdgesChangeBase, pushSnapshot, isContinuousEdit, setEdges]
   )
 
   const openContextMenu = useCallback((x: number, y: number, items: ContextMenuItem[]) => {

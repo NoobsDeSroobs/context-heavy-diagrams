@@ -980,3 +980,18 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 **Lesson:** a field that names a file is shared by whoever copies it. A copy of such an element has to make the file, not copy the name; and a save that moves or deletes a file must check who else names it.
 
 **References:** `src/renderer/src/canvas/clipboard.ts` (`remapForPaste`), `src/renderer/src/canvas/Canvas.tsx` (`keepNewNotes`, `carryNotes`), `src/main/document/documentSaveExec.ts` (`namedByAnotherDiagram`)
+
+## An edge stopped attaching by itself after its label was slid
+
+**Status:** Solved (2026-12)
+**Found:** 2026-12-15, by the maintainer, with Alt+drag on a label
+
+**Symptom:** after sliding an edge's label, an end that had attached by itself was fixed to the connection point it happened to have.
+
+**Cause:** the canvas hands React Flow each edge with the handle its automatic attachment picked filled in. An edge changes its own data (a label slid, a bend point moved, a label typed) through `updateEdgeData`, and React Flow answers with a `replace` change carrying the edge as it was given, picked handle included; applied as it was, that stored the handle. Every such update did it; Alt+drag was where it showed.
+
+**Fix:** `keepAutoEnds` (applied in `onEdgesChange`) keeps an end empty when the stored edge has it empty.
+
+**Lesson:** anything the canvas derives and puts on an element it gives React Flow comes back in the changes React Flow reports; check what a change carries before applying it.
+
+**References:** `src/renderer/src/canvas/keepAutoEnds.ts`, `src/renderer/src/canvas/Canvas.tsx` (`onEdgesChange`)
