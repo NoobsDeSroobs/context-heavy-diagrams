@@ -7,8 +7,9 @@
 //    runs never overlap there;
 //  - a segment with no room for a whole word, or for a few letters of a cut one, is skipped;
 //  - a label too long for the route runs on straight past its ends, as if the line continued.
-// The text reads left to right whatever the direction of the route, decided where the label sits; a
-// route that bends backwards turns the end of the label upside down. Pure, like followingLabel.ts, and
+// The text reads left to right whatever the direction of the route, decided where the text starts (a
+// vertical stretch reads bottom to top); a route that bends backwards turns the rest of the label
+// upside down. Pure, like followingLabel.ts, and
 // measured with the same shared estimate, so the canvas and the exports break at the same places.
 
 import { pointAtRatio, type Point } from '../geometry/pathSampling.ts'
@@ -141,8 +142,10 @@ interface Setting {
   reversed: boolean
   segments: Segment[]
   placed: Placed[]
-  // Whether the text under the label's middle reads upright in this direction.
-  upright: boolean
+  // Whether the text starts on a segment where it reads upright in this direction, and how much of it
+  // does.
+  startsUpright: boolean
+  uprightWidth: number
 }
 
 interface Placed {
@@ -236,8 +239,8 @@ export function layoutSegmentedLabel(
   if (tokens.length === 0) return undefined
   const width = measureText(text, font)
 
-  // The text is set along the route in one direction or the other, so that it reads left to right
-  // (straight up reads bottom to top) where the label sits.
+  // The text is set along the route in one direction or the other, whichever reads upright where it
+  // starts (left to right, straight up bottom to top).
   const setIn = (reversed: boolean): Setting | undefined => {
     const segments = segmentsOf(reversed ? [...corners].reverse() : corners, offset, font.size)
     const centre = reversed ? total - s : s
@@ -249,15 +252,17 @@ export function layoutSegmentedLabel(
     const middle = (placed[0].from + placed[placed.length - 1].to) / 2
     placed = flow(segments, tokens, centre - width / 2 + (centre - middle), font)
     if (placed.length === 0) return undefined
-    // The run under the label's middle (the nearest one when it falls in a skipped stretch): a label
-    // on a jog too short for it sits on its neighbour, and that is the segment that decides.
-    const under = placed.reduce((best, run) =>
-      Math.abs((run.from + run.to) / 2 - centre) < Math.abs((best.from + best.to) / 2 - centre)
-        ? run
-        : best
-    )
-    const { x, y } = segments[under.segment].dir
-    return { reversed, segments, placed, upright: x > 1e-6 || (Math.abs(x) <= 1e-6 && y < 0) }
+    const upright = (run: Placed): boolean => {
+      const { x, y } = segments[run.segment].dir
+      return x > 1e-6 || (Math.abs(x) <= 1e-6 && y < 0)
+    }
+    return {
+      reversed,
+      segments,
+      placed,
+      startsUpright: upright(placed[0]),
+      uprightWidth: placed.filter(upright).reduce((sum, run) => sum + run.to - run.from, 0)
+    }
   }
   let at = 1
   while (at < corners.length - 1 && lengths[at] < s) at += 1
@@ -265,10 +270,21 @@ export function layoutSegmentedLabel(
     corners[at].x - corners[at - 1].x > 1e-6 ||
     (Math.abs(corners[at].x - corners[at - 1].x) <= 1e-6 && corners[at].y < corners[at - 1].y)
   const first = setIn(!along)
-  if (!first) return undefined
-  // Where that leaves the text upside down under the middle, the other direction is tried.
-  const other = first.upright ? undefined : setIn(!first.reversed)
-  const { reversed, segments, placed } = other?.upright ? other : first
+  const second = setIn(along)
+  if (!first || !second) return undefined
+  // The direction in which the text starts upright; when both (or neither) do, the one with more of
+  // the text upright, and then the one the route has where the label sits.
+  const better =
+    first.startsUpright !== second.startsUpright
+      ? first.startsUpright
+        ? first
+        : second
+      : Math.abs(first.uprightWidth - second.uprightWidth) > 1
+        ? first.uprightWidth > second.uprightWidth
+          ? first
+          : second
+        : first
+  const { reversed, segments, placed } = better
 
   const pad = font.size * 1.2 + Math.abs(offset) * font.size
   let minX = Infinity

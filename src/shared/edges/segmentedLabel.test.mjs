@@ -132,6 +132,24 @@ test('the text reads left to right, and a vertical stretch bottom to top', () =>
   assert.equal(layoutSegmentedLabel('M0,0 L0,200 L100,200', 0.25, 'abc', font, 0).reversed, true)
 })
 
+test('the direction is set where the text starts, so a long label on a Z route reads upright along it', () => {
+  const text = 'a label that is long enough to cross the corners of the route'
+  const layout = layoutSegmentedLabel(Z, 0.5, text, font, 1.25)
+  assert.equal(layout.reversed, false)
+  const first = ends(layout.runs[0])
+  const last = ends(layout.runs[layout.runs.length - 1])
+  // it starts on the first horizontal stretch and ends on the last, both running left to right
+  assert.ok(first.to.x > first.from.x && first.from.y === first.to.y)
+  assert.ok(last.to.x > last.from.x && last.from.y === last.to.y)
+  // the same route drawn from the other end sets the same runs
+  const mirrored = layoutSegmentedLabel('M400,100 L200,100 L200,0 L0,0', 0.5, text, font, 1.25)
+  assert.equal(mirrored.reversed, true)
+  assert.deepEqual(
+    mirrored.runs.map((run) => run.text),
+    layout.runs.map((run) => run.text)
+  )
+})
+
 test('a smoothstep route is laid out on its sharp corners', () => {
   const sharp = layoutSegmentedLabel('M0,0 L100,0 L100,60 L200,60', 0.5, 'hi', font, 0)
   const rounded = layoutSegmentedLabel(
