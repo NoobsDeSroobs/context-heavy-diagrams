@@ -1,7 +1,7 @@
 # 0235: Redesign the Diagram settings and Preferences panels
 
 ## Status
-Not Started. Raised 2026-12-15 by the maintainer: both panels are messy and hard to navigate.
+In Progress (inventory done 2026-12-15). Raised 2026-12-15 by the maintainer: both panels are messy and hard to navigate.
 
 ## Goal
 Make the two panels easy to find things in: someone looking for a setting knows which panel it is in, where in it, and whether it changes this diagram or their own copy of the app.
@@ -15,6 +15,26 @@ What the panels are today (2026-12-15):
 
 The tiers themselves ([ADR 0052](../../decisions/0052-settings-ownership-tiers.md): the diagram's value, else the person's default, else the built-in one) are right; it is how they are shown that makes the panels hard to read.
 
+## Inventory (2026-12-15)
+Every place a person sets something that is not an element's own property:
+
+| Where | What | Tier |
+|---|---|---|
+| Preferences panel | edge straight lead-in; default edge routing; animate edges; portal mark | Preferences (edges) |
+| | zoom limits; isolate opacity; hover card size; drag-select; selected edge colour | Preferences (canvas and selection) |
+| | default font; max connection points (both have a diagram override) | Preferences, overridable |
+| | metamodels folder; scan for unsaved on startup; recent diagrams to remember; AI menu | Preferences (files, AI) |
+| | beta features | Preferences |
+| Style Palette panel | named palettes; canvas background; defaults for new elements | Preferences, in a panel of their own |
+| View → Display | animate edges (again); minimap; zoom controls; mark crossings (this session only) | Preferences, as menu switches |
+| Export image dialog | padding; transparent background; background colour; legend corner | Preferences, in the dialog |
+| Diagram settings panel | label backgrounds (two); required tags; edge direction sets | Diagram only |
+| | max connection points; font | Diagram override of a preference |
+| | line bend presets | Diagram, with "set as my default" (a preference) |
+| Floating panels | Highlights; Legend | Diagram only |
+
+So "Preferences" is spread over five places and only the first holds what its name says; animate edges is in two. Two panels carry the same row twice with different words (max connection points, font).
+
 ## Questions for the design pass
 - Group by topic (Canvas, Edges, Fonts, Files, AI, Beta) in one scroll, in tabs, or in a dialog with a list at the side? A side panel is narrow for fifteen groups.
 - One search box over both panels, and an entry in the command palette for each setting?
@@ -24,7 +44,7 @@ The tiers themselves ([ADR 0052](../../decisions/0052-settings-ownership-tiers.m
 - Does it need an addendum to ADR 0052 (the maintainer decides; no ADR is written without a yes)?
 
 ## Tasks
-- [ ] An inventory: every setting in both panels (and the ones that live in other panels), its tier, its wording, and how often it is likely to be touched.
+- [x] An inventory: every setting in both panels (and the ones that live in other panels), its tier, its wording, and how often it is likely to be touched.
 - [ ] Mock-ups of two or three structures to choose from, on the real controls (as for 0225).
 - [ ] The design pass with the maintainer: structure, search, how the tier is shown, the wording.
 - [ ] Build it; keep every stored name and file field as it is (nothing here changes the file format or the saved preferences).
