@@ -108,8 +108,8 @@ export type EdgeStyle = TextStyle &
     labelPosition?: number
     // How the label sits on the edge: 'horizontal' is the box on the edge's label position; 'following'
     // bends the text along the edge, on a background that wraps the letters. Absent means
-    // horizontal, the only look before this field existed. A step or smoothstep edge draws a
-    // following label horizontal.
+    // horizontal, the only look before this field existed. On a step or smoothstep edge the text
+    // flows from one straight segment to the next.
     labelMode?: 'horizontal' | 'following'
     // Following only: how far the text is from the line, as a multiple of the label's font size,
     // so it follows the font. 0 puts the text on the line, positive raises it (1.25 is "above"),

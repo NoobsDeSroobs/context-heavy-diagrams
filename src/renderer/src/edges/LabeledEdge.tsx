@@ -36,9 +36,9 @@ import FollowingLabel from './FollowingLabel'
 import {
   DEFAULT_FOLLOWING_OFFSET,
   followingText,
-  followsItsEdge,
-  layoutFollowingLabel
+  followsItsEdge
 } from '@shared/edges/followingLabel'
+import { layoutFollowingOnRoute } from '@shared/edges/segmentedLabel'
 import HighlightChips from '../tagging/HighlightChips'
 import { useDiagramContext } from '../canvas/useDiagramContext'
 import { useEdgeGates } from './useEdgeGates'
@@ -285,9 +285,9 @@ function LabeledEdge({
     [edgePath, labelRatio]
   )
 
-  // A following label bends its text along the edge. A step or smoothstep edge draws its label
-  // horizontal, and so does one with no text; while the text is being edited the label is flat
-  // too, so it can be written. The label the person typed keeps its lines: it is only drawn as
+  // A following label bends its text along the edge (a step or smoothstep edge flows it from one
+  // segment to the next). One with no text is horizontal; while the text is being edited the label
+  // is flat too, so it can be written. The label the person typed keeps its lines: it is only drawn as
   // one line.
   const label = String(data?.label ?? '')
   const labelSize = edgeStyle?.fontSize ?? EDGE_STYLE_DEFAULTS.fontSize
@@ -299,8 +299,9 @@ function LabeledEdge({
   const followLayout = useMemo(
     () =>
       wantsFollowing
-        ? layoutFollowingLabel(
+        ? layoutFollowingOnRoute(
             edgePath,
+            routingStyle,
             labelRatio ?? 0.5,
             followed,
             { size: labelSize, weight: labelWeight, family: labelFamily },
@@ -310,6 +311,7 @@ function LabeledEdge({
     [
       wantsFollowing,
       edgePath,
+      routingStyle,
       labelRatio,
       followed,
       labelSize,
@@ -824,7 +826,6 @@ function LabeledEdge({
           >
             <FollowingLabel
               layout={followLayout}
-              text={followed}
               fontSize={labelSize}
               fontWeight={labelStyle.fontWeight?.toString()}
               fontFamily={labelFamily}

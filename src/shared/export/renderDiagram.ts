@@ -12,9 +12,9 @@ import {
   DEFAULT_FOLLOWING_OFFSET,
   followingStrokes,
   followingText,
-  followsItsEdge,
-  layoutFollowingLabel
+  followsItsEdge
 } from '../edges/followingLabel.ts'
+import { layoutFollowingOnRoute } from '../edges/segmentedLabel.ts'
 import { highlightId, matchingHighlights } from '../tagging/highlights.ts'
 import { styledNodeType } from '../styling/styleDefaults.ts'
 import {
@@ -1033,8 +1033,9 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
     if (label !== '') {
       const labelLook = resolveEdgeLabelLook(edge.style, theme, family)
       const followed = followsItsEdge(edge.style)
-        ? layoutFollowingLabel(
+        ? layoutFollowingOnRoute(
             d,
+            edge.style?.routingStyle,
             edge.style?.labelPosition ?? 0.5,
             followingText(label),
             labelLook.font,
@@ -1046,14 +1047,27 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
         const pathId = `chd-label-path-${laid.order}`
         const strokes = followingStrokes(labelLook.font.size)
         const font = `${fontFace(labelLook.font)} fill="none"`
-        const run = `<textPath href="#${pathId}" xlink:href="#${pathId}" startOffset="${num(followed.startOffset)}"><tspan dy="${num(followed.dy)}">${esc(followingText(label))}</tspan></textPath>`
+        // One <text> per run: the runs are on separate paths, and each is anchored at its middle.
+        const runId = (i: number): string => `${pathId}-${i}`
+        const onRuns = (attrs: string): string =>
+          followed.runs
+            .map(
+              (run, i) =>
+                `<text ${attrs} text-anchor="middle"><textPath href="#${runId(i)}" xlink:href="#${runId(i)}" startOffset="${num(run.startOffset)}"><tspan dy="${num(followed.dy)}">${esc(run.text)}</tspan></textPath></text>`
+            )
+            .join('')
         const outline = (color: string, width: number): string =>
-          `<text ${font} text-anchor="middle" stroke="${esc(color)}" stroke-width="${num(width)}" stroke-linejoin="round" stroke-linecap="round">${run}</text>`
+          onRuns(
+            `${font} stroke="${esc(color)}" stroke-width="${num(width)}" stroke-linejoin="round" stroke-linecap="round"`
+          )
         labels.push(
-          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><defs><path id="${pathId}" d="${esc(followed.d)}"/></defs>` +
+          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><defs>${followed.runs
+            .map((run, i) => `<path id="${runId(i)}" d="${esc(run.d)}"/>`)
+            .join('')}</defs>` +
             outline(tokens.border, strokes.border) +
             outline(tokens.soft, strokes.background) +
-            `<text ${fontAttrs(labelLook.font, labelLook.fill)} text-anchor="middle">${run}</text></g>`
+            onRuns(fontAttrs(labelLook.font, labelLook.fill)) +
+            '</g>'
         )
         extent.rect(followed.box.x, followed.box.y, followed.box.width, followed.box.height)
       } else {

@@ -29,24 +29,24 @@ export function followingStrokes(fontSize: number): { background: number; border
   return { background, border: round(background + BORDER_WIDTH * 2) }
 }
 
-// Whether an edge's label is drawn following the edge: the person chose it, and the edge is not one
-// of straight segments (a step or smoothstep edge draws its label horizontal).
-export function followsItsEdge(
-  style: { labelMode?: string; routingStyle?: string } | undefined
-): boolean {
-  return (
-    style?.labelMode === 'following' &&
-    style.routingStyle !== 'step' &&
-    style.routingStyle !== 'smoothstep'
-  )
+// Whether an edge's label is drawn following the edge: the person chose it.
+export function followsItsEdge(style: { labelMode?: string } | undefined): boolean {
+  return style?.labelMode === 'following'
+}
+
+// A stretch of the text and the path it is set on. The text is anchored at its middle, `startOffset`
+// along `d`. A curved edge has one run; a route of straight segments has one per segment the text
+// lands on.
+export interface FollowingRun {
+  text: string
+  // The path the run follows, in reading direction, with a straight run on past each end so a label
+  // longer than the edge carries on as if the line continued.
+  d: string
+  startOffset: number
 }
 
 export interface FollowingLayout {
-  // The path the text runs along, in reading direction, with a straight run on past each end so a
-  // label longer than the edge carries on as if the line continued.
-  d: string
-  // How far along `d` the middle of the text sits (the text is anchored at its middle).
-  startOffset: number
+  runs: FollowingRun[]
   // The baseline's distance from the path, in pixels; negative raises the text.
   dy: number
   reversed: boolean
@@ -55,7 +55,12 @@ export interface FollowingLayout {
   box: { x: number; y: number; width: number; height: number }
 }
 
-const round = (n: number): number => Math.round(n * 1000) / 1000
+export const round = (n: number): number => Math.round(n * 1000) / 1000
+
+// The baseline's distance from the path for an offset (a multiple of the font size).
+export function baselineShift(offset: number, fontSize: number): number {
+  return round((BASELINE_EM - offset) * fontSize)
+}
 
 // The lines of a label as one line: a label that follows an edge has no second line.
 export function followingText(label: string): string {
@@ -125,9 +130,8 @@ export function layoutFollowingLabel(
   const minY = Math.min(...ys) - pad
 
   return {
-    d,
-    startOffset: round(reach + (reversed ? total - s : s)),
-    dy: round((BASELINE_EM - offset) * font.size),
+    runs: [{ text, d, startOffset: round(reach + (reversed ? total - s : s)) }],
+    dy: baselineShift(offset, font.size),
     reversed,
     box: {
       x: round(minX),

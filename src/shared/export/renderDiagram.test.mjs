@@ -483,7 +483,7 @@ const labelMarkup = (svg) => svg.match(/<g class="chd-edge-label"[\s\S]*?<\/g>/)
 test('a following label is the text on a path, on a background that wraps the letters', () => {
   const svg = render(followingDiagram({ labelMode: 'following' }))
   const label = labelMarkup(svg)
-  assert.match(label, /<defs><path id="chd-label-path-\d+" d="M/)
+  assert.match(label, /<defs><path id="chd-label-path-\d+-0" d="M/)
   assert.equal((label.match(/<textPath/g) ?? []).length, 3)
   assert.match(label, /text-anchor="middle"/)
   // the border stroke under the background stroke under the text
@@ -492,12 +492,30 @@ test('a following label is the text on a path, on a background that wraps the le
   assert.match(svg, /xmlns:xlink=/)
 })
 
-test('a horizontal label, and a following label on a step edge, keep the box', () => {
-  for (const style of [
-    {},
-    { labelMode: 'horizontal' },
-    { labelMode: 'following', routingStyle: 'step' }
-  ]) {
+test('a following label on a step edge has a run on each segment it lands on', () => {
+  const svg = render(
+    diagramOf(
+      [entity('a', 0, 0), entity('b', 160, 200)],
+      [
+        {
+          id: 'e1',
+          source: 'a',
+          target: 'b',
+          label: 'writes the events to the queue and then reads them back',
+          style: { routingStyle: 'step', labelMode: 'following' }
+        }
+      ]
+    )
+  )
+  const label = labelMarkup(svg)
+  const paths = label.match(/<path id="chd-label-path-\d+-\d+"/g) ?? []
+  assert.ok(paths.length > 1)
+  assert.equal((label.match(/<textPath/g) ?? []).length, paths.length * 3)
+  assert.doesNotMatch(label, /<rect/)
+})
+
+test('a horizontal label keeps the box', () => {
+  for (const style of [{}, { labelMode: 'horizontal' }]) {
     const label = labelMarkup(render(followingDiagram(style)))
     assert.match(label, /<rect/)
     assert.doesNotMatch(label, /textPath/)

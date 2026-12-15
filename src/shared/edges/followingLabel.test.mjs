@@ -20,19 +20,19 @@ test('a label has one line: the lines are joined with a space', () => {
 test('a path that runs left to right is drawn as it is, with the text in the middle', () => {
   const layout = layoutFollowingLabel('M0,0 L200,0', 0.5, 'hello', font, 0)
   assert.equal(layout.reversed, false)
-  assert.match(layout.d, /^M-[\d.]+,0 L0,0 L200,0 L[\d.]+,0$/)
+  assert.match(layout.runs[0].d, /^M-[\d.]+,0 L0,0 L200,0 L[\d.]+,0$/)
   // the run on before the start is `reach` long, and the middle of the text is 100 past the start
-  const reach = Number(layout.d.match(/^M-([\d.]+)/)[1])
-  assert.equal(layout.startOffset, reach + 100)
+  const reach = Number(layout.runs[0].d.match(/^M-([\d.]+)/)[1])
+  assert.equal(layout.runs[0].startOffset, reach + 100)
 })
 
 test('a path that runs right to left is drawn from its other end so the text reads upright', () => {
   const layout = layoutFollowingLabel('M200,0 L0,0', 0.25, 'hello', font, 0)
   assert.equal(layout.reversed, true)
-  assert.match(layout.d, /^M-[\d.]+,0 L0,0 L200,0 L[\d.]+,0$/)
+  assert.match(layout.runs[0].d, /^M-[\d.]+,0 L0,0 L200,0 L[\d.]+,0$/)
   // a quarter of the way along the original is three quarters along the reversed path
-  const reach = Number(layout.d.match(/^M-([\d.]+)/)[1])
-  assert.equal(layout.startOffset, reach + 150)
+  const reach = Number(layout.runs[0].d.match(/^M-([\d.]+)/)[1])
+  assert.equal(layout.runs[0].startOffset, reach + 150)
 })
 
 test('a vertical stretch reads from the bottom to the top', () => {

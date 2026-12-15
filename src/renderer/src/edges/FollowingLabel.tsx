@@ -3,7 +3,6 @@ import { followingStrokes, type FollowingLayout } from '@shared/edges/followingL
 
 interface FollowingLabelProps {
   layout: FollowingLayout
-  text: string
   fontSize: number
   fontWeight?: string
   fontFamily?: string
@@ -18,7 +17,6 @@ interface FollowingLabelProps {
 // copies computed styles onto HTML elements only, so a class inside an SVG would be lost there.
 export default function FollowingLabel({
   layout,
-  text,
   fontSize,
   fontWeight,
   fontFamily,
@@ -48,11 +46,15 @@ export default function FollowingLabel({
     strokeLinecap: 'round',
     pointerEvents
   })
-  const run = (
-    <textPath href={`#${pathId}`} startOffset={layout.startOffset}>
-      <tspan dy={layout.dy}>{text}</tspan>
-    </textPath>
-  )
+  // One <text> per run, each anchored at the middle of its own path (a step edge has several).
+  const layer = (style: CSSProperties): React.JSX.Element[] =>
+    layout.runs.map((run, i) => (
+      <text key={i} style={style}>
+        <textPath href={`#${pathId}-${i}`} startOffset={run.startOffset}>
+          <tspan dy={layout.dy}>{run.text}</tspan>
+        </textPath>
+      </text>
+    ))
   return (
     <svg
       width={box.width}
@@ -61,14 +63,14 @@ export default function FollowingLabel({
       style={{ display: 'block', overflow: 'visible', pointerEvents: 'none' }}
     >
       <defs>
-        <path id={pathId} d={layout.d} />
+        {layout.runs.map((run, i) => (
+          <path key={i} id={`${pathId}-${i}`} d={run.d} />
+        ))}
       </defs>
       <g onDoubleClick={onDoubleClick} style={{ cursor: 'text' }}>
-        <text style={stroked('var(--ev-c-gray-2)', strokes.border, 'all')}>{run}</text>
-        <text style={stroked('var(--color-background-soft)', strokes.background, 'none')}>
-          {run}
-        </text>
-        <text style={{ ...base, fill: color, stroke: 'none', pointerEvents: 'none' }}>{run}</text>
+        {layer(stroked('var(--ev-c-gray-2)', strokes.border, 'all'))}
+        {layer(stroked('var(--color-background-soft)', strokes.background, 'none'))}
+        {layer({ ...base, fill: color, stroke: 'none', pointerEvents: 'none' })}
       </g>
     </svg>
   )

@@ -6,7 +6,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Added
 
-- **An edge label can follow its edge.** In the edge's Label properties, set **Type** to *Following the edge*: the text bends along the edge on a background that wraps the letters, so in a fan of edges a label no longer covers its neighbours. It reads left to right whatever the edge's direction. **Offset** sets how far the text is from the line, as a multiple of the font size (0 on the line, 1.25 above it, negative below it), and Alt+drag still slides the label along the edge. The SVG, PNG and HTML exports draw it; draw.io gets the label horizontal, with a note. A step or smoothstep edge keeps its label horizontal for now. The "immich-c4/Components" example shows it. In the file format: the edge style's `labelMode` and `labelOffset`.
+- **An edge label can follow its edge.** In the edge's Label properties, set **Type** to *Following the edge*: the text bends along the edge on a background that wraps the letters, so in a fan of edges a label no longer covers its neighbours. It reads left to right whatever the edge's direction. **Offset** sets how far the text is from the line, as a multiple of the font size (0 on the line, 1.25 above it, negative below it), and Alt+drag still slides the label along the edge. The SVG, PNG and HTML exports draw it; draw.io gets the label horizontal, with a note. On a step or smoothstep edge the text flows from one straight segment to the next, breaking only between words or after a dash, so a label no longer sits across a corner. The "immich-c4/Components" example shows it. In the file format: the edge style's `labelMode` and `labelOffset`.
 
 ### Fixed
 

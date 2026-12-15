@@ -53,15 +53,19 @@ const context = {
 } as unknown as DiagramContextValue
 
 // A straight edge from (0, 30) to (400, 30).
-function draw(style: object, label = 'reads from'): HTMLElement {
+function draw(
+  style: object,
+  label = 'reads from',
+  target: { x: number; y: number } = { x: 400, y: 30 }
+): HTMLElement {
   const props = {
     id: 'e1',
     source: 'a',
     target: 'b',
     sourceX: 0,
     sourceY: 30,
-    targetX: 400,
-    targetY: 30,
+    targetX: target.x,
+    targetY: target.y,
     sourcePosition: 'right',
     targetPosition: 'left',
     selected: false,
@@ -91,11 +95,27 @@ describe('a label that follows its edge', () => {
     }
   })
 
-  it('leaves the box as it is for a horizontal label, an empty one and a step edge', () => {
+  it('flows along the segments of a step edge, one run on each it lands on', () => {
+    const container = draw(
+      { labelMode: 'following', routingStyle: 'step' },
+      'writes the events to the queue and then reads them back',
+      { x: 80, y: 200 }
+    )
+    // the border, the background and the text each draw every run
+    const drawn = [...container.querySelectorAll('.edge-label-following textPath')]
+    const runs = drawn.slice((drawn.length / 3) * 2)
+    expect(runs.length).toBeGreaterThan(1)
+    expect(drawn).toHaveLength(runs.length * 3)
+    expect(runs.map((run) => run.textContent).join(' ')).toBe(
+      'writes the events to the queue and then reads them back'
+    )
+    expect(container.querySelectorAll('.edge-label-following defs path')).toHaveLength(runs.length)
+  })
+
+  it('leaves the box as it is for a horizontal label and an empty one', () => {
     for (const [style, label] of [
       [{}, 'reads from'],
-      [{ labelMode: 'following' }, ''],
-      [{ labelMode: 'following', routingStyle: 'step' }, 'reads from']
+      [{ labelMode: 'following' }, '']
     ] as const) {
       const container = draw(style, label)
       expect(container.querySelector('.edge-label-text')).not.toBeNull()

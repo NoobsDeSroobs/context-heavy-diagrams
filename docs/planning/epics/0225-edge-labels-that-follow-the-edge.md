@@ -1,7 +1,7 @@
 # 0225: Edge labels that follow the edge
 
 ## Status
-Parked, logged 2026-12-02 from the Jan and Qwen trial (epic 0224). Mock-ups of 2026-12-15 (the fan out of "Services that run jobs" in `examples/immich-c4/Components.chd`, and stress shapes) settled the direction below. Following on curves and straight edges is built (2026-12-15); step and smoothstep edges and the command line and MCP checks are not.
+Parked, logged 2026-12-02 from the Jan and Qwen trial (epic 0224). Mock-ups of 2026-12-15 (the fan out of "Services that run jobs" in `examples/immich-c4/Components.chd`, and stress shapes) settled the direction below. Following on curves and straight edges, and on step and smoothstep edges, is built (2026-12-15); the command line and MCP checks are not.
 
 ## Goal
 Let a person set one edge's label to follow the edge, like text on a path in a design tool, instead of a horizontal box sitting on it. Always the person's choice for that label, never the default.
@@ -24,10 +24,10 @@ Two modes per label: **Horizontal** (today, the default) and **Following** (the 
 Step and smoothstep are one case (maintainer): both have sharp corners as far as the label is concerned, and smoothstep's small corner arcs are ignored. A Following label that does not fit on one segment continues on the next, under word-processor rules:
 - Break only at whitespace or at a dash. A word too long for its segment is cut midway, with a dash where it is cut.
 - Words never overlap at a corner: at an inner corner (the text is on the inside of the turn) each run stops short of the corner by the text's height on that side plus a gap; on the line, both runs keep clear of it.
-- The start of the label respects the reading direction; where the route bends backwards, the end of the label goes upside down.
+- The start of the label respects the reading direction, decided where the label sits: on the run under the middle of the text, so a label whose position falls on a jog too short for it reads by its neighbour and not by the jog. Where the route bends backwards, the end of the label goes upside down (a route that goes down the first vertical stretch and up the second sets the first one top to bottom).
 - A label too long for the whole route runs on straight, as if the line continued from the connection point without bending.
 - Portals do not affect labels, as today (maintainer).
-- The shortest run (maintainer): ideally one whole word; failing that, 5 letters. A segment too short for that after the corner clearance is skipped entirely and the text flows on to the next. Any offset clears the neighbouring runs, since 3 letters are wider than they are tall; the person adjusts the rest and is responsible for it (maintainer).
+- The shortest run (maintainer): ideally one whole word; failing that, 3 letters of a cut word (the maintainer's later figure, `MIN_CUT_LETTERS`). A segment too short for that after the corner clearance is skipped entirely and the text flows on to the next. Any offset clears the neighbouring runs, since 3 letters are wider than they are tall; the person adjusts the rest and is responsible for it (maintainer).
 - The pieces that exist: `orthogonalRouteVertices` gives the segments; `textLayout.ts` has the deterministic per-character width estimate and a greedy `wrapText`. The estimate is the one measure the canvas, the exports and `chd` can all share, so every break comes out the same everywhere; real text differs from it by a few percent, so runs get slack.
 
 ## Drawing it, and the exports
@@ -56,5 +56,5 @@ Following on curves and straight edges (the layout function for one run, the can
 - [x] Try `<textPath>` in a PNG capture (works with inline styles; see Drawing it).
 - [x] An entity whose label was emptied could not get its label back: a double-click on the entity now opens the label for editing, as it does on a behaviour or an edge.
 - [x] Following on curves and straight edges: layout function (`src/shared/edges/followingLabel.ts`), canvas, SVG and HTML export, draw.io fallback, property panel, file format, assistants, example (`immich-c4/Components.chd`). The layout check still sees a chip, the safe over-estimate.
-- [ ] Following on step and smoothstep edges: the segment flow.
+- [x] Following on step and smoothstep edges: the segment flow (`src/shared/edges/segmentedLabel.ts`, drawn by the same canvas and SVG code, one `<text>` per run). The features sheet shows it on its step edges.
 - [ ] The command line and MCP checks.
