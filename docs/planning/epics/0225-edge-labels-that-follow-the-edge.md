@@ -1,7 +1,7 @@
 # 0225: Edge labels that follow the edge
 
 ## Status
-Parked, logged 2026-12-02 from the Jan and Qwen trial (epic 0224). Mock-ups of 2026-12-15 (the fan out of "Services that run jobs" in `examples/immich-c4/Components.chd`, and stress shapes) settled the direction below. Design pass in progress.
+Parked, logged 2026-12-02 from the Jan and Qwen trial (epic 0224). Mock-ups of 2026-12-15 (the fan out of "Services that run jobs" in `examples/immich-c4/Components.chd`, and stress shapes) settled the direction below. Following on curves and straight edges is built (2026-12-15); step and smoothstep edges and the command line and MCP checks are not.
 
 ## Goal
 Let a person set one edge's label to follow the edge, like text on a path in a design tool, instead of a horizontal box sitting on it. Always the person's choice for that label, never the default.
@@ -18,7 +18,7 @@ Two modes per label: **Horizontal** (today, the default) and **Following** (the 
 - **More than one line:** a Following label is one line; lines are joined with a space when drawn and the stored text is unchanged.
 - **Editing:** the label is flattened to horizontal while its text is being edited, as a container's label is (to be confirmed against the container code).
 - **A straight feature,** not a beta, if it makes the cut.
-- **Stored** as optional fields on the edge's style (the mode and the offset; names with the file-format entry), absent for Horizontal, so a diagram that does not use it is unchanged and an older version draws it horizontal. Not a direction-set style, not a default for new edges.
+- **Stored** as optional fields on the edge's style (`labelMode`, `"following"` or absent, and `labelOffset`), absent for Horizontal, so a diagram that does not use it is unchanged and an older version draws it horizontal. Not a direction-set style, not a default for new edges.
 
 ## Edges made of straight segments (step, smoothstep)
 Step and smoothstep are one case (maintainer): both have sharp corners as far as the label is concerned, and smoothstep's small corner arcs are ignored. A Following label that does not fit on one segment continues on the next, under word-processor rules:
@@ -38,7 +38,7 @@ Step and smoothstep are one case (maintainer): both have sharp corners as far as
 - **draw.io** has no text on a path: the horizontal label at the same position, with a note, as in [0189](../completed-epics.md#0189-where-a-label-goes).
 - **Shrinkwrap uses one method for every label, horizontal, following, straight or curved** (maintainer): the text stroked thick in the background colour, so the background is the letters blown up (the outline is slightly wavy, as in the mock-up). A rounded rectangle for straight runs is not used, so the look is the same everywhere. Other ways of drawing the same look are to be looked into when the work starts.
 - **Layout check** (`labelClearance.ts`) and the tidy's label gaps: a Following label needs its text length along the path, not a rectangle; the gaps keep treating it as horizontal, the safe over-estimate. The command line and MCP checks are to be done carefully, after the canvas and exports work.
-- **Compare view and `chd diff`:** the new fields are added to the compared fields.
+- **Compare view and `chd diff`:** both fields fall under the cosmetic look of the style bag, as `labelPosition` does, so nothing is added.
 - **Assistants:** the fields are settable through the existing edge-style operation and named in the format spec, the skill files and `chd` help ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)); the stale-edit check is unaffected.
 - **File format:** additive; `docs/file-format.md` and `src/shared/styling/schema.ts`.
 
@@ -55,6 +55,6 @@ Following on curves and straight edges (the layout function for one run, the can
 - [x] A quick mock-up, then mock-ups of the label types; the model above.
 - [x] Try `<textPath>` in a PNG capture (works with inline styles; see Drawing it).
 - [x] An entity whose label was emptied could not get its label back: a double-click on the entity now opens the label for editing, as it does on a behaviour or an edge.
-- [ ] Following on curves and straight edges: layout function, canvas, SVG and HTML export, draw.io fallback, compare view, layout check, property panel, file format, an example diagram.
+- [x] Following on curves and straight edges: layout function (`src/shared/edges/followingLabel.ts`), canvas, SVG and HTML export, draw.io fallback, property panel, file format, assistants, example (`immich-c4/Components.chd`). The layout check still sees a chip, the safe over-estimate.
 - [ ] Following on step and smoothstep edges: the segment flow.
 - [ ] The command line and MCP checks.
