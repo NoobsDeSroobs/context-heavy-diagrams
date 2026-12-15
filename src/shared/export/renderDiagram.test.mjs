@@ -470,3 +470,89 @@ test('an edge too short for its gap, or with half a portal, is drawn whole', () 
   )
   assert.doesNotMatch(short, /<text[^>]*font-weight="600"/)
 })
+
+// ---- labels that follow their edge ----------------------------------------------------------------
+
+const followingDiagram = (style, label = 'reads from') =>
+  diagramOf(
+    [entity('a', 0, 0), entity('b', 400, 0)],
+    [{ id: 'e1', source: 'a', target: 'b', label, style: { routingStyle: 'straight', ...style } }]
+  )
+const labelMarkup = (svg) => svg.match(/<g class="chd-edge-label"[\s\S]*?<\/g>/)?.[0] ?? ''
+
+test('a following label is the text on a path, on a background that wraps the letters', () => {
+  const svg = render(followingDiagram({ labelMode: 'following' }))
+  const label = labelMarkup(svg)
+  assert.match(label, /<defs><path id="chd-label-path-\d+-0" d="M/)
+  assert.equal((label.match(/<textPath/g) ?? []).length, 3)
+  assert.match(label, /text-anchor="middle"/)
+  // the border stroke under the background stroke under the text
+  assert.match(label, /stroke-width="11"[\s\S]*stroke-width="9"[\s\S]*<text [^>]*fill="#/)
+  assert.doesNotMatch(label, /<rect/)
+  assert.match(svg, /xmlns:xlink=/)
+})
+
+test('a following label on a step edge has a run on each segment it lands on', () => {
+  const svg = render(
+    diagramOf(
+      [entity('a', 0, 0), entity('b', 160, 200)],
+      [
+        {
+          id: 'e1',
+          source: 'a',
+          target: 'b',
+          label: 'writes the events to the queue and then reads them back',
+          style: { routingStyle: 'step', labelMode: 'following' }
+        }
+      ]
+    )
+  )
+  const label = labelMarkup(svg)
+  const paths = label.match(/<path id="chd-label-path-\d+-\d+"/g) ?? []
+  assert.ok(paths.length > 1)
+  assert.equal((label.match(/<textPath/g) ?? []).length, paths.length * 3)
+  assert.doesNotMatch(label, /<rect/)
+})
+
+test('a horizontal label keeps the box', () => {
+  for (const style of [{}, { labelMode: 'horizontal' }]) {
+    const label = labelMarkup(render(followingDiagram(style)))
+    assert.match(label, /<rect/)
+    assert.doesNotMatch(label, /textPath/)
+  }
+  assert.doesNotMatch(render(followingDiagram({})), /xmlns:xlink=/)
+})
+
+test('a following label with no text is not drawn, and one of several lines is joined', () => {
+  assert.equal(labelMarkup(render(followingDiagram({ labelMode: 'following' }, ''))), '')
+  const joined = labelMarkup(render(followingDiagram({ labelMode: 'following' }, 'one\ntwo')))
+  assert.match(joined, />one two<\/tspan>/)
+})
+
+test('the offset is a multiple of the font size', () => {
+  const dy = (style) =>
+    labelMarkup(render(followingDiagram({ labelMode: 'following', ...style }))).match(
+      /<tspan dy="(-?[\d.]+)"/
+    )[1]
+  assert.equal(dy({}), '-11.16')
+  assert.equal(dy({ labelOffset: 0 }), '3.84')
+  assert.equal(dy({ fontSize: 20 }), '-18.6')
+})
+
+test('a label that runs right to left is drawn from its other end so it reads upright', () => {
+  const diagram = diagramOf(
+    [entity('a', 400, 0), entity('b', 0, 0)],
+    [
+      {
+        id: 'e1',
+        source: 'a',
+        target: 'b',
+        label: 'back',
+        style: { routingStyle: 'straight', labelMode: 'following' }
+      }
+    ]
+  )
+  const d = labelMarkup(render(diagram)).match(/<path id="[^"]+" d="M(-?[\d.]+),/)[1]
+  // the path starts at its left end
+  assert.ok(Number(d) < 150)
+})

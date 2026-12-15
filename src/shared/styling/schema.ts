@@ -106,6 +106,15 @@ export type EdgeStyle = TextStyle &
     // move, unlike a fixed pixel offset. Absent means 0.5 (today's only
     // behavior, the path midpoint).
     labelPosition?: number
+    // How the label sits on the edge: 'horizontal' is the box on the edge's label position; 'following'
+    // bends the text along the edge, on a background that wraps the letters. Absent means
+    // horizontal, the only look before this field existed. On a step or smoothstep edge the text
+    // flows from one straight segment to the next.
+    labelMode?: 'horizontal' | 'following'
+    // Following only: how far the text is from the line, as a multiple of the label's font size,
+    // so it follows the font. 0 puts the text on the line, positive raises it (1.25 is "above"),
+    // negative lowers it. Absent means 1.25.
+    labelOffset?: number
     // A portal: the edge is drawn broken between these two fractions (0-1) of its path's length,
     // with a mark and a number at each end of the gap. Both are needed, start before end; without
     // both the edge is drawn whole. A way of drawing only: the edge is one whole edge to everything

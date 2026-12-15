@@ -79,6 +79,7 @@ var EDGE_STYLE_DEFAULTS = {
   startMarker: "none",
   endMarker: "arrowClosed",
   labelPosition: 0.5,
+  labelOffset: 1.25,
   fontColor: TEXT,
   fontOpacity: TEXT_OPACITY,
   fontSize: 12,

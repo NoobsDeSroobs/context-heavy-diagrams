@@ -518,3 +518,20 @@ test('a portalled edge is exported whole, and the note says draw.io has no porta
     false
   )
 })
+
+test('a label that follows its edge is drawn horizontal, and the note says so', () => {
+  const nodes = [entity('a', 0, 0), entity('b', 600, 0)]
+  const following = edgeOf('e', 'a', 'b', { label: 'reads', style: { labelMode: 'following' } })
+  const { xml, notes } = render(diagramOf(nodes, [following]))
+  assert.match(xml, /value="reads"/)
+  assert.ok(notes.some((n) => n.includes('1 connection label set to follow the edge')))
+  for (const edge of [
+    edgeOf('e', 'a', 'b', { label: 'reads' }),
+    edgeOf('e', 'a', 'b', { label: '', style: { labelMode: 'following' } })
+  ]) {
+    assert.equal(
+      render(diagramOf(nodes, [edge])).notes.some((n) => n.includes('set to follow the edge')),
+      false
+    )
+  }
+})

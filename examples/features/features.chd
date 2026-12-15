@@ -4517,7 +4517,8 @@
       "targetHandle": "left",
       "label": "Step",
       "style": {
-        "routingStyle": "step"
+        "routingStyle": "step",
+        "labelMode": "following"
       },
       "metadata": {
         "status": {
@@ -4549,7 +4550,8 @@
       "targetHandle": "left",
       "label": "Smoothstep",
       "style": {
-        "routingStyle": "smoothstep"
+        "routingStyle": "smoothstep",
+        "labelMode": "following"
       },
       "metadata": {
         "status": {
@@ -4831,7 +4833,8 @@
       "targetHandle": "left",
       "label": "right angles through two points",
       "style": {
-        "routingStyle": "step"
+        "routingStyle": "step",
+        "labelMode": "following"
       },
       "metadata": {
         "status": {

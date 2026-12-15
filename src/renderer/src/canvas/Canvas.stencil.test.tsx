@@ -222,6 +222,37 @@ describe('stencils on the canvas (ADR 0080)', () => {
     expect((await editor('.react-flow__node[data-id="begin"]')).value).toBe('Start here')
   })
 
+  it('opens the label of an entity on a double-click when the label was emptied', async () => {
+    const { container } = renderCanvas({
+      version: 1,
+      nodes: [
+        {
+          id: 'blank',
+          type: 'entity',
+          position: { x: 0, y: 0 },
+          size: { width: 140, height: 60 },
+          zIndex: 40,
+          data: { label: '' }
+        }
+      ],
+      edges: []
+    })
+    const node = (await waitFor(() => {
+      const found = container.querySelector('.react-flow__node[data-id="blank"]')
+      expect(found).not.toBeNull()
+      return found
+    })) as Element
+    fireEvent.doubleClick(node)
+    const field = await waitFor(() => {
+      const found = node.querySelector('textarea')
+      expect(found).not.toBeNull()
+      return found as HTMLTextAreaElement
+    })
+    fireEvent.change(field, { target: { value: 'Billing' } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+    await screen.findByText('Billing')
+  })
+
   it('copies a selected behaviour with Ctrl+C', async () => {
     const copyToClipboard = vi.fn()
     const { container } = renderCanvas(flow(), { copyToClipboard })

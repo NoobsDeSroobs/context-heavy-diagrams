@@ -8,6 +8,13 @@ import type {
 import { buildEdgePath } from '../geometry/edgePath.ts'
 import { buildBendablePath } from '../geometry/bendablePath.ts'
 import { flattenPath, pointAtRatio, type Point } from '../geometry/pathSampling.ts'
+import {
+  DEFAULT_FOLLOWING_OFFSET,
+  followingStrokes,
+  followingText,
+  followsItsEdge
+} from '../edges/followingLabel.ts'
+import { layoutFollowingOnRoute } from '../edges/segmentedLabel.ts'
 import { highlightId, matchingHighlights } from '../tagging/highlights.ts'
 import { styledNodeType } from '../styling/styleDefaults.ts'
 import {
@@ -394,12 +401,15 @@ function arrowheadsFor(d: string, look: LineLook): string {
 
 // ---- text -----------------------------------------------------------------------------------
 
-function fontAttrs(font: FontSpec, fill: Paint): string {
+function fontFace(font: FontSpec): string {
   return (
     `font-family="${esc(font.family ?? DEFAULT_FONT_FAMILY)}" font-size="${num(font.size)}"` +
-    (font.weight === 'bold' ? ' font-weight="bold"' : '') +
-    paintAttrs('fill', fill)
+    (font.weight === 'bold' ? ' font-weight="bold"' : '')
   )
+}
+
+function fontAttrs(font: FontSpec, fill: Paint): string {
+  return fontFace(font) + paintAttrs('fill', fill)
 }
 
 // Lines inside a block whose left edge is `left` and whose width is `blockWidth`, aligned within it
@@ -720,6 +730,9 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   }
   const drawn: Drawn[] = []
   const labels: string[] = []
+  // A following label's text sits on a path by reference; the file then needs the xlink namespace
+  // for the readers that do not know SVG 2's plain href.
+  let usesXlink = false
   const obstacles: Rect[] = []
 
   // -- nodes
@@ -1019,19 +1032,59 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
     const label = edge.label ?? ''
     if (label !== '') {
       const labelLook = resolveEdgeLabelLook(edge.style, theme, family)
-      const lines = wrapText(label, 0, labelLook.font)
-      const lineHeight = labelLook.font.size * LINE_HEIGHT_EM
-      const textWidth = blockWidthOf(lines, labelLook.font)
-      const chipWidth = Math.max(8, textWidth) + 12 + 2
-      const chipHeight = Math.max(labelLook.font.size, lines.length * lineHeight) + 2 + 2
-      const left = at.x - chipWidth / 2
-      const top = at.y - chipHeight / 2
-      labels.push(
-        `<g class="chd-edge-label" data-id="${esc(edge.id)}"><rect x="${num(left + 0.5)}" y="${num(top + 0.5)}" width="${num(chipWidth - 1)}" height="${num(chipHeight - 1)}" rx="4" fill="${tokens.soft}" stroke="${tokens.border}"/>` +
-          textLines(lines, labelLook, left + 7, textWidth, top + 2) +
-          '</g>'
-      )
-      extent.rect(left, top, chipWidth, chipHeight)
+      const followed = followsItsEdge(edge.style)
+        ? layoutFollowingOnRoute(
+            d,
+            edge.style?.routingStyle,
+            edge.style?.labelPosition ?? 0.5,
+            followingText(label),
+            labelLook.font,
+            edge.style?.labelOffset ?? DEFAULT_FOLLOWING_OFFSET
+          )
+        : undefined
+      if (followed) {
+        usesXlink = true
+        const pathId = `chd-label-path-${laid.order}`
+        const strokes = followingStrokes(labelLook.font.size)
+        const font = `${fontFace(labelLook.font)} fill="none"`
+        // One <text> per run: the runs are on separate paths, and each is anchored at its middle.
+        const runId = (i: number): string => `${pathId}-${i}`
+        const onRuns = (attrs: string): string =>
+          followed.runs
+            .map(
+              (run, i) =>
+                `<text ${attrs} text-anchor="middle"><textPath href="#${runId(i)}" xlink:href="#${runId(i)}" startOffset="${num(run.startOffset)}"><tspan dy="${num(followed.dy)}">${esc(run.text)}</tspan></textPath></text>`
+            )
+            .join('')
+        const outline = (color: string, width: number): string =>
+          onRuns(
+            `${font} stroke="${esc(color)}" stroke-width="${num(width)}" stroke-linejoin="round" stroke-linecap="round"`
+          )
+        labels.push(
+          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><defs>${followed.runs
+            .map((run, i) => `<path id="${runId(i)}" d="${esc(run.d)}"/>`)
+            .join('')}</defs>` +
+            outline(tokens.border, strokes.border) +
+            outline(tokens.soft, strokes.background) +
+            onRuns(fontAttrs(labelLook.font, labelLook.fill)) +
+            '</g>'
+        )
+        extent.rect(followed.box.x, followed.box.y, followed.box.width, followed.box.height)
+      } else {
+        const lines = wrapText(label, 0, labelLook.font)
+        const lineHeight = labelLook.font.size * LINE_HEIGHT_EM
+        const textWidth = blockWidthOf(lines, labelLook.font)
+        const chipWidth = Math.max(8, textWidth) + 12 + 2
+        const chipHeight = Math.max(labelLook.font.size, lines.length * lineHeight) + 2 + 2
+        const left = at.x - chipWidth / 2
+        const top = at.y - chipHeight / 2
+        labels.push(
+          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><rect x="${num(left + 0.5)}" y="${num(top + 0.5)}" width="${num(chipWidth - 1)}" height="${num(chipHeight - 1)}" rx="4" fill="${tokens.soft}" stroke="${tokens.border}"/>` +
+            textLines(lines, labelLook, left + 7, textWidth, top + 2) +
+            '</g>'
+        )
+        extent.rect(left, top, chipWidth, chipHeight)
+      }
     }
     if (matches.length >= 2) {
       labels.push(
@@ -1069,7 +1122,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       : `<rect width="100%" height="100%" fill="${esc(options.background === 'theme' ? tokens.background : options.background.color)}"/>`
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg"${usesXlink ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     (options.title ? `<title>${esc(options.title)}</title>` : '') +
     background +
     `<g transform="translate(${num(padding - bounds.x)} ${num(padding - bounds.y)})">` +

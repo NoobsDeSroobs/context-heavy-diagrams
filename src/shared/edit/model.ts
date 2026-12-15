@@ -214,6 +214,8 @@ export const EDGE_STYLE: Record<string, StyleRule> = {
   dashLength: { kind: 'number', min: 0 },
   dashGap: { kind: 'number', min: 0 },
   labelPosition: { kind: 'number', min: 0, max: 1 },
+  labelMode: { kind: 'enum', values: ['horizontal', 'following'] },
+  labelOffset: { kind: 'number' },
   portalStart: { kind: 'number', min: 0, max: 1 },
   portalEnd: { kind: 'number', min: 0, max: 1 },
   portalNumber: { kind: 'number', min: 1 },

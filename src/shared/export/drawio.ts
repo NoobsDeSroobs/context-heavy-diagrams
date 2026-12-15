@@ -14,6 +14,7 @@ import {
 } from '../stencils/kinds.ts'
 import { containerLabelSideOf } from '../nodes/containerLabel.ts'
 import { labelPositionOf } from '../stencils/labelPlacement.ts'
+import { followingText, followsItsEdge } from '../edges/followingLabel.ts'
 import { readPortal } from '../portals/portals.ts'
 import type { Theme } from '../styling/theme.ts'
 import {
@@ -266,7 +267,8 @@ export function renderDiagramDrawio(
     lockedTags: 0,
     stencilMarks: 0,
     freeLabels: 0,
-    rightLabels: 0
+    rightLabels: 0,
+    followingLabels: 0
   }
 
   // A node's parent cell: its container, unless that is missing or part of a cycle, when the node
@@ -493,6 +495,8 @@ export function renderDiagramDrawio(
     if (routing !== 'straight') lost.approximatedRoutes += 1
     if (edge.style?.animation === 'pulse') lost.pulse += 1
     if (readPortal(edge.style)) lost.portals += 1
+    if (followsItsEdge(edge.style) && followingText(edge.label ?? '') !== '')
+      lost.followingLabels += 1
 
     // Where the line meets each node, as a fraction of the node's box: draw.io keeps this on the
     // edge, so an edge keeps its exact attachment point even though the node does not list it.
@@ -622,6 +626,7 @@ interface Lost {
   stencilMarks: number
   freeLabels: number
   rightLabels: number
+  followingLabels: number
 }
 
 function notesFor(diagram: DiagramFile, lost: Lost, enabled: Set<string>): string[] {
@@ -670,6 +675,10 @@ function notesFor(diagram: DiagramFile, lost: Lost, enabled: Set<string>): strin
   if (lost.rightLabels > 0)
     out.push(
       `${plural(lost.rightLabels, 'container label', 'container labels')} on the right drawn reading upward, as draw.io cannot turn text the other way`
+    )
+  if (lost.followingLabels > 0)
+    out.push(
+      `${plural(lost.followingLabels, 'connection label', 'connection labels')} set to follow the edge, drawn horizontal at the same place: draw.io cannot bend text along a line`
     )
   if (lost.freeLabels > 0)
     out.push(
