@@ -2,7 +2,7 @@
 
 ## Status
 Accepted (2026-10-16). Corrected (2026-11-06): the read rule is a blacklist, as
-intended from the start; the first text wrongly read as a short allowlist. Widened by [ADR 0142](0142-the-extension-may-run-git-show-to-read-an-earlier-version.md) (it may run `git show`) and [ADR 0131](0131-a-diagram-metamodel-is-a-rules-file-applied-to-a-diagram-never-stored-in-it.md) (it may write `.chdmeta` files). Amended: the server reads `.gitignore` files, only to narrow what it lists and searches. Extended (2026-11-08): the same server also runs through `chd mcp` for any MCP client ([ADR 0138](0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)).
+intended from the start; the first text wrongly read as a short allowlist. Widened by [ADR 0142](0142-the-extension-may-run-git-show-to-read-an-earlier-version.md) (it may run `git show`) and [ADR 0131](0131-a-diagram-metamodel-is-a-rules-file-applied-to-a-diagram-never-stored-in-it.md) (it may write `.chdmeta` files). Amended: the server reads `.gitignore` files, only to narrow what it lists and searches. Extended (2026-11-08): the same server also runs through `chd mcp` for any MCP client ([ADR 0138](0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)). Amended (2026-12-16): the one update setting became two switches, write and delete, which every tool honours from inside itself.
 
 ## Context
 The folder route and
@@ -51,11 +51,11 @@ relative to the user's chosen folder.
   warnings. Non-recursive: following links outside the folder is not offered.
 - `read_file` — a text file's content and its fingerprint.
 - `create_file` — creates a **new** file from the content given; fails if the
-  name exists. A `.chd` is validated first.
+  name exists. A `.chd` is validated first. **It needs the write switch** (below).
 - `update_file` — replaces an existing file with the content given, only with the
-  fingerprint the edit was based on. A `.chd` is validated first. **It is only
-  offered when the user has enabled it** (below). Whole-file replacement in v1;
-  patch-style edits can come later if the token cost of large files warrants.
+  fingerprint the edit was based on. A `.chd` is validated first. **It needs the
+  write switch** (below). Whole-file replacement in v1; patch-style edits can come
+  later if the token cost of large files warrants.
 
 Both write tools refuse a `.chd` the validator reports errors for (warnings are
 returned, not blocking), and return the new fingerprint. Creating a details note
@@ -72,7 +72,7 @@ writing is narrow:
 - **Write** (create or update) only `.chd`, `.md`, `.txt` and `.svg` — diagrams,
   their notes, supporting text, and custom icons. Nothing that could be run
   (scripts, executables, shortcuts, configuration for other tools) can be
-  written, whatever the user's update setting.
+  written, whatever the switches say.
 - **Never** a dot-file or anything inside a dot-directory (`.env`, `.git`,
   `.ssh`, ...), for reads or writes, and listings skip them and common
   dependency folders. Credentials and repository internals are the likeliest
@@ -86,10 +86,22 @@ writing is narrow:
   created, the parent directory is the one resolved); `..` and absolute paths
   outside are refused; reads refuse the blacklisted types, writes accept only the
   types above; a size cap (5 MB) on reads and writes.
-- **Update is a second manifest setting, a boolean, off by default**, labelled
-  along the lines of "Allow Claude to modify existing files (can cause data
-  loss)". With it off, `update_file` is not registered at all and the server
-  would refuse it anyway.
+- **Two switches, whoever installs the server sets them, both off by default.**
+  Reading is always on. *Enable write and update operations?* lets the server
+  create files, replace files, change diagrams and save an export of a diagram;
+  *Enable delete operations?* lets it delete a note no diagram uses, and can
+  cause data loss. They are manifest settings (booleans) for Claude Desktop and
+  flags of `chd mcp` (`--allow-write`, `--allow-delete`), in the same words
+  everywhere. They are not the tool levels (read, write, delete), which describe
+  what a tool can do at most for a client or gateway that decides by level: every
+  tool is offered whatever the switches say, and the check is made inside the
+  tool, on the one operation that needs it, so a tool that both reads and writes,
+  such as drawing a diagram and saving it, still reads with writing off. A
+  refusal says which setting to enable, and the server's instructions name what
+  is off, so the assistant tells the person instead of trying another way. Two
+  gates check the same switches: each tool at its start, so a refusal comes before
+  any work, and the only functions that change the disk, which check again, so a
+  tool with a missing or wrong check still changes nothing.
 - **No backups or other safeguards** beyond opt-in and the stale-edit check, as
   decided in ADR 0109.
 - **Stale-edit check as in ADR 0109.** The fingerprint is the SHA-256 of the raw
@@ -113,18 +125,18 @@ writing is narrow:
   ([ADR 0103](0103-ai-menu-and-feature-preference.md)).
 - It first shows a short dialog (what the extension does, that the contents of
   diagrams Claude reads are sent to its provider, that Claude Desktop will ask
-  for a folder and for the update option), then asks the operating system to open
+  for a folder and for the two switches), then asks the operating system to open
   the bundled `.mcpb`. If nothing handles it, the file is revealed in the file
   manager with a note on installing it from Claude Desktop's extension settings.
 - The extension is rebuilt with every app build and carries the app's version, so
   an app upgrade makes the menu item offer the newer one; installing it again
   replaces the old copy.
 - **Any other app that can use MCP servers:** the same bundle ships unpacked as
-  `resources/extension/server.mjs`, and `chd mcp <folder> [--allow-update]` runs it
+  `resources/extension/server.mjs`, and `chd mcp <folder> [--allow-write] [--allow-delete]` runs it
   over stdio. **AI → Install the MCP server for → "Other apps: copy server
   settings…"** asks for the folder (the OS picker is the consent) and shows the
-  same data warning as the Claude Desktop dialog and the update choice, off by
-  default, then puts an `mcpServers` block on the clipboard. Its command is the
+  same data warning as the Claude Desktop dialog and one question for each switch,
+  both answered no by default, then puts an `mcpServers` block on the clipboard. Its command is the
   app's own executable with `ELECTRON_RUN_AS_NODE=1` and the path of `chd.mjs`, not
   the `chd` launcher: a client starts a program without a shell, and a Windows
   `.cmd` file needs one. It works on Windows, macOS and Linux, so Linux has a
@@ -149,9 +161,9 @@ writing is narrow:
   Desktop, and the validator and spec text are JavaScript. Rejected.
 - **Offering the extension as a separate download.** One more thing to find and to
   keep in step with the app. Rejected in favor of shipping it in the installer.
-- **Read-only, or create-only.** Considered and replaced by the opt-in update:
-  people who enable it are the ones for whom overwriting is already routine, and
-  a copy-only workflow makes simple edits awkward.
+- **Read-only, or create-only.** Considered and replaced by the opt-in switches:
+  people who enable writing are the ones for whom overwriting is already routine,
+  and a copy-only workflow makes simple edits awkward.
 - **Several folders.** The manifest allows it, but one keeps the scope easy to
   explain and to check. A later change can allow more.
 - **Recursive validation through links.** It would follow relative links out of
@@ -168,9 +180,12 @@ writing is narrow:
 - **Letting the assistant write any file in the folder.** Rejected: planting a
   script or shortcut the user might later run is a different class of harm from
   editing a document, and nothing the extension is for needs it.
-- **Registering `update_file` only if enabled, versus always registering and
-  refusing.** Registering it only when enabled keeps the assistant from planning
-  around a tool it cannot use; the refusal remains as a second guard.
+- **Registering a tool only if its switch is on, versus always registering and
+  refusing.** The first was chosen at first, to keep the assistant from planning
+  around a tool it cannot use. It was replaced: a switch belongs to the install
+  and a tool level to the tool, a tool can need a switch for only part of what it
+  does, and a client that decides by tool level must see every tool. The
+  instructions name what is off instead, and the refusal names the setting.
 
 ## Consequences
 - The Claude Desktop package is for Windows and macOS only; other apps, on any OS, use `chd mcp`.

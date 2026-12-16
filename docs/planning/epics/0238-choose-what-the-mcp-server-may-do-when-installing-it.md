@@ -30,7 +30,7 @@ What exists (2026-12-16):
 - [x] Tests: each level off, on, the default, a tool refused or missing, the alias `--allow-update`, the manifest held to the table.
 - [x] The manifest's tool list and descriptions, `ai-integration.md`, `cli-reference.md`, `packaging.md`, the extension's long description, the changelog.
 - [ ] The maintainer tries it: install the rebuilt `.mcpb` in Claude Desktop (two toggles, both off), the app's Other apps box (two boxes), `chd mcp` with each flag.
-- [ ] ADR 0110 still names `--allow-update` and "Allow Claude to modify existing files"; whether it gets an addendum is the maintainer's call.
+- [x] ADR 0110 corrected to describe the two switches (no addendum, as the maintainer decided).
 
 ## Notes
 - [ADR 0110](../../decisions/0110-claude-desktop-extension.md) is the extension's design; a change of its defaults may need an addendum (the maintainer decides; no ADR is written without a yes).
