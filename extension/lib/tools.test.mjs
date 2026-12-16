@@ -220,7 +220,7 @@ test('validate_diagram takes the diagram as text, with no file in the folder', (
 test('update_file is refused unless the person who installed the server turned on deleting', () => {
   refusal(
     () => make(false).update_file({ path: 'a.chd', content: VALID, base_fingerprint: sha(VALID) }),
-    /turned off for this server.*Allow Claude to replace and delete existing files/
+    /turned off for this server.*Enable delete operations/
   )
 })
 
@@ -888,7 +888,7 @@ test('edit_diagram changes a diagram that exists, with the fingerprint of the ve
 // register a tool above the chosen level; these are the refusals behind that.
 test('with writing off, no tool that writes does anything, and the refusal names the switch', async () => {
   const tools = createTools({ root, allowWrite: false, allowDelete: true, specSources: undefined })
-  const switchName = /Allow Claude to create and change diagrams/
+  const switchName = /Enable write and update operations/
   refusal(() => tools.create_file({ path: 'x.md', content: 'x' }), switchName)
   refusal(
     () => tools.edit_diagram({ path: 'x.chd', operations: [{ op: 'add_entity', x: 0, y: 0 }] }),
@@ -909,11 +909,11 @@ test('with deleting off, update_file and delete_file are refused and the file is
   const tools = createTools({ root, allowWrite: true, allowDelete: false, specSources: undefined })
   refusal(
     () => tools.update_file({ path: 'a.chd', content: BROKEN, base_fingerprint: sha(VALID) }),
-    /Allow Claude to replace and delete existing files/
+    /Enable delete operations/
   )
   refusal(
     () => tools.delete_file({ path: 'notes/readme.md', base_fingerprint: sha('# Notes') }),
-    /Allow Claude to replace and delete existing files/
+    /Enable delete operations/
   )
   assert.equal(readFileSync(join(folder, 'a.chd'), 'utf-8'), VALID)
   assert.ok(existsSync(join(folder, 'notes', 'readme.md')))

@@ -93,15 +93,15 @@
     },
     "allow_write": {
       "type": "boolean",
-      "title": "Allow Claude to create and change diagrams",
+      "title": "Enable write and update operations?",
       "description": "Off by default. When on, Claude can create new .chd, .md, .txt, .svg and .chdmeta files, build and change diagrams (existing ones too: a change is refused if the diagram changed since Claude read it), and draw a diagram as an image, which can be saved beside it as an export. It deletes no file and replaces none but an earlier export. When off, Claude can only read, search and check, and cannot draw a diagram as an image either.",
       "default": false,
       "required": false
     },
     "allow_delete": {
       "type": "boolean",
-      "title": "Allow Claude to replace and delete existing files (can cause data loss)",
-      "description": "Off by default. When on, Claude can replace an existing .chd, .md, .txt, .svg or .chdmeta file with new content, and delete a note no diagram uses. There is no backup, so keep your files in version control.",
+      "title": "Enable delete operations?",
+      "description": "Can cause data loss. Off by default. When on, Claude can replace an existing .chd, .md, .txt, .svg or .chdmeta file with new content, and delete a note no diagram uses. There is no backup, so keep your files in version control.",
       "default": false,
       "required": false
     }

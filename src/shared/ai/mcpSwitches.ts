@@ -16,8 +16,6 @@ export interface McpSwitchInfo {
   flag: string
   title: string
   description: string
-  // The same switch as a short line for a checkbox in the app.
-  checkbox: string
 }
 
 export const MCP_SWITCHES: Record<McpSwitch, McpSwitchInfo> = {
@@ -25,19 +23,17 @@ export const MCP_SWITCHES: Record<McpSwitch, McpSwitchInfo> = {
     userConfig: 'allow_write',
     env: 'CHD_ALLOW_WRITE',
     flag: '--allow-write',
-    title: 'Allow Claude to create and change diagrams',
+    title: 'Enable write and update operations?',
     description:
-      'Off by default. When on, Claude can create new .chd, .md, .txt, .svg and .chdmeta files, build and change diagrams (existing ones too: a change is refused if the diagram changed since Claude read it), and draw a diagram as an image, which can be saved beside it as an export. It deletes no file and replaces none but an earlier export. When off, Claude can only read, search and check, and cannot draw a diagram as an image either.',
-    checkbox: 'Let the assistant create and change diagrams'
+      'Off by default. When on, Claude can create new .chd, .md, .txt, .svg and .chdmeta files, build and change diagrams (existing ones too: a change is refused if the diagram changed since Claude read it), and draw a diagram as an image, which can be saved beside it as an export. It deletes no file and replaces none but an earlier export. When off, Claude can only read, search and check, and cannot draw a diagram as an image either.'
   },
   delete: {
     userConfig: 'allow_delete',
     env: 'CHD_ALLOW_DELETE',
     flag: '--allow-delete',
-    title: 'Allow Claude to replace and delete existing files (can cause data loss)',
+    title: 'Enable delete operations?',
     description:
-      'Off by default. When on, Claude can replace an existing .chd, .md, .txt, .svg or .chdmeta file with new content, and delete a note no diagram uses. There is no backup, so keep your files in version control.',
-    checkbox: 'Let the assistant replace and delete existing files (can cause data loss)'
+      'Can cause data loss. Off by default. When on, Claude can replace an existing .chd, .md, .txt, .svg or .chdmeta file with new content, and delete a note no diagram uses. There is no backup, so keep your files in version control.'
   }
 }
 

@@ -7,7 +7,7 @@ import type {
   McpSettingsResult
 } from '../../shared/ai/aiFolderResult'
 import { mcpServerSettings } from '../../shared/ai/mcpSettings'
-import { MCP_SWITCHES } from '../../shared/ai/mcpSwitches'
+import { MCP_SWITCHES, type McpSwitchInfo } from '../../shared/ai/mcpSwitches'
 import { readPreferences } from '../preferences/appPreferences'
 import { installAiFiles } from './aiFolder'
 
@@ -86,8 +86,8 @@ async function chooseMcpSettings(win: BrowserWindow | null): Promise<McpSettings
     message: 'Make settings for an app that can use MCP servers?',
     detail:
       `The app will start the server from your computer and give it this folder:\n${folder}\n\n` +
-      'The assistant can read everything in it. Creating and changing diagrams, and replacing or ' +
-      'deleting existing files, are separate switches that are off unless you switch them on. ' +
+      'The assistant can read everything in it. Writing and deleting are two questions that ' +
+      'follow, each off unless you say yes. ' +
       'The server runs on ' +
       'your computer and makes no network connections. It also runs git (read only) to get the last ' +
       'committed version of a diagram when it is asked what changed. That version can contain things ' +
@@ -96,25 +96,30 @@ async function chooseMcpSettings(win: BrowserWindow | null): Promise<McpSettings
       'material or history unless that is acceptable.',
     buttons: ['Copy the settings', 'Cancel'],
     defaultId: 0,
-    cancelId: 1,
-    checkboxLabel: MCP_SWITCHES.write.checkbox,
-    checkboxChecked: false
+    cancelId: 1
   })
   if (choice.response !== 0) return { outcome: 'cancelled' }
-  const allowWrite = choice.checkboxChecked
 
-  // A message box holds one checkbox, so the second switch gets a box of its own, with its warning.
-  const destructive = await showBox({
-    type: 'warning',
-    title: 'MCP server',
-    message: `${MCP_SWITCHES.delete.title}?`,
-    detail: MCP_SWITCHES.delete.description.replace(/^Off by default\. /, ''),
-    buttons: ['Leave it off', 'Switch it on', 'Cancel'],
-    defaultId: 0,
-    cancelId: 2
-  })
-  if (destructive.response === 2) return { outcome: 'cancelled' }
-  const allowDelete = destructive.response === 1
+  // One question for each switch, in the words the extension's settings use. 'Cancel' ends it all.
+  const ask = async (
+    info: McpSwitchInfo,
+    type: 'question' | 'warning'
+  ): Promise<boolean | null> => {
+    const answer = await showBox({
+      type,
+      title: 'MCP server',
+      message: info.title,
+      detail: info.description.replace('Off by default. ', ''),
+      buttons: ['No', 'Yes', 'Cancel'],
+      defaultId: 0,
+      cancelId: 2
+    })
+    return answer.response === 2 ? null : answer.response === 1
+  }
+  const allowWrite = await ask(MCP_SWITCHES.write, 'question')
+  if (allowWrite === null) return { outcome: 'cancelled' }
+  const allowDelete = await ask(MCP_SWITCHES.delete, 'warning')
+  if (allowDelete === null) return { outcome: 'cancelled' }
 
   return {
     outcome: 'ready',

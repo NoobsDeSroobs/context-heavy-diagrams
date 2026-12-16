@@ -66,7 +66,7 @@ async function exercise(entry) {
       ])
       assert.match(
         client.getInstructions(),
-        /left "Allow Claude to create and change diagrams" off: .*create_file/
+        /left "Enable write and update operations\?" off: .*create_file/
       )
     })
 
