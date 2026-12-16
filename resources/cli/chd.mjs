@@ -101,7 +101,7 @@ Usage:
   chd spec [topic]                         Print the .chd file format reference
   chd validate <file|->... [--recursive]   Is a diagram or metamodel well-formed? (- reads stdin)
   chd hash <file.chd>                      Print the file's fingerprint (SHA-256 of its bytes)
-  chd export <file.chd> [options]          Draw the diagram as an SVG image
+  chd export <file.chd> [options]          Draw the diagram as an SVG, PNG, draw.io or HTML file
   chd check <file.chd>... --metamodel <m>  Does a diagram follow a metamodel's rules?
   chd diff <old.chd> <new.chd>             What changed between two versions (or against git)
   chd edit <file.chd> --base <hash>        Build or change a diagram with a list of operations
