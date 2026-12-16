@@ -49,7 +49,8 @@ So "Preferences" is spread over five places and only the first holds what its na
 - **Two menu entries stay**, Diagram settings and Preferences, each opening the panel on its tab; choosing the entry of the open tab closes it. Swapping between the tabs is one click.
 - **Search sits in the panel's top bar**, between the title and the close button, and filters only the tab you are on. The other tab shows its match count on the tab. Rows are never shared between the tiers: a preference a diagram can override says so, and the diagram's row says "my default" or offers a reset.
 - Wording: Diagram settings "change the diagram" (how it renders, connects and what it says); Preferences change how you interact with it and carry no meaning.
-- Still to decide: where image export and the palettes go (sections of Preferences in the mock-up), and whether the portal mark and the default font, which change what the person sees, belong in Preferences.
+- **No setting changes tier or panel.** What is a Diagram setting today stays one, and what is a Preference stays one (the portal mark and the default font are Preferences: they change how a symbol or text is shown to the reader, not what it means). The palettes, the canvas background and defaults for new elements (Style Palette panel), the Display switches in the View menu and the image export options stay where they are; the mock-up's pulling them into the Preferences tab is dropped. The change is the one panel with two tabs, plus the headers, sections and shorter wording inside each tab.
+- Open: animate edges is both a Preferences row and a View → Display switch today; leave as is unless the maintainer says otherwise.
 
 ## Tasks
 - [x] An inventory: every setting in both panels (and the ones that live in other panels), its tier, its wording, and how often it is likely to be touched.
