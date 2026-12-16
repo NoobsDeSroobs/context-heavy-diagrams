@@ -65,7 +65,7 @@ export function buildBendablePath(points: PathPoint[]): string {
 }
 
 // Straight lead-in/out before curving, at whichever ends have a `direction`: the global
-// edgeStraightSegmentLength setting (preferences.ts/PreferencesPanel), reused by
+// edgeStraightSegmentLength setting (preferences.ts/the Preferences tab), reused by
 // catmull-rom edges alongside the bezier routing it first applied to. Offsets an
 // endpoint outward along its direction by `length` (clamped to half the distance to its real
 // neighbour in the original list, so a short segment can't overlap or fold back), builds the curve

@@ -394,10 +394,10 @@ function RequiredTagRow({
   )
 }
 
-// One section of DiagramSettingsPanel: ADR 0022 is the required-tags model, and this
+// One section of the Diagram settings tab: ADR 0022 is the required-tags model, and this
 // (and line bend presets) fold into one diagram-configuration panel instead of each owning a dock
 // toggle. Body only: the enclosing CollapsibleSection provides the title and expand chrome,
-// DiagramSettingsPanel the panel shell and close button. Text fields are draft-until-blur
+// the settings panel the panel shell and close button. Text fields are draft-until-blur
 // (useFieldDraft above); the lock dropdown, remove and add are one-shot actions that commit
 // immediately.
 export default function RequiredTagsSection({

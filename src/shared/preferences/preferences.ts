@@ -47,7 +47,7 @@ export type LegendCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-ri
 // Global, app-wide preferences — not diagram content, not window-local UI
 // state. Deliberately one extensible object under one storage key, not one
 // key per field (theme.ts's own pattern, predating this): the next global
-// preference just adds a field here and a row in PreferencesPanel, no new
+// preference just adds a field here and a row in the Preferences tab, no new
 // storage/sync plumbing. It exists as its own thing
 // rather than being folded into wherever the first one happened to be
 // needed.
@@ -155,11 +155,11 @@ export interface AppPreferences {
   // Directory of the last opened or saved diagram, passed as `defaultPath` to File -> Open/Save As
   // so the dialogs start where the user was last working. Absent means no dialog opened yet this
   // install, deliberately not defaulted to e.g. the home directory. Written by main
-  // (windows.ts/diagram.ts), never edited through PreferencesPanel: a silent backend preference,
+  // (windows.ts/diagram.ts), never edited through the Preferences tab: a silent backend preference,
   // not UI.
   lastOpenedDirectory?: string
   // The size and state the last window was left in, so the next one opens that way (windowState.ts).
-  // Written by main when the last diagram window closes, never edited through PreferencesPanel.
+  // Written by main when the last diagram window closes, never edited through the Preferences tab.
   // Absent means nothing saved yet: a window opens maximized.
   windowState?: WindowState
   // Absolute paths of recently opened or saved diagrams, most recent first, feeding File -> Recent

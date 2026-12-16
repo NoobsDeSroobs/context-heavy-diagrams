@@ -39,6 +39,8 @@ export interface PanelsState {
   toggleAlignDistributePanel: () => void
   toggleLayerPanel: () => void
   toggleDiagramSettingsPanel: () => void
+  // Opens the panel on the Diagram settings tab (never closes it), for the other tab's header.
+  showDiagramSettingsPanel: () => void
   toggleReferencesPanel: () => void
   toggleStoriesPanel: () => void
   toggleChangesPanelWith: (computeChangesDiff: () => void) => void
@@ -99,8 +101,9 @@ export function usePanels(
   // the others, so each toggle names every sibling. The repetition is deliberate and low-risk, not
   // worth a generic exclusive-panel abstraction. Highlights and Legend are not in this family: both
   // are floating popups near the bottom-left <Controls>, independent of the dock. Required tags and
-  // line bend presets are collapsible sections of DiagramSettingsPanel, so one toggle
-  // covers all three.
+  // line bend presets are collapsible sections of the Diagram settings tab, and Preferences is the
+  // tab beside it: the two are one panel, so each toggle names the other state and the tabs switch
+  // by opening the other one.
   const openNotesPanel = useCallback(
     (nodeId: string) => {
       setDiagnosticsPanelOpen(false)
@@ -224,6 +227,19 @@ export function usePanels(
     setDiagramSettingsPanelOpen((open) => !open)
   }, [])
 
+  const showDiagramSettingsPanel = useCallback(() => {
+    setNotesPanelNodeId(null)
+    setStoriesPanelOpen(false)
+    setDiagnosticsPanelOpen(false)
+    setPreferencesPanelOpen(false)
+    setLayerPanelOpen(false)
+    setStylePalettePanelOpen(false)
+    setAlignDistributePanelOpen(false)
+    setReferencesPanelOpen(false)
+    setChangesPanelOpen(false)
+    setDiagramSettingsPanelOpen(true)
+  }, [])
+
   const toggleReferencesPanel = useCallback(() => {
     setNotesPanelNodeId(null)
     setStoriesPanelOpen(false)
@@ -327,6 +343,7 @@ export function usePanels(
     toggleAlignDistributePanel,
     toggleLayerPanel,
     toggleDiagramSettingsPanel,
+    showDiagramSettingsPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
     toggleChangesPanelWith,

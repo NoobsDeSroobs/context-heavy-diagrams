@@ -17,7 +17,7 @@ import { ABOVE_OFFSET } from '@shared/edges/followingLabel'
 // "no override" pattern as fontFamily below). 'straight'/'step'/'smoothstep' are React Flow's
 // built-in path shapes; 'catmullRom' reuses the freeform-line curve math (see
 // bendablePath.ts) with this edge's manual bend points. A local copy, not shared with
-// PreferencesPanel.tsx's identical default-routing-style picker, because this file can't export a
+// usePreferenceEntries.tsx's identical default-routing-style picker, because this file can't export a
 // second named value next to its default component export (react-refresh/only-export-components).
 const ROUTING_STYLE_OPTIONS: {
   value: Exclude<EdgeStyle['routingStyle'], undefined> | ''

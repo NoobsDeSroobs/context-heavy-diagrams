@@ -1,4 +1,4 @@
-/* Diagram-settings panel, diagnostics panel, and preferences panel —
+/* Diagram-settings panel (the settings panel has its own, settings.css), diagnostics panel —
    same fixed right-side dock shell as .notes-panel (toolbar + scrollable
    body), different body content. Highlights panel used to be part of this
    family too; moved to its own floating-popup treatment near .legend-panel
@@ -7,7 +7,6 @@
 .diagnostics-panel,
 .changes-panel,
 .layer-panel,
-.preferences-panel,
 .align-distribute-panel {
   width: 100%;
   height: 100%;
@@ -19,7 +18,6 @@
 .required-tags-panel-toolbar,
 .diagnostics-panel-toolbar,
 .layer-panel-toolbar,
-.preferences-panel-toolbar,
 .align-distribute-panel-toolbar {
   display: flex;
   align-items: center;
@@ -31,7 +29,6 @@
 .required-tags-panel-title,
 .diagnostics-panel-title,
 .layer-panel-title,
-.preferences-panel-title,
 .align-distribute-panel-title {
   font-size: 13px;
   font-weight: 600;
@@ -40,7 +37,6 @@
 .required-tags-panel-toolbar button,
 .diagnostics-panel-toolbar button,
 .layer-panel-toolbar button,
-.preferences-panel-toolbar button,
 .align-distribute-panel-toolbar button {
   cursor: pointer;
   border: 1px solid var(--ev-c-gray-2);
@@ -55,14 +51,12 @@
 .required-tags-panel-toolbar button:hover,
 .diagnostics-panel-toolbar button:hover,
 .layer-panel-toolbar button:hover,
-.preferences-panel-toolbar button:hover,
 .align-distribute-panel-toolbar button:hover {
   background: var(--ev-button-alt-hover-bg);
 }
 
 .required-tags-panel-body,
 .layer-panel-body,
-.preferences-panel-body,
 .align-distribute-panel-body {
   flex: 1;
   min-height: 0;

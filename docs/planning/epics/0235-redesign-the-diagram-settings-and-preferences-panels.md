@@ -1,7 +1,7 @@
 # 0235: Redesign the Diagram settings and Preferences panels
 
 ## Status
-In Progress (inventory done 2026-12-15). Raised 2026-12-15 by the maintainer: both panels are messy and hard to navigate.
+In Progress (built 2026-12-16; waiting for the maintainer to try it). Raised 2026-12-15 by the maintainer: both panels are messy and hard to navigate.
 
 ## Goal
 Make the two panels easy to find things in: someone looking for a setting knows which panel it is in, where in it, and whether it changes this diagram or their own copy of the app.
@@ -56,8 +56,10 @@ So "Preferences" is spread over five places and only the first holds what its na
 - [x] An inventory: every setting in both panels (and the ones that live in other panels), its tier, its wording, and how often it is likely to be touched.
 - [x] Mock-ups of two or three structures to choose from, on the real controls (as for 0225).
 - [x] The design pass with the maintainer: structure, search, how the tier is shown, the wording (the open points are listed above).
-- [ ] Build it; keep every stored name and file field as it is (nothing here changes the file format or the saved preferences).
-- [ ] Tests for what moves, and the documentation that names the panels (the glossary, the changelog, the README of the examples that say "View, Diagram settings").
+- [x] Build it; keep every stored name and file field as it is (nothing here changes the file format or the saved preferences).
+- [x] Tests for what moves, and the documentation that names the panels (the glossary, the changelog; the README of the examples still says "View, Diagram settings", which is still the menu item).
 
 ## Notes
+- Tier colours (base.css, `--tier-*`) differ in lightness as well as hue; `tierColours.test.mjs` keeps at least 3:1 between them and against the panel in both themes. The tabs also differ in icon and caption, and the selected tab is bold and underlined.
+- Not touched: the paragraphs inside the Required tags block (its own text), and the Style Palette panel, the View → Display switches and the export dialog, which stay where they are.
 - Vocabulary stays: Properties, Diagram settings, Preferences, Views.

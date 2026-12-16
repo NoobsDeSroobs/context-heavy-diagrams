@@ -1,19 +1,23 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_PREFERENCES, normalizePreferences } from '@shared/preferences/preferences'
-import PreferencesPanel from './PreferencesPanel'
+import SettingsEntryList from '../settings/SettingsEntryList'
+import { usePreferenceEntries, type PreferenceEntriesInput } from './usePreferenceEntries'
 
-// The panel's font list and metamodels folder read from the diagram context and the bridge, which
+// The tab's font list and metamodels folder read from the diagram context and the bridge, which
 // are not what is tested here.
 vi.mock('../styling/useFontOptions', () => ({ useFontOptions: () => [] }))
 vi.mock('../conformance/MetamodelsFolderSection', () => ({ default: () => null }))
 
 afterEach(cleanup)
 
-function hoverCardBoxes(prefs: Parameters<typeof PreferencesPanel>[0]['preferences']): string[] {
-  const { container } = render(
-    <PreferencesPanel preferences={prefs} onChange={vi.fn()} onClose={vi.fn()} />
-  )
+// The Preferences tab as the panel draws it: its entries, under their headers.
+function PreferencesTab(props: PreferenceEntriesInput): React.JSX.Element {
+  return <SettingsEntryList entries={usePreferenceEntries(props)} />
+}
+
+function hoverCardBoxes(prefs: PreferenceEntriesInput['preferences']): string[] {
+  const { container } = render(<PreferencesTab preferences={prefs} onChange={vi.fn()} />)
   const row = [...container.querySelectorAll('.property-field')].find((r) =>
     r.textContent?.startsWith('Hover card')
   )
@@ -29,7 +33,7 @@ describe('the hover card size row', () => {
 
   it('has the width and the height on one row', () => {
     const { container } = render(
-      <PreferencesPanel preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} onClose={vi.fn()} />
+      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} />
     )
     const rows = [...container.querySelectorAll('.property-field')].filter((r) =>
       r.textContent?.includes('Hover card')
@@ -52,18 +56,17 @@ describe('the beta features group', () => {
 
   it('is left out when the release has no beta', () => {
     const { container } = render(
-      <PreferencesPanel preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} onClose={vi.fn()} />
+      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} />
     )
     expect(container.querySelector('#beta-features')).toBeNull()
   })
 
   it('lists each beta, marked beta and off until switched on', () => {
     const { container } = render(
-      <PreferencesPanel
+      <PreferencesTab
         preferences={normalizePreferences({})}
         betaFeatures={beta}
         onChange={vi.fn()}
-        onClose={vi.fn()}
       />
     )
     const group = container.querySelector('#beta-features')
@@ -75,11 +78,10 @@ describe('the beta features group', () => {
   it('switches a beta on by writing its flag, keeping the others', () => {
     const onChange = vi.fn()
     const { container } = render(
-      <PreferencesPanel
+      <PreferencesTab
         preferences={{ ...DEFAULT_PREFERENCES, features: { other: true } }}
         betaFeatures={beta}
         onChange={onChange}
-        onClose={vi.fn()}
       />
     )
     fireEvent.click(container.querySelector('#beta-features input') as HTMLInputElement)

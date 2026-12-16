@@ -15,7 +15,7 @@ interface GravityPresetsSectionProps {
   onClearUserDefault: () => void
 }
 
-// One section of DiagramSettingsPanel. A line point's
+// One section of the Diagram settings tab. A line point's
 // right-click menu offers whichever of these the current diagram defines —
 // see GravityPreset's own comment in shared/nodes/schema.ts for why this is
 // diagram-level, not a hardcoded app setting: a diagram's own layout may

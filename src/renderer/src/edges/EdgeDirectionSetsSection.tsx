@@ -56,7 +56,7 @@ function DirectionSwatch({
   )
 }
 
-// One section of DiagramSettingsPanel.
+// One section of the Diagram settings tab.
 // Named "readings" of the diagram's edges that differ only in arrow
 // direction — "Data flow" vs. "Trigger direction" being the canonical pair.
 // A single set is meaningful: it names the current reading, contributes a

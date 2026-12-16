@@ -1,9 +1,8 @@
 import type { BetaFeature } from '@shared/features/features'
 import { FieldRow } from '../ui/fields'
-import { BETA_FEATURES_ANCHOR } from './betaFeaturesAnchor'
 
-// The beta features, each off until switched on here. Omitted when there are none, so a release
-// without a beta shows nothing.
+// The beta features, each off until switched on here. The group's header and its anchor come from
+// the settings panel; a release without a beta lists none.
 export default function BetaFeaturesSection({
   registry,
   flags,
@@ -15,8 +14,7 @@ export default function BetaFeaturesSection({
 }): React.JSX.Element | null {
   if (registry.length === 0) return null
   return (
-    <div id={BETA_FEATURES_ANCHOR} className="preferences-beta-features">
-      <div className="preferences-beta-features-title">Beta features</div>
+    <div className="preferences-beta-features">
       <p className="preferences-panel-hint">
         Features still being tried. Each is off until you switch it on, may change or be removed,
         and never changes what is already in a diagram.
