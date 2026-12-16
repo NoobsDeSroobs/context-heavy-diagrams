@@ -1,0 +1,82 @@
+/* MCP settings dialog (McpSettingsDialog.tsx). */
+.mcp-dialog {
+  width: 640px;
+}
+
+.mcp-intro,
+.mcp-privacy {
+  margin: 0 0 12px;
+}
+
+.mcp-privacy {
+  margin: 12px 0 0;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+
+.mcp-folder {
+  display: flex;
+  gap: 8px;
+}
+
+.mcp-folder input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mcp-folder button,
+.mcp-dialog .alert-dialog-actions button {
+  cursor: pointer;
+  border: 1px solid var(--ev-c-gray-2);
+  background: var(--ev-button-alt-bg);
+  color: var(--ev-button-alt-text);
+  border-radius: 4px;
+  padding: 4px 12px;
+}
+
+.mcp-folder button:hover,
+.mcp-dialog .alert-dialog-actions button:hover:not(:disabled) {
+  background: var(--ev-button-alt-hover-bg);
+}
+
+.mcp-dialog .alert-dialog-actions button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.mcp-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--ev-c-gray-2);
+  border-radius: 4px;
+}
+
+.mcp-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mcp-option input {
+  margin-top: 3px;
+}
+
+.mcp-option-title {
+  display: block;
+  font-weight: 600;
+}
+
+.mcp-option-description {
+  display: block;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
+
+.mcp-error {
+  margin: 8px 0 0;
+  color: #e5534b;
+  overflow-wrap: anywhere;
+}

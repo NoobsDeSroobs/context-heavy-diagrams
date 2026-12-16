@@ -83,6 +83,7 @@ export interface MenuInputs {
   setShortcutsDialogOpen: (open: boolean) => void
   setGlossaryDialogOpen: (open: boolean) => void
   setDebugLogDialogOpen: (open: boolean) => void
+  setMcpDialogOpen: (open: boolean) => void
   setAboutDialogOpen: (open: boolean) => void
   // Opens the Preferences panel (without toggling it shut).
   showPreferencesPanel: () => void
@@ -162,6 +163,7 @@ export function useMenus(inputs: MenuInputs): {
     setShortcutsDialogOpen,
     setGlossaryDialogOpen,
     setDebugLogDialogOpen,
+    setMcpDialogOpen,
     setAboutDialogOpen,
     showPreferencesPanel
   } = inputs
@@ -520,17 +522,16 @@ export function useMenus(inputs: MenuInputs): {
           title: 'Settings that point an app that can use MCP servers at one folder',
           onSelect: () => {
             window.api
-              .mcpServerSettings()
-              .then((result) => {
-                if (result.outcome === 'unsupported') {
+              .mcpServerAvailability()
+              .then((availability) => {
+                if (availability === 'available') setMcpDialogOpen(true)
+                else if (availability === 'unsupported') {
                   showAlert(
                     'This copy of the app is an AppImage, which cannot give an MCP server a path that stays valid. Use the .deb or snap package, or run the server from a build of the repository (chd mcp <folder>).'
                   )
-                } else if (result.outcome === 'ready') {
-                  window.api.copyToClipboard(result.settings)
+                } else {
                   showAlert(
-                    `Copied settings for the MCP server on ${result.folder}${result.allowUpdate ? ', allowed to change existing files' : ' (read only for existing files)'}. Paste them into the MCP settings of your app (the "mcpServers" part, in the app's own settings file).`,
-                    result.settings
+                    'The MCP server is not part of this build. It is created by "npm run build:extension" (the normal build runs it).'
                   )
                 }
               })

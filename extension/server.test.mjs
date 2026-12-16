@@ -20,11 +20,16 @@ const DRAWABLE = JSON.stringify({
 })
 const sourceEntry = fileURLToPath(new URL('./server.mjs', import.meta.url))
 
-async function withServer(entry, allowUpdate, folder, run) {
+// `switches` is { write, delete }: the two settings of whoever installed the server.
+async function withServer(entry, switches, folder, run) {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [entry, folder],
-    env: { ...process.env, CHD_ALLOW_UPDATE: String(allowUpdate) },
+    env: {
+      ...process.env,
+      CHD_ALLOW_WRITE: String(switches.write === true),
+      CHD_ALLOW_DELETE: String(switches.delete === true)
+    },
     stderr: 'pipe'
   })
   const client = new Client({ name: 'test-client', version: '1.0.0' })
@@ -44,11 +49,13 @@ async function exercise(entry) {
     writeFileSync(join(folder, 'a.chd'), VALID)
     writeFileSync(join(folder, 'd.chd'), DRAWABLE)
 
-    await withServer(entry, false, folder, async (client) => {
+    // Both switches off, as installed: every tool is offered, and the ones that write refuse.
+    await withServer(entry, {}, folder, async (client) => {
       const names = (await client.listTools()).tools.map((t) => t.name).sort()
       assert.deepEqual(names, [
         'check_diagram',
         'create_file',
+        'delete_file',
         'diff_diagrams',
         'edit_diagram',
         'export_diagram',
@@ -58,9 +65,32 @@ async function exercise(entry) {
         'read_file',
         'room_for_label',
         'search_files',
+        'update_file',
         'validate_diagram',
         'validate_metamodel'
       ])
+      const refused = await client.callTool({
+        name: 'create_file',
+        arguments: { path: 'no.chd', content: VALID }
+      })
+      assert.equal(refused.isError, true)
+      assert.match(textOf(refused), /Enable write and update operations\?/)
+      assert.equal(existsSync(join(folder, 'no.chd')), false)
+      // Drawing is a read as far as the switch goes; only saving it is a write.
+      const drawn = await client.callTool({ name: 'export_diagram', arguments: { path: 'd.chd' } })
+      assert.match(textOf(drawn), /^<svg /)
+      const saved = await client.callTool({
+        name: 'export_diagram',
+        arguments: { path: 'd.chd', save: true }
+      })
+      assert.equal(saved.isError, true)
+      assert.match(
+        client.getInstructions(),
+        /Enable write and update operations is OFF.*create_file/
+      )
+    })
+
+    await withServer(entry, { write: true }, folder, async (client) => {
       // The drawing goes out as text (SVG) or as an image the client can show (PNG), and writes nothing.
       const svg = await client.callTool({ name: 'export_diagram', arguments: { path: 'd.chd' } })
       assert.match(textOf(svg), /^<svg /)
@@ -102,7 +132,7 @@ async function exercise(entry) {
       assert.equal(readFileSync(join(folder, 'new.chd'), 'utf-8'), VALID)
     })
 
-    await withServer(entry, true, folder, async (client) => {
+    await withServer(entry, { write: true, delete: true }, folder, async (client) => {
       const names = (await client.listTools()).tools.map((t) => t.name)
       assert.ok(names.includes('update_file'))
       const stale = await client.callTool({
@@ -117,7 +147,7 @@ async function exercise(entry) {
   }
 }
 
-test('the server works over stdio from source: tools, update gating, refusals', async () => {
+test('the server works over stdio from source: tools, switch gating, refusals', async () => {
   await exercise(sourceEntry)
 })
 
@@ -138,7 +168,7 @@ test('the server tells the assistant which build it is, so two installed builds 
   try {
     const bundle = join(outDir, 'index.mjs')
     await bundleServer(bundle, '9.9.9+abc1234.dirty')
-    await withServer(bundle, false, folder, async (client) => {
+    await withServer(bundle, {}, folder, async (client) => {
       assert.match(client.getInstructions(), /version 9\.9\.9\+abc1234\.dirty of the Context-Heavy/)
     })
   } finally {

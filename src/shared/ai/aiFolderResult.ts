@@ -7,13 +7,25 @@ export type ClaudeExtensionOutcome =
   | 'unsupported' // Claude Desktop does not exist on this OS
   | 'missing' // the .mcpb was not built into this copy of the app
 
-// Result of AI -> Install the MCP server for -> Other apps (ADR 0110). Main asks for the folder and the
-// update choice; the renderer puts the settings on the clipboard and says so.
-export type McpSettingsResult =
-  | { outcome: 'ready'; settings: string; folder: string; allowUpdate: boolean }
-  | { outcome: 'cancelled' }
-  | { outcome: 'unsupported' } // an AppImage: its files move on every start, so no path would hold
-  | { outcome: 'missing' } // the server was not built into this copy of the app
+// AI -> Install the MCP server for -> Other apps (ADR 0110). The renderer's dialog asks for the folder
+// (picked by main, in the OS picker) and the two switches (write, delete); main makes the settings and
+// the renderer puts them on the clipboard and says so.
+//
+// Whether the dialog can open at all, asked first.
+export type McpServerAvailability =
+  | 'available'
+  | 'unsupported' // an AppImage: its files move on every start, so no path would hold
+  | 'missing' // the server was not built into this copy of the app
+
+export interface McpSettingsChoice {
+  folder: string
+  allowWrite: boolean
+  allowDelete: boolean
+}
+
+export interface McpSettingsResult extends McpSettingsChoice {
+  settings: string
+}
 
 // Result of "Set up a folder for AI agents": main does the file
 // work, the renderer turns this into the message the user reads.

@@ -19,6 +19,8 @@ import type {
 import type {
   AiFolderResult,
   ClaudeExtensionOutcome,
+  McpServerAvailability,
+  McpSettingsChoice,
   McpSettingsResult
 } from '@shared/ai/aiFolderResult'
 import type {
@@ -149,7 +151,9 @@ export interface DiagramApi {
   onLogCleared(callback: () => void): () => void
   enableAiInFolder(): Promise<AiFolderResult | null>
   installClaudeExtension(): Promise<ClaudeExtensionOutcome>
-  mcpServerSettings(): Promise<McpSettingsResult>
+  mcpServerAvailability(): Promise<McpServerAvailability>
+  pickMcpFolder(): Promise<string | null>
+  mcpServerSettings(choice: McpSettingsChoice): Promise<McpSettingsResult>
   getMetamodelsFolder(): Promise<MetamodelsFolderInfo>
   listMetamodels(): Promise<MetamodelListing[]>
   loadMetamodel(id: string): Promise<string | null>

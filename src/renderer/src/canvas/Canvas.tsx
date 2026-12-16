@@ -140,6 +140,7 @@ import MultiConnectionLine from '../edges/MultiConnectionLine'
 import SettingsPanelHost from '../settings/SettingsPanelHost'
 import AlignDistributePanel from '../alignment/AlignDistributePanel'
 import AboutDialog from '../AboutDialog'
+import McpSettingsDialog from '../ai/McpSettingsDialog'
 import ShortcutsDialog from '../ShortcutsDialog'
 import GlossaryDialog from '../GlossaryDialog'
 import DebugLogDialog from '../log/DebugLogDialog'
@@ -330,6 +331,7 @@ function CanvasInner(): React.JSX.Element {
   const [shortcutsDialogOpen, setShortcutsDialogOpen] = useState(false)
   const [glossaryDialogOpen, setGlossaryDialogOpen] = useState(false)
   const [debugLogDialogOpen, setDebugLogDialogOpen] = useState(false)
+  const [mcpDialogOpen, setMcpDialogOpen] = useState(false)
   // Command palette.
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   // Which git revision to compare with (ADR 0132): the dialog that asks.
@@ -3910,6 +3912,7 @@ function CanvasInner(): React.JSX.Element {
     setShortcutsDialogOpen,
     setGlossaryDialogOpen,
     setDebugLogDialogOpen,
+    setMcpDialogOpen,
     setAboutDialogOpen
   })
 
@@ -4868,6 +4871,7 @@ function CanvasInner(): React.JSX.Element {
         {shortcutsDialogOpen && <ShortcutsDialog onClose={() => setShortcutsDialogOpen(false)} />}
         {glossaryDialogOpen && <GlossaryDialog onClose={() => setGlossaryDialogOpen(false)} />}
         {debugLogDialogOpen && <DebugLogDialog onClose={() => setDebugLogDialogOpen(false)} />}
+        {mcpDialogOpen && <McpSettingsDialog onClose={() => setMcpDialogOpen(false)} />}
         {commandPaletteOpen && (
           <CommandPalette actions={paletteActions} onClose={() => setCommandPaletteOpen(false)} />
         )}

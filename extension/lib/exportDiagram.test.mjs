@@ -34,7 +34,7 @@ beforeEach(() => {
   mkdirSync(folder)
   tools = createTools({
     root: openFolder(folder),
-    allowUpdate: false,
+    allowWrite: true,
     specSources: loadSpecSources()
   })
   write('sales/orders.chd', diagram)

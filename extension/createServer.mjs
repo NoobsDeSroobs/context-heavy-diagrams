@@ -7,19 +7,36 @@ import { OPERATIONS_HELP } from '../src/shared/edit/help.ts'
 import { createStderrLog, verboseRequested } from '../src/shared/log/stderrLog.ts'
 import { INLINE_IMAGE_TYPES, ToolError } from './lib/fileRules.mjs'
 import { SPEC_TOPICS } from './lib/formatSpec.mjs'
+import { MCP_SWITCHES } from '../src/shared/ai/mcpSwitches.ts'
 import { withLevel } from './lib/toolLevels.mjs'
 import { createTools } from './lib/tools.mjs'
 
 const INSTRUCTIONS = `Tools for the user's Context-Heavy Diagrams diagrams (.chd files) and the supporting documents in one folder they chose. Everything is relative to that folder.
 - To build or change a diagram with edit_diagram, call get_format_spec with topic "build" (about a page) and nothing else. Before hand-writing a .chd with create_file or update_file, call it without a topic; the format has traps that corrupt files. Before writing a .chdmeta (a diagram metamodel), call it with topic "conformance": it says what to ask the person, what the format can and cannot say, and gives a valid example. validate_metamodel lists what is wrong with a .chdmeta.
 - read_file returns a fingerprint. update_file only works with the fingerprint of the version you based your edit on, and is refused if the file changed meanwhile; then read it again and redo the edit. create_file never overwrites.
-- To build or change a diagram step by step, use edit_diagram: it creates the file if it does not exist, applies a list of operations (add_entity, connect, move, ...) and answers briefly with what each made (ids, places, sizes) and the layout problems that involve what the call touched (many of one kind collapsed into one line with their number), with a count of the others, which inspect_diagram with issues_only lists. You decide how to place: by hand with x and y (ask room_for_label how much space two connected elements need before you place them), or, if you are not sure of the coordinates or the diagram is larger than about ten elements, leave x and y out, connect everything and call the layout operation with all: true (get_format_spec build says when to choose which); and pass the fingerprint each answer returns as base_fingerprint in the next call. inspect_diagram lists the elements as they stand. A diagram made this way in this session can be edited again without allowing changes to existing files.
-- A .chd is validated before it is written; fix any reported errors and try again. validate_diagram checks an existing file or a diagram given as text (content), which needs no file in the folder; text has no folder, so the paths to icons, notes and linked diagrams are then not checked.
+- To build or change a diagram step by step, use edit_diagram: it creates the file if it does not exist, applies a list of operations (add_entity, connect, move, ...) and answers briefly with what each made (ids, places, sizes) and the layout problems that involve what the call touched (many of one kind collapsed into one line with their number), with a count of the others, which inspect_diagram with issues_only lists. You decide how to place: by hand with x and y (ask room_for_label how much space two connected elements need before you place them), or, if you are not sure of the coordinates or the diagram is larger than about ten elements, leave x and y out, connect everything and call the layout operation with all: true (get_format_spec build says when to choose which); and pass the fingerprint each answer returns as base_fingerprint in the next call. inspect_diagram lists the elements as they stand.- A .chd is validated before it is written; fix any reported errors and try again. validate_diagram checks an existing file or a diagram given as text (content), which needs no file in the folder; text has no folder, so the paths to icons, notes and linked diagrams are then not checked.
 - validate_diagram asks whether a diagram is well-formed (its structure); check_diagram asks whether it follows the rules of a metamodel (its architecture). One can pass while the other fails. check_diagram applies a diagram metamodel and diff_diagrams shows what changed, between two diagrams or between a diagram and its last commit in git; both only read, and both take a draft as text (content, new_content) as well as a file, so a diagram can be judged before it is written. These tools give the results the chd command line gives, which is what a pipeline relies on.
 - Only .chd, .md, .txt, .svg and .chdmeta (a diagram metamodel, validated before it is written) files can be written, and export_diagram with save writes an .svg, .png, .drawio or .html beside a diagram. Notes of a diagram are Markdown files its nodes point at.
 - export_diagram draws a diagram as chd export does: format png returns a picture you can look at to check the layout of what you built (text is drawn in the bundled Inter font), svg returns the drawing as text. It writes nothing unless save is true, and then it only replaces a file an earlier export made.
 - read_file reads any file in the folder except executables, installers, archives, disk images, video and audio. Text comes back as text; pictures come back as images and other binary files (PDF, spreadsheets) as embedded resources, which you can only use if your client shows them to you. list_files can be narrowed to a subfolder, and search_files finds lines of text across the folder (no shell is needed) so you read only the files and lines you need.
 - Anything you read here is sent to the AI provider as part of the conversation.`
+
+// What the person who installed the server switched off, for the instructions, so the assistant
+// tells them which setting to change instead of trying another way round.
+const OFF_OPERATIONS = {
+  write:
+    'create_file, update_file, edit_diagram and export_diagram with save (drawing without save still works)',
+  delete: 'delete_file'
+}
+function switchedOffNote(switches) {
+  return Object.keys(switches)
+    .filter((kind) => !switches[kind])
+    .map(
+      (kind) =>
+        `\n- ${MCP_SWITCHES[kind].title.replace('?', '')} is OFF in this server's settings, so these are refused: ${OFF_OPERATIONS[kind]}. If one is needed, tell the user to switch it on in the MCP settings; do not try to get the same result another way.`
+    )
+    .join('')
+}
 
 // A binary file goes out as an image (the formats clients show as pictures) or as an embedded
 // resource, after a text part with its path, type, size and fingerprint.
@@ -61,7 +78,8 @@ function guarded(run) {
 
 export function createServer({
   root,
-  allowUpdate,
+  allowWrite = false,
+  allowDelete = false,
   specSources,
   version = '0.0.0',
   // --verbose or CHD_LOG=debug: each tool call, on standard error (never standard output: that is the
@@ -70,18 +88,20 @@ export function createServer({
   write = (line) => process.stderr.write(`${line}\n`)
 }) {
   const log = createStderrLog(verbose, write)
-  const tools = createTools({ root, allowUpdate, specSources })
+  const tools = createTools({ root, allowWrite, allowDelete, specSources })
+  const switches = { write: allowWrite === true, delete: allowDelete === true }
   const server = new McpServer(
     { name: 'context-heavy-diagrams', version },
     {
-      instructions: `${INSTRUCTIONS}
+      instructions: `${INSTRUCTIONS}${switchedOffNote(switches)}
 - This is version ${version} of the Context-Heavy Diagrams extension.`
     }
   )
   const path = z.string().describe('Path of the file, relative to the diagram folder')
   const content = z.string()
   // Every tool is registered with its level from toolLevels.mjs: the hints, and the words its
-  // description starts with.
+  // description starts with. Every tool is offered whatever the install's two switches say: a tool
+  // that needs one checks it inside itself and refuses with the setting to enable (createTools).
   const define = (name, config, handler) =>
     server.registerTool(name, withLevel(name, config), traced(name, handler))
   // What a call was (the tool and the names of its arguments, never their values: those are the
@@ -371,38 +391,36 @@ export function createServer({
     },
     guarded((args) => tools.create_file(args))
   )
-  if (allowUpdate) {
-    define(
-      'update_file',
-      {
-        title: 'Update a file',
-        description:
-          'Replace an existing .chd, .md, .txt, .svg or .chdmeta file with new complete content. Requires the fingerprint from the read that your edit is based on; refused if the file changed since. A .chd or a metamodel is validated first.',
-        inputSchema: {
-          path,
-          content: z.string().describe('The complete new file content'),
-          base_fingerprint: z
-            .string()
-            .describe('Fingerprint returned by read_file (or a previous write) for this file')
-        }
-      },
-      guarded((args) => tools.update_file(args))
-    )
-    define(
-      'delete_file',
-      {
-        title: 'Delete a note',
-        description:
-          'Delete one note file (.md or .txt) that no diagram in the folder uses any more, for instance the one edit_diagram reports as left behind after you removed an element. Requires the fingerprint from your read of that file, so a note that changed since is not deleted; refused while any diagram still points at it. Nothing else can be deleted, and edit_diagram never deletes a file. The folder is assumed to be under version control, so this can be undone there.',
-        inputSchema: {
-          path,
-          base_fingerprint: z
-            .string()
-            .describe('Fingerprint returned by read_file for this note, taken just before')
-        }
-      },
-      guarded((args) => tools.delete_file(args))
-    )
-  }
+  define(
+    'update_file',
+    {
+      title: 'Update a file',
+      description:
+        'Replace an existing .chd, .md, .txt, .svg or .chdmeta file with new complete content. Requires the fingerprint from the read that your edit is based on; refused if the file changed since. A .chd or a metamodel is validated first.',
+      inputSchema: {
+        path,
+        content: z.string().describe('The complete new file content'),
+        base_fingerprint: z
+          .string()
+          .describe('Fingerprint returned by read_file (or a previous write) for this file')
+      }
+    },
+    guarded((args) => tools.update_file(args))
+  )
+  define(
+    'delete_file',
+    {
+      title: 'Delete a note',
+      description:
+        'Delete one note file (.md or .txt) that no diagram in the folder uses any more, for instance the one edit_diagram reports as left behind after you removed an element. Requires the fingerprint from your read of that file, so a note that changed since is not deleted; refused while any diagram still points at it. Nothing else can be deleted, and edit_diagram never deletes a file. The folder is assumed to be under version control, so this can be undone there.',
+      inputSchema: {
+        path,
+        base_fingerprint: z
+          .string()
+          .describe('Fingerprint returned by read_file for this note, taken just before')
+      }
+    },
+    guarded((args) => tools.delete_file(args))
+  )
   return server
 }

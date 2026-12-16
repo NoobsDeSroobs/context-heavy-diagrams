@@ -1,18 +1,7 @@
 // The extension's tools as plain functions (ADR 0110), independent of the MCP
 // transport so they can be tested directly. Each returns a JSON-able object (or
 // a string) and throws ToolError for a refusal the assistant should read.
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-  statSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, extname, join, posix, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,6 +24,7 @@ import {
   isNoteFileName,
   referencedDocuments
 } from '../../src/shared/notes/orphanNotes.ts'
+import { createGuardedFs } from './guardedFs.mjs'
 import { metamodelFileBase } from '../../src/shared/conformance/metamodel.ts'
 import {
   checkDiagramText,
@@ -118,13 +108,13 @@ function assertFile(absolute, rel) {
 // Validates a candidate .chd without a text-taking validator: it goes into a
 // hidden temporary file beside the target (so relative paths resolve exactly as
 // they will for the real file), which is removed whatever happens.
-function validateCandidate(root, targetAbsolute, rel, content) {
+function validateCandidate(root, targetAbsolute, rel, content, disk) {
   const temp = join(dirname(targetAbsolute), `.chd-validate-${randomUUID()}`)
-  writeFileSync(temp, content, 'utf-8')
+  disk.writeFile(temp, content, 'utf-8')
   try {
     return tidyValidation(root, validateFile(temp, false), temp, rel)
   } finally {
-    rmSync(temp, { force: true })
+    disk.undoWrite(temp, { force: true })
   }
 }
 
@@ -160,9 +150,18 @@ function refuseInvalidMetamodel(rel, content) {
   }
 }
 
-export function createTools({ root, allowUpdate, specSources }) {
+// `allowWrite` and `allowDelete` are the two switches of whoever installed the server
+// (src/shared/ai/mcpSwitches.ts). They are not the tool levels (toolLevels.mjs): every tool is
+// offered whatever they say, and the check is inside the tool, on the one operation that needs the
+// switch. So export_diagram, a `write` tool, still draws without the write switch and only
+// refuses to save.
+export function createTools({ root, allowWrite = false, allowDelete = false, specSources }) {
   const builtinMetamodels = loadBuiltinMetamodels()
-  const madeHere = new Set()
+  // Two gates, both on the same switches. Each tool checks at its start (requireSwitch), so a refusal
+  // comes before any work; every change to the disk goes through `disk`, which checks again, so no
+  // tool can change the disk with a switch off even if its own check is missing or wrong.
+  const disk = createGuardedFs({ allowWrite, allowDelete })
+  const requireSwitch = disk.require
 
   // The text of a file the assistant named, refused if it is too large or not UTF-8 text.
   function textOf(absolute, rel) {
@@ -284,7 +283,8 @@ export function createTools({ root, allowUpdate, specSources }) {
     // assistant to notice that the server points at the wrong folder.
     const common = {
       folder: basename(root),
-      updatesEnabled: allowUpdate,
+      writeEnabled: allowWrite,
+      deleteEnabled: allowDelete,
       ...(ignored ? { ignored } : {}),
       ...(tooDeep
         ? {
@@ -581,19 +581,20 @@ export function createTools({ root, allowUpdate, specSources }) {
   }
 
   function createFile({ path, content }) {
+    requireSwitch('write', 'create_file')
     const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: false })
     checkSize(content)
     if (existsSync(absolute)) {
       throw new ToolError(
-        `"${rel}" already exists, so it was not overwritten. Choose another name${allowUpdate ? ', or read it and use update_file' : ''}.`
+        `"${rel}" already exists, so it was not overwritten. Choose another name, or read it and use update_file.`
       )
     }
     // First folder this call creates, so a refused create leaves no empty folders behind.
-    const createdDir = mkdirSync(dirname(absolute), { recursive: true })
+    const createdDir = disk.makeFolder(dirname(absolute), { recursive: true })
     try {
       let warnings = []
       if (extname(absolute).toLowerCase() === '.chd') {
-        const validation = validateCandidate(root, absolute, rel, content)
+        const validation = validateCandidate(root, absolute, rel, content, disk)
         if (!validation.ok) throw refuseInvalid(rel, validation)
         warnings = validation.warnings
       } else if (isMetamodelName(absolute)) {
@@ -601,35 +602,31 @@ export function createTools({ root, allowUpdate, specSources }) {
       }
       try {
         // 'wx' is an exclusive create: it fails if the file appeared meanwhile.
-        writeFileSync(absolute, content, { encoding: 'utf-8', flag: 'wx' })
+        disk.writeFile(absolute, content, { encoding: 'utf-8', flag: 'wx' })
       } catch (error) {
         if (error.code === 'EEXIST') {
           throw new ToolError(`"${rel}" already exists, so it was not overwritten.`)
         }
         throw error
       }
-      if (extname(absolute).toLowerCase() === '.chd') madeHere.add(rel)
       return {
         path: rel,
         fingerprint: fingerprint(readFileSync(absolute)),
         warnings
       }
     } catch (error) {
-      if (createdDir) rmSync(createdDir, { recursive: true, force: true })
+      if (createdDir) disk.undoWrite(createdDir, { recursive: true, force: true })
       throw error
     }
   }
 
   function updateFile(args) {
-    if (!allowUpdate) {
-      throw new ToolError(
-        'Updating existing files is turned off for this extension. The user can enable "Allow Claude to modify existing files" in the extension settings; until then use create_file with a new name.'
-      )
-    }
+    requireSwitch('write', 'update_file')
     return replaceFile(args)
   }
 
   function replaceFile({ path, content, base_fingerprint: baseFingerprint }) {
+    requireSwitch('write', 'Replacing a file')
     const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: true })
     assertFile(absolute, rel)
     checkSize(content)
@@ -643,7 +640,7 @@ export function createTools({ root, allowUpdate, specSources }) {
     // Written beside the target, then renamed over it: a crash can never leave
     // a half-written diagram.
     const temp = join(dirname(absolute), `.chd-write-${randomUUID()}`)
-    writeFileSync(temp, content, 'utf-8')
+    disk.writeFile(temp, content, 'utf-8')
     try {
       let warnings = []
       if (extname(absolute).toLowerCase() === '.chd') {
@@ -656,10 +653,10 @@ export function createTools({ root, allowUpdate, specSources }) {
       // Checked again right before replacing; the instant between this and the
       // rename is the one race left (ADR 0110).
       if (fingerprint(readFileSync(absolute)) !== baseFingerprint) throw staleError(rel)
-      renameSync(temp, absolute)
+      disk.replaceWith(temp, absolute)
       return { path: rel, fingerprint: fingerprint(readFileSync(absolute)), warnings }
     } finally {
-      rmSync(temp, { force: true })
+      disk.undoWrite(temp, { force: true })
     }
   }
 
@@ -701,15 +698,11 @@ export function createTools({ root, allowUpdate, specSources }) {
   }
 
   // Deletes one note file nothing refers to. A step of its own: no edit deletes a file.
-  // Like update_file it needs the fingerprint of the version the assistant read, and it is only on
-  // when changing existing files is allowed. The folder is assumed to be under version control, so
-  // what it deletes can be got back; there is no trash.
+  // Like update_file it needs the fingerprint of the version the assistant read, and it refuses
+  // unless the delete switch is on. The folder is assumed to be under version control, so what it deletes
+  // can be got back; there is no trash.
   function deleteFile({ path, base_fingerprint: baseFingerprint }) {
-    if (!allowUpdate) {
-      throw new ToolError(
-        'Deleting files is turned off for this extension. The user can enable "Allow Claude to modify existing files" in the extension settings.'
-      )
-    }
+    requireSwitch('delete', 'delete_file')
     const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: true })
     assertFile(absolute, rel)
     if (!isNoteFileName(rel)) {
@@ -729,11 +722,11 @@ export function createTools({ root, allowUpdate, specSources }) {
         `"${rel}" is still used by ${users.join(', ')}, so it was not deleted. Remove that reference first (remove_note), or leave the file.`
       )
     }
-    rmSync(absolute)
+    disk.deleteFile(absolute)
     // The folder it leaves empty goes too, never the diagram folder itself.
     for (let dir = dirname(absolute); dir.startsWith(root + sep); dir = dirname(dir)) {
       if (readdirSync(dir).length > 0) break
-      rmdirSync(dir)
+      disk.deleteEmptyFolder(dir)
     }
     return { path: rel, deleted: true }
   }
@@ -751,6 +744,7 @@ export function createTools({ root, allowUpdate, specSources }) {
   }
 
   function editDiagram({ path, operations, base_fingerprint: baseFingerprint }) {
+    requireSwitch('write', 'edit_diagram')
     if (!Array.isArray(operations) || operations.length === 0) {
       throw new ToolError('operations must be a list with at least one operation')
     }
@@ -764,11 +758,6 @@ export function createTools({ root, allowUpdate, specSources }) {
     let diagram
     if (exists) {
       assertFile(absolute, rel)
-      if (!allowUpdate && !madeHere.has(rel)) {
-        throw new ToolError(
-          `"${rel}" already exists and was not made in this session. Changing existing files is turned off for this extension (the user can enable "Allow Claude to modify existing files"). You can keep editing a diagram you created yourself in this session.`
-        )
-      }
       if (typeof baseFingerprint !== 'string' || !FINGERPRINT_PATTERN.test(baseFingerprint)) {
         throw new ToolError(
           'base_fingerprint is required for a diagram that exists: pass the fingerprint from your last edit_diagram or inspect_diagram answer (or read_file) for it.'
@@ -825,7 +814,7 @@ export function createTools({ root, allowUpdate, specSources }) {
       for (const note of applied.files) {
         const target = inFolder(note.path)
         const { absolute } = resolveInFolder(root, target, 'write', { mustExist: false })
-        const firstNew = mkdirSync(dirname(absolute), { recursive: true })
+        const firstNew = disk.makeFolder(dirname(absolute), { recursive: true })
         if (firstNew) madeDirs.push(firstNew)
         createFile({ path: target, content: note.content })
         madeNotes.push(absolute)
@@ -834,8 +823,8 @@ export function createTools({ root, allowUpdate, specSources }) {
         ? replaceFile({ path: rel, content, base_fingerprint: baseFingerprint })
         : createFile({ path: rel, content })
     } catch (error) {
-      for (const file of madeNotes) rmSync(file, { force: true })
-      for (const dir of madeDirs) rmSync(dir, { recursive: true, force: true })
+      for (const file of madeNotes) disk.undoWrite(file, { force: true })
+      for (const dir of madeDirs) disk.undoWrite(dir, { recursive: true, force: true })
       throw error
     }
     return {
@@ -884,6 +873,7 @@ export function createTools({ root, allowUpdate, specSources }) {
     highlights = [],
     save = false
   }) {
+    if (save === true) requireSwitch('write', 'Saving the export')
     if (!EXPORT_FORMATS.includes(format)) {
       throw new ToolError(`format must be one of ${EXPORT_FORMATS.join(', ')}`)
     }
@@ -971,7 +961,7 @@ export function createTools({ root, allowUpdate, specSources }) {
       replaced = true
     }
     try {
-      writeFileSync(targetAbsolute, bytes, replaced ? undefined : { flag: 'wx' })
+      disk.writeFile(targetAbsolute, bytes, replaced ? undefined : { flag: 'wx' })
     } catch (error) {
       if (error.code === 'EEXIST') {
         throw new ToolError(`"${targetRel}" appeared meanwhile, so it was not overwritten.`)

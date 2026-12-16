@@ -3,14 +3,20 @@
 // either sees the same thing, and a tool with no level here cannot be registered.
 //
 //   read    changes nothing.
-//   write   creates files that did not exist, or changes a diagram it has read the fingerprint of
-//           (ADR 0109), or replaces an earlier export of its own, which it knows by the mark every
-//           export carries. Deletes no file and overwrites no other file.
-//   delete  can overwrite or delete what exists: the protocol's "destructive".
+//   write   creates files that did not exist, or replaces a file or changes a diagram it has read the
+//           fingerprint of (ADR 0109), or replaces an earlier export of its own, which it knows by the
+//           mark every export carries. Deletes no file.
+//   delete  deletes a file: the protocol's "destructive".
 //
-// A removal inside a diagram (the `remove` operation of edit_diagram) is a change to the diagram, so
+// Replacing a file or changing a diagram is a write, whatever it takes out of the old version. A
+// removal inside a diagram (the `remove` operation of edit_diagram) is a change to the diagram, so
 // edit_diagram is `write`; a note file an element pointed at stays on disk, and the answer says so.
 // Deleting it is delete_file, a step of its own.
+//
+// A level is what a tool can do at most, for a client or gateway that decides by it. It is not the
+// install's two switches (src/shared/ai/mcpSwitches.ts), which a tool checks inside itself on the one
+// operation that needs it: export_diagram is `write` because it can save, and still draws with the
+// write switch off.
 export const TOOL_LEVELS = {
   list_files: 'read',
   search_files: 'read',
@@ -25,7 +31,7 @@ export const TOOL_LEVELS = {
   read_file: 'read',
   edit_diagram: 'write',
   create_file: 'write',
-  update_file: 'delete',
+  update_file: 'write',
   delete_file: 'delete'
 }
 
@@ -34,7 +40,7 @@ export const TOOL_LEVELS = {
 export const LEVEL_WORDS = {
   read: 'Read-only.',
   write: 'Writes; deletes no file.',
-  delete: 'Destructive: replaces or deletes existing files.'
+  delete: 'Destructive: deletes a file.'
 }
 export const LEVEL_META_KEY = 'chd/level'
 

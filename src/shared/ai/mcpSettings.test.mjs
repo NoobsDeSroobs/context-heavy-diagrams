@@ -7,7 +7,8 @@ const input = {
   command: 'C:\\Apps\\Context-Heavy Diagrams\\context-heavy-diagrams.exe',
   script: 'C:\\Apps\\Context-Heavy Diagrams\\resources\\app.asar.unpacked\\resources\\cli\\chd.mjs',
   folder: 'D:\\diagrams',
-  allowUpdate: false
+  allowWrite: false,
+  allowDelete: false
 }
 
 test('the settings start the app as Node with chd mcp and the folder', () => {
@@ -22,11 +23,15 @@ test('paths with backslashes and spaces survive the round trip', () => {
   assert.equal(JSON.parse(text).mcpServers[MCP_SERVER_NAME].command, input.command)
 })
 
-test('changing existing files is asked for, never the default', () => {
-  const read = JSON.parse(mcpServerSettings(input)).mcpServers[MCP_SERVER_NAME].args
-  assert.ok(!read.includes('--allow-update'))
-  const write = JSON.parse(mcpServerSettings({ ...input, allowUpdate: true })).mcpServers[
-    MCP_SERVER_NAME
-  ].args
-  assert.equal(write.at(-1), '--allow-update')
+const argsOf = (changes) =>
+  JSON.parse(mcpServerSettings({ ...input, ...changes })).mcpServers[MCP_SERVER_NAME].args
+
+test('writing and deleting are asked for, never the default', () => {
+  assert.deepEqual(argsOf({}), [input.script, 'mcp', input.folder])
+  assert.deepEqual(argsOf({ allowWrite: true }).slice(3), ['--allow-write'])
+  assert.deepEqual(argsOf({ allowDelete: true }).slice(3), ['--allow-delete'])
+  assert.deepEqual(argsOf({ allowWrite: true, allowDelete: true }).slice(3), [
+    '--allow-write',
+    '--allow-delete'
+  ])
 })
