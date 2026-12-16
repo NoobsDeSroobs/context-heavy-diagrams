@@ -5,6 +5,8 @@
 //
 // The command is the app's own executable run as plain Node, with the `chd` script, rather than the
 // `chd` launcher: a client starts a program without a shell, and a Windows .cmd file needs one.
+import { MCP_SWITCHES } from './mcpSwitches.ts'
+
 export const MCP_SERVER_NAME = 'context-heavy-diagrams'
 
 export interface McpSettingsInput {
@@ -14,12 +16,15 @@ export interface McpSettingsInput {
   script: string
   // The one folder the server may reach.
   folder: string
-  allowUpdate: boolean
+  // The two switches (mcpSwitches.ts); a switch left off adds no flag.
+  allowWrite: boolean
+  allowDelete: boolean
 }
 
 export function mcpServerSettings(input: McpSettingsInput): string {
   const args = [input.script, 'mcp', input.folder]
-  if (input.allowUpdate) args.push('--allow-update')
+  if (input.allowWrite) args.push(MCP_SWITCHES.write.flag)
+  if (input.allowDelete) args.push(MCP_SWITCHES.delete.flag)
   return JSON.stringify(
     {
       mcpServers: {

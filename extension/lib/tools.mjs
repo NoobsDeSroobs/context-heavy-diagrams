@@ -35,6 +35,8 @@ import {
   isNoteFileName,
   referencedDocuments
 } from '../../src/shared/notes/orphanNotes.ts'
+import { MCP_SWITCHES } from '../../src/shared/ai/mcpSwitches.ts'
+import { switchNeeded } from './toolLevels.mjs'
 import { metamodelFileBase } from '../../src/shared/conformance/metamodel.ts'
 import {
   checkDiagramText,
@@ -160,9 +162,11 @@ function refuseInvalidMetamodel(rel, content) {
   }
 }
 
-export function createTools({ root, allowUpdate, specSources }) {
+// `allowWrite` and `allowDelete` are the two switches of whoever installed the server
+// (src/shared/ai/mcpSwitches.ts). A tool is refused when its level (toolLevels.mjs) needs a switch
+// that is off; the MCP server does not even register it, this is the second line.
+export function createTools({ root, allowWrite = false, allowDelete = false, specSources }) {
   const builtinMetamodels = loadBuiltinMetamodels()
-  const madeHere = new Set()
 
   // The text of a file the assistant named, refused if it is too large or not UTF-8 text.
   function textOf(absolute, rel) {
@@ -284,7 +288,8 @@ export function createTools({ root, allowUpdate, specSources }) {
     // assistant to notice that the server points at the wrong folder.
     const common = {
       folder: basename(root),
-      updatesEnabled: allowUpdate,
+      writeEnabled: allowWrite,
+      deleteEnabled: allowDelete,
       ...(ignored ? { ignored } : {}),
       ...(tooDeep
         ? {
@@ -585,7 +590,7 @@ export function createTools({ root, allowUpdate, specSources }) {
     checkSize(content)
     if (existsSync(absolute)) {
       throw new ToolError(
-        `"${rel}" already exists, so it was not overwritten. Choose another name${allowUpdate ? ', or read it and use update_file' : ''}.`
+        `"${rel}" already exists, so it was not overwritten. Choose another name${allowDelete ? ', or read it and use update_file' : ''}.`
       )
     }
     // First folder this call creates, so a refused create leaves no empty folders behind.
@@ -608,7 +613,6 @@ export function createTools({ root, allowUpdate, specSources }) {
         }
         throw error
       }
-      if (extname(absolute).toLowerCase() === '.chd') madeHere.add(rel)
       return {
         path: rel,
         fingerprint: fingerprint(readFileSync(absolute)),
@@ -618,15 +622,6 @@ export function createTools({ root, allowUpdate, specSources }) {
       if (createdDir) rmSync(createdDir, { recursive: true, force: true })
       throw error
     }
-  }
-
-  function updateFile(args) {
-    if (!allowUpdate) {
-      throw new ToolError(
-        'Updating existing files is turned off for this extension. The user can enable "Allow Claude to modify existing files" in the extension settings; until then use create_file with a new name.'
-      )
-    }
-    return replaceFile(args)
   }
 
   function replaceFile({ path, content, base_fingerprint: baseFingerprint }) {
@@ -702,14 +697,9 @@ export function createTools({ root, allowUpdate, specSources }) {
 
   // Deletes one note file nothing refers to. A step of its own: no edit deletes a file.
   // Like update_file it needs the fingerprint of the version the assistant read, and it is only on
-  // when changing existing files is allowed. The folder is assumed to be under version control, so
-  // what it deletes can be got back; there is no trash.
+  // when the delete switch is. The folder is assumed to be under version control, so what it deletes
+  // can be got back; there is no trash.
   function deleteFile({ path, base_fingerprint: baseFingerprint }) {
-    if (!allowUpdate) {
-      throw new ToolError(
-        'Deleting files is turned off for this extension. The user can enable "Allow Claude to modify existing files" in the extension settings.'
-      )
-    }
     const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: true })
     assertFile(absolute, rel)
     if (!isNoteFileName(rel)) {
@@ -764,11 +754,6 @@ export function createTools({ root, allowUpdate, specSources }) {
     let diagram
     if (exists) {
       assertFile(absolute, rel)
-      if (!allowUpdate && !madeHere.has(rel)) {
-        throw new ToolError(
-          `"${rel}" already exists and was not made in this session. Changing existing files is turned off for this extension (the user can enable "Allow Claude to modify existing files"). You can keep editing a diagram you created yourself in this session.`
-        )
-      }
       if (typeof baseFingerprint !== 'string' || !FINGERPRINT_PATTERN.test(baseFingerprint)) {
         throw new ToolError(
           'base_fingerprint is required for a diagram that exists: pass the fingerprint from your last edit_diagram or inspect_diagram answer (or read_file) for it.'
@@ -991,7 +976,7 @@ export function createTools({ root, allowUpdate, specSources }) {
     return roomForLabel(question)
   }
 
-  return {
+  const tools = {
     edit_diagram: editDiagram,
     inspect_diagram: inspectDiagram,
     room_for_label: roomForLabelTool,
@@ -1005,7 +990,22 @@ export function createTools({ root, allowUpdate, specSources }) {
     diff_diagrams: diffDiagrams,
     read_file: readFile,
     create_file: createFile,
-    update_file: updateFile,
+    update_file: replaceFile,
     delete_file: deleteFile
   }
+  const switches = { write: allowWrite === true, delete: allowDelete === true }
+  return Object.fromEntries(
+    Object.entries(tools).map(([name, run]) => [
+      name,
+      (...args) => {
+        const needs = switchNeeded(name)
+        if (needs && !switches[needs]) {
+          throw new ToolError(
+            `${name} is turned off for this server. The person who installed it can switch on "${MCP_SWITCHES[needs].title}" in its settings.`
+          )
+        }
+        return run(...args)
+      }
+    ])
+  )
 }

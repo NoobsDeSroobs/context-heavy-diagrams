@@ -15,8 +15,8 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 let base
 let folder
 let root
-const make = (allowUpdate = true) =>
-  createTools({ root, allowUpdate, specSources: loadSpecSources() })
+const make = (allowDelete = true) =>
+  createTools({ root, allowWrite: true, allowDelete, specSources: loadSpecSources() })
 const refusal = (fn, pattern) =>
   assert.throws(fn, (error) => error instanceof ToolError && pattern.test(error.message))
 const write = (rel, text) => {
@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(base, { recursive: true, force: true }))
 
-test('delete_file is off unless the user allowed changing existing files', () => {
+test('delete_file is off unless the person who installed the server switched deleting on', () => {
   write('notes/a.md', 'x')
   refusal(
     () =>

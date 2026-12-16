@@ -1,6 +1,7 @@
 import type { Edge, Node } from '@xyflow/react'
 import { AI_INSTRUCTIONS } from '@shared/ai/aiInstructions'
 import { summarizeAiFolderResult } from '@shared/ai/aiFolderResult'
+import { describeSwitches } from '@shared/ai/mcpSwitches'
 import { showAlert } from './ui/alerts'
 import { createMetamodel } from './conformance/createMetamodel'
 import { acceleratorFor } from './commands'
@@ -529,7 +530,7 @@ export function useMenus(inputs: MenuInputs): {
                 } else if (result.outcome === 'ready') {
                   window.api.copyToClipboard(result.settings)
                   showAlert(
-                    `Copied settings for the MCP server on ${result.folder}${result.allowUpdate ? ', allowed to change existing files' : ' (read only for existing files)'}. Paste them into the MCP settings of your app (the "mcpServers" part, in the app's own settings file).`,
+                    `Copied settings for the MCP server on ${result.folder} (${describeSwitches(result)}). Paste them into the MCP settings of your app (the "mcpServers" part, in the app's own settings file).`,
                     result.settings
                   )
                 }

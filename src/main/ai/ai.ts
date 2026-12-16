@@ -7,6 +7,7 @@ import type {
   McpSettingsResult
 } from '../../shared/ai/aiFolderResult'
 import { mcpServerSettings } from '../../shared/ai/mcpSettings'
+import { MCP_SWITCHES } from '../../shared/ai/mcpSwitches'
 import { readPreferences } from '../preferences/appPreferences'
 import { installAiFiles } from './aiFolder'
 
@@ -85,7 +86,9 @@ async function chooseMcpSettings(win: BrowserWindow | null): Promise<McpSettings
     message: 'Make settings for an app that can use MCP servers?',
     detail:
       `The app will start the server from your computer and give it this folder:\n${folder}\n\n` +
-      'The assistant can read everything in it and create new diagrams there. The server runs on ' +
+      'The assistant can read everything in it. Creating and changing diagrams, and replacing or ' +
+      'deleting existing files, are separate switches that are off unless you switch them on. ' +
+      'The server runs on ' +
       'your computer and makes no network connections. It also runs git (read only) to get the last ' +
       'committed version of a diagram when it is asked what changed. That version can contain things ' +
       'you have since deleted, and the assistant will see them. Whatever the assistant reads is sent ' +
@@ -94,22 +97,37 @@ async function chooseMcpSettings(win: BrowserWindow | null): Promise<McpSettings
     buttons: ['Copy the settings', 'Cancel'],
     defaultId: 0,
     cancelId: 1,
-    checkboxLabel: 'Let the assistant change existing files (can cause data loss)',
+    checkboxLabel: MCP_SWITCHES.write.checkbox,
     checkboxChecked: false
   })
   if (choice.response !== 0) return { outcome: 'cancelled' }
+  const allowWrite = choice.checkboxChecked
 
-  const allowUpdate = choice.checkboxChecked
+  // A message box holds one checkbox, so the second switch gets a box of its own, with its warning.
+  const destructive = await showBox({
+    type: 'warning',
+    title: 'MCP server',
+    message: `${MCP_SWITCHES.delete.title}?`,
+    detail: MCP_SWITCHES.delete.description.replace(/^Off by default\. /, ''),
+    buttons: ['Leave it off', 'Switch it on', 'Cancel'],
+    defaultId: 0,
+    cancelId: 2
+  })
+  if (destructive.response === 2) return { outcome: 'cancelled' }
+  const allowDelete = destructive.response === 1
+
   return {
     outcome: 'ready',
     settings: mcpServerSettings({
       command: process.execPath,
       script: unpackedPath('resources', 'cli', 'chd.mjs'),
       folder,
-      allowUpdate
+      allowWrite,
+      allowDelete
     }),
     folder,
-    allowUpdate
+    allowWrite,
+    allowDelete
   }
 }
 

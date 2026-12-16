@@ -31,8 +31,8 @@ const sha = (text) => createHash('sha256').update(text).digest('hex')
 let base
 let folder
 let root
-const make = (allowUpdate = false) =>
-  createTools({ root, allowUpdate, specSources: loadSpecSources() })
+const make = (allowDelete = false) =>
+  createTools({ root, allowWrite: true, allowDelete, specSources: loadSpecSources() })
 
 beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), 'chd-ext-'))
@@ -57,7 +57,7 @@ const refusal = (fn, pattern) =>
   assert.throws(fn, (error) => error instanceof ToolError && pattern.test(error.message))
 
 test('list_files shows readable files, flags writable ones, and skips blocked types, dot-files and dependency folders', () => {
-  const { files, updatesEnabled, truncated } = make().list_files()
+  const { files, writeEnabled, deleteEnabled, truncated } = make().list_files()
   assert.deepEqual(
     files.map((f) => f.path),
     ['a.chd', 'notes/readme.md', 'run.bat']
@@ -65,7 +65,8 @@ test('list_files shows readable files, flags writable ones, and skips blocked ty
   assert.equal(files[0].writable, true)
   assert.equal(files[2].writable, undefined)
   assert.ok(!('modified' in files[0]))
-  assert.equal(updatesEnabled, false)
+  assert.equal(writeEnabled, true)
+  assert.equal(deleteEnabled, false)
   assert.equal(truncated, false)
 })
 
@@ -216,10 +217,10 @@ test('validate_diagram takes the diagram as text, with no file in the folder', (
   )
 })
 
-test('update_file is refused unless the user turned it on', () => {
+test('update_file is refused unless the person who installed the server turned on deleting', () => {
   refusal(
     () => make(false).update_file({ path: 'a.chd', content: VALID, base_fingerprint: sha(VALID) }),
-    /turned off/
+    /turned off for this server.*Allow Claude to replace and delete existing files/
   )
 })
 
@@ -511,7 +512,7 @@ function gitFolder() {
     )
   const tools = createTools({
     root: openFolder(docs),
-    allowUpdate: false,
+    allowWrite: true,
     specSources: loadSpecSources()
   })
   return { top, docs, sh, tools }
@@ -857,30 +858,71 @@ test('edit_diagram can go on editing what it made, with the fingerprint, even wh
   )
 })
 
-test('edit_diagram does not touch a diagram it did not make unless changing files is allowed', () => {
+test('edit_diagram changes a diagram that exists, with the fingerprint of the version it read', () => {
   const existing = JSON.stringify({
     version: 1,
     nodes: [{ id: 'a', type: 'entity', position: { x: 0, y: 0 }, data: { label: 'A' } }],
     edges: []
   })
   writeFileSync(join(folder, 'real.chd'), existing)
-  const fingerprintNow = sha(existing)
+  const edited = make(false).edit_diagram({
+    path: 'real.chd',
+    base_fingerprint: sha(existing),
+    operations: [{ op: 'add_entity', as: '$extra', label: 'Extra', x: 500, y: 500 }]
+  })
+  assert.equal(edited.results[0].as, '$extra')
+  assert.match(edited.results[0].element.id, /^entity-/)
+  // A diagram that changed since it was read is not overwritten (ADR 0109).
   refusal(
     () =>
       make(false).edit_diagram({
         path: 'real.chd',
-        base_fingerprint: fingerprintNow,
+        base_fingerprint: sha(existing),
         operations: [{ op: 'add_entity', x: 0, y: 0 }]
       }),
-    /was not made in this session/
+    /changed since you read it/
   )
-  const allowed = make(true).edit_diagram({
-    path: 'real.chd',
-    base_fingerprint: fingerprintNow,
-    operations: [{ op: 'add_entity', as: '$extra', label: 'Extra', x: 500, y: 500 }]
-  })
-  assert.equal(allowed.results[0].as, '$extra')
-  assert.match(allowed.results[0].element.id, /^entity-/)
+})
+
+// The switches of whoever installed the server (src/shared/ai/mcpSwitches.ts). The server does not
+// register a tool above the chosen level; these are the refusals behind that.
+test('with writing off, no tool that writes does anything, and the refusal names the switch', async () => {
+  const tools = createTools({ root, allowWrite: false, allowDelete: true, specSources: undefined })
+  const switchName = /Allow Claude to create and change diagrams/
+  refusal(() => tools.create_file({ path: 'x.md', content: 'x' }), switchName)
+  refusal(
+    () => tools.edit_diagram({ path: 'x.chd', operations: [{ op: 'add_entity', x: 0, y: 0 }] }),
+    switchName
+  )
+  await assert.rejects(
+    async () => tools.export_diagram({ path: 'a.chd' }),
+    (error) => error instanceof ToolError && switchName.test(error.message)
+  )
+  assert.equal(existsSync(join(folder, 'x.md')), false)
+  assert.equal(existsSync(join(folder, 'x.chd')), false)
+  // The tools that read still do.
+  assert.equal(tools.read_file({ path: 'a.chd' }).content, VALID)
+  assert.equal(tools.list_files().writeEnabled, false)
+})
+
+test('with deleting off, update_file and delete_file are refused and the file is untouched', () => {
+  const tools = createTools({ root, allowWrite: true, allowDelete: false, specSources: undefined })
+  refusal(
+    () => tools.update_file({ path: 'a.chd', content: BROKEN, base_fingerprint: sha(VALID) }),
+    /Allow Claude to replace and delete existing files/
+  )
+  refusal(
+    () => tools.delete_file({ path: 'notes/readme.md', base_fingerprint: sha('# Notes') }),
+    /Allow Claude to replace and delete existing files/
+  )
+  assert.equal(readFileSync(join(folder, 'a.chd'), 'utf-8'), VALID)
+  assert.ok(existsSync(join(folder, 'notes', 'readme.md')))
+})
+
+test('a switch left unset is off', () => {
+  const tools = createTools({ root, specSources: undefined })
+  refusal(() => tools.create_file({ path: 'x.md', content: 'x' }), /turned off/)
+  refusal(() => tools.delete_file({ path: 'a.chd', base_fingerprint: sha(VALID) }), /turned off/)
 })
 
 test('edit_diagram refuses a bad batch whole and names the operation', () => {

@@ -20,11 +20,16 @@ const DRAWABLE = JSON.stringify({
 })
 const sourceEntry = fileURLToPath(new URL('./server.mjs', import.meta.url))
 
-async function withServer(entry, allowUpdate, folder, run) {
+// `switches` is { write, delete }: the two settings of whoever installed the server.
+async function withServer(entry, switches, folder, run) {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [entry, folder],
-    env: { ...process.env, CHD_ALLOW_UPDATE: String(allowUpdate) },
+    env: {
+      ...process.env,
+      CHD_ALLOW_WRITE: String(switches.write === true),
+      CHD_ALLOW_DELETE: String(switches.delete === true)
+    },
     stderr: 'pipe'
   })
   const client = new Client({ name: 'test-client', version: '1.0.0' })
@@ -44,7 +49,28 @@ async function exercise(entry) {
     writeFileSync(join(folder, 'a.chd'), VALID)
     writeFileSync(join(folder, 'd.chd'), DRAWABLE)
 
-    await withServer(entry, false, folder, async (client) => {
+    // Both switches off, as installed: only the tools that read.
+    await withServer(entry, {}, folder, async (client) => {
+      const names = (await client.listTools()).tools.map((t) => t.name).sort()
+      assert.deepEqual(names, [
+        'check_diagram',
+        'diff_diagrams',
+        'get_format_spec',
+        'inspect_diagram',
+        'list_files',
+        'read_file',
+        'room_for_label',
+        'search_files',
+        'validate_diagram',
+        'validate_metamodel'
+      ])
+      assert.match(
+        client.getInstructions(),
+        /left "Allow Claude to create and change diagrams" off: .*create_file/
+      )
+    })
+
+    await withServer(entry, { write: true }, folder, async (client) => {
       const names = (await client.listTools()).tools.map((t) => t.name).sort()
       assert.deepEqual(names, [
         'check_diagram',
@@ -102,7 +128,7 @@ async function exercise(entry) {
       assert.equal(readFileSync(join(folder, 'new.chd'), 'utf-8'), VALID)
     })
 
-    await withServer(entry, true, folder, async (client) => {
+    await withServer(entry, { write: true, delete: true }, folder, async (client) => {
       const names = (await client.listTools()).tools.map((t) => t.name)
       assert.ok(names.includes('update_file'))
       const stale = await client.callTool({
@@ -117,7 +143,7 @@ async function exercise(entry) {
   }
 }
 
-test('the server works over stdio from source: tools, update gating, refusals', async () => {
+test('the server works over stdio from source: tools, switch gating, refusals', async () => {
   await exercise(sourceEntry)
 })
 
@@ -138,7 +164,7 @@ test('the server tells the assistant which build it is, so two installed builds 
   try {
     const bundle = join(outDir, 'index.mjs')
     await bundleServer(bundle, '9.9.9+abc1234.dirty')
-    await withServer(bundle, false, folder, async (client) => {
+    await withServer(bundle, {}, folder, async (client) => {
       assert.match(client.getInstructions(), /version 9\.9\.9\+abc1234\.dirty of the Context-Heavy/)
     })
   } finally {

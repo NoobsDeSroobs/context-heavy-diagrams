@@ -8,9 +8,15 @@ export type ClaudeExtensionOutcome =
   | 'missing' // the .mcpb was not built into this copy of the app
 
 // Result of AI -> Install the MCP server for -> Other apps (ADR 0110). Main asks for the folder and the
-// update choice; the renderer puts the settings on the clipboard and says so.
+// two switches (write, delete); the renderer puts the settings on the clipboard and says so.
 export type McpSettingsResult =
-  | { outcome: 'ready'; settings: string; folder: string; allowUpdate: boolean }
+  | {
+      outcome: 'ready'
+      settings: string
+      folder: string
+      allowWrite: boolean
+      allowDelete: boolean
+    }
   | { outcome: 'cancelled' }
   | { outcome: 'unsupported' } // an AppImage: its files move on every start, so no path would hold
   | { outcome: 'missing' } // the server was not built into this copy of the app

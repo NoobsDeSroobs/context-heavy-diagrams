@@ -44,6 +44,13 @@ export function levelOf(name) {
   return level
 }
 
+// The switch of the person who installed the server that a tool needs (src/shared/ai/mcpSwitches.ts),
+// or undefined for a tool that only reads. A level is a switch, one to one.
+export function switchNeeded(name) {
+  const level = levelOf(name)
+  return level === 'read' ? undefined : level
+}
+
 // The protocol's hints. None of the tools reaches outside the folder (openWorldHint false).
 export function annotationsFor(level) {
   return level === 'read'

@@ -74,7 +74,7 @@ export const COMMAND_LEVELS = {
   ],
   mcp: [
     'write',
-    'serves the tools that create files and change a diagram it has read; with --allow-update it can also replace existing files (destructive).'
+    'serves the read tools; with --allow-write the tools that create files and change a diagram it has read; with --allow-delete the ones that replace and delete existing files (destructive).'
   ]
 }
 const levelOverview = () =>
@@ -106,7 +106,8 @@ Usage:
   chd diff <old.chd> <new.chd>             What changed between two versions (or against git)
   chd edit <file.chd> --base <hash>        Build or change a diagram with a list of operations
   chd ask inspect|room ...                 Ask about the layout of a diagram while you build it
-  chd mcp <folder> [--allow-update]        Run the MCP server for one folder (an app starts it)
+  chd mcp <folder> [--allow-write] [--allow-delete]
+                                           Run the MCP server for one folder (an app starts it)
   chd help <command>                       Details, options and exit codes of one command
   chd --version
   chd --help
@@ -163,14 +164,18 @@ when you read the file before you write an edit back.
 
 Exit codes: 0 ok, 1 if the file can't be read, 2 usage error.
 `,
-  mcp: `Usage: chd mcp <folder> [--allow-update]
+  mcp: `Usage: chd mcp <folder> [--allow-write] [--allow-delete]
 
 Runs the MCP server, the one the Claude Desktop extension runs, over standard input and output, for
 the one folder you give. An app that speaks MCP starts it from its settings; you do not run it by
-hand. The assistant can read the files in the folder, check and diff diagrams, and create new files.
-Anything it reads is sent to its provider.
+hand. The assistant can read the files in the folder, search them, and check and diff diagrams;
+that is all it can do until you switch on more. Anything it reads is sent to its provider.
 
-  --allow-update   Let the assistant replace existing files (can cause data loss). Off by default.
+  --allow-write    Let the assistant create files, build and change diagrams, and draw a diagram as
+                   an image or an export. Off by default.
+  --allow-delete   Let the assistant replace existing files and delete notes (can cause data loss).
+                   Off by default.
+  --allow-update   The old name of --allow-delete; still accepted.
 
 The folder is the only place it can reach. The app's AI menu (Install the MCP server for, Other apps)
 makes the settings to paste into the app, with the command and the folder filled in.
@@ -381,10 +386,14 @@ async function mcpCommand(args) {
     printHelp('mcp', COMMAND_HELP.mcp)
     return 0
   }
-  const allowUpdate = args.includes('--allow-update')
-  const rest = args.filter((a) => a !== '--allow-update')
+  // The switches (src/shared/ai/mcpSwitches.ts; a test holds these words to it). --allow-update is
+  // the name --allow-delete had before there were two.
+  const flags = ['--allow-write', '--allow-delete', '--allow-update']
+  const allowWrite = args.includes('--allow-write')
+  const allowDelete = args.includes('--allow-delete') || args.includes('--allow-update')
+  const rest = args.filter((a) => !flags.includes(a))
   if (rest.length !== 1 || rest[0].startsWith('--')) {
-    console.error('Usage: chd mcp <folder> [--allow-update]')
+    console.error('Usage: chd mcp <folder> [--allow-write] [--allow-delete]')
     return 2
   }
   const server = join(here, '..', 'extension', 'server.mjs')
@@ -393,7 +402,8 @@ async function mcpCommand(args) {
     return 1
   }
   process.argv = [process.argv[0], server, rest[0]]
-  process.env.CHD_ALLOW_UPDATE = String(allowUpdate)
+  process.env.CHD_ALLOW_WRITE = String(allowWrite)
+  process.env.CHD_ALLOW_DELETE = String(allowDelete)
   await import(pathToFileURL(server).href)
   return 0
 }

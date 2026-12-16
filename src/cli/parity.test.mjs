@@ -72,7 +72,7 @@ before(async () => {
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'chd-parity-'))
   for (const name of readdirSync(examples)) copyFileSync(join(examples, name), join(dir, name))
-  tools = createTools({ root: openFolder(dir), allowUpdate: false, specSources: loadSpecSources() })
+  tools = createTools({ root: openFolder(dir), allowWrite: true, specSources: loadSpecSources() })
 })
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
