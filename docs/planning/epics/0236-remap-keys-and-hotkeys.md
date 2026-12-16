@@ -20,7 +20,7 @@ What exists (2026-12-15):
 - Conflicts: refuse, warn, or take the key from the other command. Keys the operating system or Electron keeps (Ctrl+W, Cmd+Q).
 - Layout and platform: bindings are by `event.key` today. A layout where the key is missing, Cmd on a Mac and Ctrl elsewhere (a person's own binding follows the same rule or is per platform).
 - Where it is stored: the person's preferences, never the diagram (and the command line and the assistants have no keys). Stored by command id, so a renamed command keeps its binding, and an unknown id is dropped.
-- Where it is set: a screen in Preferences, or editable rows on the Help → Keyboard shortcuts page, with a search box and Reset. This waits on the redesign of the panels, [0235](0235-redesign-the-diagram-settings-and-preferences-panels.md).
+- Where it is set: a screen in Preferences, or editable rows on the Help → Keyboard shortcuts page, with a search box and Reset. It builds on the one settings panel with two tabs ([0235](../completed-epics.md#0235-redesign-the-diagram-settings-and-preferences-panels)).
 - Does the page and the palette show the person's keys, and the default beside it when it differs?
 
 ## Tasks
