@@ -92,7 +92,7 @@ Settings that belong to the whole diagram and are saved in its file: required ta
 
 ### For developers
 
-**Scope: one diagram.** Stored at the top level of `DiagramFile`, everything except `nodes` and `edges`: `requiredTags`, `highlights`, `legend`, `gravityPresets`, `maxConnectionPointsPerSide`, `metadata`. The camera position is deliberately not part of this tier; it is not persisted at all. Edited by `DiagramSettingsPanel`. Older docs and comments call this tier "Configuration".
+**Scope: one diagram.** Stored at the top level of `DiagramFile`, everything except `nodes` and `edges`: `requiredTags`, `highlights`, `legend`, `gravityPresets`, `maxConnectionPointsPerSide`, `metadata`. The camera position is deliberately not part of this tier; it is not persisted at all. Edited in the Diagram settings tab of the settings panel (`SettingsPanel`), beside the Preferences tab. Older docs and comments call this tier "Configuration".
 
 ## Preferences
 
@@ -100,7 +100,7 @@ Your own choices for how the app behaves, kept on this computer for every diagra
 
 ### For developers
 
-**Scope: this installation, every diagram.** Stored in `AppPreferences`, a per-OS file ([ADR 0053](../decisions/0053-os-conventional-settings-storage.md); on disk it is still `settings.json`). Edited by `PreferencesPanel`. Older docs and comments call this tier "Settings".
+**Scope: this installation, every diagram.** Stored in `AppPreferences`, a per-OS file ([ADR 0053](../decisions/0053-os-conventional-settings-storage.md); on disk it is still `settings.json`). Edited in the Preferences tab of the same panel (`SettingsPanel`). Older docs and comments call this tier "Settings".
 
 ## Override and default
 

@@ -1,2 +1,2 @@
-// The id the Help menu's "Beta features…" item scrolls to in the Preferences panel.
+// The id the Help menu's "Beta features…" item scrolls to in the Preferences tab.
 export const BETA_FEATURES_ANCHOR = 'beta-features'

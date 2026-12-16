@@ -17,6 +17,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **Diagram settings and Preferences are one panel with two tabs.** View, Diagram settings and View, Preferences both open it, each on its own tab, and the tabs switch with a click. The settings are grouped under headers, what a row means is its hover text instead of a paragraph, and a search box in the top bar filters the tab you are on while the other tab shows how many it would find. The tabs differ in lightness as well as hue, and in icon, so they can be told apart without colour. No setting moved and nothing stored changed.
 - **File, Star this diagram is gone.** A diagram is still starred with the star at the end of its entry in File, Recent Diagrams.
 - **The Linux and macOS download names no longer say how far they have been tried.** People have tried them on real hardware and report that they work as intended; the release notes say so. The macOS app is still not notarised. ([ADR 0139](docs/decisions/0139-releases-are-built-by-ci-from-a-version-tag-and-say-how-far-they-have-been-tried.md))
 

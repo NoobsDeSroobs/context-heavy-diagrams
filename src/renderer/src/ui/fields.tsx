@@ -368,6 +368,7 @@ export function SelectField<T extends string>({
   value,
   mixed,
   options,
+  hint,
   onChange,
   pushSnapshot
 }: {
@@ -375,11 +376,13 @@ export function SelectField<T extends string>({
   value: T | undefined
   mixed: boolean
   options: ComboOption<T>[]
+  // Hover text for the label.
+  hint?: string
   onChange: (value: T) => void
   pushSnapshot: () => void
 }): React.JSX.Element {
   return (
-    <FieldRow label={label}>
+    <FieldRow label={label} hint={hint}>
       <ComboSelect
         ariaLabel={label}
         value={value}

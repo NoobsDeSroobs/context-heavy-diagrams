@@ -33,6 +33,14 @@
   /* Text for a warning that must stand out without being an error. */
   --color-warning-text: #f2a444;
 
+  /* The two tiers of settings (the Diagram settings and Preferences tabs). They differ in
+     lightness as well as hue, so they stay apart in greyscale and for people who cannot tell the
+     hues apart; both keep at least 3:1 against the panel (settingsTiers.test.mjs checks it). */
+  --tier-diagram: #b5d8ff;
+  --tier-diagram-on: #05306e;
+  --tier-preferences: #7a4ee0;
+  --tier-preferences-on: #ffffff;
+
   /* Override React Flow's own bundled edge defaults (@xyflow/react's
      style.css sets --xy-edge-stroke-default: #3e3e3e in dark mode) —
      too close to the near-black canvas background to read comfortably.
@@ -78,6 +86,11 @@
     --color-background-mute: var(--ev-c-white-mute);
     --color-warning-text: #b45309;
 
+  --tier-diagram: #05306e;
+  --tier-diagram-on: #ffffff;
+  --tier-preferences: #9b6df0;
+  --tier-preferences-on: #1b1b1f;
+
     /* Darkened from RF's own #b1b1b7 default for better contrast against
        a white/near-white canvas — see the dark-theme block above for the
        matching override in that direction. */
@@ -100,6 +113,11 @@
   --color-background-soft: var(--ev-c-white-soft);
   --color-background-mute: var(--ev-c-white-mute);
   --color-warning-text: #b45309;
+
+  --tier-diagram: #05306e;
+  --tier-diagram-on: #ffffff;
+  --tier-preferences: #9b6df0;
+  --tier-preferences-on: #1b1b1f;
 
   --xy-edge-stroke-default: #8a8a92;
   --xy-edge-stroke-selected-default: #4a4a4a;

@@ -88,7 +88,6 @@ import {
   DELETE_KEYS,
   HIDE_ATTRIBUTION
 } from './flowTypes'
-import DiagramSettingsPanel from '../diagram-settings/DiagramSettingsPanel'
 import { effectiveGravityPresets } from '../nodes/lineGravityPresets'
 import EdgeMarkerDefs from '../edges/edgeMarkers'
 import CrossingPeekOf from '../edges/CrossingPeekOf'
@@ -138,7 +137,7 @@ import {
 import { absolutePosition, subtractPosition } from '../nodes/nodePosition'
 import { tidyRefusal, tidySelection } from '../alignment/tidy'
 import MultiConnectionLine from '../edges/MultiConnectionLine'
-import PreferencesPanel from '../preferences/PreferencesPanel'
+import SettingsPanelHost from '../settings/SettingsPanelHost'
 import AlignDistributePanel from '../alignment/AlignDistributePanel'
 import AboutDialog from '../AboutDialog'
 import ShortcutsDialog from '../ShortcutsDialog'
@@ -620,6 +619,7 @@ function CanvasInner(): React.JSX.Element {
     toggleAlignDistributePanel,
     toggleLayerPanel,
     toggleDiagramSettingsPanel,
+    showDiagramSettingsPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
     toggleChangesPanelWith,
@@ -4228,7 +4228,7 @@ function CanvasInner(): React.JSX.Element {
                   // Previously never set at all (silently React Flow's own
                   // 0.5/2 library defaults) until a large diagram made
                   // "zoom out further" a real ask — now a real Setting
-                  // (PreferencesPanel.tsx) rather than hardcoded.
+                  // (usePreferenceEntries.tsx) rather than hardcoded.
                   minZoom={preferences.minZoom}
                   maxZoom={preferences.maxZoom}
                   onEdgeContextMenu={storiesPresenting ? undefined : onEdgeContextMenu}
@@ -4767,11 +4767,46 @@ function CanvasInner(): React.JSX.Element {
               onClose={() => setReferencesPanelOpen(false)}
             />
           )}
-          {preferencesPanelOpen && (
-            <PreferencesPanel
-              preferences={preferences}
-              onChange={updatePreferences}
-              onClose={() => setPreferencesPanelOpen(false)}
+          {(preferencesPanelOpen || diagramSettingsPanelOpen) && (
+            <SettingsPanelHost
+              tab={diagramSettingsPanelOpen ? 'diagram' : 'preferences'}
+              onTab={(tab) =>
+                tab === 'diagram' ? showDiagramSettingsPanel() : showPreferencesPanel()
+              }
+              onClose={() => {
+                setPreferencesPanelOpen(false)
+                setDiagramSettingsPanelOpen(false)
+              }}
+              preferences={{ preferences, onChange: updatePreferences }}
+              diagram={{
+                maxConnectionPointsPerSide: diagramMaxConnectionPointsPerSide,
+                preferencesDefault: preferences.maxConnectionPointsPerSide,
+                onChangeMaxConnectionPoints: updateDiagramMaxConnectionPointsPerSide,
+                fontFamily: diagramFontFamily,
+                preferencesFontFamily: preferences.defaultFontFamily,
+                onChangeFontFamily: updateDiagramFontFamily,
+                edgeLabelBackground: diagramEdgeLabelBackground,
+                onChangeEdgeLabelBackground: updateDiagramEdgeLabelBackground,
+                requiredTags,
+                usedTags,
+                onChangeRequiredTags: updateRequiredTags,
+                tagCascade,
+                gravityPresets,
+                onChangeGravityPresets: updateGravityPresets,
+                gravityPresetsUserDefault: preferences.gravityPresetsUserDefault,
+                onSetGravityPresetsUserDefault: (presets) =>
+                  updatePreferences({ gravityPresetsUserDefault: presets }),
+                onClearGravityPresetsUserDefault: () =>
+                  updatePreferences({ gravityPresetsUserDefault: undefined }),
+                edgeDirectionSets,
+                activeEdgeDirectionSetId,
+                onSwitchEdgeDirectionSet: switchEdgeDirectionSet,
+                onCreateEdgeDirectionSet: () => addEdgeDirectionSet(),
+                onDuplicateEdgeDirectionSet: (id) => addEdgeDirectionSet(id),
+                onRenameEdgeDirectionSet: renameEdgeDirectionSet,
+                onUpdateEdgeDirectionSetStyle: updateEdgeDirectionSetStyle,
+                onDeleteEdgeDirectionSet: deleteEdgeDirectionSet
+              }}
             />
           )}
           {alignDistributePanelOpen && (
@@ -4804,40 +4839,6 @@ function CanvasInner(): React.JSX.Element {
                     })
               }
               onClose={() => setStylePalettePanelOpen(false)}
-            />
-          )}
-          {diagramSettingsPanelOpen && (
-            <DiagramSettingsPanel
-              maxConnectionPointsPerSide={diagramMaxConnectionPointsPerSide}
-              preferencesDefault={preferences.maxConnectionPointsPerSide}
-              onChangeMaxConnectionPoints={updateDiagramMaxConnectionPointsPerSide}
-              fontFamily={diagramFontFamily}
-              preferencesFontFamily={preferences.defaultFontFamily}
-              onChangeFontFamily={updateDiagramFontFamily}
-              edgeLabelBackground={diagramEdgeLabelBackground}
-              onChangeEdgeLabelBackground={updateDiagramEdgeLabelBackground}
-              requiredTags={requiredTags}
-              usedTags={usedTags}
-              onChangeRequiredTags={updateRequiredTags}
-              tagCascade={tagCascade}
-              gravityPresets={gravityPresets}
-              onChangeGravityPresets={updateGravityPresets}
-              gravityPresetsUserDefault={preferences.gravityPresetsUserDefault}
-              onSetGravityPresetsUserDefault={(presets) =>
-                updatePreferences({ gravityPresetsUserDefault: presets })
-              }
-              onClearGravityPresetsUserDefault={() =>
-                updatePreferences({ gravityPresetsUserDefault: undefined })
-              }
-              edgeDirectionSets={edgeDirectionSets}
-              activeEdgeDirectionSetId={activeEdgeDirectionSetId}
-              onSwitchEdgeDirectionSet={switchEdgeDirectionSet}
-              onCreateEdgeDirectionSet={() => addEdgeDirectionSet()}
-              onDuplicateEdgeDirectionSet={(id) => addEdgeDirectionSet(id)}
-              onRenameEdgeDirectionSet={renameEdgeDirectionSet}
-              onUpdateEdgeDirectionSetStyle={updateEdgeDirectionSetStyle}
-              onDeleteEdgeDirectionSet={deleteEdgeDirectionSet}
-              onClose={() => setDiagramSettingsPanelOpen(false)}
             />
           )}
         </UtilityDock>

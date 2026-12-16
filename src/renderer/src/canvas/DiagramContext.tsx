@@ -69,11 +69,11 @@ export interface DiagramContextValue {
   // state so node/edge components don't need either piece directly, just
   // the element's own metadata to check.
   matchHighlights: (metadata: Record<string, MetadataEntry> | undefined) => HighlightDefinition[]
-  // Global preference (preferences.ts/PreferencesPanel), not
+  // Global preference (preferences.ts/the Preferences tab), not
   // diagram content — same "thread it through context so edges don't need
   // Canvas's own state directly" reasoning as matchHighlights above.
   edgeStraightSegmentLength: number
-  // Global preference (preferences.ts/PreferencesPanel) — the
+  // Global preference (preferences.ts/the Preferences tab) — the
   // property panel's count field already clamps to this via its own `max`
   // prop, but manual right-click "add point here" needed the same limit
   // threaded down to the node components, same reasoning as
@@ -121,7 +121,7 @@ export interface DiagramContextValue {
   // search match set," so each node/edge component just checks
   // `isolateActive && !searchMatchIds.has(id)` itself.
   isolateActive: boolean
-  // Global preference (preferences.ts/PreferencesPanel), same
+  // Global preference (preferences.ts/the Preferences tab), same
   // threading convention as edgeStraightSegmentLength/
   // maxConnectionPointsPerSide above.
   isolateOpacity: number

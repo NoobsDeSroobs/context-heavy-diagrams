@@ -212,10 +212,10 @@ function PaletteNameField({
   )
 }
 
-// Diagram-level? No — global, app-wide preference like PreferencesPanel, not
+// Diagram-level? No — global, app-wide preference like the Preferences tab, not
 // diagram content (since reshaped into a named
 // collection). Same fixed right-side dock shell as RequiredTags/
-// PreferencesPanel/DiagnosticsPanel.
+// SettingsPanel/DiagnosticsPanel.
 export default function StylePalettePanel({
   palettes,
   activePaletteId,
