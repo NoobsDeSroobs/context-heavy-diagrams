@@ -1,18 +1,7 @@
 // The extension's tools as plain functions (ADR 0110), independent of the MCP
 // transport so they can be tested directly. Each returns a JSON-able object (or
 // a string) and throws ToolError for a refusal the assistant should read.
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-  statSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, extname, join, posix, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,7 +24,7 @@ import {
   isNoteFileName,
   referencedDocuments
 } from '../../src/shared/notes/orphanNotes.ts'
-import { MCP_SWITCHES } from '../../src/shared/ai/mcpSwitches.ts'
+import { createGuardedFs } from './guardedFs.mjs'
 import { metamodelFileBase } from '../../src/shared/conformance/metamodel.ts'
 import {
   checkDiagramText,
@@ -119,13 +108,13 @@ function assertFile(absolute, rel) {
 // Validates a candidate .chd without a text-taking validator: it goes into a
 // hidden temporary file beside the target (so relative paths resolve exactly as
 // they will for the real file), which is removed whatever happens.
-function validateCandidate(root, targetAbsolute, rel, content) {
+function validateCandidate(root, targetAbsolute, rel, content, disk) {
   const temp = join(dirname(targetAbsolute), `.chd-validate-${randomUUID()}`)
-  writeFileSync(temp, content, 'utf-8')
+  disk.writeFile(temp, content, 'utf-8')
   try {
     return tidyValidation(root, validateFile(temp, false), temp, rel)
   } finally {
-    rmSync(temp, { force: true })
+    disk.undoWrite(temp, { force: true })
   }
 }
 
@@ -168,13 +157,11 @@ function refuseInvalidMetamodel(rel, content) {
 // refuses to save.
 export function createTools({ root, allowWrite = false, allowDelete = false, specSources }) {
   const builtinMetamodels = loadBuiltinMetamodels()
-  const switches = { write: allowWrite === true, delete: allowDelete === true }
-  const requireSwitch = (kind, what) => {
-    if (switches[kind]) return
-    throw new ToolError(
-      `${what} was not done: ${kind} operations are turned off for this MCP server. Tell the user to enable them in the MCP settings ("${MCP_SWITCHES[kind].title}").`
-    )
-  }
+  // Two gates, both on the same switches. Each tool checks at its start (requireSwitch), so a refusal
+  // comes before any work; every change to the disk goes through `disk`, which checks again, so no
+  // tool can change the disk with a switch off even if its own check is missing or wrong.
+  const disk = createGuardedFs({ allowWrite, allowDelete })
+  const requireSwitch = disk.require
 
   // The text of a file the assistant named, refused if it is too large or not UTF-8 text.
   function textOf(absolute, rel) {
@@ -603,11 +590,11 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       )
     }
     // First folder this call creates, so a refused create leaves no empty folders behind.
-    const createdDir = mkdirSync(dirname(absolute), { recursive: true })
+    const createdDir = disk.makeFolder(dirname(absolute), { recursive: true })
     try {
       let warnings = []
       if (extname(absolute).toLowerCase() === '.chd') {
-        const validation = validateCandidate(root, absolute, rel, content)
+        const validation = validateCandidate(root, absolute, rel, content, disk)
         if (!validation.ok) throw refuseInvalid(rel, validation)
         warnings = validation.warnings
       } else if (isMetamodelName(absolute)) {
@@ -615,7 +602,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       }
       try {
         // 'wx' is an exclusive create: it fails if the file appeared meanwhile.
-        writeFileSync(absolute, content, { encoding: 'utf-8', flag: 'wx' })
+        disk.writeFile(absolute, content, { encoding: 'utf-8', flag: 'wx' })
       } catch (error) {
         if (error.code === 'EEXIST') {
           throw new ToolError(`"${rel}" already exists, so it was not overwritten.`)
@@ -628,7 +615,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
         warnings
       }
     } catch (error) {
-      if (createdDir) rmSync(createdDir, { recursive: true, force: true })
+      if (createdDir) disk.undoWrite(createdDir, { recursive: true, force: true })
       throw error
     }
   }
@@ -639,6 +626,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
   }
 
   function replaceFile({ path, content, base_fingerprint: baseFingerprint }) {
+    requireSwitch('write', 'Replacing a file')
     const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: true })
     assertFile(absolute, rel)
     checkSize(content)
@@ -652,7 +640,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     // Written beside the target, then renamed over it: a crash can never leave
     // a half-written diagram.
     const temp = join(dirname(absolute), `.chd-write-${randomUUID()}`)
-    writeFileSync(temp, content, 'utf-8')
+    disk.writeFile(temp, content, 'utf-8')
     try {
       let warnings = []
       if (extname(absolute).toLowerCase() === '.chd') {
@@ -665,10 +653,10 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       // Checked again right before replacing; the instant between this and the
       // rename is the one race left (ADR 0110).
       if (fingerprint(readFileSync(absolute)) !== baseFingerprint) throw staleError(rel)
-      renameSync(temp, absolute)
+      disk.replaceWith(temp, absolute)
       return { path: rel, fingerprint: fingerprint(readFileSync(absolute)), warnings }
     } finally {
-      rmSync(temp, { force: true })
+      disk.undoWrite(temp, { force: true })
     }
   }
 
@@ -734,11 +722,11 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
         `"${rel}" is still used by ${users.join(', ')}, so it was not deleted. Remove that reference first (remove_note), or leave the file.`
       )
     }
-    rmSync(absolute)
+    disk.deleteFile(absolute)
     // The folder it leaves empty goes too, never the diagram folder itself.
     for (let dir = dirname(absolute); dir.startsWith(root + sep); dir = dirname(dir)) {
       if (readdirSync(dir).length > 0) break
-      rmdirSync(dir)
+      disk.deleteEmptyFolder(dir)
     }
     return { path: rel, deleted: true }
   }
@@ -826,7 +814,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       for (const note of applied.files) {
         const target = inFolder(note.path)
         const { absolute } = resolveInFolder(root, target, 'write', { mustExist: false })
-        const firstNew = mkdirSync(dirname(absolute), { recursive: true })
+        const firstNew = disk.makeFolder(dirname(absolute), { recursive: true })
         if (firstNew) madeDirs.push(firstNew)
         createFile({ path: target, content: note.content })
         madeNotes.push(absolute)
@@ -835,8 +823,8 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
         ? replaceFile({ path: rel, content, base_fingerprint: baseFingerprint })
         : createFile({ path: rel, content })
     } catch (error) {
-      for (const file of madeNotes) rmSync(file, { force: true })
-      for (const dir of madeDirs) rmSync(dir, { recursive: true, force: true })
+      for (const file of madeNotes) disk.undoWrite(file, { force: true })
+      for (const dir of madeDirs) disk.undoWrite(dir, { recursive: true, force: true })
       throw error
     }
     return {
@@ -973,7 +961,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       replaced = true
     }
     try {
-      writeFileSync(targetAbsolute, bytes, replaced ? undefined : { flag: 'wx' })
+      disk.writeFile(targetAbsolute, bytes, replaced ? undefined : { flag: 'wx' })
     } catch (error) {
       if (error.code === 'EEXIST') {
         throw new ToolError(`"${targetRel}" appeared meanwhile, so it was not overwritten.`)

@@ -26,6 +26,7 @@ What exists (2026-12-16):
 ## Tasks
 - [x] Design pass with the maintainer on the questions above.
 - [x] The switches in the manifest, `chd mcp` and the app's settings box, defined once in `src/shared/ai/mcpSwitches.ts`, with the levels from `toolLevels.mjs`.
+- [x] Two gates on the switches: each tool at its start, and `guardedFs.mjs` under every write and delete, with a test that no tool changes the folder with both off and that `tools.mjs` uses no raw file function.
 - [x] Tests: each level off, on, the default, a tool refused or missing, the alias `--allow-update`, the manifest held to the table.
 - [x] The manifest's tool list and descriptions, `ai-integration.md`, `cli-reference.md`, `packaging.md`, the extension's long description, the changelog.
 - [ ] The maintainer tries it: install the rebuilt `.mcpb` in Claude Desktop (two toggles, both off), the app's Other apps box (two boxes), `chd mcp` with each flag.
