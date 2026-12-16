@@ -4,7 +4,7 @@
 In Progress. Raised 2026-12-15 by the maintainer. The inventory is done (2026-12-16); the design pass is next.
 
 ## Goal
-Let a person change the key or hotkey of a command to suit their hands, their keyboard or another program's habits, and set it back to the default.
+Let a person change the key or hotkey of a command, and the modifier key of a mouse gesture (Alt in Alt+drag, say, but not the drag), to suit their hands, their keyboard or another program's habits, and set it back to the default.
 
 ## Why
 The defaults are fixed. A person whose keyboard layout lacks a key, who has a conflicting shortcut in their window manager, or who is used to another editor cannot change them.
@@ -29,14 +29,33 @@ Where a key press is handled today, and whether it can be a binding.
 - Not on the Help page either: the Escape and Enter of each popup and field (about 30 places), Up, Down and Enter in the command palette and in `ComboSelect`, Left and Right on a resizable panel edge (`useEdgeResize.tsx`), and Escape in the menu bar.
 These are keys of a focused widget and of a mode, so they should not be remappable one by one; a mode's keys (the presenter's) are the one case worth a decision.
 
-**4. Modifier gestures with the mouse (display-only, in `Canvas.tsx` and the nodes).** Shift+click and Shift+drag (selection; `multiSelectionKeyCode="Shift"`), Ctrl/Cmd+click (follow a link), holding Ctrl/Cmd (peek at a note, move an edge), Alt+drag (duplicate; slide a label), Ctrl+drag (take bend points along). `useModifierDragDuplicate.ts` already names its modifier in one constant. Keys only; the page lists them.
+**4. Modifier gestures with the mouse.** Each is a modifier key held during a mouse action; the modifier is read in the place named. One modifier can serve several mouse actions on different targets, so a role is the pair, not the key.
+- *Shift*: multi-select click (`multiSelectionKeyCode="Shift"` in `Canvas.tsx`, a React Flow prop); box-select drag (React Flow's default `selectionKeyCode`, Shift); a Shift+click is also kept out of the style brush and the legend line pick. In a number field, Shift scrubs finely (`ui/scrubValue.ts`). Shift+arrows nudge by 4 px (React Flow, inside the library).
+- *Ctrl or Cmd (either)*: follow a link on click (`EntityNode.tsx`, `StencilNode.tsx`, `TextNode.tsx`); peek at a note while held over an element (`notes/useNotesPeek.ts`); an edge moves while held (`edges/useModifierHeldClass.ts`); take bend points along on a drag (`Canvas.tsx`, `carryPoints`); coarse scrub in a number field. Also React Flow's zoom-activation key.
+- *Alt*: duplicate on drag (`canvas/useModifierDragDuplicate.ts`, one constant `DUPLICATE_DRAG_MODIFIER`, already ignoring Ctrl+Alt from AltGr); slide an edge label along its line (`edges/LabeledEdge.tsx`, two places).
+Every site tests `event.altKey` or `ctrlKey`/`metaKey`/`shiftKey` and excludes the other modifiers by hand (`!event.shiftKey && !event.ctrlKey…`), which is the only thing keeping two gestures on one mouse action apart.
 
 **5. Outside the renderer.** The menu bar is the app's own (the native one is hidden), so its accelerators are only labels from the registry and there is nothing native to remap. `electron-toolkit` handles F12 (development builds) and ignores Ctrl+R (production), in `main/index.ts`. Keys the operating system keeps (Alt+F4, Cmd+Q, Cmd+H) never reach the page.
 
 **Not touched by the registry today:** the Help page and the palette read it, and no command is stored in a preference. Tests: `commands.test.mjs` (the matcher), `paletteActions.test.mjs`.
 
+## Decided with the maintainer (2026-12-16)
+- Widget-local keys (Enter in a field, arrows in a list, Esc in a popup, the keys of a mode like the comparison review) are not remappable.
+- **Gestures are remappable in their modifier, not in the mouse part.** Alt+drag can become C+drag: the person changes what is held, the drag stays a drag. So the modifier of a gesture is any key, not only Shift, Ctrl, Alt or Cmd.
+
+## What a letter as a modifier needs
+Raised by the maintainer's own example (C+drag); each of these is a design decision before building.
+- **Held-key tracking.** `event.altKey` and its kin say nothing about a letter. A global tracker keeps the set of keys held (keydown adds, keyup removes), cleared when the window loses focus or is hidden, since a keyup that happens elsewhere never arrives. Auto-repeat is ignored. Every site above asks the tracker, by role, instead of testing a flag.
+- **Typing is not a modifier.** A letter pressed while a text field has focus is typed, not held: otherwise typing "c" in a label would flash the note peek of whatever is under the mouse. The tracker ignores keydowns from a field.
+- **Roles, not keys.** A gesture role (`gesture.duplicate`, `gesture.slideLabel`, `gesture.followLink`, `gesture.peekNote`, `gesture.multiSelect`, `gesture.boxSelect`, `gesture.carryPoints`, and the scrub speeds) sits in the registry beside the commands, with its default modifier, its mouse part as fixed text for the Help page, and the same stored override by id. The default "Ctrl or Cmd" stays a single value that means either, as today; a person's own choice is one specific key.
+- **Which role wins on one mouse action.** Today the other modifiers are excluded by hand at each site. With remapping, the rule is in one place: the role whose modifier is held wins, no other role on the same action and target may also have its modifier held (or the gesture is ignored, as Shift+Alt+drag is today), and two roles on one action and target may not be given the same key (refused, as a conflict).
+- **React Flow's own props.** Multi-select and box-select are props (`multiSelectionKeyCode`, `selectionKeyCode`) that take a key, so they can follow the person's choice. The Shift+arrow nudge and the zoom-activation key are inside the library and stay as they are, listed as fixed.
+- **Layout.** A letter is matched by position (`event.code`, so C is where C is on a QWERTY keyboard) or by what is printed on it? A person with another layout expects what is printed; `navigator.keyboard.getLayoutMap()` gives the printed name for display. Decide together with the command bindings, so both work the same way.
+- **Keys the system keeps.** On Linux many window managers take Alt+drag to move the window, which is a real reason for this epic. A person can then pick another key; the app cannot detect the clash and says nothing.
+- A role bound to a key that is also a plain-key command (a future plain-letter command, or the comparison review's N and P) is refused while that mode is on, or the commands never use a bare letter. To decide.
+
 ## Questions for the design pass
-- What can be remapped: only the keys in the registry, or the gestures too? A modifier-drag cannot be rebound the way a key can; the likely answer is keys only, with the gestures listed.
+- What can be remapped: **decided above**: the keys in the registry, and the modifier of each gesture.
 - Keys that are handled outside the registry have to move into it first. How many are there?
 - One chord per command, or several? A key that means two things depending on focus (a text field, a dialog, a panel).
 - Conflicts: refuse, warn, or take the key from the other command. Keys the operating system or Electron keeps (Ctrl+W, Cmd+Q).
@@ -47,10 +66,10 @@ These are keys of a focused widget and of a mode, so they should not be remappab
 
 ## Tasks
 - [x] An inventory: every key handled in the renderer (registry or not), its context (global, canvas, text field, dialog) and whether it can be a binding.
-- [ ] Move the plain keys that sit outside the registry into it.
+- [ ] Move the plain keys that sit outside the registry into it, and put the gesture roles in it (role id, default modifier, fixed mouse text).
 - [ ] Mock-ups of the editing screen, with the conflict and reset cases.
 - [ ] The design pass with the maintainer: scope, conflicts, storage, where it is set.
-- [ ] Build it: the stored bindings (additive in the preferences), the matcher reading them, the editor, Reset.
+- [ ] Build it: the stored bindings (additive in the preferences), the matcher reading them, the held-key tracker and the gesture sites reading it, the editor, Reset.
 - [ ] Tests: the matcher with a remapped key, a conflict, a reset, an unknown id; and the page and the palette showing the person's keys. Linux and Windows both, and Cmd versus Ctrl, since only one can be tried here.
 
 ## Notes
