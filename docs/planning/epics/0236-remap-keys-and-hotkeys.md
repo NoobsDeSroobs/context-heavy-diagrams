@@ -26,7 +26,7 @@ Where a key press is handled today, and whether it can be a binding.
 **3. Not in the registry at all, plain keys with their own `keydown` listener.**
 - The presenter (`handlePresenterKey` in `useStories.ts`): arrows, PageUp/PageDown, Space, Enter, Backspace, Home, End, Esc. While presenting, these are the only shortcuts.
 - The comparison review (`useCompareReview.ts`): N or Down, P or Up, Space; plain keys, off when a field has focus. Not on the Help page.
-- Not on the Help page either: the Escape and Enter of each popup and field (about 30 places), Up, Down and Enter in the command palette and in `ComboSelect`, Left and Right on a resizable panel edge (`useEdgeResize.tsx`), Space and arrows in the menu bar.
+- Not on the Help page either: the Escape and Enter of each popup and field (about 30 places), Up, Down and Enter in the command palette and in `ComboSelect`, Left and Right on a resizable panel edge (`useEdgeResize.tsx`), and Escape in the menu bar.
 These are keys of a focused widget and of a mode, so they should not be remappable one by one; a mode's keys (the presenter's) are the one case worth a decision.
 
 **4. Modifier gestures with the mouse (display-only, in `Canvas.tsx` and the nodes).** Shift+click and Shift+drag (selection; `multiSelectionKeyCode="Shift"`), Ctrl/Cmd+click (follow a link), holding Ctrl/Cmd (peek at a note, move an edge), Alt+drag (duplicate; slide a label), Ctrl+drag (take bend points along). `useModifierDragDuplicate.ts` already names its modifier in one constant. Keys only; the page lists them.
