@@ -43,10 +43,18 @@ So "Preferences" is spread over five places and only the first holds what its na
 - Which Preferences are rarely touched and can sit under "Advanced"?
 - Does it need an addendum to ADR 0052 (the maintainer decides; no ADR is written without a yes)?
 
+## Decided with the maintainer (2026-12-16)
+- Not a window over the canvas: the canvas stays in view while a setting changes, so it stays a panel in the dock.
+- **One panel, two tabs**, Diagram settings and Preferences, replacing the two panels (they share one dock slot, so they were never side by side). Mock-up: tabs with icon and colour per tier (document and blue, person and violet), a short caption under each tab name, the longer wording in a tooltip.
+- **Two menu entries stay**, Diagram settings and Preferences, each opening the panel on its tab; choosing the entry of the open tab closes it. Swapping between the tabs is one click.
+- **Search sits in the panel's top bar**, between the title and the close button, and filters only the tab you are on. The other tab shows its match count on the tab. Rows are never shared between the tiers: a preference a diagram can override says so, and the diagram's row says "my default" or offers a reset.
+- Wording: Diagram settings "change the diagram" (how it renders, connects and what it says); Preferences change how you interact with it and carry no meaning.
+- Still to decide: where image export and the palettes go (sections of Preferences in the mock-up), and whether the portal mark and the default font, which change what the person sees, belong in Preferences.
+
 ## Tasks
 - [x] An inventory: every setting in both panels (and the ones that live in other panels), its tier, its wording, and how often it is likely to be touched.
-- [ ] Mock-ups of two or three structures to choose from, on the real controls (as for 0225).
-- [ ] The design pass with the maintainer: structure, search, how the tier is shown, the wording.
+- [x] Mock-ups of two or three structures to choose from, on the real controls (as for 0225).
+- [x] The design pass with the maintainer: structure, search, how the tier is shown, the wording (the open points are listed above).
 - [ ] Build it; keep every stored name and file field as it is (nothing here changes the file format or the saved preferences).
 - [ ] Tests for what moves, and the documentation that names the panels (the glossary, the changelog, the README of the examples that say "View, Diagram settings").
 
