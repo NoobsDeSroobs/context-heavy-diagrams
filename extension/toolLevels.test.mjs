@@ -12,7 +12,6 @@ import {
   LEVEL_WORDS,
   TOOL_LEVELS,
   annotationsFor,
-  switchNeeded,
   withLevel
 } from './lib/toolLevels.mjs'
 
@@ -59,24 +58,25 @@ test('a tool with no level cannot be registered', () => {
   assert.throws(() => withLevel('new_tool', { description: 'x' }), /no level/)
 })
 
-// A level is a switch: the server registers a tool only when the switch for its level is on, so a
-// tool above the chosen level is not there for the assistant to call.
-test('each switch brings the tools of its level and no others', async () => {
-  const levelsOf = async (switches) =>
-    new Set((await listTools(switches)).map((t) => TOOL_LEVELS[t.name]))
-  assert.deepEqual([...(await levelsOf({}))], ['read'])
-  assert.deepEqual([...(await levelsOf({ allowWrite: true }))].sort(), ['read', 'write'])
-  assert.deepEqual([...(await levelsOf({ allowDelete: true }))].sort(), ['delete', 'read'])
-  assert.deepEqual([...(await levelsOf({ allowWrite: true, allowDelete: true }))].sort(), [
-    'delete',
-    'read',
-    'write'
-  ])
-  const readOnly = (await listTools({})).map((t) => t.name)
-  assert.equal(readOnly.length, Object.keys(TOOL_LEVELS).filter((n) => !switchNeeded(n)).length)
+// The levels say what a tool can do at most. The install's two switches are another thing: every tool
+// is offered whatever they say, and a tool that needs one checks it inside itself (tools.test.mjs).
+test('every tool is offered with both switches off, so a client that decides by level sees them all', async () => {
+  const off = await listTools({})
+  assert.deepEqual(off.map((t) => t.name).sort(), Object.keys(TOOL_LEVELS).sort())
+  const on = await listTools({ allowWrite: true, allowDelete: true })
+  assert.deepEqual(on.map((t) => t.name).sort(), off.map((t) => t.name).sort())
 })
 
-test('a tool that is off is named in the instructions, with the setting that brings it', async () => {
+test('replacing a file is a write, and only deleting a file is the delete level', () => {
+  assert.equal(TOOL_LEVELS.update_file, 'write')
+  assert.equal(TOOL_LEVELS.export_diagram, 'write')
+  assert.deepEqual(
+    Object.keys(TOOL_LEVELS).filter((name) => TOOL_LEVELS[name] === 'delete'),
+    ['delete_file']
+  )
+})
+
+test('what is switched off is named in the instructions, with the setting that brings it back', async () => {
   const instructions = async (switches) => {
     const server = createServer({ root: process.cwd(), ...switches, specSources: undefined })
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
@@ -89,13 +89,13 @@ test('a tool that is off is named in the instructions, with the setting that bri
     }
   }
   const off = await instructions({})
-  assert.ok(off.includes(MCP_SWITCHES.write.title) && off.includes('create_file'))
-  assert.ok(off.includes(MCP_SWITCHES.delete.title) && off.includes('delete_file'))
+  assert.ok(off.includes('Enable write and update operations') && off.includes('create_file'))
+  assert.ok(off.includes('Enable delete operations') && off.includes('delete_file'))
   const onlyWrite = await instructions({ allowWrite: true })
-  assert.ok(!onlyWrite.includes(MCP_SWITCHES.write.title))
-  assert.ok(onlyWrite.includes(MCP_SWITCHES.delete.title))
+  assert.ok(!onlyWrite.includes('Enable write and update operations'))
+  assert.ok(onlyWrite.includes('Enable delete operations'))
   const all = await instructions({ allowWrite: true, allowDelete: true })
-  assert.ok(!all.includes('Not available'))
+  assert.ok(!all.includes('is OFF'))
 })
 
 test('the switches are read from the environment, and only the word true switches one on', () => {

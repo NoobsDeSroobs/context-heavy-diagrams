@@ -217,11 +217,13 @@ test('validate_diagram takes the diagram as text, with no file in the folder', (
   )
 })
 
-test('update_file is refused unless the person who installed the server turned on deleting', () => {
+test('update_file is a write operation: refused without the write switch, allowed without the delete switch', () => {
+  const args = { path: 'a.chd', content: VALID, base_fingerprint: sha(VALID) }
   refusal(
-    () => make(false).update_file({ path: 'a.chd', content: VALID, base_fingerprint: sha(VALID) }),
-    /turned off for this server.*Enable delete operations/
+    () => createTools({ root, allowWrite: false, specSources: undefined }).update_file(args),
+    /turned off for this MCP server.*Enable write and update operations/
   )
+  assert.equal(make(false).update_file(args).path, 'a.chd')
 })
 
 test('update_file replaces a file only with the fingerprint of what the edit was based on', () => {
@@ -884,38 +886,58 @@ test('edit_diagram changes a diagram that exists, with the fingerprint of the ve
   )
 })
 
-// The switches of whoever installed the server (src/shared/ai/mcpSwitches.ts). The server does not
-// register a tool above the chosen level; these are the refusals behind that.
-test('with writing off, no tool that writes does anything, and the refusal names the switch', async () => {
+// The switches of whoever installed the server (src/shared/ai/mcpSwitches.ts). Every tool is offered;
+// the one that needs a switch checks it inside itself and says which setting to enable.
+test('with writing off, every operation that writes is refused and names the setting', () => {
   const tools = createTools({ root, allowWrite: false, allowDelete: true, specSources: undefined })
-  const switchName = /Enable write and update operations/
-  refusal(() => tools.create_file({ path: 'x.md', content: 'x' }), switchName)
+  const setting =
+    /write operations are turned off for this MCP server.*"Enable write and update operations\?"/
+  refusal(() => tools.create_file({ path: 'x.md', content: 'x' }), setting)
+  refusal(
+    () => tools.update_file({ path: 'a.chd', content: VALID, base_fingerprint: sha(VALID) }),
+    setting
+  )
   refusal(
     () => tools.edit_diagram({ path: 'x.chd', operations: [{ op: 'add_entity', x: 0, y: 0 }] }),
-    switchName
-  )
-  await assert.rejects(
-    async () => tools.export_diagram({ path: 'a.chd' }),
-    (error) => error instanceof ToolError && switchName.test(error.message)
+    setting
   )
   assert.equal(existsSync(join(folder, 'x.md')), false)
   assert.equal(existsSync(join(folder, 'x.chd')), false)
+  assert.equal(readFileSync(join(folder, 'a.chd'), 'utf-8'), VALID)
   // The tools that read still do.
   assert.equal(tools.read_file({ path: 'a.chd' }).content, VALID)
   assert.equal(tools.list_files().writeEnabled, false)
 })
 
-test('with deleting off, update_file and delete_file are refused and the file is untouched', () => {
+test('export_diagram is a write tool but still draws with writing off; only saving is refused', async () => {
+  writeFileSync(
+    join(folder, 'd.chd'),
+    JSON.stringify({
+      version: 1,
+      nodes: [{ id: 'a', type: 'entity', position: { x: 0, y: 0 }, data: { label: 'A' } }],
+      edges: []
+    })
+  )
+  const tools = createTools({ root, allowWrite: false, specSources: undefined })
+  const drawn = await tools.export_diagram({ path: 'd.chd' })
+  assert.match(drawn.parts[0].text, /^<svg /)
+  await assert.rejects(
+    async () => tools.export_diagram({ path: 'd.chd', save: true }),
+    (error) =>
+      error instanceof ToolError && /Enable write and update operations/.test(error.message)
+  )
+  assert.equal(existsSync(join(folder, 'd.svg')), false)
+  const on = createTools({ root, allowWrite: true, specSources: undefined })
+  assert.equal((await on.export_diagram({ path: 'd.chd', save: true })).path, 'd.svg')
+  assert.equal(existsSync(join(folder, 'd.svg')), true)
+})
+
+test('with deleting off, delete_file is refused and names the setting, and the note stays', () => {
   const tools = createTools({ root, allowWrite: true, allowDelete: false, specSources: undefined })
   refusal(
-    () => tools.update_file({ path: 'a.chd', content: BROKEN, base_fingerprint: sha(VALID) }),
-    /Enable delete operations/
-  )
-  refusal(
     () => tools.delete_file({ path: 'notes/readme.md', base_fingerprint: sha('# Notes') }),
-    /Enable delete operations/
+    /delete operations are turned off for this MCP server.*"Enable delete operations\?"/
   )
-  assert.equal(readFileSync(join(folder, 'a.chd'), 'utf-8'), VALID)
   assert.ok(existsSync(join(folder, 'notes', 'readme.md')))
 })
 

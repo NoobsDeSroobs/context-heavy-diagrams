@@ -49,32 +49,13 @@ async function exercise(entry) {
     writeFileSync(join(folder, 'a.chd'), VALID)
     writeFileSync(join(folder, 'd.chd'), DRAWABLE)
 
-    // Both switches off, as installed: only the tools that read.
+    // Both switches off, as installed: every tool is offered, and the ones that write refuse.
     await withServer(entry, {}, folder, async (client) => {
       const names = (await client.listTools()).tools.map((t) => t.name).sort()
       assert.deepEqual(names, [
         'check_diagram',
-        'diff_diagrams',
-        'get_format_spec',
-        'inspect_diagram',
-        'list_files',
-        'read_file',
-        'room_for_label',
-        'search_files',
-        'validate_diagram',
-        'validate_metamodel'
-      ])
-      assert.match(
-        client.getInstructions(),
-        /left "Enable write and update operations\?" off: .*create_file/
-      )
-    })
-
-    await withServer(entry, { write: true }, folder, async (client) => {
-      const names = (await client.listTools()).tools.map((t) => t.name).sort()
-      assert.deepEqual(names, [
-        'check_diagram',
         'create_file',
+        'delete_file',
         'diff_diagrams',
         'edit_diagram',
         'export_diagram',
@@ -84,9 +65,32 @@ async function exercise(entry) {
         'read_file',
         'room_for_label',
         'search_files',
+        'update_file',
         'validate_diagram',
         'validate_metamodel'
       ])
+      const refused = await client.callTool({
+        name: 'create_file',
+        arguments: { path: 'no.chd', content: VALID }
+      })
+      assert.equal(refused.isError, true)
+      assert.match(textOf(refused), /Enable write and update operations\?/)
+      assert.equal(existsSync(join(folder, 'no.chd')), false)
+      // Drawing is a read as far as the switch goes; only saving it is a write.
+      const drawn = await client.callTool({ name: 'export_diagram', arguments: { path: 'd.chd' } })
+      assert.match(textOf(drawn), /^<svg /)
+      const saved = await client.callTool({
+        name: 'export_diagram',
+        arguments: { path: 'd.chd', save: true }
+      })
+      assert.equal(saved.isError, true)
+      assert.match(
+        client.getInstructions(),
+        /Enable write and update operations is OFF.*create_file/
+      )
+    })
+
+    await withServer(entry, { write: true }, folder, async (client) => {
       // The drawing goes out as text (SVG) or as an image the client can show (PNG), and writes nothing.
       const svg = await client.callTool({ name: 'export_diagram', arguments: { path: 'd.chd' } })
       assert.match(textOf(svg), /^<svg /)

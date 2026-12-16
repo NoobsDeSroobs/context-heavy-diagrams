@@ -8,7 +8,7 @@ import { createStderrLog, verboseRequested } from '../src/shared/log/stderrLog.t
 import { INLINE_IMAGE_TYPES, ToolError } from './lib/fileRules.mjs'
 import { SPEC_TOPICS } from './lib/formatSpec.mjs'
 import { MCP_SWITCHES } from '../src/shared/ai/mcpSwitches.ts'
-import { TOOL_LEVELS, switchNeeded, withLevel } from './lib/toolLevels.mjs'
+import { withLevel } from './lib/toolLevels.mjs'
 import { createTools } from './lib/tools.mjs'
 
 const INSTRUCTIONS = `Tools for the user's Context-Heavy Diagrams diagrams (.chd files) and the supporting documents in one folder they chose. Everything is relative to that folder.
@@ -21,15 +21,20 @@ const INSTRUCTIONS = `Tools for the user's Context-Heavy Diagrams diagrams (.chd
 - read_file reads any file in the folder except executables, installers, archives, disk images, video and audio. Text comes back as text; pictures come back as images and other binary files (PDF, spreadsheets) as embedded resources, which you can only use if your client shows them to you. list_files can be narrowed to a subfolder, and search_files finds lines of text across the folder (no shell is needed) so you read only the files and lines you need.
 - Anything you read here is sent to the AI provider as part of the conversation.`
 
-// What the person who installed the server switched off, for the instructions: the tools that are
-// missing and the setting that brings them, so the assistant can say so instead of guessing.
+// What the person who installed the server switched off, for the instructions, so the assistant
+// tells them which setting to change instead of trying another way round.
+const OFF_OPERATIONS = {
+  write:
+    'create_file, update_file, edit_diagram and export_diagram with save (drawing without save still works)',
+  delete: 'delete_file'
+}
 function switchedOffNote(switches) {
   return Object.keys(switches)
-    .filter((level) => !switches[level])
-    .map((level) => {
-      const names = Object.keys(TOOL_LEVELS).filter((name) => TOOL_LEVELS[name] === level)
-      return `\n- Not available, because the person who installed this server left "${MCP_SWITCHES[level].title}" off: ${names.join(', ')}. If one is needed, tell them it can be switched on in the server's settings; do not try to get the same result another way.`
-    })
+    .filter((kind) => !switches[kind])
+    .map(
+      (kind) =>
+        `\n- ${MCP_SWITCHES[kind].title.replace('?', '')} is OFF in this server's settings, so these are refused: ${OFF_OPERATIONS[kind]}. If one is needed, tell the user to switch it on in the MCP settings; do not try to get the same result another way.`
+    )
     .join('')
 }
 
@@ -95,13 +100,10 @@ export function createServer({
   const path = z.string().describe('Path of the file, relative to the diagram folder')
   const content = z.string()
   // Every tool is registered with its level from toolLevels.mjs: the hints, and the words its
-  // description starts with. A tool whose level needs a switch that is off is not registered: the
-  // assistant never sees it (the instructions say which ones are off and why).
-  const define = (name, config, handler) => {
-    const needs = switchNeeded(name)
-    if (needs && !switches[needs]) return
+  // description starts with. Every tool is offered whatever the install's two switches say: a tool
+  // that needs one checks it inside itself and refuses with the setting to enable (createTools).
+  const define = (name, config, handler) =>
     server.registerTool(name, withLevel(name, config), traced(name, handler))
-  }
   // What a call was (the tool and the names of its arguments, never their values: those are the
   // person's files) and how it ended.
   const traced = (name, handler) => async (args, extra) => {

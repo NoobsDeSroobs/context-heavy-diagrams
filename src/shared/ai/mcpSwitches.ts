@@ -25,7 +25,7 @@ export const MCP_SWITCHES: Record<McpSwitch, McpSwitchInfo> = {
     flag: '--allow-write',
     title: 'Enable write and update operations?',
     description:
-      'Off by default. When on, Claude can create new .chd, .md, .txt, .svg and .chdmeta files, build and change diagrams (existing ones too: a change is refused if the diagram changed since Claude read it), and draw a diagram as an image, which can be saved beside it as an export. It deletes no file and replaces none but an earlier export. When off, Claude can only read, search and check, and cannot draw a diagram as an image either.'
+      'Off by default. When on, Claude can create new files, replace existing .chd, .md, .txt, .svg and .chdmeta files and change diagrams (a change is refused if the file changed since Claude read it), and save a drawing of a diagram beside it as an export. It deletes no file. When off, Claude can read, search and check, and still look at a diagram as an image, but anything that writes is refused and Claude is told to ask you to enable this.'
   },
   delete: {
     userConfig: 'allow_delete',
@@ -33,7 +33,7 @@ export const MCP_SWITCHES: Record<McpSwitch, McpSwitchInfo> = {
     flag: '--allow-delete',
     title: 'Enable delete operations?',
     description:
-      'Can cause data loss. Off by default. When on, Claude can replace an existing .chd, .md, .txt, .svg or .chdmeta file with new content, and delete a note no diagram uses. There is no backup, so keep your files in version control.'
+      'Can cause data loss. Off by default. When on, Claude can delete a note no diagram uses. There is no backup, so keep your files in version control.'
   }
 }
 

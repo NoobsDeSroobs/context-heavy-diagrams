@@ -16,9 +16,9 @@ What exists (2026-12-16):
 - Defaults: write off by default means a new install can no longer create a diagram until the person switches it on. That changes what people have today (a saved-preference-like change, listed in the changelog). Is it the default the maintainer wants, or is write on and delete off as now?
   **Decided: both off.** The changelog says so.
 - What happens to a tool that is switched off: not registered (the assistant never sees it, and cannot explain why), or listed and answering with a plain refusal that names the switch?
-  **Decided: not registered; the server's instructions name what is off and the setting that brings it back. The tools also refuse on their own.**
+  **Decided (revised the same day): every tool is offered, and the switches are checked inside the tool on the one operation that needs them (so `export_diagram` draws with write off and only refuses to save); a refusal names the setting, and the server's instructions name what is off. The switches are separate from the tool levels. `update_file` is a `write`; only `delete_file` is `delete`.**
 - How `allow_update` maps: it becomes the delete switch, or stays beside the two new ones? Which switch governs editing an existing diagram with `edit_diagram`?
-  **Decided: `allow_write` and `allow_delete` replace it; `--allow-update` stays an alias of `--allow-delete` for one MINOR. The write switch covers editing existing diagrams (with the fingerprint), so the "made in this session" rule is gone.**
+  **Decided: `allow_write` and `allow_delete` replace it; `--allow-update` stays for one MINOR and means both switches. The write switch covers editing existing diagrams (with the fingerprint), so the "made in this session" rule is gone.**
 - Where it is set: `user_config` in the manifest for the Claude Desktop extension, flags or environment for `chd mcp` (as `CHD_ALLOW_UPDATE` is today), and the same words in both.
 - The `export_diagram` tool (0237) is at the write level, so with write off its preview is blocked too. Accepted when 0237 was decided; say so in the switch's own text.
 - Does the CLI need the same switches? It runs as the person; probably not.

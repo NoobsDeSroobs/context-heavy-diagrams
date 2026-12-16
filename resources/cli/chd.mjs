@@ -74,7 +74,7 @@ export const COMMAND_LEVELS = {
   ],
   mcp: [
     'write',
-    'serves the read tools; with --allow-write the tools that create files and change a diagram it has read; with --allow-delete the ones that replace and delete existing files (destructive).'
+    'offers every tool; without --allow-write the ones that write refuse (create and replace files, change a diagram, save an export), without --allow-delete delete_file refuses (destructive).'
   ]
 }
 const levelOverview = () =>
@@ -169,13 +169,14 @@ Exit codes: 0 ok, 1 if the file can't be read, 2 usage error.
 Runs the MCP server, the one the Claude Desktop extension runs, over standard input and output, for
 the one folder you give. An app that speaks MCP starts it from its settings; you do not run it by
 hand. The assistant can read the files in the folder, search them, and check and diff diagrams;
-that is all it can do until you switch on more. Anything it reads is sent to its provider.
+that is all it can do until you switch on more: every other operation is refused with a message
+that names the flag. Anything it reads is sent to its provider.
 
-  --allow-write    Let the assistant create files, build and change diagrams, and draw a diagram as
-                   an image or an export. Off by default.
-  --allow-delete   Let the assistant replace existing files and delete notes (can cause data loss).
-                   Off by default.
-  --allow-update   The old name of --allow-delete; still accepted.
+  --allow-write    Let the assistant create files, replace files, change diagrams and save an export
+                   of a diagram (drawing one to look at always works). Off by default.
+  --allow-delete   Let the assistant delete a note no diagram uses (can cause data loss). Off by
+                   default.
+  --allow-update   The old name of both switches together; still accepted.
 
 The folder is the only place it can reach. The app's AI menu (Install the MCP server for, Other apps)
 makes the settings to paste into the app, with the command and the folder filled in.
@@ -387,10 +388,11 @@ async function mcpCommand(args) {
     return 0
   }
   // The switches (src/shared/ai/mcpSwitches.ts; a test holds these words to it). --allow-update is
-  // the name --allow-delete had before there were two.
+  // what both together were called before there were two.
   const flags = ['--allow-write', '--allow-delete', '--allow-update']
-  const allowWrite = args.includes('--allow-write')
-  const allowDelete = args.includes('--allow-delete') || args.includes('--allow-update')
+  const legacy = args.includes('--allow-update')
+  const allowWrite = args.includes('--allow-write') || legacy
+  const allowDelete = args.includes('--allow-delete') || legacy
   const rest = args.filter((a) => !flags.includes(a))
   if (rest.length !== 1 || rest[0].startsWith('--')) {
     console.error('Usage: chd mcp <folder> [--allow-write] [--allow-delete]')

@@ -36,7 +36,6 @@ import {
   referencedDocuments
 } from '../../src/shared/notes/orphanNotes.ts'
 import { MCP_SWITCHES } from '../../src/shared/ai/mcpSwitches.ts'
-import { switchNeeded } from './toolLevels.mjs'
 import { metamodelFileBase } from '../../src/shared/conformance/metamodel.ts'
 import {
   checkDiagramText,
@@ -163,10 +162,19 @@ function refuseInvalidMetamodel(rel, content) {
 }
 
 // `allowWrite` and `allowDelete` are the two switches of whoever installed the server
-// (src/shared/ai/mcpSwitches.ts). A tool is refused when its level (toolLevels.mjs) needs a switch
-// that is off; the MCP server does not even register it, this is the second line.
+// (src/shared/ai/mcpSwitches.ts). They are not the tool levels (toolLevels.mjs): every tool is
+// offered whatever they say, and the check is inside the tool, on the one operation that needs the
+// switch. So export_diagram, a `write` tool, still draws without the write switch and only
+// refuses to save.
 export function createTools({ root, allowWrite = false, allowDelete = false, specSources }) {
   const builtinMetamodels = loadBuiltinMetamodels()
+  const switches = { write: allowWrite === true, delete: allowDelete === true }
+  const requireSwitch = (kind, what) => {
+    if (switches[kind]) return
+    throw new ToolError(
+      `${what} was not done: ${kind} operations are turned off for this MCP server. Tell the user to enable them in the MCP settings ("${MCP_SWITCHES[kind].title}").`
+    )
+  }
 
   // The text of a file the assistant named, refused if it is too large or not UTF-8 text.
   function textOf(absolute, rel) {
@@ -586,11 +594,12 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
   }
 
   function createFile({ path, content }) {
+    requireSwitch('write', 'create_file')
     const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: false })
     checkSize(content)
     if (existsSync(absolute)) {
       throw new ToolError(
-        `"${rel}" already exists, so it was not overwritten. Choose another name${allowDelete ? ', or read it and use update_file' : ''}.`
+        `"${rel}" already exists, so it was not overwritten. Choose another name, or read it and use update_file.`
       )
     }
     // First folder this call creates, so a refused create leaves no empty folders behind.
@@ -622,6 +631,11 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       if (createdDir) rmSync(createdDir, { recursive: true, force: true })
       throw error
     }
+  }
+
+  function updateFile(args) {
+    requireSwitch('write', 'update_file')
+    return replaceFile(args)
   }
 
   function replaceFile({ path, content, base_fingerprint: baseFingerprint }) {
@@ -696,10 +710,11 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
   }
 
   // Deletes one note file nothing refers to. A step of its own: no edit deletes a file.
-  // Like update_file it needs the fingerprint of the version the assistant read, and it is only on
-  // when the delete switch is. The folder is assumed to be under version control, so what it deletes
+  // Like update_file it needs the fingerprint of the version the assistant read, and it refuses
+  // unless the delete switch is on. The folder is assumed to be under version control, so what it deletes
   // can be got back; there is no trash.
   function deleteFile({ path, base_fingerprint: baseFingerprint }) {
+    requireSwitch('delete', 'delete_file')
     const { absolute, relative: rel } = resolveInFolder(root, path, 'write', { mustExist: true })
     assertFile(absolute, rel)
     if (!isNoteFileName(rel)) {
@@ -741,6 +756,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
   }
 
   function editDiagram({ path, operations, base_fingerprint: baseFingerprint }) {
+    requireSwitch('write', 'edit_diagram')
     if (!Array.isArray(operations) || operations.length === 0) {
       throw new ToolError('operations must be a list with at least one operation')
     }
@@ -869,6 +885,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     highlights = [],
     save = false
   }) {
+    if (save === true) requireSwitch('write', 'Saving the export')
     if (!EXPORT_FORMATS.includes(format)) {
       throw new ToolError(`format must be one of ${EXPORT_FORMATS.join(', ')}`)
     }
@@ -976,7 +993,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     return roomForLabel(question)
   }
 
-  const tools = {
+  return {
     edit_diagram: editDiagram,
     inspect_diagram: inspectDiagram,
     room_for_label: roomForLabelTool,
@@ -990,22 +1007,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     diff_diagrams: diffDiagrams,
     read_file: readFile,
     create_file: createFile,
-    update_file: replaceFile,
+    update_file: updateFile,
     delete_file: deleteFile
   }
-  const switches = { write: allowWrite === true, delete: allowDelete === true }
-  return Object.fromEntries(
-    Object.entries(tools).map(([name, run]) => [
-      name,
-      (...args) => {
-        const needs = switchNeeded(name)
-        if (needs && !switches[needs]) {
-          throw new ToolError(
-            `${name} is turned off for this server. The person who installed it can switch on "${MCP_SWITCHES[needs].title}" in its settings.`
-          )
-        }
-        return run(...args)
-      }
-    ])
-  )
 }
