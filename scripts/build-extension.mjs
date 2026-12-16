@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { inlinePngAssets } from './inlinePngAssets.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const EXTENSION_FILE = join(root, 'resources', 'extension', 'context-heavy-diagrams.mcpb')
@@ -75,6 +76,8 @@ export async function bundleServer(outfile, version = '0.0.0') {
     platform: 'node',
     format: 'esm',
     target: 'node18',
+    // The icon-pack store that an export with installed icons loads reaches the shared code by this alias.
+    alias: { '@shared': join(root, 'src', 'shared') },
     outfile,
     logLevel: 'warning',
     // Some bundled dependencies are CommonJS and call require().
@@ -82,7 +85,7 @@ export async function bundleServer(outfile, version = '0.0.0') {
       js: "import { createRequire as __chdCreateRequire } from 'node:module';\nconst require = __chdCreateRequire(import.meta.url);"
     },
     define: { 'process.env.CHD_EXTENSION_VERSION': JSON.stringify(version) },
-    plugins: [inlineSpec, inlineMetamodels]
+    plugins: [inlineSpec, inlineMetamodels, inlinePngAssets]
   })
 }
 

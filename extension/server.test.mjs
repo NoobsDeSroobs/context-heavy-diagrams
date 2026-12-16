@@ -3,7 +3,7 @@
 // once from source and once from the esbuild bundle that ships.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +12,12 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { bundleServer } from '../scripts/build-extension.mjs'
 
 const VALID = JSON.stringify({ version: 1, nodes: [{ id: 'a' }], edges: [] })
+// A diagram with what is needed to draw it (VALID has a node with no position or data).
+const DRAWABLE = JSON.stringify({
+  version: 1,
+  nodes: [{ id: 'a', type: 'entity', position: { x: 0, y: 0 }, data: { label: 'A' } }],
+  edges: []
+})
 const sourceEntry = fileURLToPath(new URL('./server.mjs', import.meta.url))
 
 async function withServer(entry, allowUpdate, folder, run) {
@@ -36,6 +42,7 @@ async function exercise(entry) {
   const folder = mkdtempSync(join(tmpdir(), 'chd-ext-srv-'))
   try {
     writeFileSync(join(folder, 'a.chd'), VALID)
+    writeFileSync(join(folder, 'd.chd'), DRAWABLE)
 
     await withServer(entry, false, folder, async (client) => {
       const names = (await client.listTools()).tools.map((t) => t.name).sort()
@@ -44,6 +51,7 @@ async function exercise(entry) {
         'create_file',
         'diff_diagrams',
         'edit_diagram',
+        'export_diagram',
         'get_format_spec',
         'inspect_diagram',
         'list_files',
@@ -53,6 +61,17 @@ async function exercise(entry) {
         'validate_diagram',
         'validate_metamodel'
       ])
+      // The drawing goes out as text (SVG) or as an image the client can show (PNG), and writes nothing.
+      const svg = await client.callTool({ name: 'export_diagram', arguments: { path: 'd.chd' } })
+      assert.match(textOf(svg), /^<svg /)
+      const drawn = await client.callTool({
+        name: 'export_diagram',
+        arguments: { path: 'd.chd', format: 'png' }
+      })
+      const image = drawn.content.find((part) => part.type === 'image')
+      assert.equal(image.mimeType, 'image/png')
+      assert.equal(Buffer.from(image.data, 'base64').subarray(1, 4).toString('latin1'), 'PNG')
+      assert.equal(existsSync(join(folder, 'd.png')), false)
       const read = JSON.parse(
         textOf(await client.callTool({ name: 'read_file', arguments: { path: 'a.chd' } }))
       )

@@ -324,5 +324,50 @@ test('draw.io refuses the SVG-only options and a mismatched output', async () =>
   const wrong = run('export', file, '--format', 'drawio', '-o', join(dir, 'x.svg'))
   assert.equal(wrong.status, 2)
   assert.match(wrong.stderr, /must be a \.drawio/)
-  assert.equal(run('export', file, '--format', 'png').status, 2)
+  assert.equal(run('export', file, '--format', 'pdf').status, 2)
+})
+
+test('--format png writes a .png next to the diagram, a real picture that carries the mark', async () => {
+  const file = join(dir, 'arch.chd')
+  await writeFile(file, diagram())
+  const r = run('export', file, '--format', 'png')
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(r.stdout.trim(), join(dir, 'arch.png'))
+  assert.match(r.stderr, /text is drawn in the bundled font/)
+  const png = await readFile(join(dir, 'arch.png'))
+  assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG')
+  assert.ok(png.includes(Buffer.from('Software\0Context-Heavy Diagrams')))
+  // The width is in the header chunk; the picture is not blank.
+  assert.ok(png.readUInt32BE(16) > 100 && png.length > 1000)
+})
+
+test('an output ending in .png chooses PNG, the options apply, and - writes the bytes to stdout', async () => {
+  const file = join(dir, 'arch.chd')
+  await writeFile(file, diagram())
+  const small = join(dir, 'small.png')
+  const wide = join(dir, 'wide.png')
+  assert.equal(run('export', file, '-o', small, '--padding', '0').status, 0)
+  assert.equal(run('export', file, '-o', wide, '--padding', '200').status, 0)
+  const width = async (path) => (await readFile(path)).readUInt32BE(16)
+  assert.ok((await width(wide)) > (await width(small)) + 300)
+  const piped = spawnSync(process.execPath, [cli, 'export', file, '--format', 'png', '-o', '-'])
+  assert.equal(piped.status, 0)
+  assert.equal(piped.stdout.subarray(1, 4).toString('latin1'), 'PNG')
+})
+
+test('a PNG is not written over a diagram, and --format png refuses an output that is not a .png', async () => {
+  const file = join(dir, 'arch.chd')
+  await writeFile(file, diagram())
+  const r = run('export', file, '--format', 'png', '-o', file)
+  assert.equal(r.status, 2)
+  assert.match(r.stderr, /must be a \.png/)
+  assert.equal(await readFile(file, 'utf-8'), diagram())
+})
+
+test('the same diagram gives the same PNG bytes twice', async () => {
+  const file = join(dir, 'arch.chd')
+  await writeFile(file, diagram())
+  const bytes = () =>
+    spawnSync(process.execPath, [cli, 'export', file, '--format', 'png', '-o', '-']).stdout
+  assert.ok(bytes().equals(bytes()))
 })

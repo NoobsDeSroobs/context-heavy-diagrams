@@ -3,6 +3,7 @@
 // a string) and throws ToolError for a refusal the assistant should read.
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -13,7 +14,8 @@ import {
   writeFileSync
 } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { basename, dirname, extname, join, posix, sep } from 'node:path'
+import { basename, dirname, extname, join, posix, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
   createEmptyDiagram,
   parseDiagram,
@@ -40,6 +42,10 @@ import {
   parseMetamodelText
 } from '../../src/shared/conformance/report.ts'
 import { compareDiagrams, diffToJson, notesBetween } from '../../src/shared/compare/report.ts'
+// The same render as `chd export` (ADR 0138), and the mark that tells an export from a file a person wrote.
+import { EXPORT_EXTENSION, renderExport } from '../../src/cli/exportCommand.ts'
+import { hasExportMark } from '../../src/shared/export/exportMark.ts'
+import { DEFAULT_SVG_EXPORT_OPTIONS } from '../../src/shared/export/renderDiagram.ts'
 // The same containment rule the command line applies to a stored note path (ADR 0115).
 import { containedPath } from '../../src/main/containedPath.ts'
 // The one place the extension starts another program: `git show <revision>:<file>`, read-only
@@ -72,6 +78,23 @@ const LIST_LIMIT = 300
 const LIST_DEFAULT = 100
 const LIST_COLLECT_LIMIT = 50000
 const LIST_MAX_DEPTH = 12
+
+// Tabler's outline icons, the built-in icon set, as they sit beside this server in a source checkout
+// and in the app's resources (both are two folders below the root), or where CHD_ICON_DIR says. The
+// standalone extension has none, and an icon it cannot find is left out of an export with a warning.
+function builtinIconDir() {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const tail = ['node_modules', '@tabler', 'icons', 'icons', 'outline']
+  const candidates = [
+    process.env.CHD_ICON_DIR,
+    join(here, '..', '..', ...tail),
+    join(here, '..', '..', ...tail).replace('app.asar.unpacked', 'app.asar')
+  ]
+  return candidates.find((path) => path && existsSync(path))
+}
+
+const EXPORT_FORMATS = ['svg', 'png', 'drawio', 'html']
+const LEGEND_CORNERS = ['bottom-left', 'bottom-right', 'top-left', 'top-right']
 
 function staleError(rel, what = 'overwritten') {
   return new ToolError(
@@ -846,6 +869,118 @@ export function createTools({ root, allowUpdate, specSources }) {
     }
   }
 
+  // The diagram as an image or a file, drawn as `chd export` draws it (ADR 0124, 0138). Without save
+  // it writes nothing and answers with the render; with save it writes the file beside the diagram,
+  // named after it, and answers with its path. It replaces only an earlier export of its own, which
+  // it knows by its mark, never a file a person wrote (ADR 0109).
+  async function exportDiagram({
+    path,
+    format = 'svg',
+    theme = 'light',
+    padding,
+    background = 'theme',
+    legend = true,
+    legend_corner: legendCorner = 'bottom-left',
+    highlights = [],
+    save = false
+  }) {
+    if (!EXPORT_FORMATS.includes(format)) {
+      throw new ToolError(`format must be one of ${EXPORT_FORMATS.join(', ')}`)
+    }
+    if (theme !== 'light' && theme !== 'dark') throw new ToolError('theme must be light or dark')
+    if (padding !== undefined && !(Number.isFinite(padding) && padding >= 0)) {
+      throw new ToolError('padding must be a number of 0 or more')
+    }
+    let backgroundOption
+    if (background === 'theme' || background === 'transparent') backgroundOption = background
+    else if (typeof background === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(background)) {
+      backgroundOption = { color: background }
+    } else throw new ToolError('background must be theme, transparent or a #hex colour')
+    if (!LEGEND_CORNERS.includes(legendCorner)) {
+      throw new ToolError(`legend_corner must be one of ${LEGEND_CORNERS.join(', ')}`)
+    }
+    if (!(Array.isArray(highlights) && highlights.every((h) => typeof h === 'string'))) {
+      throw new ToolError('highlights must be a list of key or key=value')
+    }
+    const { absolute, relative: rel } = resolveInFolder(root, path, 'read', { mustExist: true })
+    if (extname(absolute).toLowerCase() !== '.chd')
+      throw new ToolError('path must be a .chd diagram')
+    const diagram = loadDiagram(absolute, rel)
+
+    const result = await renderExport(
+      {
+        diagram,
+        diagramDir: dirname(absolute),
+        title: basename(absolute, '.chd'),
+        format,
+        theme,
+        paddingPx: padding ?? DEFAULT_SVG_EXPORT_OPTIONS.paddingPx,
+        background: backgroundOption,
+        legend: legend !== false,
+        corner: legendCorner,
+        highlights
+      },
+      { iconDir: builtinIconDir() }
+    )
+    const bytes = result.png ? Buffer.from(result.png.png) : Buffer.from(result.text ?? '', 'utf-8')
+    const name = `${basename(rel, '.chd')}${EXPORT_EXTENSION[format]}`
+    const warnings = result.warnings.length > 0 ? { warnings: result.warnings } : {}
+
+    if (save !== true) {
+      if (result.png) {
+        return {
+          binary: true,
+          path: posix.join(posix.dirname(rel.replaceAll(sep, '/')), name),
+          mimeType: 'image/png',
+          width: result.png.width,
+          height: result.png.height,
+          bytes: bytes.length,
+          ...warnings,
+          data: bytes.toString('base64')
+        }
+      }
+      const parts = [{ type: 'text', text: result.text }]
+      if (result.warnings.length > 0) {
+        parts.push({ type: 'text', text: `Left out or changed: ${result.warnings.join('; ')}` })
+      }
+      return { parts }
+    }
+
+    if (bytes.length > MAX_FILE_BYTES) {
+      throw new ToolError(
+        `the export is larger than the ${MAX_FILE_BYTES / (1024 * 1024)} MB limit`
+      )
+    }
+    const target = join(dirname(absolute), name)
+    const { absolute: targetAbsolute, relative: targetRel } = resolveInFolder(
+      root,
+      relative(root, target),
+      'read',
+      { mustExist: false }
+    )
+    let replaced = false
+    if (existsSync(targetAbsolute)) {
+      if (lstatSync(targetAbsolute).isSymbolicLink() || !statSync(targetAbsolute).isFile()) {
+        throw new ToolError(`"${targetRel}" is not a plain file, so it was not overwritten.`)
+      }
+      if (!hasExportMark(format, readFileSync(targetAbsolute))) {
+        throw new ToolError(
+          `"${targetRel}" already exists and was not made by an export, so it was not overwritten. Rename or delete it first.`
+        )
+      }
+      replaced = true
+    }
+    try {
+      writeFileSync(targetAbsolute, bytes, replaced ? undefined : { flag: 'wx' })
+    } catch (error) {
+      if (error.code === 'EEXIST') {
+        throw new ToolError(`"${targetRel}" appeared meanwhile, so it was not overwritten.`)
+      }
+      throw error
+    }
+    return { path: targetRel, bytes: bytes.length, replaced, ...warnings }
+  }
+
   function roomForLabelTool(question) {
     if (typeof question.label !== 'string') throw new ToolError('label must be text')
     if (question.direction !== 'horizontal' && question.direction !== 'vertical') {
@@ -860,6 +995,7 @@ export function createTools({ root, allowUpdate, specSources }) {
     edit_diagram: editDiagram,
     inspect_diagram: inspectDiagram,
     room_for_label: roomForLabelTool,
+    export_diagram: exportDiagram,
     list_files: listFiles,
     search_files: (args) => searchFiles(root, args),
     get_format_spec: getFormatSpec,

@@ -2,6 +2,7 @@ import type { DiagramFile, DiagramNode, IconRef, IconSlot, MarkerKind } from '..
 import { buildBendablePath } from '../geometry/bendablePath.ts'
 import { flattenPath } from '../geometry/pathSampling.ts'
 import { highlightId, matchingHighlights } from '../tagging/highlights.ts'
+import { DRAWIO_MARK } from './exportMark.ts'
 import { styledNodeType } from '../styling/styleDefaults.ts'
 import {
   HEAVY_BORDER_FACTOR,
@@ -553,7 +554,9 @@ export function renderDiagramDrawio(
 
   const background = theme === 'dark' ? ` background="${tokens.background}"` : ''
   const xml =
-    '<mxfile host="Context-Heavy Diagrams">\n' +
+    '<mxfile ' +
+    DRAWIO_MARK +
+    '>\n' +
     `  <diagram id="chd" name="${esc(options.title ?? 'Page-1')}">\n` +
     `    <mxGraphModel grid="0" page="0" math="0" shadow="0"${background}>\n` +
     '      <root>\n' +

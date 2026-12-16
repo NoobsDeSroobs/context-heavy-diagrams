@@ -4,7 +4,8 @@
 //
 //   read    changes nothing.
 //   write   creates files that did not exist, or changes a diagram it has read the fingerprint of
-//           (ADR 0109). Deletes no file and overwrites no other file.
+//           (ADR 0109), or replaces an earlier export of its own, which it knows by the mark every
+//           export carries. Deletes no file and overwrites no other file.
 //   delete  can overwrite or delete what exists: the protocol's "destructive".
 //
 // A removal inside a diagram (the `remove` operation of edit_diagram) is a change to the diagram, so
@@ -20,6 +21,7 @@ export const TOOL_LEVELS = {
   diff_diagrams: 'read',
   inspect_diagram: 'read',
   room_for_label: 'read',
+  export_diagram: 'write',
   read_file: 'read',
   edit_diagram: 'write',
   create_file: 'write',

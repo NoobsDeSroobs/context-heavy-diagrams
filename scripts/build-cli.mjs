@@ -9,6 +9,7 @@ import { build } from 'esbuild'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { inlinePngAssets } from './inlinePngAssets.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const EXPORT_BUNDLE = join(root, 'resources', 'cli', 'export.mjs')
@@ -69,6 +70,7 @@ async function bundle(entry, outfile) {
     target: 'node20',
     // `chd diff` reuses the app's git code, which imports the shared code through this alias.
     alias: { '@shared': join(root, 'src', 'shared') },
+    plugins: [inlinePngAssets],
     outfile,
     logLevel: 'warning'
   })

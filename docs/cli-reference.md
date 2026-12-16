@@ -54,19 +54,23 @@ $ chd hash shop.chd
 
 ## `chd export`
 
-`chd export <file.chd> [options]` writes the diagram as an SVG, so an image in a README or wiki can be regenerated whenever the diagram changes, as a draw.io (diagrams.net) file, or as one self-contained HTML page to read the diagram in a browser. It only reads the diagram and never overwrites one.
+`chd export <file.chd> [options]` writes the diagram as an SVG, so an image in a README or wiki can be regenerated whenever the diagram changes, as a PNG, as a draw.io (diagrams.net) file, or as one self-contained HTML page to read the diagram in a browser. It only reads the diagram and never overwrites one.
 
 | Option | Meaning |
 |---|---|
-| `--format svg\|drawio\|html` | What to write; the default follows the `-o` extension (`.drawio` is draw.io, `.html` the page), else SVG |
-| `-o`, `--output <file>` | Where to write (an `.svg`, `.drawio` or `.html` file); the default is next to the diagram, `-` is standard output |
+| `--format svg\|png\|drawio\|html` | What to write; the default follows the `-o` extension (`.png` is a picture, `.drawio` draw.io, `.html` the page), else SVG |
+| `-o`, `--output <file>` | Where to write (an `.svg`, `.png`, `.drawio` or `.html` file); the default is next to the diagram, `-` is standard output |
 | `--theme light\|dark` | The look to draw (default light) |
 | `--highlight <key[=value]>` | Draw a highlight as if it were switched on; repeatable. `key` alone switches on every value of that key |
 | `--icon-packs <folder>` | The icon packs folder (the icon manager shows its path), so the icons of installed packs are drawn as the app draws them; without it they are left out, with a warning |
-| `--padding <px>` | SVG only: margin around the drawing (default 24) |
-| `--background <value>` | SVG only: `theme` (default), `transparent` or a colour such as `#ffffff` |
-| `--no-legend` | SVG only: leave the legend out |
-| `--legend-corner <corner>` | SVG only: `bottom-left` (default), `bottom-right`, `top-left` or `top-right` |
+| `--padding <px>` | SVG and PNG: margin around the drawing (default 24) |
+| `--background <value>` | SVG and PNG: `theme` (default), `transparent` or a colour such as `#ffffff` |
+| `--no-legend` | SVG and PNG: leave the legend out |
+| `--legend-corner <corner>` | SVG and PNG: `bottom-left` (default), `bottom-right`, `top-left` or `top-right` |
+
+A PNG is the SVG drawn by a renderer that needs no display (WebAssembly, bundled). Its text is drawn in the bundled Inter font, not in the diagram's own font, and a drawing longer than 4096 px on its longest side is scaled down; both are said on standard error. The MCP server's `export_diagram` tool draws the same pictures.
+
+Every export carries a mark (an attribute on the SVG, a generator tag in the HTML, the `host` of the draw.io file, a text chunk in the PNG) so a later `export_diagram` with `save` can tell its own file from one a person wrote.
 
 A draw.io file is plain XML with one cell per line. Containers, connections with their attachment points and waypoints, labels, colours, fonts, arrowheads, icons and tags (as draw.io data) come across (an icon of an installed pack needs `--icon-packs`, as above); what draw.io has no place for, such as the legend, notes and the threat matrix, or can only approximate, such as curved routing, is listed on standard error as `chd: note: ...` and the exit code stays `0`.
 
