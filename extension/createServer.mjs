@@ -16,7 +16,8 @@ const INSTRUCTIONS = `Tools for the user's Context-Heavy Diagrams diagrams (.chd
 - To build or change a diagram step by step, use edit_diagram: it creates the file if it does not exist, applies a list of operations (add_entity, connect, move, ...) and answers briefly with what each made (ids, places, sizes) and the layout problems that involve what the call touched (many of one kind collapsed into one line with their number), with a count of the others, which inspect_diagram with issues_only lists. You decide how to place: by hand with x and y (ask room_for_label how much space two connected elements need before you place them), or, if you are not sure of the coordinates or the diagram is larger than about ten elements, leave x and y out, connect everything and call the layout operation with all: true (get_format_spec build says when to choose which); and pass the fingerprint each answer returns as base_fingerprint in the next call. inspect_diagram lists the elements as they stand. A diagram made this way in this session can be edited again without allowing changes to existing files.
 - A .chd is validated before it is written; fix any reported errors and try again. validate_diagram checks an existing file or a diagram given as text (content), which needs no file in the folder; text has no folder, so the paths to icons, notes and linked diagrams are then not checked.
 - validate_diagram asks whether a diagram is well-formed (its structure); check_diagram asks whether it follows the rules of a metamodel (its architecture). One can pass while the other fails. check_diagram applies a diagram metamodel and diff_diagrams shows what changed, between two diagrams or between a diagram and its last commit in git; both only read, and both take a draft as text (content, new_content) as well as a file, so a diagram can be judged before it is written. These tools give the results the chd command line gives, which is what a pipeline relies on.
-- Only .chd, .md, .txt, .svg and .chdmeta (a diagram metamodel, validated before it is written) files can be written. Notes of a diagram are Markdown files its nodes point at.
+- Only .chd, .md, .txt, .svg and .chdmeta (a diagram metamodel, validated before it is written) files can be written, and export_diagram with save writes an .svg, .png, .drawio or .html beside a diagram. Notes of a diagram are Markdown files its nodes point at.
+- export_diagram draws a diagram as chd export does: format png returns a picture you can look at to check the layout of what you built (text is drawn in the bundled Inter font), svg returns the drawing as text. It writes nothing unless save is true, and then it only replaces a file an earlier export made.
 - read_file reads any file in the folder except executables, installers, archives, disk images, video and audio. Text comes back as text; pictures come back as images and other binary files (PDF, spreadsheets) as embedded resources, which you can only use if your client shows them to you. list_files can be narrowed to a subfolder, and search_files finds lines of text across the folder (no shell is needed) so you read only the files and lines you need.
 - Anything you read here is sent to the AI provider as part of the conversation.`
 
@@ -32,9 +33,11 @@ function binaryContent({ data, ...info }) {
 
 const text = (value) => ({
   content:
-    value && typeof value === 'object' && value.binary === true
-      ? binaryContent(value)
-      : [{ type: 'text', text: typeof value === 'string' ? value : compactJson(value) }]
+    value && typeof value === 'object' && Array.isArray(value.parts)
+      ? value.parts
+      : value && typeof value === 'object' && value.binary === true
+        ? binaryContent(value)
+        : [{ type: 'text', text: typeof value === 'string' ? value : compactJson(value) }]
 })
 
 // A refusal comes back as an error result the assistant can read and act on;
@@ -307,6 +310,38 @@ export function createServer({
       }
     },
     guarded((args) => tools.room_for_label(args))
+  )
+  define(
+    'export_diagram',
+    {
+      title: 'Draw a diagram as an image or a file',
+      description:
+        "The diagram drawn as an image, as chd export draws it: format svg (the default, as text), png (a picture you can look at, to check the layout), drawio or html (as text). Nothing is written unless save is true; then the file is written beside the diagram, named after it (the name is not yours to choose), and the answer is its path, not the picture. A file that an earlier export made is replaced; any other file with that name is left alone and the call is refused. Text in a PNG is drawn in the bundled Inter font, not the diagram's own, and a drawing longer than 4096 px is scaled down. The built-in icons are drawn only where the server has them; anything left out is listed. Because a call may save, the tool is a write tool even when it only returns the picture.",
+      inputSchema: {
+        path: z.string().describe('Path of the .chd diagram, relative to the diagram folder'),
+        format: z.enum(['svg', 'png', 'drawio', 'html']).optional(),
+        theme: z.enum(['light', 'dark']).optional().describe('Which look to draw (default light)'),
+        padding: z
+          .number()
+          .optional()
+          .describe('Margin around the drawing in pixels (svg and png; default 40)'),
+        background: z
+          .string()
+          .optional()
+          .describe('svg and png: theme (default), transparent or a colour such as #ffffff'),
+        legend: z.boolean().optional().describe('svg and png: leave the legend out with false'),
+        legend_corner: z.enum(['bottom-left', 'bottom-right', 'top-left', 'top-right']).optional(),
+        highlights: z
+          .array(z.string())
+          .optional()
+          .describe('Draw a highlight as if it were switched on: key, or key=value'),
+        save: z
+          .boolean()
+          .optional()
+          .describe('Write the file beside the diagram instead of returning the drawing')
+      }
+    },
+    guarded((args) => tools.export_diagram(args))
   )
   define(
     'read_file',

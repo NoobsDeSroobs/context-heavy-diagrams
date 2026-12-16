@@ -11,8 +11,8 @@
 //     `dependencies` (optional and peer dependencies are not followed);
 //   - code adapted from a package that is not shipped: the SVG allow-lists of the icon cleaner come
 //     from DOMPurify (ADAPTED below), so its license is reproduced too;
-//   - the Claude Desktop extension: the packages esbuild really pulls into the bundle
-//     (read from its metafile), because that bundle is a separate shipped artifact.
+//   - the bundles of the command line (`chd export`) and the Claude Desktop extension: the packages
+//     esbuild really pulls into them (read from its metafile), because they are shipped artifacts.
 // Electron and Chromium carry their own notices (LICENSE.electron.txt and
 // LICENSES.chromium.html), which electron-builder places next to the executable.
 //
@@ -75,9 +75,11 @@ function collectApp() {
   return found
 }
 
-async function collectExtension() {
+// The packages esbuild really pulls into a bundle, read from its metafile.
+async function collectBundle(entry) {
   const result = await build({
-    entryPoints: [join(root, 'extension', 'server.mjs')],
+    entryPoints: [join(root, ...entry)],
+    alias: { '@shared': join(root, 'src', 'shared') },
     bundle: true,
     platform: 'node',
     format: 'esm',
@@ -97,6 +99,10 @@ async function collectExtension() {
   return found
 }
 
+const collectExtension = () => collectBundle(['extension', 'server.mjs'])
+// `chd export` is bundled into the app (resources/cli/export.mjs) with the PNG renderer inside.
+const collectCli = () => collectBundle(['src', 'cli', 'exportCommand.ts'])
+
 function licenseId(pkg) {
   const l = pkg.license ?? (Array.isArray(pkg.licenses) ? pkg.licenses[0]?.type : undefined)
   return typeof l === 'object' ? l?.type : l
@@ -110,15 +116,33 @@ function compatible(expr) {
   return text.split(/\bOR\b/).some((p) => COMPATIBLE.has(p.trim()))
 }
 
-function licenseTexts(dir) {
+// Packages that ship no license file get the standard text of their license from the repository.
+const STANDARD_TEXT = {
+  '@resvg/resvg-wasm': {
+    file: 'MPL-2.0 (standard text; the package ships none)',
+    path: ['resources', 'licenses', 'MPL-2.0.txt']
+  }
+}
+
+function licenseTexts(dir, name) {
   const files = readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isFile() && /^(licen[sc]e|copying|notice)(\.|-|$)/i.test(e.name))
     .map((e) => e.name)
     .sort()
-  return files.map((f) => ({
+  const texts = files.map((f) => ({
     file: f,
     text: readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n').trim()
   }))
+  const standard = STANDARD_TEXT[name]
+  if (texts.length === 0 && standard) {
+    texts.push({
+      file: standard.file,
+      text: readFileSync(join(root, ...standard.path), 'utf8')
+        .replace(/\r\n/g, '\n')
+        .trim()
+    })
+  }
+  return texts
 }
 
 function author(pkg) {
@@ -127,7 +151,7 @@ function author(pkg) {
 }
 
 export async function generate() {
-  const app = collectApp()
+  const app = new Map([...collectApp(), ...(await collectCli())])
   const extension = await collectExtension()
   const all = new Map([...app, ...extension])
   const inExtensionOnly = new Set([...extension.keys()].filter((d) => !app.has(d)))
@@ -143,7 +167,7 @@ export async function generate() {
       .replace(/^github:/, 'https://github.com/'),
     author: author(pkg),
     onlyExtension: inExtensionOnly.has(dir),
-    texts: licenseTexts(dir),
+    texts: licenseTexts(dir, pkg.name),
     dir
   }))
   entries.sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
@@ -174,6 +198,17 @@ export async function generate() {
   out.push('## Icons', '')
   out.push(
     'The built-in icon set is [Tabler Icons](https://tabler.io/icons) (`@tabler/icons`, MIT, copyright Paweł Kuna), listed with its license text below. The outline icons come with the app and are installed as the Tabler icon pack.',
+    ''
+  )
+  out.push('## Fonts', '')
+  out.push(
+    'A PNG export draws its text in [Inter](https://rsms.me/inter/) (SIL Open Font License 1.1, copyright The Inter Project Authors), bundled in `resources/fonts`. The renderer cannot read the fonts of the computer, and the font is not used anywhere else. Its license:',
+    '',
+    '```text',
+    readFileSync(join(root, 'resources', 'fonts', 'OFL.txt'), 'utf8')
+      .replace(/\r\n/g, '\n')
+      .trim(),
+    '```',
     ''
   )
   out.push('## Notation', '')

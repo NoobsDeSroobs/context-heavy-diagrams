@@ -166,7 +166,10 @@ function assertBalanced(svg) {
 
 test('an empty diagram is a valid, tiny image', () => {
   const svg = render(diagramOf([]))
-  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="48" height="48"/)
+  assert.match(
+    svg,
+    /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" data-made-with="Context-Heavy Diagrams" width="48" height="48"/
+  )
   assertBalanced(svg)
 })
 

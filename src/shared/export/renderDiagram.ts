@@ -6,6 +6,7 @@ import type {
   MarkerKind
 } from '../diagram/index.ts'
 import { buildEdgePath } from '../geometry/edgePath.ts'
+import { SVG_MARK_ATTRIBUTE } from './exportMark.ts'
 import { buildBendablePath } from '../geometry/bendablePath.ts'
 import { flattenPath, pointAtRatio, type Point } from '../geometry/pathSampling.ts'
 import {
@@ -1133,7 +1134,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       : `<rect width="100%" height="100%" fill="${esc(options.background === 'theme' ? tokens.background : options.background.color)}"/>`
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg"${usesXlink ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" ${SVG_MARK_ATTRIBUTE}${usesXlink ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     (options.title ? `<title>${esc(options.title)}</title>` : '') +
     background +
     `<g transform="translate(${num(padding - bounds.x)} ${num(padding - bounds.y)})">` +

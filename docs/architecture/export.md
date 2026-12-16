@@ -1,6 +1,6 @@
 # Exports
 
-A diagram can leave the app as SVG, PNG, a draw.io file or an HTML page. The SVG, draw.io and HTML exports are pure functions of the diagram (`src/shared/export/`): the same laid-out nodes, oriented edges and resolved appearance go in, the same bytes come out, with no DOM, filesystem or clock. The app (File → Export) and `chd export` both call them. The SVG layout is also what the layout check judges ([ADR 0124](../decisions/0124-svg-export-from-a-shared-pure-renderer.md)).
+A diagram can leave the app as SVG, PNG, a draw.io file or an HTML page. `chd export` and the MCP server's `export_diagram` also make the PNG without the app: the SVG drawn by `@resvg/resvg-wasm` with the bundled Inter font (`src/cli/pngRender.ts`), carrying the mark every export has (`src/shared/export/exportMark.ts`). The SVG, draw.io and HTML exports are pure functions of the diagram (`src/shared/export/`): the same laid-out nodes, oriented edges and resolved appearance go in, the same bytes come out, with no DOM, filesystem or clock. The app (File → Export) and `chd export` both call them. The SVG layout is also what the layout check judges ([ADR 0124](../decisions/0124-svg-export-from-a-shared-pure-renderer.md)).
 
 ## draw.io (`renderDiagramDrawio`)
 

@@ -2,7 +2,6 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { parseDiagram, type DiagramFile } from '../shared/diagram/index.ts'
 import { containedPath } from '../main/containedPath.ts'
-import { packFoldersByName, readPackIcon } from '../main/icons/packStore.ts'
 import { cleanIcon } from '../shared/icons/cleanIcon.ts'
 import { installedIconOf } from '../shared/icons/iconRefs.ts'
 import { iconName } from '../shared/icons/names.ts'
@@ -20,7 +19,9 @@ import {
 } from '../shared/export/renderDiagram.ts'
 import { renderDiagramDrawio } from '../shared/export/drawio.ts'
 import { renderDiagramHtml } from '../shared/export/html.ts'
+import type { ExportFormat } from '../shared/export/exportMark.ts'
 import { cliLog } from './verbose.ts'
+import { MAX_PNG_SIDE, renderPng, type PngResult } from './pngRender.ts'
 
 // `chd export` (ADR 0124): a .chd file to an SVG image without opening the app, so a README or a
 // wiki image can be regenerated whenever the diagram changes, to a draw.io file, or to a read-only HTML page
@@ -31,14 +32,14 @@ import { cliLog } from './verbose.ts'
 
 export const EXPORT_USAGE = `Usage: chd export <file.chd> [options]
 
-  --format svg|drawio|html  What to write (default: from the -o extension, else svg)
+  --format svg|png|drawio|html  What to write (default: from the -o extension, else svg)
   -o, --output <file>       Where to write (default: next to the diagram, same name). '-' is stdout.
   --theme light|dark        Which look to draw (default: light)
   --highlight <key[=value]> Draw a highlight as if it were switched on (repeatable); 'key' alone
                             switches on every value of that key
   --icon-packs <folder>     The icon-packs folder, to draw the icons of installed packs as the app
                             does (the icon manager shows its path); without it they are left out
- svg only:
+ svg and png:
   --padding <px>            Margin around the drawing (default: ${DEFAULT_SVG_EXPORT_OPTIONS.paddingPx})
   --background <value>      'theme' (default), 'transparent' or a colour such as #ffffff
   --no-legend               Leave the legend out
@@ -47,6 +48,8 @@ export const EXPORT_USAGE = `Usage: chd export <file.chd> [options]
 Writes an .svg next to the diagram (or where -o says), so an image in a README or wiki can be
 regenerated whenever the diagram changes. With --format drawio (or an output ending in .drawio) it
 writes a draw.io / diagrams.net file instead; what draw.io cannot hold is listed on stderr. With
+--format png (or an output ending in .png) it writes a picture: text is drawn in a bundled font
+(Inter), not the diagram's own, and a drawing longer than ${MAX_PNG_SIDE} px is scaled down. With
 --format html (or an output ending in .html) it writes one self-contained page that anyone can open
 in a browser to read the diagram: click or hover an element for its tags and notes, switch
 highlights, gates and edge animation, and search. The notes come from the files beside the diagram
@@ -64,14 +67,14 @@ export interface ExportEnv {
   iconDir?: string
 }
 
-type Format = 'svg' | 'drawio' | 'html'
+type Format = ExportFormat
 
 interface Parsed {
   input: string
   output?: string
   format?: Format
-  // The options that only mean something for an SVG, so asking for them with draw.io is an error.
-  svgOnly: string[]
+  // The options that only mean something for an SVG or a PNG, so asking for them with draw.io or HTML is an error.
+  imageOnly: string[]
   theme: 'light' | 'dark'
   paddingPx: number
   background: SvgExportOptions['background']
@@ -86,7 +89,7 @@ class UsageError extends Error {}
 function parseArgs(args: string[]): Parsed {
   const parsed: Parsed = {
     input: '',
-    svgOnly: [],
+    imageOnly: [],
     theme: 'light',
     paddingPx: DEFAULT_SVG_EXPORT_OPTIONS.paddingPx,
     background: 'theme',
@@ -105,8 +108,8 @@ function parseArgs(args: string[]): Parsed {
       i += 1
     } else if (arg === '--format') {
       const v = value(i, arg)
-      if (v !== 'svg' && v !== 'drawio' && v !== 'html')
-        throw new UsageError(`--format must be svg, drawio or html`)
+      if (v !== 'svg' && v !== 'png' && v !== 'drawio' && v !== 'html')
+        throw new UsageError(`--format must be svg, png, drawio or html`)
       parsed.format = v
       i += 1
     } else if (arg === '--theme') {
@@ -115,24 +118,24 @@ function parseArgs(args: string[]): Parsed {
       parsed.theme = v
       i += 1
     } else if (arg === '--padding') {
-      parsed.svgOnly.push(arg)
+      parsed.imageOnly.push(arg)
       const n = Number(value(i, arg))
       if (!Number.isFinite(n) || n < 0)
         throw new UsageError('--padding must be a number of 0 or more')
       parsed.paddingPx = n
       i += 1
     } else if (arg === '--background') {
-      parsed.svgOnly.push(arg)
+      parsed.imageOnly.push(arg)
       const v = value(i, arg)
       if (v === 'theme' || v === 'transparent') parsed.background = v
       else if (/^#[0-9a-fA-F]{3,8}$/.test(v)) parsed.background = { color: v }
       else throw new UsageError(`--background must be theme, transparent or a #hex colour`)
       i += 1
     } else if (arg === '--no-legend') {
-      parsed.svgOnly.push(arg)
+      parsed.imageOnly.push(arg)
       parsed.legend = false
     } else if (arg === '--legend-corner') {
-      parsed.svgOnly.push(arg)
+      parsed.imageOnly.push(arg)
       const v = value(i, arg) as LegendCorner
       if (!CORNERS.includes(v))
         throw new UsageError(`--legend-corner must be one of ${CORNERS.join(', ')}`)
@@ -264,6 +267,9 @@ async function loadIcons(
           warn(`icon '${place}' skipped: give --icon-packs <folder> to draw installed icons`)
           continue
         }
+        // Loaded only here: the pack store reaches the app's "@shared" alias, which a plain Node
+        // run of the server's tests does not have, and an export without installed icons needs none.
+        const { packFoldersByName, readPackIcon } = await import('../main/icons/packStore.ts')
         packFolders ??= await packFoldersByName(iconPacks)
         const folder = packFolders.get(icon.pack)
         if (folder === undefined) {
@@ -304,6 +310,97 @@ async function loadIcons(
   return icons
 }
 
+// What one export is asked for, the same from the command line and from the MCP server (ADR 0138).
+export interface ExportRequest {
+  diagram: DiagramFile
+  // The folder the diagram is in: notes and icons are read from inside it only (ADR 0115).
+  diagramDir: string
+  title: string
+  format: Format
+  theme: 'light' | 'dark'
+  // The options below apply to an SVG and a PNG.
+  paddingPx: number
+  background: SvgExportOptions['background']
+  legend: boolean
+  corner: LegendCorner
+  highlights: string[]
+  iconPacks?: string
+}
+
+export interface ExportResult {
+  format: Format
+  // An SVG, a draw.io file or an HTML page.
+  text?: string
+  // A PNG, with the mark of an export in it.
+  png?: PngResult
+  // What was left out or lost, one line each.
+  warnings: string[]
+}
+
+export const EXPORT_EXTENSION: Record<Format, string> = {
+  svg: '.svg',
+  png: '.png',
+  drawio: '.drawio',
+  html: '.html'
+}
+
+// One implementation behind `chd export` and the server's export_diagram: the diagram as the format,
+// plus what could not be drawn. Reads the notes and icons the diagram names, from inside its folder;
+// writes nothing.
+export async function renderExport(
+  request: ExportRequest,
+  env: ExportEnv = {}
+): Promise<ExportResult> {
+  const { diagram, diagramDir, title, format } = request
+  const warnings: string[] = []
+  const warn = (message: string): void => {
+    warnings.push(message)
+  }
+  const enabled = enabledHighlightIds(diagram, request.highlights)
+  if (format === 'drawio') {
+    const result = renderDiagramDrawio(diagram, {
+      theme: request.theme,
+      enabledHighlightIds: enabled,
+      icons: await loadIcons(diagram, diagramDir, [], env, request.iconPacks, warn),
+      title
+    })
+    for (const note of result.notes) warn(`note: ${note}`)
+    return { format, text: result.xml, warnings }
+  }
+  if (format === 'html') {
+    const legendItems = defaultLegendItems(diagram, enabled)
+    const text = renderDiagramHtml(diagram, {
+      theme: request.theme,
+      icons: await loadIcons(diagram, diagramDir, legendItems, env, request.iconPacks, warn),
+      notes: loadNotes(diagram, diagramDir, warn),
+      enabledHighlightIds: enabled,
+      edgeStraightSegmentLength: DEFAULT_SVG_EXPORT_OPTIONS.edgeStraightSegmentLength,
+      title,
+      madeWith: `Context-Heavy Diagrams (chd export) on ${new Date().toISOString().slice(0, 10)}`
+    })
+    return { format, text, warnings }
+  }
+  const legendItems = request.legend ? defaultLegendItems(diagram, enabled) : []
+  const svg = renderDiagramSvg(diagram, {
+    theme: request.theme,
+    paddingPx: request.paddingPx,
+    background: request.background,
+    legend: legendItems.length > 0 ? { items: legendItems, corner: request.corner } : undefined,
+    enabledHighlightIds: enabled,
+    edgeStraightSegmentLength: DEFAULT_SVG_EXPORT_OPTIONS.edgeStraightSegmentLength,
+    icons: await loadIcons(diagram, diagramDir, legendItems, env, request.iconPacks, warn),
+    title
+  })
+  if (format === 'svg') return { format, text: svg, warnings }
+  const png = await renderPng(svg)
+  if (png.scaledDown)
+    warn(
+      `the picture is larger than ${MAX_PNG_SIDE} px and was scaled down to ${png.width} x ${png.height}`
+    )
+  warn("text is drawn in the bundled font (Inter), not in the diagram's own")
+  return { format, png, warnings }
+}
+
 export async function runExport(args: string[], env: ExportEnv = {}): Promise<number> {
   let parsed: Parsed
   try {
@@ -315,20 +412,19 @@ export async function runExport(args: string[], env: ExportEnv = {}): Promise<nu
   }
 
   // The format is the --format option, else what the output file's extension says, else SVG.
-  const format: Format =
-    parsed.format ??
-    (parsed.output && parsed.output !== '-' && extname(parsed.output).toLowerCase() === '.drawio'
-      ? 'drawio'
-      : parsed.output && parsed.output !== '-' && extname(parsed.output).toLowerCase() === '.html'
-        ? 'html'
-        : 'svg')
-  if (format !== 'svg' && parsed.svgOnly.length > 0) {
+  const fromExtension = (): Format | undefined => {
+    if (!parsed.output || parsed.output === '-') return undefined
+    const ext = extname(parsed.output).toLowerCase()
+    return (Object.keys(EXPORT_EXTENSION) as Format[]).find((f) => EXPORT_EXTENSION[f] === ext)
+  }
+  const format: Format = parsed.format ?? fromExtension() ?? 'svg'
+  if ((format === 'drawio' || format === 'html') && parsed.imageOnly.length > 0) {
     console.error(
-      `chd: ${parsed.svgOnly.join(', ')} only apply to an SVG, not to --format ${format}\n\n${EXPORT_USAGE}`
+      `chd: ${parsed.imageOnly.join(', ')} only apply to an SVG or a PNG, not to --format ${format}\n\n${EXPORT_USAGE}`
     )
     return 2
   }
-  const extension = format === 'drawio' ? '.drawio' : format === 'html' ? '.html' : '.svg'
+  const extension = EXPORT_EXTENSION[format]
 
   let iconPacks: string | undefined
   if (parsed.iconPacks !== undefined) {
@@ -357,8 +453,9 @@ ${EXPORT_USAGE}`)
       ? '-'
       : resolve(parsed.output ?? join(dirname(input), basename(input, extname(input)) + extension))
   if (output !== '-' && extname(output).toLowerCase() !== extension) {
+    const article = format === 'html' || format === 'svg' ? 'an' : 'a'
     console.error(
-      `chd: the output must be ${format === 'drawio' ? 'a .drawio' : format === 'html' ? 'an .html' : 'an .svg'} file (it never overwrites a diagram): '${output}'`
+      `chd: the output must be ${article} ${extension} file (it never overwrites a diagram): '${output}'`
     )
     return 2
   }
@@ -366,49 +463,39 @@ ${EXPORT_USAGE}`)
   cliLog().debug(
     `export: ${basename(input)} as ${format} to ${output === '-' ? 'standard output' : basename(output)}`
   )
-  const enabled = enabledHighlightIds(diagram, parsed.highlights)
-  const warn = (message: string): void => console.error(`chd: ${message}`)
-  let text: string
-  if (format === 'drawio') {
-    const result = renderDiagramDrawio(diagram, {
-      theme: parsed.theme,
-      enabledHighlightIds: enabled,
-      icons: await loadIcons(diagram, dirname(input), [], env, iconPacks, warn),
-      title: basename(input, extname(input))
-    })
-    for (const note of result.notes) warn(`note: ${note}`)
-    text = result.xml
-  } else if (format === 'html') {
-    const legendItems = defaultLegendItems(diagram, enabled)
-    text = renderDiagramHtml(diagram, {
-      theme: parsed.theme,
-      icons: await loadIcons(diagram, dirname(input), legendItems, env, iconPacks, warn),
-      notes: loadNotes(diagram, dirname(input), warn),
-      enabledHighlightIds: enabled,
-      edgeStraightSegmentLength: DEFAULT_SVG_EXPORT_OPTIONS.edgeStraightSegmentLength,
-      title: basename(input, extname(input)),
-      madeWith: `Context-Heavy Diagrams (chd export) on ${new Date().toISOString().slice(0, 10)}`
-    })
-  } else {
-    const legendItems = parsed.legend ? defaultLegendItems(diagram, enabled) : []
-    text = renderDiagramSvg(diagram, {
-      theme: parsed.theme,
-      paddingPx: parsed.paddingPx,
-      background: parsed.background,
-      legend: legendItems.length > 0 ? { items: legendItems, corner: parsed.corner } : undefined,
-      enabledHighlightIds: enabled,
-      edgeStraightSegmentLength: DEFAULT_SVG_EXPORT_OPTIONS.edgeStraightSegmentLength,
-      icons: await loadIcons(diagram, dirname(input), legendItems, env, iconPacks, warn),
-      title: basename(input, extname(input))
-    })
+  let result: ExportResult
+  try {
+    result = await renderExport(
+      {
+        diagram,
+        diagramDir: dirname(input),
+        title: basename(input, extname(input)),
+        format,
+        theme: parsed.theme,
+        paddingPx: parsed.paddingPx,
+        background: parsed.background,
+        legend: parsed.legend,
+        corner: parsed.corner,
+        highlights: parsed.highlights,
+        iconPacks
+      },
+      env
+    )
+  } catch (error) {
+    console.error(
+      `chd: can't draw '${parsed.input}': ${error instanceof Error ? error.message : error}`
+    )
+    return 1
   }
+  for (const message of result.warnings) console.error(`chd: ${message}`)
+  const content: string | Uint8Array = result.png ? result.png.png : (result.text ?? '')
 
   if (output === '-') {
-    process.stdout.write(text)
+    process.stdout.write(content)
     return 0
   }
   try {
-    writeFileSync(output, text, 'utf-8')
+    writeFileSync(output, content, typeof content === 'string' ? 'utf-8' : undefined)
   } catch (error) {
     console.error(`chd: can't write '${output}': ${error instanceof Error ? error.message : error}`)
     return 1

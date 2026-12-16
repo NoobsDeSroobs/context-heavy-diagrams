@@ -1,5 +1,6 @@
 import type { DiagramFile, HighlightDefinition, JsonValue } from '../diagram/index.ts'
 import { highlightId, isTransparentHighlight } from '../tagging/highlights.ts'
+import { HTML_MARK_TAG } from './exportMark.ts'
 import type { Theme } from '../styling/theme.ts'
 import type { PortalMarkKind } from '../portals/portals.ts'
 import {
@@ -183,6 +184,7 @@ export function renderDiagramHtml(diagram: DiagramFile, options: HtmlExportOptio
 <html lang="en" data-theme="${options.theme}">
 <head>
 <meta charset="utf-8">
+${HTML_MARK_TAG}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <title>${title}</title>

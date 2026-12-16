@@ -16,7 +16,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
-import { bundleCheck, bundleDiff, bundleEdit } from '../../scripts/build-cli.mjs'
+import { bundleCheck, bundleDiff, bundleEdit, bundleExport } from '../../scripts/build-cli.mjs'
 import { createTools } from '../../extension/lib/tools.mjs'
 import { openFolder, ToolError } from '../../extension/lib/fileRules.mjs'
 import { SPEC_TOPICS } from '../../extension/lib/formatSpec.mjs'
@@ -36,7 +36,8 @@ const SERVER_TOOL = {
   check: 'check_diagram',
   diff: 'diff_diagrams',
   edit: 'edit_diagram',
-  ask: 'inspect_diagram'
+  ask: 'inspect_diagram',
+  export: 'export_diagram'
 }
 // The server's reading tools that the command line leaves to the shell it runs in: a shell has grep,
 // ls and cat, and the server has none.
@@ -51,7 +52,6 @@ const SERVER_ONLY = {
   validate_metamodel: 'chd validate file.chdmeta'
 }
 const COMMAND_LINE_ONLY = {
-  export: 'an assistant needs to see the result, which is a different tool',
   help: 'it explains the command line itself',
   mcp: 'it starts the server, so a tool for it would be the server calling itself'
 }
@@ -67,6 +67,7 @@ before(async () => {
   await bundleCheck()
   await bundleDiff()
   await bundleEdit()
+  await bundleExport()
 })
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'chd-parity-'))
@@ -585,4 +586,28 @@ test('chd ask room and room_for_label give the same answer', () => {
     ]).stdout
   )
   assert.deepEqual(asJson(tools.room_for_label(question)), fromCli)
+})
+
+test('chd export and export_diagram draw the same SVG and the same PNG, with the same options', async () => {
+  const file = 'data-flow-ok.chd'
+  const cases = [
+    [[], {}],
+    [['--theme', 'dark'], { theme: 'dark' }],
+    [
+      ['--padding', '10', '--background', 'transparent'],
+      { padding: 10, background: 'transparent' }
+    ],
+    [['--no-legend', '--legend-corner', 'top-right'], { legend: false, legend_corner: 'top-right' }]
+  ]
+  for (const [flags, args] of cases) {
+    const fromCli = run('export', file, '--format', 'svg', '-o', '-', ...flags)
+    assert.equal(fromCli.status, 0, fromCli.stderr)
+    const answer = await tools.export_diagram({ path: file, ...args })
+    assert.equal(answer.parts[0].text, fromCli.stdout, `svg ${flags.join(' ')}`)
+  }
+  const out = join(dir, 'cli.png')
+  const png = run('export', file, '--format', 'png', '-o', out)
+  assert.equal(png.status, 0, png.stderr)
+  const answer = await tools.export_diagram({ path: file, format: 'png' })
+  assert.equal(Buffer.from(answer.data, 'base64').equals(readFileSync(out)), true)
 })

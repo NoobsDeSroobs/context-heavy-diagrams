@@ -1,7 +1,7 @@
 # 0237: An export tool in the MCP server
 
 ## Status
-In Progress. Raised 2026-12-16 by the maintainer: an assistant reported it could not return a rendered SVG.
+Built 2026-12-16, waiting for the maintainer to try it. Raised 2026-12-16 by the maintainer: an assistant reported it could not return a rendered SVG.
 
 ## Goal
 An assistant using the MCP server can render a diagram to an SVG or PNG and see the picture, without a shell. Nothing is written unless it asks to save. The tool and `chd export` do the same thing, with the same options.
@@ -28,13 +28,15 @@ What exists (2026-12-16):
 - Where it belongs with 0234 (the layout check and the assistants), which is about the same wish: an assistant that can see what it built.
 
 ## Tasks
-- [ ] Generator marks on the SVG, HTML and draw.io output and a text chunk in the PNG, and a function that says whether a file carries one.
-- [ ] PNG from the SVG: resvg-wasm, the bundled font, the size cap; `chd export --format png`.
-- [ ] One render function behind `chd export` and the tool.
-- [ ] `export_diagram` in the MCP server: level in `toolLevels.mjs`, the folder containment, the name rule, the mark check.
-- [ ] Take `export` off the command-line-only list in the parity test and say what the tool does.
-- [ ] Tests: the answer as text and as an image, `save`, an existing export, an existing file of the person's, a diagram that does not parse, the same bytes as `chd export`.
-- [ ] Rebuild the extension and the CLI bundle (`npm run build:extension`, `npm run build:cli`), `npm run notices`; update `ai-integration.md`, the CLI reference, the file the extension's manifest lists, the skill files and the changelog.
+- [x] Generator marks on the SVG, HTML and draw.io output and a text chunk in the PNG, and a function that says whether a file carries one.
+- [x] PNG from the SVG: resvg-wasm, the bundled font, the size cap; `chd export --format png`.
+- [x] One render function behind `chd export` and the tool.
+- [x] `export_diagram` in the MCP server: level in `toolLevels.mjs`, the folder containment, the name rule, the mark check.
+- [x] Take `export` off the command-line-only list in the parity test and say what the tool does.
+- [x] Tests: the answer as text and as an image, `save`, an existing export, an existing file of the person's, a diagram that does not parse, the same bytes as `chd export`.
+- [x] Rebuild the extension and the CLI bundle (`npm run build:extension`, `npm run build:cli`), `npm run notices`; update `ai-integration.md`, the CLI reference, the file the extension's manifest lists, the skill files and the changelog.
 
 ## Notes
+- Built as decided. `save` answers with the path and not the picture, to spare the assistant the tokens; ask again without `save` to see it. The PNG is cut to 4096 px on its longest side and says so. The standalone extension finds the built-in icons only when `CHD_ICON_DIR` names them or the app's files sit two folders above the server; otherwise an icon is left out with a warning. Installed icon packs are not offered by the tool (the command line has `--icon-packs`).
+- The bundles grew: `resources/cli/export.mjs` and the extension's `server.mjs` hold the renderer's WebAssembly (about 2.5 MB) and two Inter font files (about 340 KB each).
 - The SVG renderer is already pure and shared (`src/shared/export/`), so the SVG needs no Electron. A PNG does not come free: the app's PNG export draws the canvas in the renderer.
