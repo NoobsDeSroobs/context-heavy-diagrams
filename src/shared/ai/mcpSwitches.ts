@@ -53,7 +53,7 @@ export function switchesFromEnv(env: Record<string, string | undefined>): McpSwi
 // What a pair of switches allows, in a few words, for the message that says what was copied.
 export function describeSwitches({ allowWrite, allowDelete }: McpSwitches): string {
   const parts = ['reads']
-  if (allowWrite) parts.push('creates and changes diagrams')
-  if (allowDelete) parts.push('replaces and deletes existing files')
+  if (allowWrite) parts.push('creates and changes files')
+  if (allowDelete) parts.push('deletes notes')
   return parts.length === 1 ? 'read only' : `${parts[0]}, ${parts.slice(1).join(', ')}`
 }

@@ -21,6 +21,8 @@ import type { PlanSaveAsRequest, SaveAsPlan } from '@shared/document/saveAsCopy'
 import type {
   AiFolderResult,
   ClaudeExtensionOutcome,
+  McpServerAvailability,
+  McpSettingsChoice,
   McpSettingsResult
 } from '@shared/ai/aiFolderResult'
 import type {
@@ -447,10 +449,18 @@ const api = {
     return ipcRenderer.invoke('ai:installExtension')
   },
 
-  // AI -> Install the MCP server for -> Other apps (ADR 0110): main asks for the folder and the
-  // update choice and returns the settings to paste into the app.
-  mcpServerSettings(): Promise<McpSettingsResult> {
-    return ipcRenderer.invoke('ai:mcpServerSettings')
+  // AI -> Install the MCP server for -> Other apps (ADR 0110): whether the dialog can open, the OS
+  // folder picker it uses, and the settings main makes for the folder and the two switches.
+  mcpServerAvailability(): Promise<McpServerAvailability> {
+    return ipcRenderer.invoke('ai:mcpServerAvailability')
+  },
+
+  pickMcpFolder(): Promise<string | null> {
+    return ipcRenderer.invoke('ai:pickMcpFolder')
+  },
+
+  mcpServerSettings(choice: McpSettingsChoice): Promise<McpSettingsResult> {
+    return ipcRenderer.invoke('ai:mcpServerSettings', choice)
   },
 
   // Diagram metamodels (ADR 0131): where they live, choosing that folder, and making a new one

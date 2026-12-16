@@ -134,9 +134,9 @@ writing is narrow:
 - **Any other app that can use MCP servers:** the same bundle ships unpacked as
   `resources/extension/server.mjs`, and `chd mcp <folder> [--allow-write] [--allow-delete]` runs it
   over stdio. **AI → Install the MCP server for → "Other apps: copy server
-  settings…"** asks for the folder (the OS picker is the consent) and shows the
-  same data warning as the Claude Desktop dialog and one question for each switch,
-  both answered no by default, then puts an `mcpServers` block on the clipboard. Its command is the
+  settings…"** opens one dialog with the folder (chosen in the OS picker, which is the consent),
+  the same data warning as the Claude Desktop dialog and the two switches, both off,
+  and puts an `mcpServers` block on the clipboard with Copy MCP config. Its command is the
   app's own executable with `ELECTRON_RUN_AS_NODE=1` and the path of `chd.mjs`, not
   the `chd` launcher: a client starts a program without a shell, and a Windows
   `.cmd` file needs one. It works on Windows, macOS and Linux, so Linux has a
