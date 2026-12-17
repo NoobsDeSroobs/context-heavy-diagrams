@@ -7,7 +7,7 @@
 | [`spec`](#chd-spec) | read | Print the `.chd` file format reference |
 | [`validate`](#chd-validate) | read | Is a diagram or metamodel well-formed? (its structure) |
 | [`hash`](#chd-hash) | read | Print a file's fingerprint (SHA-256 of its bytes) |
-| [`export`](#chd-export) | write | Draw a diagram as an SVG image, a draw.io file or an HTML page |
+| [`export`](#chd-export) | write | Draw a diagram as an SVG or PNG image, a draw.io file or an HTML page |
 | [`check`](#chd-check) | read | Does a diagram follow the rules of a diagram metamodel? (its architecture) |
 | [`diff`](#chd-diff) | read | What changed between two versions of a diagram |
 | [`edit`](#chd-edit) | write | Build or change a diagram with a list of operations |
