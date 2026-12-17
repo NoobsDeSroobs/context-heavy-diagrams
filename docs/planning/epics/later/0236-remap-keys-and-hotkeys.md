@@ -1,7 +1,7 @@
 # 0236: Remap keys and hotkeys
 
 ## Status
-In Progress. Raised 2026-12-15 by the maintainer. The inventory is done (2026-12-16); the design pass is next.
+Parked (2026-12-17), in `epics/later/`. Raised 2026-12-15 by the maintainer. The inventory is done (2026-12-16); the design pass reached a smaller scope (below) and stopped there, to release 0.20.0 first.
 
 ## Goal
 Let a person change the key or hotkey of a command, and the modifier key of a mouse gesture (Alt in Alt+drag, say, but not the drag), to suit their hands, their keyboard or another program's habits, and set it back to the default.
@@ -10,7 +10,7 @@ Let a person change the key or hotkey of a command, and the modifier key of a mo
 The defaults are fixed. A person whose keyboard layout lacks a key, who has a conflicting shortcut in their window manager, or who is used to another editor cannot change them.
 
 What exists (2026-12-15):
-- One registry, [`commands.ts`](../../../src/renderer/src/commands.ts). A command may carry a `binding` (a key, whether Ctrl or Cmd is held, whether Shift is held); the menus' key labels, the Help → Keyboard shortcuts page ([0120](../completed-epics.md#0120-help--keyboard-shortcuts--gestures-page)) and the command palette all read it, and one function matches a key press to a command.
+- One registry, [`commands.ts`](../../../../src/renderer/src/commands.ts). A command may carry a `binding` (a key, whether Ctrl or Cmd is held, whether Shift is held); the menus' key labels, the Help → Keyboard shortcuts page ([0120](../../completed-epics.md#0120-help--keyboard-shortcuts--gestures-page)) and the command palette all read it, and one function matches a key press to a command.
 - Gestures with a modifier (Alt+drag, Ctrl or Cmd and hover, Shift) are display-only text in the registry. They are handled directly in `Canvas.tsx` and in several panels, and so are some plain keys, outside the registry.
 
 ## Inventory (2026-12-16)
@@ -43,8 +43,18 @@ Every site tests `event.altKey` or `ctrlKey`/`metaKey`/`shiftKey` and excludes t
 - Widget-local keys (Enter in a field, arrows in a list, Esc in a popup, the keys of a mode like the comparison review) are not remappable.
 - **Gestures are remappable in their modifier, not in the mouse part.** Alt+drag can become C+drag: the person changes what is held, the drag stays a drag. So the modifier of a gesture is any key, not only Shift, Ctrl, Alt or Cmd.
 
+## Simplified scope (2026-12-17), the direction to resume from
+The maintainer's reason for the epic is mainly that another program (a Linux window manager taking Alt+drag, say) can make a gesture unusable. That needs only the three modifiers, not letters and not every command.
+- **Remap Shift, Ctrl and Alt, as gestures only.** Hotkeys (Ctrl+S and the rest) stay as they are; none uses Alt. A letter as a modifier is dropped for now, which removes the held-key tracker, the typing-in-a-field rule and the printed-letter or key-position question. Each gesture site asks one function "is this role's modifier held?" instead of testing `altKey` and kin.
+- **The unit is the whole modifier** (three settings, not one per gesture): moving Alt moves duplicate-drag and label sliding together. Per gesture (eight settings) was the alternative; not chosen, because the problem is the key, not one gesture.
+- **A modifier maps to a set**, such as Ctrl+Shift, not only to one key. A plain swap only moves the problem: Alt's roles on Ctrl collide with carrying bend points on a node drag, and Alt+click is grabbed by many window managers too, so a click gesture on Alt fails the same way. A set gives a free choice, and fits the sites, which already exclude the other modifiers by hand ("exactly this set").
+- **Conflicts are refused.** Two roles on the same mouse action and target cannot share a set; the editor names the gesture that has it.
+- **Stays fixed, listed as such:** Shift+arrow nudge and the zoom-activation key (inside React Flow), and the AltGr rule (Windows reports it as Ctrl+Alt, so "Ctrl+Alt is not a duplicate-drag" has to follow the remap).
+- **Stored in Preferences**, never the diagram, by role id; an unknown id is dropped. **Edited on Help → Keyboard shortcuts**, beside what each modifier does, with Reset.
+- Open: whether Ctrl and Cmd stay one "mod" (as today) or a person can split them; mock-ups of the editing screen and the conflict message.
+
 ## What a letter as a modifier needs
-Raised by the maintainer's own example (C+drag); each of these is a design decision before building.
+Kept for the day letters are wanted (the maintainer's first example was C+drag). Not part of the simplified scope; each of these is a design decision before building.
 - **Held-key tracking.** `event.altKey` and its kin say nothing about a letter. A global tracker keeps the set of keys held (keydown adds, keyup removes), cleared when the window loses focus or is hidden, since a keyup that happens elsewhere never arrives. Auto-repeat is ignored. Every site above asks the tracker, by role, instead of testing a flag.
 - **Typing is not a modifier.** A letter pressed while a text field has focus is typed, not held: otherwise typing "c" in a label would flash the note peek of whatever is under the mouse. The tracker ignores keydowns from a field.
 - **Roles, not keys.** A gesture role (`gesture.duplicate`, `gesture.slideLabel`, `gesture.followLink`, `gesture.peekNote`, `gesture.multiSelect`, `gesture.boxSelect`, `gesture.carryPoints`, and the scrub speeds) sits in the registry beside the commands, with its default modifier, its mouse part as fixed text for the Help page, and the same stored override by id. The default "Ctrl or Cmd" stays a single value that means either, as today; a person's own choice is one specific key.
@@ -61,12 +71,13 @@ Raised by the maintainer's own example (C+drag); each of these is a design decis
 - Conflicts: refuse, warn, or take the key from the other command. Keys the operating system or Electron keeps (Ctrl+W, Cmd+Q).
 - Layout and platform: bindings are by `event.key` today. A layout where the key is missing, Cmd on a Mac and Ctrl elsewhere (a person's own binding follows the same rule or is per platform).
 - Where it is stored: the person's preferences, never the diagram (and the command line and the assistants have no keys). Stored by command id, so a renamed command keeps its binding, and an unknown id is dropped.
-- Where it is set: a screen in Preferences, or editable rows on the Help → Keyboard shortcuts page, with a search box and Reset. It builds on the one settings panel with two tabs ([0235](../completed-epics.md#0235-redesign-the-diagram-settings-and-preferences-panels)).
+- Where it is set: a screen in Preferences, or editable rows on the Help → Keyboard shortcuts page, with a search box and Reset. It builds on the one settings panel with two tabs ([0235](../../completed-epics.md#0235-redesign-the-diagram-settings-and-preferences-panels)).
 - Does the page and the palette show the person's keys, and the default beside it when it differs?
 
 ## Tasks
 - [x] An inventory: every key handled in the renderer (registry or not), its context (global, canvas, text field, dialog) and whether it can be a binding.
-- [ ] Move the plain keys that sit outside the registry into it, and put the gesture roles in it (role id, default modifier, fixed mouse text).
+- [x] Design pass, first round: gestures only, three modifiers, whole-modifier unit, sets, conflicts refused (see Simplified scope).
+- [ ] Put the gesture roles in the registry (role id, default modifier set, fixed mouse text); the plain keys outside it stay where they are in the simplified scope.
 - [ ] Mock-ups of the editing screen, with the conflict and reset cases.
 - [ ] The design pass with the maintainer: scope, conflicts, storage, where it is set.
 - [ ] Build it: the stored bindings (additive in the preferences), the matcher reading them, the held-key tracker and the gesture sites reading it, the editor, Reset.
