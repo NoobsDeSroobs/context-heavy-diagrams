@@ -2,6 +2,13 @@
 
 What changed for people using the tool, one entry per minor or major release. The reasons are in [docs/decisions/](docs/decisions/); the full history is in `git log`.
 
+## 0.21.0 (unreleased)
+
+### Changed
+
+- **Ctrl+click (Cmd+click) opens an element's note,** or a new one, which makes no file until you write in it. A linked diagram is now Ctrl+Shift+click (Cmd+Shift+click), which also offers to create or link one where there is none. A behaviour has no note, so Ctrl+click does nothing on it.
+- **The lock is at the top of the Properties panel,** a padlock and a checkbox for everything selected. *Set as default style* is now *Set default*.
+
 ## 0.20.0 (2026-12-17)
 
 ### Added
