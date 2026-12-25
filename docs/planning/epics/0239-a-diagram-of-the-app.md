@@ -15,6 +15,7 @@ Diagrams of Context-Heavy Diagrams itself, kept true by whoever changes the code
 - [ ] A line in `CLAUDE.md` and one in the pull request checklist: when preparing a pull request, check that the diagrams are still true and update them in the same pull request
 
 ## Notes
+- Structure: "My computer" (a plain grouping) holds the local proxies (whoever uses the tools: a person, an AI agent, a terminal or script), Context-Heavy Diagrams (a security boundary: app, command line, MCP server) and the local folders, where the app data folder and the diagram folder are security boundaries. A line between the proxies and Context-Heavy Diagrams is the network block; the AI provider is outside the computer.
 - Conventions: a security boundary is a red container tagged `boundary: trust`; an element that is the guarded way across one has a solid red border and the same tag; a logical grouping is a plain container; a grouping that cuts across boundaries is a tag with a highlight. Every look has a legend entry, the arrow included. Containers are always drawn dashed and entities solid, whatever `lineStyle` says.
 - A line is for a barrier that no element stands for. Nothing connects to a line and it cannot be tagged, and `chd diff` does not report a line that moved, so what data passes through (the preload bridge) is an element.
 - Element notes are added once the structure is settled.
