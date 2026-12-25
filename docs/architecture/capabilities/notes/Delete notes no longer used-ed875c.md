@@ -1,0 +1,3 @@
+- App: saving deletes the note of an element removed since the last save.
+- MCP: `delete_file`, for a note no diagram uses (delete switch).
+- Command line: none; the shell does it.

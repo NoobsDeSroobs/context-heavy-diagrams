@@ -70,8 +70,10 @@ test('formatting: bindings and display-only entries', () => {
   assert.equal(acceleratorFor('file.saveAs'), 'Ctrl+Shift+S')
   assert.equal(acceleratorFor('view.fit'), 'Ctrl+0')
   assert.equal(acceleratorFor('selection.escape'), 'Esc')
+  const note = COMMANDS.find((c) => c.id === 'links.note')
+  assert.equal(formatKeys(note), 'Ctrl+Click')
   const follow = COMMANDS.find((c) => c.id === 'links.follow')
-  assert.equal(formatKeys(follow), 'Ctrl+Click')
+  assert.equal(formatKeys(follow), 'Ctrl+Shift+Click')
 })
 
 test('Ctrl+K opens the command palette', () => {

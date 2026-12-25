@@ -11,6 +11,7 @@ import { isolateStyle } from '../search/search'
 import { nodeContainerCss, nodeLabelCss } from '../styling/nodeStyleCss'
 import { ConnectionHandles } from './ConnectionHandles'
 import { useConnectionPointMenu } from './connectionPoints'
+import { useOpenOnClick } from './useOpenOnClick'
 
 export const ENTITY_MIN_WIDTH = 60
 export const ENTITY_MIN_HEIGHT = 40
@@ -143,17 +144,7 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
     ]
   )
 
-  // Ctrl/Cmd+click is distinct from plain click (selection, handled by React
-  // Flow itself) and right-click (context menu, above) — it navigates a linked diagram.
-  // multiSelectionKeyCode is pinned to Shift in Canvas.tsx so this doesn't
-  // collide with React Flow's own default Ctrl/Cmd multi-select toggle.
-  const onClick = useCallback(
-    (event: MouseEvent<HTMLDivElement>) => {
-      if (!(event.ctrlKey || event.metaKey)) return
-      handleLinkClick(id, event.clientX, event.clientY)
-    },
-    [id, handleLinkClick]
-  )
+  const onClick = useOpenOnClick(id, { note: true, link: true })
 
   return (
     <div

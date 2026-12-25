@@ -23,6 +23,17 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 - [`validate` and `check` read as the same thing, and are not](#validate-and-check-read-as-the-same-thing-and-are-not) — Worked around (descriptions say which question each answers).
 - [An edge with waypoints vanishes while most of it is in view](#an-edge-with-waypoints-vanishes-while-most-of-it-is-in-view) — Open, accepted above 400 elements (a smaller diagram is drawn whole).
 - [Files made with the assistant tools open as unsaved](#files-made-with-the-assistant-tools-open-as-unsaved) — Open (each new example needed a script).
+- [Dragging inside nested containers moves the element to the outermost one](#dragging-inside-nested-containers-moves-the-element-to-the-outermost-one) — Open, found in the code and in a saved file, not reproduced in the app.
+
+---
+
+## Dragging inside nested containers moves the element to the outermost one
+
+**Symptom:** an element drawn inside an inner container is stored as a child of an outer one, so it reads as outside the inner boundary. Nothing looks different on the canvas; `inspect` and `diff` show the wrong parent.
+
+**Cause (from the code):** `onNodeDragStop` in `src/renderer/src/canvas/Canvas.tsx` takes the first intersecting container, and nodes are sorted parents first, so the first is the outermost.
+
+**Status:** Open. The direction is to take the innermost container that holds the element.
 
 ---
 

@@ -1,0 +1,1889 @@
+{
+  "version": 1,
+  "legend": [
+    {
+      "id": "legend-37fab319-6ff0-4440-9f82-747319059e4c",
+      "kind": "entity",
+      "label": "In the app, command line and MCP server",
+      "color": "#2f855a"
+    },
+    {
+      "id": "legend-79905f16-2e35-4f4c-a5c4-acfbdbe92a38",
+      "kind": "entity",
+      "label": "Only in the app",
+      "color": "#2b6cb0"
+    },
+    {
+      "id": "legend-13ec746d-e750-4a05-89d8-0aab90a2ed25",
+      "kind": "entity",
+      "label": "In some of them: see the second line",
+      "color": "#b7791f"
+    },
+    {
+      "id": "legend-2e50f25e-cc89-4913-9275-4463cb69ec4e",
+      "kind": "line",
+      "label": "Related capabilities",
+      "color": "#a0a4ab",
+      "strokeWidth": 2,
+      "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+      "name": "App"
+    },
+    {
+      "id": "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4",
+      "name": "Command line"
+    },
+    {
+      "id": "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+      "name": "MCP server"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "type": "container",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "size": {
+        "width": 448,
+        "height": 664
+      },
+      "data": {
+        "label": "Draw"
+      }
+    },
+    {
+      "id": "entity-f522f19d-8e38-49e9-8cfd-41c5b71bd170",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Add elements\napp · CLI · MCP",
+        "notes": "capabilities/notes/Add elements-1bd170.md"
+      }
+    },
+    {
+      "id": "entity-82b3d416-9ab0-45fd-9008-4fabf0633caf",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Connect elements\napp · CLI · MCP",
+        "notes": "capabilities/notes/Connect elements-633caf.md"
+      }
+    },
+    {
+      "id": "entity-44f94311-731d-47b7-a663-987ab527633e",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Model behaviour and flows\napp · CLI · MCP",
+        "notes": "capabilities/notes/Model behaviour and flows-27633e.md"
+      }
+    },
+    {
+      "id": "entity-5d6f5c67-49b6-4904-8fdf-94d4ec222536",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Style elements and connections\napp · CLI · MCP",
+        "notes": "capabilities/notes/Style elements and connections-222536.md"
+      }
+    },
+    {
+      "id": "entity-0dddf892-88db-4314-b135-1e3099e6f8f5",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Lay out automatically\napp · CLI · MCP",
+        "notes": "capabilities/notes/Lay out automatically-e6f8f5.md"
+      }
+    },
+    {
+      "id": "entity-9785a417-628a-4e52-adcc-f5b0c63b4eed",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "no"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Route connections around elements\nCLI · MCP",
+        "notes": "capabilities/notes/Route connections around elements-3b4eed.md"
+      }
+    },
+    {
+      "id": "entity-e7ba3e29-9b91-4e45-9044-d391d5d32229",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 312
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Align, distribute and snap\napp",
+        "notes": "capabilities/notes/Align, distribute and snap-d32229.md"
+      }
+    },
+    {
+      "id": "entity-69e1c2ae-bdaf-405d-b557-801342d1a8bd",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 312
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Lock elements\napp · CLI · MCP",
+        "notes": "capabilities/notes/Lock elements-d1a8bd.md"
+      }
+    },
+    {
+      "id": "entity-35433f9c-3788-405d-bcd9-ed8986e0d40e",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 400
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Put icons on elements\napp · MCP",
+        "notes": "capabilities/notes/Put icons on elements-e0d40e.md"
+      }
+    },
+    {
+      "id": "entity-eae996ce-eeec-4fd8-a551-18df4eb81654",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 576
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Style palettes and format painter\napp",
+        "notes": "capabilities/notes/Style palettes and format painter-b81654.md"
+      }
+    },
+    {
+      "id": "entity-636d849d-8940-409f-872f-b8c518a821e1",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 488
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Undo, copy and duplicate\napp",
+        "notes": "capabilities/notes/Undo, copy and duplicate-a821e1.md"
+      }
+    },
+    {
+      "id": "entity-68f6cc1e-e120-4771-8cf5-9289f9849750",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 488
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Create many from a table\napp",
+        "notes": "capabilities/notes/Create many from a table-849750.md"
+      }
+    },
+    {
+      "id": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "type": "container",
+      "position": {
+        "x": 472,
+        "y": 0
+      },
+      "size": {
+        "width": 448,
+        "height": 664
+      },
+      "data": {
+        "label": "Add context"
+      }
+    },
+    {
+      "id": "entity-4389226b-505d-44dc-abec-bc55800ccd20",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Notes\napp · CLI · MCP",
+        "notes": "capabilities/notes/Notes-0ccd20.md"
+      }
+    },
+    {
+      "id": "entity-72e68d3c-7276-4da7-a925-e7d74f4ddc59",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Linked diagrams\napp · CLI · MCP",
+        "notes": "capabilities/notes/Linked diagrams-4ddc59.md"
+      }
+    },
+    {
+      "id": "entity-75b4e78b-33c4-4b31-abef-24107fcf385d",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Tags and required tags\napp · CLI · MCP",
+        "notes": "capabilities/notes/Tags and required tags-cf385d.md"
+      }
+    },
+    {
+      "id": "entity-e6b6339c-a85c-4d53-acbf-6e332fdfa957",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Sync required tags with linked diagrams\napp",
+        "notes": "capabilities/notes/Sync required tags with linked diagrams-dfa957.md"
+      }
+    },
+    {
+      "id": "entity-1f7b9caf-398e-4d35-893e-142187419888",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Reference images\napp · MCP",
+        "notes": "capabilities/notes/Reference images-419888.md"
+      }
+    },
+    {
+      "id": "entity-5edabb40-c8db-41c1-a5de-4948fe148fba",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Security assessment (prototype)\napp · MCP",
+        "notes": "capabilities/notes/Security assessment (prototype)-148fba.md"
+      }
+    },
+    {
+      "id": "entity-d4680ef8-fc33-459c-a622-dc37de089d01",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 312
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Several meanings on a connection\napp · MCP",
+        "notes": "capabilities/notes/Several meanings on a connection-089d01.md"
+      }
+    },
+    {
+      "id": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "type": "container",
+      "position": {
+        "x": 944,
+        "y": 0
+      },
+      "size": {
+        "width": 448,
+        "height": 664
+      },
+      "data": {
+        "label": "Present views"
+      }
+    },
+    {
+      "id": "entity-961c3d0e-ee17-4e9c-9d79-c23394dcd52c",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Highlight by tag\napp · CLI · MCP",
+        "notes": "capabilities/notes/Highlight by tag-dcd52c.md"
+      }
+    },
+    {
+      "id": "entity-f3701d41-1fb0-4e65-a34b-7c7da330904f",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Legend\napp · CLI · MCP",
+        "notes": "capabilities/notes/Legend-30904f.md"
+      }
+    },
+    {
+      "id": "entity-7d322a24-f21b-41f2-ba5d-79dc5491a325",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Build visibility sets and stories\napp · CLI · MCP",
+        "notes": "capabilities/notes/Build visibility sets and stories-91a325.md"
+      }
+    },
+    {
+      "id": "entity-7aa0e0ef-e03a-452f-8963-0507b7dce797",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Show, hide and present\napp",
+        "notes": "capabilities/notes/Show, hide and present-dce797.md"
+      }
+    },
+    {
+      "id": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "type": "container",
+      "position": {
+        "x": 1416,
+        "y": 0
+      },
+      "size": {
+        "width": 448,
+        "height": 664
+      },
+      "data": {
+        "label": "Find and read"
+      }
+    },
+    {
+      "id": "entity-d054a2a4-32ff-4a16-9bc1-0a02723d38d1",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Search a diagram\napp",
+        "notes": "capabilities/notes/Search a diagram-3d38d1.md"
+      }
+    },
+    {
+      "id": "entity-eb4345af-5247-4e28-a8b7-362372010b1a",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Get around a large diagram\napp",
+        "notes": "capabilities/notes/Get around a large diagram-010b1a.md"
+      }
+    },
+    {
+      "id": "entity-c30302d7-bc77-4e7c-abe6-9f21edb21284",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "no"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "List elements and positions\nCLI · MCP",
+        "notes": "capabilities/notes/List elements and positions-b21284.md"
+      }
+    },
+    {
+      "id": "entity-69015ce9-0234-4bf4-9af2-638a6fcd5889",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "no"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Read and search a folder\nMCP",
+        "notes": "capabilities/notes/Read and search a folder-cd5889.md"
+      }
+    },
+    {
+      "id": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "type": "container",
+      "position": {
+        "x": 0,
+        "y": 688
+      },
+      "size": {
+        "width": 448,
+        "height": 400
+      },
+      "data": {
+        "label": "Check and review"
+      }
+    },
+    {
+      "id": "entity-d82f740d-c1dc-45c2-b5ca-7018053e515a",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Report layout problems\napp · CLI · MCP",
+        "notes": "capabilities/notes/Report layout problems-3e515a.md"
+      }
+    },
+    {
+      "id": "entity-2eb3ae28-5297-4062-aca7-afd282347f95",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Find missing files\napp · CLI · MCP",
+        "notes": "capabilities/notes/Find missing files-347f95.md"
+      }
+    },
+    {
+      "id": "entity-f3980e82-cf38-4dfe-9468-af74c68e204b",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "no"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Validate the file format\nCLI · MCP",
+        "notes": "capabilities/notes/Validate the file format-8e204b.md"
+      }
+    },
+    {
+      "id": "entity-2198c127-3d00-4db3-9ce5-f56056788bab",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Check against a metamodel\napp · CLI · MCP",
+        "notes": "capabilities/notes/Check against a metamodel-788bab.md"
+      }
+    },
+    {
+      "id": "entity-8ec913df-7e1e-4ee8-9419-730d880ddee4",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Write a metamodel\napp · MCP",
+        "notes": "capabilities/notes/Write a metamodel-0ddee4.md"
+      }
+    },
+    {
+      "id": "entity-ea2d9ff6-8071-486f-8adc-64a81696800b",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Compare two versions\napp · CLI · MCP",
+        "notes": "capabilities/notes/Compare two versions-96800b.md"
+      }
+    },
+    {
+      "id": "entity-6977aba9-7a18-4c0e-aba9-c5c24d34c8cc",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 312
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Revert a single change\napp",
+        "notes": "capabilities/notes/Revert a single change-34c8cc.md"
+      }
+    },
+    {
+      "id": "container-ae4bab9a-4147-49e2-bfdb-de587487c0ec",
+      "type": "container",
+      "position": {
+        "x": 472,
+        "y": 688
+      },
+      "size": {
+        "width": 448,
+        "height": 400
+      },
+      "data": {
+        "label": "Export"
+      }
+    },
+    {
+      "id": "entity-81b6a6ba-71a7-4ff3-8dc3-4a4619e6534f",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ae4bab9a-4147-49e2-bfdb-de587487c0ec",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Export SVG and PNG\napp · CLI · MCP",
+        "notes": "capabilities/notes/Export SVG and PNG-e6534f.md"
+      }
+    },
+    {
+      "id": "entity-86917e62-f08b-488b-a3bc-bdc95b5f2a55",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ae4bab9a-4147-49e2-bfdb-de587487c0ec",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Export to draw.io\napp · CLI · MCP",
+        "notes": "capabilities/notes/Export to draw.io-5f2a55.md"
+      }
+    },
+    {
+      "id": "entity-354b5840-88d9-44a8-987f-4c572a1b7fab",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ae4bab9a-4147-49e2-bfdb-de587487c0ec",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Export an HTML page\napp · CLI · MCP",
+        "notes": "capabilities/notes/Export an HTML page-1b7fab.md"
+      }
+    },
+    {
+      "id": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "type": "container",
+      "position": {
+        "x": 944,
+        "y": 688
+      },
+      "size": {
+        "width": 448,
+        "height": 400
+      },
+      "data": {
+        "label": "Keep work safe"
+      }
+    },
+    {
+      "id": "entity-6eb92bbf-0d40-4935-915a-730d2b742b54",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Create and save diagrams\napp · CLI · MCP",
+        "notes": "capabilities/notes/Create and save diagrams-742b54.md"
+      }
+    },
+    {
+      "id": "entity-a246dc80-1b1d-449f-be2f-aefc3f99d599",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Never overwrite an outside change\napp · CLI · MCP",
+        "notes": "capabilities/notes/Never overwrite an outside change-99d599.md"
+      }
+    },
+    {
+      "id": "entity-4622f8ff-1a41-43fc-b68d-d985349f72dd",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Autosave and crash recovery\napp",
+        "notes": "capabilities/notes/Autosave and crash recovery-9f72dd.md"
+      }
+    },
+    {
+      "id": "entity-cc6f478a-3087-423c-8e25-b9c16bed875c",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 136
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Delete notes no longer used\napp · MCP",
+        "notes": "capabilities/notes/Delete notes no longer used-ed875c.md"
+      }
+    },
+    {
+      "id": "entity-533b134e-1910-4893-a49e-cd64fda06aa4",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Debug log\napp · CLI · MCP",
+        "notes": "capabilities/notes/Debug log-a06aa4.md"
+      }
+    },
+    {
+      "id": "container-add8711e-96ef-4f4c-a17c-76509f2c9661",
+      "type": "container",
+      "position": {
+        "x": 1416,
+        "y": 688
+      },
+      "size": {
+        "width": 448,
+        "height": 400
+      },
+      "data": {
+        "label": "Work with assistants"
+      }
+    },
+    {
+      "id": "entity-d4df222e-dfdd-4beb-b247-18623750d340",
+      "type": "entity",
+      "position": {
+        "x": 16,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-add8711e-96ef-4f4c-a17c-76509f2c9661",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Give an assistant the format\napp · CLI · MCP",
+        "notes": "capabilities/notes/Give an assistant the format-50d340.md"
+      }
+    },
+    {
+      "id": "entity-755a14ce-eadc-4f99-8cf4-8d0074afbd85",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 48
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-add8711e-96ef-4f4c-a17c-76509f2c9661",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#b7791f",
+        "strokeWidth": 2,
+        "fill": "#b7791f",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Connect an AI app\napp · CLI",
+        "notes": "capabilities/notes/Connect an AI app-afbd85.md"
+      }
+    },
+    {
+      "id": "entity-aab0d254-a19b-4383-aaad-bb46d61b83ce",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 400
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Install icon packs\napp",
+        "notes": "capabilities/notes/Install icon packs-1b83ce.md"
+      }
+    }
+  ],
+  "edges": []
+}

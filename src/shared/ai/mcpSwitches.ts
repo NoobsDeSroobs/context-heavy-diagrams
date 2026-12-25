@@ -3,8 +3,8 @@
 // "Copy the settings" box and the server's refusals all say the same words. A test holds the manifest
 // to this table.
 //
-// A tool's level is in extension/lib/toolLevels.mjs: `write` tools need the write switch, `delete`
-// tools the delete switch. A tool above the chosen level is not registered at all.
+// Every tool is registered whatever the switches say (extension/createServer.mjs); one that needs a
+// switch that is off refuses, on the operation that needs it (extension/lib/tools.mjs).
 export type McpSwitch = 'write' | 'delete'
 
 export interface McpSwitchInfo {

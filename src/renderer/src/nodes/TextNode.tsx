@@ -6,6 +6,7 @@ import LockBadge from '../tagging/LockBadge'
 import { useDiagramContext } from '../canvas/useDiagramContext'
 import { isolateStyle } from '../search/search'
 import { nodeContainerCss, nodeLabelCss } from '../styling/nodeStyleCss'
+import { useOpenOnClick } from './useOpenOnClick'
 
 export const TEXT_MIN_WIDTH = 40
 export const TEXT_MIN_HEIGHT = 24
@@ -88,17 +89,7 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
     ]
   )
 
-  // Ctrl/Cmd+click is distinct from plain click (selection) and right-click
-  // (context menu, above) — it navigates a linked diagram. multiSelectionKeyCode is pinned
-  // to Shift in Canvas.tsx so this doesn't collide with React Flow's own
-  // default Ctrl/Cmd multi-select toggle.
-  const onClick = useCallback(
-    (event: React.MouseEvent) => {
-      if (!(event.ctrlKey || event.metaKey)) return
-      handleLinkClick(id, event.clientX, event.clientY)
-    },
-    [id, handleLinkClick]
-  )
+  const onClick = useOpenOnClick(id, { note: true, link: true })
 
   const onRotateStart = useCallback(
     (event: React.MouseEvent) => {

@@ -152,7 +152,7 @@ export default function PeekCard({
       )}
       {linkedPath && (
         <div className="peek-card-link">
-          {isMac ? '⌘' : 'Ctrl'}+click to open <strong>{linkName}</strong>
+          {isMac ? '⌘' : 'Ctrl'}+Shift+click to open <strong>{linkName}</strong>
         </div>
       )}
     </div>,

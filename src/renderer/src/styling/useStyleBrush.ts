@@ -88,7 +88,7 @@ export function useStyleBrush({
     )
   })
 
-  // Plain clicks only — Ctrl/Cmd+click follows a link and Shift+click edits
+  // Plain clicks only — Ctrl/Cmd+click opens a note or a link, and Shift+click edits
   // the selection, neither should also paint.
   const onStyleBrushNodeClick = useCallback(
     (event: React.MouseEvent, node: Node) => {

@@ -6,7 +6,7 @@ First run the app from source; the steps are in the [README](../README.md#try-it
 
 ## 1. Look at an example
 
-**File → Open…** (or drop a file onto the window) and pick [`examples/hello-world/hello-world.chd`](../examples/hello-world/hello-world.chd), the smallest diagram. Then try the [tutorial](../examples/tutorial/tutorial.chd), or the [Immich context diagram](../examples/immich-c4/Context.chd), a C4 drill-down: Ctrl-click a node that has a link to open the diagram behind it. Each diagram opens in its own window.
+**File → Open…** (or drop a file onto the window) and pick [`examples/hello-world/hello-world.chd`](../examples/hello-world/hello-world.chd), the smallest diagram. Then try the [tutorial](../examples/tutorial/tutorial.chd), or the [Immich context diagram](../examples/immich-c4/Context.chd), a C4 drill-down: Ctrl+Shift-click a node that has a link to open the diagram behind it. Each diagram opens in its own window.
 
 Move around by dragging empty canvas (pan) and with the mouse wheel (zoom). **Ctrl+0** fits the whole diagram in view.
 
@@ -33,7 +33,7 @@ Tags and other key-value metadata are in the **Metadata** section of the propert
 
 ## 4. Link a deeper diagram
 
-Right-click an element and choose **Link to diagram…** to point it at another `.chd` file. Ctrl-click the element to follow the link; if it has none, Ctrl-click offers to create and link a new diagram. Links point downward only, so any diagram in a tree can be opened on its own as a root. Hold Ctrl while hovering an element to peek at its note, tags, link and the names of its icons without opening anything.
+Right-click an element and choose **Link to diagram…** to point it at another `.chd` file. Ctrl+Shift-click the element to follow the link; if it has none, the same click offers to create and link a new diagram. Ctrl-click opens the element's note. Links point downward only, so any diagram in a tree can be opened on its own as a root. Hold Ctrl while hovering an element to peek at its note, tags, link and the names of its icons without opening anything.
 
 ## 5. See the picture from different angles
 

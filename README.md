@@ -67,7 +67,7 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 - **Deterministic generation of renders.** Any `.chd` file can reproduce the identical SVG (or PNG) with an auto-generated legend, from the app or with `chd export` in CI, saving you from bundling expensive blobs.
 
 ### Drill-down diagrams and hidden context
-- **Linked diagrams.** A node can link to another `.chd`, and Ctrl/Cmd-click opens it. Links only point downward, so any diagram in a tree opens as its own root.
+- **Linked diagrams.** A node can link to another `.chd`, and Ctrl/Cmd+Shift-click opens it. Links only point downward, so any diagram in a tree opens as its own root.
 - **Per-node notes** in Markdown, shown in a side panel.
 - **Reference images** pinned to a node, shown in floating zoomable windows.
 - **Search** with a small query language (`tag:env=prod`, `has:notes`, `-has:notes` for what lacks notes, and more), optionally drilling into linked diagrams, with an isolate mode that dims everything else.

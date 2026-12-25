@@ -55,6 +55,13 @@ Electron runs two JS contexts:
 - **Renderer process** (Chromium, sandboxed) — the React app. One renderer per window, no direct filesystem access. Every renderer shares the same `localStorage` (app-level preferences like theme) but each owns its own diagram's `nodes`/`edges`/undo history independently.
 - **Preload script** — the only bridge between them, exposing a small explicit API (e.g. `window.api.saveDiagram(data)`) instead of giving the renderer raw Node access.
 
+## Diagrams of the app
+
+The app is drawn in itself. Open these in the app; every element has a note.
+
+- [Data flow](CHD-data-flow.chd): who reads and writes a diagram, through which parts, past which boundaries.
+- [Capability map](capabilities.chd): what the tool does, and where each thing is available (app, command line, MCP server). Show one visibility set alone to see what one of them does.
+
 ## Component overview
 
 How an assistant gets the format knowledge and a way to check its edits (the AI menu, the skill, the `chd` command line and the Claude Desktop extension) is its own page: [docs/architecture/ai-integration.md](ai-integration.md).
@@ -81,7 +88,7 @@ App-frame files stay at the tree root (`main/index.ts`, `windows.ts`, `App.tsx`,
 | `threat-matrix` | The threat/risk matrix ([ADR 0082](../decisions/0082-security-data-schema.md)). Main: the matrix crawl across linked diagrams. |
 | `references` | Reference images in floating viewers. |
 | `notes` | Notes (Markdown files in a diagram's sibling `notes/` folder), the notes panel and the peek card. |
-| `links` | Renderer: `useLinks`, Ctrl+click navigation and creating or choosing a link. Main: creating and browsing to linked diagrams, and resolving link paths ([ADR 0115](../decisions/0115-paths-stored-in-diagrams-are-untrusted.md)). |
+| `links` | Renderer: `useLinks`, Ctrl+Shift+click navigation and creating or choosing a link. Main: creating and browsing to linked diagrams, and resolving link paths ([ADR 0115](../decisions/0115-paths-stored-in-diagrams-are-untrusted.md)). |
 | `search` | Search overlay; the shared model and linked-diagram walk run in main too. |
 | `document` | Hooks for saving, the window lifecycle (initial load, crash recovery, autosave, the close prompt, file drop), the File commands, dirty state and external-change detection; the conflict dialog and changes since save ([ADR 0040](../decisions/0040-unsaved-work-and-outside-changes-are-never-lost-or-silently-overwritten.md)); the shared `documentSave` plan is executed in main by `documentSaveExec.ts`. |
 | `export` | PNG, SVG and draw.io export, the export dialog, and the pure SVG and draw.io renderers in `shared/export/` that the canvas export and `chd export` both use ([exports](export.md), [ADR 0124](../decisions/0124-svg-export-from-a-shared-pure-renderer.md)). |

@@ -168,7 +168,7 @@
         "textAlign": "start"
       },
       "data": {
-        "label": "Tip: switch on Highlights, then internet, to see what Immich reaches out to by default. Hold Ctrl (Cmd) over an element for its note, press F5 for the story, and Ctrl-click Immich to open the diagram of what it is made of."
+        "label": "Tip: switch on Highlights, then internet, to see what Immich reaches out to by default. Hold Ctrl (Cmd) over an element for its note, press F5 for the story, and Ctrl+Shift-click Immich to open the diagram of what it is made of."
       }
     },
     {

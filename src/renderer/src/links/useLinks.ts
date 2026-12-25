@@ -44,7 +44,7 @@ export function useLinks({
     }
   }, [])
 
-  // Ctrl/Cmd+click on an already-linked node: persist the parent first —
+  // Ctrl/Cmd+Shift+click on an already-linked node: persist the parent first —
   // forward link navigation is a natural save point, and skipping this was
   // exactly the bug where a just-created link never survived navigating
   // away from the diagram that holds it (nothing else was ever going to
@@ -109,13 +109,13 @@ export function useLinks({
     [nodes, persistDiagram]
   )
 
-  // Ctrl/Cmd+click entry point for linked-diagram navigation, exposed via DiagramContext. A node
+  // Ctrl/Cmd+Shift+click entry point for linked-diagram navigation, exposed via DiagramContext. A node
   // without a link gets a chooser (create new / link existing) at the click point through the
   // generic ContextMenu; a linked node opens straight into a new window (ADR 0023).
   // useEventCallback, not useCallback: the body closes over nodes, currentPath and link
   // sub-handlers that depend on the whole diagram state, so a useCallback would change identity on
   // every edit and, through the memoized DiagramContext value, re-render every node and edge (ADR
-  // 0073). It is only called from a Ctrl/Cmd+click, so always-latest-closure semantics are safe.
+  // 0073). It is only called from a Ctrl/Cmd+Shift+click, so always-latest-closure semantics are safe.
   const handleLinkClick = useEventCallback((nodeId: string, clientX: number, clientY: number) => {
     if (!currentPath) {
       showAlert('Save the diagram before linking to another diagram.')

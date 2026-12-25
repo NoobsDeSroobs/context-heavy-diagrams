@@ -35,7 +35,7 @@ export interface DiagramContextValue {
   openReferenceWindow: (nodeId: string, path: string) => void
   addReferencesToNode: (nodeId: string) => void
   removeReferenceFromNode: (nodeId: string, path: string) => void
-  // Ctrl/Cmd+click on a node navigates a linked diagram. Fully decided/implemented in
+  // Ctrl/Cmd+Shift+click on a node navigates a linked diagram. Fully decided/implemented in
   // Canvas.tsx (it owns `nodes` and `openContextMenu`); node components just
   // forward the click, they don't decide chooser-vs-navigate themselves.
   handleLinkClick: (nodeId: string, clientX: number, clientY: number) => void

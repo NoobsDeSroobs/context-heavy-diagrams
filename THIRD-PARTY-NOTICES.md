@@ -164,7 +164,7 @@ The Behaviour elements (steps, choices and events) are inspired by the Business 
 | dequal | 2.0.3 | MIT |
 | devlop | 1.1.0 | MIT |
 | dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) |
-| entities | 8.1.0 | BSD-2-Clause |
+| entities | 9.0.0 | BSD-2-Clause |
 | escape-string-regexp | 5.0.0 | MIT |
 | estree-util-is-identifier-name | 3.0.0 | MIT |
 | extend | 3.0.2 | MIT |
@@ -229,7 +229,7 @@ The Behaviour elements (steps, choices and events) are inspired by the Business 
 | micromark-util-types | 2.0.2 | MIT |
 | ms | 2.1.3 | MIT |
 | parse-entities | 4.0.2 | MIT |
-| parse5 | 8.0.1 | MIT |
+| parse5 | 8.1.1 | MIT |
 | property-information | 7.2.0 | MIT |
 | react | 19.2.8 | MIT |
 | react-dom | 19.2.8 | MIT |
@@ -2437,7 +2437,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### entities 8.1.0
+### entities 9.0.0
 
 License: BSD-2-Clause  
 Author: Felix Boehm <me@feedic.com>  
@@ -4407,7 +4407,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### parse5 8.0.1
+### parse5 8.1.1
 
 License: MIT  
 Author: Ivan Nikulin <ifaaan@gmail.com> (https://github.com/inikulin)  

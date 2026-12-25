@@ -72,7 +72,7 @@ A read-only projection of each node's `zIndex` ([ADR 0012](../decisions/0012-con
 
 ## Linked diagram
 
-An element that points at another diagram file, usually a deeper view of the same thing. Ctrl-click (Cmd-click on a Mac) follows the link. Links only point downward, so any diagram in a tree can be opened on its own as its root.
+An element that points at another diagram file, usually a deeper view of the same thing. Ctrl+Shift-click (Cmd+Shift-click on a Mac) follows the link. Links only point downward, so any diagram in a tree can be opened on its own as its root.
 
 ### For developers
 
