@@ -41,7 +41,7 @@
     "@tabler/icons": "^3.46.0",
     "@xyflow/react": "^12.11.3",
     "html-to-image": "^1.11.13",
-    "parse5": "^8.0.1",
+    "parse5": "^8.1.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
