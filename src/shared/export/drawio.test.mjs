@@ -85,7 +85,7 @@ test('the dark theme sets the page background, the light theme leaves it', () =>
   assert.ok(
     render(diagramOf([entity('a', 0, 0)]), { theme: 'dark' }).xml.includes('background="#1b1b1f"')
   )
-  assert.ok(!render(diagramOf([entity('a', 0, 0)])).xml.includes('background='))
+  assert.ok(!render(diagramOf([entity('a', 0, 0)]), { theme: 'light' }).xml.includes('background='))
 })
 
 test('an id of 0 or 1, or one used twice, gets a distinct cell id', () => {

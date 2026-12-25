@@ -340,7 +340,7 @@ export function createServer({
       inputSchema: {
         path: z.string().describe('Path of the .chd diagram, relative to the diagram folder'),
         format: z.enum(['svg', 'png', 'drawio', 'html']).optional(),
-        theme: z.enum(['light', 'dark']).optional().describe('Which look to draw (default light)'),
+        theme: z.enum(['light', 'dark']).optional().describe('Which look to draw (default dark)'),
         padding: z
           .number()
           .optional()

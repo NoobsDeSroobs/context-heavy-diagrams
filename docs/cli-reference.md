@@ -60,7 +60,7 @@ $ chd hash shop.chd
 |---|---|
 | `--format svg\|png\|drawio\|html` | What to write; the default follows the `-o` extension (`.png` is a picture, `.drawio` draw.io, `.html` the page), else SVG |
 | `-o`, `--output <file>` | Where to write (an `.svg`, `.png`, `.drawio` or `.html` file); the default is next to the diagram, `-` is standard output |
-| `--theme light\|dark` | The look to draw (default light) |
+| `--theme light\|dark` | The look to draw (default dark) |
 | `--highlight <key[=value]>` | Draw a highlight as if it were switched on; repeatable. `key` alone switches on every value of that key |
 | `--icon-packs <folder>` | The icon packs folder (the icon manager shows its path), so the icons of installed packs are drawn as the app draws them; without it they are left out, with a warning |
 | `--padding <px>` | SVG and PNG: margin around the drawing (default 24) |
@@ -79,7 +79,7 @@ An HTML page is one file with the drawing, the icons and the notes, in the theme
 Exit codes: `0`, `1` if the file cannot be read or written, `2`.
 
 ```
-$ chd export shop.chd --theme dark --highlight owner=team-a -o docs/shop-dark.svg
+$ chd export shop.chd --theme light --highlight owner=team-a -o docs/shop-light.svg
 $ chd export shop.chd -o shop.drawio
 $ chd export shop.chd -o shop.html
 ```

@@ -6,7 +6,7 @@ A diagram can leave the app as SVG, PNG, a draw.io file or an HTML page. `chd ex
 
 `.drawio` is mxGraph XML. The app opens the file, so the output can be checked against the real thing. It is a picture of the diagram, not a bridge: edits made in draw.io do not come back, and there is no import.
 
-- **Plain, uncompressed XML, one cell per line,** with one page and no page boundary (`page="0"`), so it diffs in git and every reader of the format opens it. The colour scheme is light, as for the SVG; `--theme dark` and the app's dark theme set the page background.
+- **Plain, uncompressed XML, one cell per line,** with one page and no page boundary (`page="0"`), so it diffs in git and every reader of the format opens it. As for the SVG, `chd export` draws the dark theme unless told otherwise (the app draws the theme it shows); a dark drawing sets the page background, a light one does not.
 - **No dialog in the app:** a draw.io file has no padding, background or legend to choose. `chd export` takes the format from `--format`, else from an output ending in `.drawio`, and refuses the SVG-only options for it.
 - **Connection points stay on the edge,** where draw.io keeps them: its style carries `exitX`, `exitY`, `entryX` and `entryY`, the exact attachment as a fraction of the node's box. An edge that left a custom point leaves the same spot; the node keeps its four default points in draw.io, which has no per-shape list of them.
 - **Containers hold their children:** a container is a vertex with `container=1`, a child has it as its parent and a position relative to it. A parent that is missing, or in a cycle, is drawn at its absolute position.

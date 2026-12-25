@@ -4,6 +4,10 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ## 0.22.0 (unreleased)
 
+### Changed
+
+- **Exports made without the app are dark.** `chd export` and the MCP server's `export_diagram` drew the light theme unless told otherwise; add `--theme light` (in the tool, `theme: light`) to keep that. A script that redraws a picture for a README now writes a dark one. An export from the app still draws the theme the app shows.
+
 ## 0.21.0 (2026-12-25)
 
 ### Changed

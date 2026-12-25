@@ -34,7 +34,7 @@ export const EXPORT_USAGE = `Usage: chd export <file.chd> [options]
 
   --format svg|png|drawio|html  What to write (default: from the -o extension, else svg)
   -o, --output <file>       Where to write (default: next to the diagram, same name). '-' is stdout.
-  --theme light|dark        Which look to draw (default: light)
+  --theme light|dark        Which look to draw (default: dark)
   --highlight <key[=value]> Draw a highlight as if it were switched on (repeatable); 'key' alone
                             switches on every value of that key
   --icon-packs <folder>     The icon-packs folder, to draw the icons of installed packs as the app
@@ -90,7 +90,7 @@ function parseArgs(args: string[]): Parsed {
   const parsed: Parsed = {
     input: '',
     imageOnly: [],
-    theme: 'light',
+    theme: 'dark',
     paddingPx: DEFAULT_SVG_EXPORT_OPTIONS.paddingPx,
     background: 'theme',
     legend: true,

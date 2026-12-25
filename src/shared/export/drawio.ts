@@ -62,7 +62,7 @@ export interface DrawioExport {
   notes: string[]
 }
 
-export const DEFAULT_DRAWIO_EXPORT_OPTIONS = { theme: 'light' } as const
+export const DEFAULT_DRAWIO_EXPORT_OPTIONS = { theme: 'dark' } as const
 
 const ICON_SIZE = 18
 

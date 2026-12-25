@@ -80,7 +80,11 @@ test('--theme, --background and --padding change the drawing', async () => {
   await writeFile(file, diagram())
   const width = (svg) => svg.match(/ width="(\d+)"/)[1]
   const plain = run('export', file, '-o', '-').stdout
-  assert.ok(run('export', file, '-o', '-', '--theme', 'dark').stdout.includes('fill="#1b1b1f"'))
+  // Dark unless told otherwise.
+  const darkPage = 'height="100%" fill="#1b1b1f"'
+  assert.ok(plain.includes(darkPage))
+  assert.equal(run('export', file, '-o', '-', '--theme', 'dark').stdout, plain)
+  assert.ok(!run('export', file, '-o', '-', '--theme', 'light').stdout.includes(darkPage))
   assert.ok(
     !run('export', file, '-o', '-', '--background', 'transparent').stdout.includes('width="100%"')
   )

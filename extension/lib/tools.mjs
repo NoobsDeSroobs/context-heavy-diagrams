@@ -865,7 +865,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
   async function exportDiagram({
     path,
     format = 'svg',
-    theme = 'light',
+    theme = 'dark',
     padding,
     background = 'theme',
     legend = true,

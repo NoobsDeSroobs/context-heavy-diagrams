@@ -22,7 +22,7 @@ The `chd` command, for a person, a script or a pipeline.
   |---|---|
   | `--format svg\|png\|drawio\|html` | from the extension of `-o`, else `svg` |
   | `-o <file>` | beside the diagram, with its name |
-  | `--theme light\|dark` | `light` |
+  | `--theme light\|dark` | `dark` |
   | `--highlight <key[=value]>` | no highlight is switched on |
   | `--icon-packs <folder>` | icons of installed packs are left out |
   | `--padding <px>` (SVG, PNG) | 40 |
