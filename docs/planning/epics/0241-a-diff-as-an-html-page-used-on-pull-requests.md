@@ -23,4 +23,4 @@ In Progress
 - Not included: an export from the app's compare window, and reverting (a page cannot write).
 - **The page looks like the compare window** (maintainer, 2026-12-25, after mockups; the mockup script was throwaway, its output is in the git-ignored `.local/mockups/0241/`): the later version plus the removed elements, with the outlines, badges, line colours, restyle glow and dimming of `compare.css`, dark by default. No Before side (maintainer, 2026-12-25): no concrete need, and `chd export` of the earlier version gives that picture.
 - A changed note shows its changed lines, as the compare window does, not the whole note: git has the rest.
-- **The rule behind it:** the app and every export are identical as far as practically possible. Accepted differences named so far: no switchable legend in a PNG, no notes or tags in a draw.io file.
+- **The rule behind it** is [ADR 0201](../../decisions/0201-the-app-is-the-reference-for-every-view-of-a-diagram.md). Accepted differences named so far: no switchable legend in a PNG, no notes or tags in a draw.io file.
