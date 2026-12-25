@@ -67,7 +67,7 @@ export const COMMAND_LEVELS = {
   check: ['read', 'changes nothing.'],
   diff: [
     'write',
-    'changes no diagram and no git history; with --format html it creates or replaces the page it writes; deletes no file.'
+    'changes no diagram and no git history; with --format html, svg or png it creates or replaces the file it writes; deletes no file.'
   ],
   ask: ['read', 'changes nothing.'],
   export: ['write', 'creates or replaces the file it writes, never a diagram; deletes no file.'],
@@ -106,7 +106,7 @@ Usage:
   chd hash <file.chd>                      Print the file's fingerprint (SHA-256 of its bytes)
   chd export <file.chd> [options]          Draw the diagram as an SVG, PNG, draw.io or HTML file
   chd check <file.chd>... --metamodel <m>  Does a diagram follow a metamodel's rules?
-  chd diff <old.chd> <new.chd>             What changed between two versions, as text or a page
+  chd diff <old.chd> <new.chd>             What changed between two versions, as text, a page or a picture
   chd edit <file.chd> --base <hash>        Build or change a diagram with a list of operations
   chd ask inspect|room ...                 Ask about the layout of a diagram while you build it
   chd mcp <folder> [--allow-write] [--allow-delete]

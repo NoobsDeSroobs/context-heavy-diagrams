@@ -15,8 +15,8 @@ const INSTRUCTIONS = `Tools for the user's Context-Heavy Diagrams diagrams (.chd
 - To build or change a diagram with edit_diagram, call get_format_spec with topic "build" (about a page) and nothing else. Before hand-writing a .chd with create_file or update_file, call it without a topic; the format has traps that corrupt files. Before writing a .chdmeta (a diagram metamodel), call it with topic "conformance": it says what to ask the person, what the format can and cannot say, and gives a valid example. validate_metamodel lists what is wrong with a .chdmeta.
 - read_file returns a fingerprint. update_file only works with the fingerprint of the version you based your edit on, and is refused if the file changed meanwhile; then read it again and redo the edit. create_file never overwrites.
 - To build or change a diagram step by step, use edit_diagram: it creates the file if it does not exist, applies a list of operations (add_entity, connect, move, ...) and answers briefly with what each made (ids, places, sizes) and the layout problems that involve what the call touched (many of one kind collapsed into one line with their number), with a count of the others, which inspect_diagram with issues_only lists. You decide how to place: by hand with x and y (ask room_for_label how much space two connected elements need before you place them), or, if you are not sure of the coordinates or the diagram is larger than about ten elements, leave x and y out, connect everything and call the layout operation with all: true (get_format_spec build says when to choose which); and pass the fingerprint each answer returns as base_fingerprint in the next call. inspect_diagram lists the elements as they stand.- A .chd is validated before it is written; fix any reported errors and try again. validate_diagram checks an existing file or a diagram given as text (content), which needs no file in the folder; text has no folder, so the paths to icons, notes and linked diagrams are then not checked.
-- validate_diagram asks whether a diagram is well-formed (its structure); check_diagram asks whether it follows the rules of a metamodel (its architecture). One can pass while the other fails. check_diagram applies a diagram metamodel and diff_diagrams shows what changed, between two diagrams or between a diagram and its last commit in git; both change no diagram (diff_diagrams writes only the page you ask for with save), and both take a draft as text (content, new_content) as well as a file, so a diagram can be judged before it is written. These tools give the results the chd command line gives, which is what a pipeline relies on.
-- Only .chd, .md, .txt, .svg and .chdmeta (a diagram metamodel, validated before it is written) files can be written, and export_diagram with save writes an .svg, .png, .drawio or .html beside a diagram (diff_diagrams with save, a .diff.html). Notes of a diagram are Markdown files its nodes point at.
+- validate_diagram asks whether a diagram is well-formed (its structure); check_diagram asks whether it follows the rules of a metamodel (its architecture). One can pass while the other fails. check_diagram applies a diagram metamodel and diff_diagrams shows what changed, between two diagrams or between a diagram and its last commit in git; both change no diagram (diff_diagrams writes only the file you ask for with save), and both take a draft as text (content, new_content) as well as a file, so a diagram can be judged before it is written. These tools give the results the chd command line gives, which is what a pipeline relies on.
+- Only .chd, .md, .txt, .svg and .chdmeta (a diagram metamodel, validated before it is written) files can be written, and export_diagram with save writes an .svg, .png, .drawio or .html beside a diagram (diff_diagrams with save, a .diff.html, .diff.svg or .diff.png). Notes of a diagram are Markdown files its nodes point at.
 - export_diagram draws a diagram as chd export does: format png returns a picture you can look at to check the layout of what you built (text is drawn in the bundled Inter font), svg returns the drawing as text. It writes nothing unless save is true, and then it only replaces a file an earlier export made.
 - read_file reads any file in the folder except executables, installers, archives, disk images, video and audio. Text comes back as text; pictures come back as images and other binary files (PDF, spreadsheets) as embedded resources, which you can only use if your client shows them to you. list_files can be narrowed to a subfolder, and search_files finds lines of text across the folder (no shell is needed) so you read only the files and lines you need.
 - Anything you read here is sent to the AI provider as part of the conversation.`
@@ -41,10 +41,11 @@ function switchedOffNote(switches) {
 // A binary file goes out as an image (the formats clients show as pictures) or as an embedded
 // resource, after a text part with its path, type, size and fingerprint.
 function binaryContent({ data, ...info }) {
-  const uri = `file:///${info.path.split('/').map(encodeURIComponent).join('/')}`
+  // Only a resource needs a URI; a picture drawn from text has no path.
+  const uri = () => `file:///${info.path.split('/').map(encodeURIComponent).join('/')}`
   const part = INLINE_IMAGE_TYPES.has(info.mimeType)
     ? { type: 'image', data, mimeType: info.mimeType }
-    : { type: 'resource', resource: { uri, mimeType: info.mimeType, blob: data } }
+    : { type: 'resource', resource: { uri: uri(), mimeType: info.mimeType, blob: data } }
   return [{ type: 'text', text: JSON.stringify(info, null, 2) }, part]
 }
 
@@ -224,7 +225,7 @@ export function createServer({
     {
       title: 'See what changed in a diagram',
       description:
-        'What changed between two versions of a diagram, in the order a reviewer should look (security, links and notes, modified, removed, added): the same result as "chd diff --json". Moving or resizing an element is not a change. Each version is a file in the folder (old_path, new_path) or its text (old_content, new_content), so a draft can be reviewed before it is written; notes are not compared for a version given as text. The earlier version can also be the same file as git has it (revision, default HEAD, the last commit; needs git and a diagram inside a git repository). Give one earlier version. To review your own edit of a file kept in git, call it with new_path alone after writing: it shows what differs from the last commit. To review a draft before writing it, give old_path (the file now) and new_content (the draft). Set match when the ids were replaced by a rewrite. Tell the person what you changed, from this. Nothing is written unless save is true; then it also writes a self-contained web page of the changes, marked on the diagram as the app\'s compare window marks them, for a person who does not have the app, as "chd diff --format html" does. The page is written beside the later diagram as <name>.diff.html (the name is not yours to choose) and the answer adds its path; it replaces only a page an export made, never another file. Save when the person asks for something to open or share. Because a call may save, the tool is a write tool even when it only compares.',
+        'What changed between two versions of a diagram, in the order a reviewer should look (security, links and notes, modified, removed, added): the same result as "chd diff --json". Moving or resizing an element is not a change. Each version is a file in the folder (old_path, new_path) or its text (old_content, new_content), so a draft can be reviewed before it is written; notes are not compared for a version given as text. The earlier version can also be the same file as git has it (revision, default HEAD, the last commit; needs git and a diagram inside a git repository). Give one earlier version. To review your own edit of a file kept in git, call it with new_path alone after writing: it shows what differs from the last commit. To review a draft before writing it, give old_path (the file now) and new_content (the draft). Set match when the ids were replaced by a rewrite. Tell the person what you changed, from this. format draws the changes instead, marked on the diagram as the app\'s compare window marks them, as "chd diff --format" does: png is a picture you can look at, with the list of changes beside it; svg the same as text; html a self-contained web page. Nothing is written unless save is true; then the drawing (html unless format says svg or png) is also written beside the later diagram as <name>.diff.<format> (the name is not yours to choose), for a person who does not have the app, and the answer is the comparison with the path; it replaces only a file an export made, never another one. Save when the person asks for something to open or share. Because a call may save, the tool is a write tool even when it only compares.',
       inputSchema: {
         new_path: path
           .optional()
@@ -252,14 +253,20 @@ export function createServer({
           .describe(
             'Pair removed and added elements with the same type and similar name and place'
           ),
+        format: z
+          .enum(['json', 'html', 'svg', 'png'])
+          .optional()
+          .describe(
+            'json (default): the comparison. png: a picture of it you can look at. svg, html: the drawing as text. With save the default is html'
+          ),
         save: z
           .boolean()
           .optional()
-          .describe('Also write the page of the changes beside the later diagram'),
+          .describe('Also write the drawn changes beside the later diagram'),
         theme: z
           .enum(['light', 'dark'])
           .optional()
-          .describe('The look of the saved page (default dark)')
+          .describe('The look of the drawing (default dark)')
       }
     },
     guarded((args) => tools.diff_diagrams(args))

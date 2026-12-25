@@ -63,7 +63,7 @@ The app is drawn in itself. Open these in the app; every element has a note.
 - [Data flow](CHD-data-flow.chd): who reads and writes a diagram, through which parts, past which boundaries.
 - [Capability map](capabilities.chd): what the tool does, and where each thing is available (app, command line, MCP server). Show one visibility set alone to see what one of them does.
 
-Each pull request's CI run also has both as read-only HTML pages, drawn by the command line built from that branch: `CHD-data-flow.html` and `capabilities.html`, under **Artifacts** on the run's summary page. Getting them needs a signed-in GitHub user, and they expire with the repository's artifact retention. The pages have no visibility sets; the second line of each capability says where it is available.
+Each pull request's CI run also has both as read-only HTML pages, drawn by the command line built from that branch: `CHD-data-flow.html` and `capabilities.html`, under **Artifacts** on the run's summary page. A pull request that changes the data flow diagram also has what it changed, as `CHD-data-flow.diff.html`, `.diff.svg` and `.diff.png`. Getting them needs a signed-in GitHub user, and they expire with the repository's artifact retention.
 
 ## Component overview
 

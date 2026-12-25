@@ -4,4 +4,4 @@ Copies for reading elsewhere. The `.chd` stays the source, and an export can be 
 - **Command line**: beside the diagram, or where `-o` says.
 - **MCP server**: beside the diagram only, named after it, and only replacing an earlier export of its own.
 
-A diff page shows what changed between two versions; it is named `<name>.diff.html`.
+A diff shows what changed between two versions, as a page or a picture; it is named `<name>.diff.html`, `.diff.svg` or `.diff.png`.

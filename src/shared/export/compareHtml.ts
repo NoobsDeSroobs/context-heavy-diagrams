@@ -8,11 +8,12 @@ import {
 } from '../compare/format.ts'
 import { describeHover, type HoverSubject } from '../compare/hover.ts'
 import { matchedKeys } from '../compare/match.ts'
-import { COSMETIC_COLOR, DIM_OPACITY, STATUS_COLOR, STATUS_ORDER } from '../compare/marks.ts'
+import { COSMETIC_COLOR, STATUS_COLOR, STATUS_ORDER } from '../compare/marks.ts'
 import type { Compared } from '../compare/report.ts'
 import type { PortalMarkKind } from '../portals/portals.ts'
 import type { Theme } from '../styling/theme.ts'
 import { paintColor } from './color.ts'
+import { compareMarksOf } from './compareMarks.ts'
 import { COMPARE_SCRIPT } from './compareHtmlScript.ts'
 import { COMPARE_STYLE } from './compareHtmlStyle.ts'
 import { HTML_MARK_TAG } from './exportMark.ts'
@@ -61,12 +62,7 @@ export function renderCompareHtml(compared: Compared, options: CompareHtmlOption
     title: options.heading,
     portalMark: options.portalMark,
     page: { highlights: [], search: new Map() },
-    compare: {
-      nodes: new Map([...c.nodes].map(([id, change]) => [id, change.status])),
-      edges: new Map([...c.edges].map(([id, change]) => [id, change.status])),
-      cosmeticNodes: c.restyledNodes,
-      dimOpacity: DIM_OPACITY
-    }
+    compare: compareMarksOf(c)
   })
 
   // The hover card of every element and connection, as the window has one for each.

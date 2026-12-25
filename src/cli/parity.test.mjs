@@ -588,6 +588,21 @@ test('chd ask room and room_for_label give the same answer', () => {
   assert.deepEqual(asJson(tools.room_for_label(question)), fromCli)
 })
 
+test('chd diff and diff_diagrams draw the same SVG and the same PNG', async () => {
+  writeFileSync(join(dir, 'before.chd'), diagram([node('a', 'Billing'), node('b', 'Orders')]))
+  writeFileSync(join(dir, 'after.chd'), diagram([node('a', 'Billing (EU)')]))
+  const args = { old_path: 'before.chd', new_path: 'after.chd' }
+  const fromCli = run('diff', 'before.chd', 'after.chd', '--format', 'svg', '-o', '-')
+  assert.equal(fromCli.status, 0, fromCli.stderr)
+  const answer = await tools.diff_diagrams({ ...args, format: 'svg' })
+  assert.equal(answer.parts[0].text, fromCli.stdout)
+  const out = join(dir, 'diff.png')
+  const png = run('diff', 'before.chd', 'after.chd', '-o', out, '--theme', 'light')
+  assert.equal(png.status, 0, png.stderr)
+  const drawn = await tools.diff_diagrams({ ...args, format: 'png', theme: 'light' })
+  assert.equal(Buffer.from(drawn.data, 'base64').equals(readFileSync(out)), true)
+})
+
 test('chd export and export_diagram draw the same SVG and the same PNG, with the same options', async () => {
   const file = 'data-flow-ok.chd'
   const cases = [

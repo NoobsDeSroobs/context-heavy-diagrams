@@ -6,7 +6,7 @@ Compare and check, used by the app, `chd diff` and `chd check`, and the MCP serv
 - Lists security assessments, links and notes, modified, removed and added elements.
 - `--match` (command line) pairs removed and added elements by type, name and place, for a diagram whose ids were replaced.
 - The older version is another file, a draft as text, or the file at a git revision.
-- The changes can be drawn as a diff page (`chd diff --format html`, `diff_diagrams` with `save`).
+- The changes can be drawn as a page or a still picture (`chd diff --format html|svg|png`, `diff_diagrams` with `format`).
 
 ## Check
 

@@ -651,7 +651,7 @@
         }
       },
       "data": {
-        "label": "Exports and diff pages (SVG, PNG, HTML, draw.io)",
+        "label": "Exports and diffs (SVG, PNG, HTML, draw.io)",
         "notes": "CHD-data-flow/notes/Exports (SVG, PNG, HTML, draw.io)-90d100.md"
       }
     },
