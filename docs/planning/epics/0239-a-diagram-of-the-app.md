@@ -15,7 +15,9 @@ Diagrams of Context-Heavy Diagrams itself, kept true by whoever changes the code
 - [ ] A line in `CLAUDE.md` and one in the pull request checklist: when preparing a pull request, check that the diagrams are still true and update them in the same pull request
 
 ## Notes
-- Conventions: a security boundary is a dashed red container tagged `boundary: trust`; a logical grouping is a plain container; a barrier is a line; a grouping that cuts across boundaries is a tag with a highlight. Lines cannot be tagged, and `chd diff` does not report a line that moved.
+- Conventions: a security boundary has a dotted red border and the tag `boundary: trust`, and the legend shows it as a dotted red line; the legend also says what an arrow means; a logical grouping is a plain container; a grouping that cuts across boundaries is a tag with a highlight.
+- A line is for a barrier that no element stands for. Nothing connects to a line and it cannot be tagged, and `chd diff` does not report a line that moved, so what data passes through (the preload bridge) is an element.
+- Element notes are added once the structure is settled.
 - No linked diagrams: the exported HTML page does not follow links.
 - No icons from installed packs, unless CI is given a packs folder: `chd export` leaves them out without `--icon-packs`.
 - `chd check --metamodel data-flow-diagram` needs an edge direction set named "Flows To", which `chd edit` cannot create.
