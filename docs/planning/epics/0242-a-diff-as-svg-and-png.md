@@ -1,7 +1,7 @@
 # 0242: A diff as SVG and PNG
 
 ## Status
-Not Started
+In Progress: in design, mockups with the maintainer
 
 ## Goal
 `chd diff` can write what changed as a still picture, and the pull request run offers it beside the HTML page.
