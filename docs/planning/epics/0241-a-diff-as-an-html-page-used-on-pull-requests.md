@@ -13,6 +13,7 @@ Not Started
 - [ ] Tests, `docs/cli-reference.md`, `docs/architecture/ai-integration.md`, the skill and `AGENTS.md`, an example named in `examples/README.md`, `CHANGELOG.md`
 - [ ] CI: compare `docs/architecture/CHD-data-flow.chd` with the pull request's base (the checkout is shallow, so fetch it) and upload the page as a second artefact; skip it when the diagram has not changed or the base has none
 - [ ] In the same pull request, make a real change to the data-flow diagram (the diff page as a new output), so the first page has something to show
+- [ ] Move `actions/checkout` and `actions/setup-node` off v4, which targets Node 20: GitHub forces them onto Node 24 and warns on every run. They are used in `ci.yml`, `installer.yml` and `release.yml` (there pinned by commit hash). See first whether Dependabot's grouped actions pull request has already done it
 
 ## Notes
 - Depends on 0240.
