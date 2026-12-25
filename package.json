@@ -1,6 +1,6 @@
 {
   "name": "context-heavy-diagrams",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "Offline desktop diagramming: git-friendly plain-text diagrams, drill-down linked diagrams, and per-node notes and tags. Early open-source release.",
   "main": "./out/main/index.js",
   "license": "GPL-3.0-or-later",
@@ -76,7 +76,7 @@
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "typescript": "^5.9.3",
-    "vite": "^7.2.6",
+    "vite": "^7.3.8",
     "vitest": "^5.0.5"
   },
   "overrides": {
