@@ -16,7 +16,8 @@ Diagrams of Context-Heavy Diagrams itself, kept true by whoever changes the code
 
 ## Where it stands (2026-12-25)
 - The data-flow diagram is finished to the maintainer's satisfaction and committed as `docs/architecture/CHD-data-flow.chd`, with its notes.
-- Next: sketch the capability map, then the maintainer decides whether it stays here or becomes its own epic (leaning: its own, as 0240–0242 need only the data-flow diagram).
+- A first draft of the capability map is committed as `docs/architecture/capabilities.chd`, with its notes: eight groups, each capability naming where it is available, filled by that (all three, app only, or some) and tagged `app`, `cli`, `mcp` with a highlight for each. The maintainer has not checked it.
+- Next: the maintainer reads the draft, then decides whether it stays here or becomes its own epic (leaning: its own, as 0240–0242 need only the data-flow diagram).
 - Then: the link from the overview and the two checklist lines, and this epic into `completed-epics.md`.
 - The same branch carries the lock toggle, the Ctrl+click gestures, the move to 0.21.0 and epic 0243, so the pull request description names them. `npm test` passed after the last code change and the maintainer tried both changes in the app.
 
