@@ -11,7 +11,7 @@ Not Started
 - [ ] `chd diff --format html -o <file>`, for two files and for `--rev`, reusing the comparison (`src/shared/compare/report.ts`) and the HTML export's renderer and note cleaning
 - [ ] The same from `diff_diagrams` in the MCP server ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)); decide how it saves a file
 - [ ] Tests, `docs/cli-reference.md`, `docs/architecture/ai-integration.md`, the skill and `AGENTS.md`, an example named in `examples/README.md`, `CHANGELOG.md`
-- [ ] CI: compare `docs/architecture/data-flow.chd` with the pull request's base (the checkout is shallow, so fetch it) and upload the page as a second artefact; skip it when the diagram has not changed or the base has none
+- [ ] CI: compare `docs/architecture/CHD-data-flow.chd` with the pull request's base (the checkout is shallow, so fetch it) and upload the page as a second artefact; skip it when the diagram has not changed or the base has none
 - [ ] In the same pull request, make a real change to the data-flow diagram (the diff page as a new output), so the first page has something to show
 
 ## Notes
