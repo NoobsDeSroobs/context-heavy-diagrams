@@ -9,7 +9,7 @@
 | [`hash`](#chd-hash) | read | Print a file's fingerprint (SHA-256 of its bytes) |
 | [`export`](#chd-export) | write | Draw a diagram as an SVG or PNG image, a draw.io file or an HTML page |
 | [`check`](#chd-check) | read | Does a diagram follow the rules of a diagram metamodel? (its architecture) |
-| [`diff`](#chd-diff) | read | What changed between two versions of a diagram |
+| [`diff`](#chd-diff) | write | What changed between two versions of a diagram, as text or a page |
 | [`edit`](#chd-edit) | write | Build or change a diagram with a list of operations |
 | [`ask`](#chd-ask) | read | Ask about a diagram's layout while you build it |
 | [`mcp`](#chd-mcp) | write | Run the MCP server for one folder, for an app to start |
@@ -60,7 +60,7 @@ $ chd hash shop.chd
 |---|---|
 | `--format svg\|png\|drawio\|html` | What to write; the default follows the `-o` extension (`.png` is a picture, `.drawio` draw.io, `.html` the page), else SVG |
 | `-o`, `--output <file>` | Where to write (an `.svg`, `.png`, `.drawio` or `.html` file); the default is next to the diagram, `-` is standard output |
-| `--theme light\|dark` | The look to draw (default light) |
+| `--theme light\|dark` | The look to draw (default dark) |
 | `--highlight <key[=value]>` | Draw a highlight as if it were switched on; repeatable. `key` alone switches on every value of that key |
 | `--icon-packs <folder>` | The icon packs folder (the icon manager shows its path), so the icons of installed packs are drawn as the app draws them; without it they are left out, with a warning |
 | `--padding <px>` | SVG and PNG: margin around the drawing (default 24) |
@@ -74,12 +74,12 @@ Every export carries a mark (an attribute on the SVG, a generator tag in the HTM
 
 A draw.io file is plain XML with one cell per line. Containers, connections with their attachment points and waypoints, labels, colours, fonts, arrowheads, icons and tags (as draw.io data) come across (an icon of an installed pack needs `--icon-packs`, as above); what draw.io has no place for, such as the legend, notes and the threat matrix, or can only approximate, such as curved routing, is listed on standard error as `chd: note: ...` and the exit code stays `0`.
 
-An HTML page is one file with the drawing, the icons and the notes, in the theme asked for and with the `--highlight` switches on. Click or hover an element or a connection for its tags and note; highlights, search, gates and edge animation can be switched in the page. The notes are the files beside the diagram (inside its folder only; others are left out with a warning) turned into cleaned HTML. The page makes no network request and runs only its own script, so it can be opened from disk or hosted as it is. Following links, stories and the threat matrix are not in it, and the SVG-only options above do not apply.
+An HTML page is one file with the drawing, the icons and the notes, in the theme asked for and with the `--highlight` switches on. Click or hover an element or a connection for its tags and note; highlights, visibility sets, search, gates and edge animation can be switched in the page. The notes are the files beside the diagram (inside its folder only; others are left out with a warning) turned into cleaned HTML. The page makes no network request and runs only its own script, so it can be opened from disk or hosted as it is. Following links, stories and the threat matrix are not in it, and the SVG-only options above do not apply.
 
 Exit codes: `0`, `1` if the file cannot be read or written, `2`.
 
 ```
-$ chd export shop.chd --theme dark --highlight owner=team-a -o docs/shop-dark.svg
+$ chd export shop.chd --theme light --highlight owner=team-a -o docs/shop-light.svg
 $ chd export shop.chd -o shop.drawio
 $ chd export shop.chd -o shop.html
 ```
@@ -107,13 +107,17 @@ $ git show HEAD:docs/arch.chd | chd check - --metamodel hexagonal
 
 ## `chd diff`
 
-`chd diff <old.chd> <new.chd>` or `chd diff <file.chd> [--rev <revision>]` shows what changed, in the order a reviewer should look: security assessments, links and notes, modified elements, restyled elements, removed, added. Moving or resizing an element is not a change; a changed note, link, label, tag or connection is, and so is a look that carries meaning (colour, line style, markers, animation, icons: "restyled"). A change of font, text alignment or routing is only counted under `cosmeticLook` in `--json`. It only reads.
+`chd diff <old.chd> <new.chd>` or `chd diff <file.chd> [--rev <revision>]` shows what changed, in the order a reviewer should look: security assessments, links and notes, modified elements, restyled elements, removed, added. Moving or resizing an element is not a change; a changed note, link, label, tag or connection is, and so is a look that carries meaning (colour, line style, markers, animation, icons: "restyled"). A change of font, text alignment or routing is only counted under `cosmeticLook` in `--json`. It never changes a diagram; the only thing it writes is the page of `--format html`.
 
 | Option | Meaning |
 |---|---|
 | `--rev <revision>` | With one file: compare with git at a branch, tag, commit or `HEAD~2` (default `HEAD`). Needs git |
 | `--match` | The ids were replaced (an assistant rewrote the diagram): pair removed and added elements with the same type and a similar name and place, so they show as edited. A guess; it says how many it paired |
-| `--json` | Print the result as JSON |
+| `--format <format>` | `text` (default), `json` or `html` (a page, below) |
+| `--json` | The same as `--format json` |
+| `-o, --output <file>` | Where to write the page (default: beside the diagram, as `<name>.diff.html`); `-` is standard output. An output ending in `.html` means `--format html` |
+| `--theme light\|dark` | The look of the page (default `dark`) |
+| `--icon-packs <folder>` | Draws the icons of installed packs on the page, as for `export` |
 | `--exit-code` | Exit `1` when anything changed, like `git diff --exit-code` |
 
 A single `-` stands for one of the two files, read from standard input, to review a draft before it is written (notes are not compared for it). Exit codes: `0`, `1` something changed (only with `--exit-code`), `2`, `3` a version could not be read.
@@ -134,6 +138,12 @@ Against git, and as a pipeline step that fails while the diagram has changes tha
 ```
 $ chd diff docs/arch.chd --rev origin/main
 $ chd diff docs/arch.chd --exit-code
+```
+
+The page of `--format html` is for someone without the app. It shows the later version with the removed elements in it, marked as the app's compare window marks them, a legend with counts, the diagram-wide changes, and a list of the changes to step through (`N` and `P` or the arrows, `Space` to tick one off). Hovering an element says what changed; a changed note shows its changed lines, not the whole note. It is one file that makes no network request. `-o`, `--theme` and `--icon-packs` belong to it.
+
+```
+$ chd diff docs/arch.chd --rev origin/main -o arch.diff.html
 ```
 
 ## `chd edit`
@@ -188,7 +198,7 @@ $ chd ask room --label requests --direction horizontal
 
 ## `chd mcp`
 
-`chd mcp <folder> [--allow-write] [--allow-delete]` runs the MCP server, the one the Claude Desktop extension runs, over standard input and output, for the one folder you give. It is not meant to be run by hand: an app that speaks MCP starts it from its settings. The assistant can read the files in the folder, search them, and check and diff diagrams, and nothing more until you switch on more. `--allow-write` lets it create files, replace files, change diagrams (an existing one too, only with the fingerprint of the version it read) and save an export of a diagram; drawing one to look at always works. `--allow-delete` lets it delete a note no diagram uses, which can lose data. Each is off unless you add it: an operation a switch leaves off is refused with a message that names the setting, so the assistant can tell you. `--allow-update`, what both switches together were called before there were two, is still accepted. Exit codes: `0` when the app closes the connection, `1` if the folder does not exist or the server is not built here, `2` for wrong use.
+`chd mcp <folder> [--allow-write] [--allow-delete]` runs the MCP server, the one the Claude Desktop extension runs, over standard input and output, for the one folder you give. It is not meant to be run by hand: an app that speaks MCP starts it from its settings. The assistant can read the files in the folder, search them, and check and diff diagrams, and nothing more until you switch on more. `--allow-write` lets it create files, replace files, change diagrams (an existing one too, only with the fingerprint of the version it read) and save an export of a diagram or a page of what changed; drawing one to look at always works. `--allow-delete` lets it delete a note no diagram uses, which can lose data. Each is off unless you add it: an operation a switch leaves off is refused with a message that names the setting, so the assistant can tell you. `--allow-update`, what both switches together were called before there were two, is still accepted. Exit codes: `0` when the app closes the connection, `1` if the folder does not exist or the server is not built here, `2` for wrong use.
 
 The app's AI menu makes the settings for you: **AI → Install the MCP server for → Other apps: copy server settings…** opens a dialog for the folder and the two switches (both off) and, with **Copy MCP config**, puts a block like this on the clipboard, with the paths of your installation:
 

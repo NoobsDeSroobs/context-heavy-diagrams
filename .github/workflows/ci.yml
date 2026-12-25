@@ -27,8 +27,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -38,7 +38,8 @@ jobs:
       - run: npm run build
       - run: npm test
 
-  # The diagrams of the app as HTML pages, drawn by the command line built from this checkout.
+  # The diagrams of the app as HTML pages, drawn by the command line built from this checkout, and a
+  # page of what the pull request changes in the data flow diagram, when it changes it.
   # Uploaded as they are, not zipped, so the file name is the artifact's name.
   diagrams:
     name: Diagrams of the app as HTML
@@ -47,10 +48,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+          # The merge commit and its parents: the first parent is the base the page compares with.
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -61,6 +64,26 @@ jobs:
         run: |
           node resources/cli/chd.mjs export docs/architecture/CHD-data-flow.chd -o "$RUNNER_TEMP/CHD-data-flow.html"
           node resources/cli/chd.mjs export docs/architecture/capabilities.chd -o "$RUNNER_TEMP/capabilities.html"
+      # --exit-code is 1 when something changed. A diagram the base does not have gets no page. The
+      # local branch only gives the page a name a reader knows ("against master").
+      - name: Draw what changed in the data flow diagram
+        id: diff
+        run: |
+          diagram=docs/architecture/CHD-data-flow.chd
+          if ! git cat-file -e "HEAD^1:$diagram"; then exit 0; fi
+          git branch "$GITHUB_BASE_REF" HEAD^1
+          status=0
+          node resources/cli/chd.mjs diff "$diagram" --rev "$GITHUB_BASE_REF" --exit-code \
+            -o "$RUNNER_TEMP/CHD-data-flow.diff.html" || status=$?
+          if [ "$status" = 1 ]; then echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif [ "$status" != 0 ]; then exit "$status"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          path: ${{ runner.temp }}/CHD-data-flow.diff.html
+          archive: false
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           path: ${{ runner.temp }}/CHD-data-flow.html
@@ -76,8 +99,8 @@ jobs:
     name: Audit shipped dependencies
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       # Only what ends up in the app. Advisories in build and dev tooling are

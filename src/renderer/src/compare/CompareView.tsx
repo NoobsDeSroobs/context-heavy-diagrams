@@ -7,14 +7,15 @@ import {
   classifyDiagrams,
   describeCount,
   type Classification,
-  type CompareStatus,
   type ElementChange
 } from '@shared/compare/classify'
-import { STATUS_LABEL, diagramLevelText } from '@shared/compare/format'
+import { STATUS_LABEL, diagramLevelNotices } from '@shared/compare/format'
+import { STATUS_ORDER } from '@shared/compare/marks'
 import type { CompareSession } from '@shared/compare/session'
 import {
   applyIdMatches,
   detectIdChurn,
+  matchedKeys,
   matchReplaced,
   type ChurnSuspicion,
   type IdMatches
@@ -31,13 +32,11 @@ import { useReadOnlyPreferences } from '../preferences/useReadOnlyPreferences'
 import { useTheme } from '../styling/theme'
 import CompareList from './CompareList'
 import HoverCard from './HoverCard'
-import { describeHover, type MatchedIds } from './hoverContent'
+import { describeHover } from './hoverContent'
 import { useCompareReview } from './useCompareReview'
 import './compare.css'
 
 const noop = (): void => {}
-
-const STATUS_ORDER: CompareStatus[] = ['added', 'removed', 'links', 'content', 'restyled']
 
 // Everything the node and edge components read from the editing canvas, with every action a
 // no-op: this window draws a diagram, it never changes one.
@@ -93,23 +92,6 @@ function useReadOnlyContext(
     }),
     [diagramPath, preferences, theme, palette, portalNumberMap, edgeLabelBackground]
   )
-}
-
-// What the canvas cannot show: catalog and setting changes, and edges that could not be drawn as
-// the file has them.
-function diagramLevelNotices(c: Classification): string[] {
-  const notices = c.diagramLevel.map(diagramLevelText)
-  if (c.repairedEdges.size > 0) {
-    notices.push(
-      `${c.repairedEdges.size} edge(s) name a connection point their node does not have; drawn to the nearest one`
-    )
-  }
-  if (c.danglingEdges.length > 0) {
-    notices.push(
-      `${c.danglingEdges.length} edge(s) lead to a node that does not exist and cannot be drawn`
-    )
-  }
-  return notices
 }
 
 function statusClass(change: ElementChange | undefined): string {
@@ -191,13 +173,7 @@ function CompareCanvas({
     [flow, classification, showCosmetic, currentKey]
   )
 
-  const matchedIds = useMemo<MatchedIds>(
-    () => ({
-      nodes: new Set(churn.matches?.nodes.values() ?? []),
-      edges: new Set(churn.matches?.edges.values() ?? [])
-    }),
-    [churn.matches]
-  )
+  const matchedIds = useMemo(() => matchedKeys(churn.matches), [churn.matches])
 
   const notices = diagramLevelNotices(classification)
   const card = peek ? describeHover(classification, peek.nodeId, nodes, edges, matchedIds) : null

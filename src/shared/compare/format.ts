@@ -1,7 +1,12 @@
 // The words for a change, shared by the compare window and `chd diff` so the two describe it the
 // same way. No I/O.
 
-import { describeCount, type CompareStatus, type ReviewItem } from './classify.ts'
+import {
+  describeCount,
+  type Classification,
+  type CompareStatus,
+  type ReviewItem
+} from './classify.ts'
 import type { CollectionChange } from './collections.ts'
 
 export const STATUS_LABEL: Record<CompareStatus, string> = {
@@ -49,6 +54,23 @@ export function diagramLevelText(change: CollectionChange): string {
     change.changed.length > 0 && `~${change.changed.join(', ')}`
   ].filter(Boolean)
   return `${change.name}: ${parts.join(' ')}`
+}
+
+// What the drawing cannot show: catalog and setting changes, and edges that could not be drawn as
+// the file has them.
+export function diagramLevelNotices(c: Classification): string[] {
+  const notices = c.diagramLevel.map(diagramLevelText)
+  if (c.repairedEdges.size > 0) {
+    notices.push(
+      `${c.repairedEdges.size} edge(s) name a connection point their node does not have; drawn to the nearest one`
+    )
+  }
+  if (c.danglingEdges.length > 0) {
+    notices.push(
+      `${c.danglingEdges.length} edge(s) lead to a node that does not exist and cannot be drawn`
+    )
+  }
+  return notices
 }
 
 export type ReviewSection =

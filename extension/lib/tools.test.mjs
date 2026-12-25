@@ -1467,3 +1467,38 @@ test('read_file can read part of a text file by line and says it is a part', () 
   writeFileSync(join(folder, 'pic.png'), Buffer.from([0x89, 0x50, 0, 0]))
   refusal(() => tools.read_file({ path: 'pic.png', start_line: 1 }), /not text/)
 })
+
+test('diff_diagrams with save writes the page beside the diagram and replaces only its own', async () => {
+  writeFileSync(join(folder, 'old.chd'), diagramJson([entity('a', 'Billing')]))
+  writeFileSync(join(folder, 'new.chd'), diagramJson([entity('a', 'Billing (EU)')]))
+  const args = { old_path: 'old.chd', new_path: 'new.chd' }
+  const plain = await make().diff_diagrams(args)
+  assert.equal(existsSync(join(folder, 'new.diff.html')), false, 'nothing is written without save')
+
+  const { page, ...result } = await make().diff_diagrams({ ...args, save: true })
+  assert.deepEqual(result, plain, 'saving answers with the same review')
+  assert.equal(page.path, 'new.diff.html')
+  assert.equal(page.replaced, false)
+  const html = readFileSync(join(folder, 'new.diff.html'), 'utf8')
+  assert.match(html, /<title>new\.chd against old\.chd<\/title>/)
+  assert.equal((await make().diff_diagrams({ ...args, save: true })).page.replaced, true)
+
+  writeFileSync(join(folder, 'new.diff.html'), '<p>mine</p>')
+  await assert.rejects(
+    () => make().diff_diagrams({ ...args, save: true }),
+    /was not made by an export/
+  )
+  assert.equal(readFileSync(join(folder, 'new.diff.html'), 'utf8'), '<p>mine</p>')
+})
+
+test('diff_diagrams compares without the write switch and needs it to save', async () => {
+  const readOnly = createTools({ root, specSources: loadSpecSources() })
+  writeFileSync(join(folder, 'd.chd'), diagramJson([entity('a', 'Billing')]))
+  const args = { old_path: 'd.chd', new_path: 'd.chd' }
+  assert.equal((await readOnly.diff_diagrams(args)).changed, false)
+  await assert.rejects(() => readOnly.diff_diagrams({ ...args, save: true }), /Enable write/)
+  await assert.rejects(
+    () => make().diff_diagrams({ old_path: 'd.chd', new_content: diagramJson([]), save: true }),
+    /new_path, not new_content/
+  )
+})

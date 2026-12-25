@@ -3,7 +3,7 @@
 import { test, before, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { bundleDiff } from '../../scripts/build-cli.mjs'
@@ -196,3 +196,37 @@ test(
     assert.match(bad.stderr, /does not know the revision/)
   }
 )
+
+test('--format html writes a page beside the later diagram, with no folder names in it', async () => {
+  const done = run(['diff', 'earlier.chd', 'later.chd', '--format', 'html'], dir)
+  assert.equal(done.status, 0, done.stderr)
+  const out = join(dir, 'later.diff.html')
+  assert.ok(done.stdout.includes('later.diff.html'))
+  const page = await readFile(out, 'utf-8')
+  assert.match(page, /<title>later\.chd against earlier\.chd<\/title>/)
+  assert.ok(!page.includes(dir), 'the folder the diagrams are in is not on the page')
+  assert.ok(page.includes('data-key="node:b"'), 'the renamed element is in the list')
+})
+
+test('-o ending in .html means html, - is standard output, and --exit-code still counts', () => {
+  const named = run(['diff', 'earlier.chd', 'later.chd', '-o', 'page.html', '--exit-code'], dir)
+  assert.equal(named.status, 1)
+  const piped = run(['diff', 'earlier.chd', 'later.chd', '--format', 'html', '-o', '-'], dir)
+  assert.equal(piped.status, 0, piped.stderr)
+  assert.ok(piped.stdout.startsWith('<!doctype html>'))
+  const same = run(['diff', 'earlier.chd', 'earlier.chd', '-o', 'same.html', '--exit-code'], dir)
+  assert.equal(same.status, 0, same.stderr)
+})
+
+test('the html options are refused elsewhere, and the page never overwrites a diagram', () => {
+  for (const args of [
+    ['-o', 'out.txt'],
+    ['--theme', 'light'],
+    ['--format', 'html', '-o', 'later.chd'],
+    ['--format', 'xml'],
+    ['--json', '--format', 'html']
+  ]) {
+    const done = run(['diff', 'earlier.chd', 'later.chd', ...args], dir)
+    assert.equal(done.status, 2, args.join(' '))
+  }
+})

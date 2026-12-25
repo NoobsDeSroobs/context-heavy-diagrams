@@ -3,9 +3,15 @@
 // eval) and makes no request, and the page's content security policy allows only this script, by its
 // hash. Written with String.raw so a regular expression in it is not an escape; it must hold no
 // backtick and no dollar-brace.
-export const PAGE_SCRIPT = String.raw`
+import { PAN_ZOOM_SCRIPT } from './panZoomScript.ts'
+
+export const PAGE_SCRIPT =
+  String.raw`
 ;(function () {
   'use strict'
+` +
+  PAN_ZOOM_SCRIPT +
+  String.raw`
   var $ = function (id) { return document.getElementById(id) }
   var stage = $('stage')
   var svg = stage.querySelector('svg')
@@ -25,13 +31,6 @@ export const PAGE_SCRIPT = String.raw`
   })
   var marked = Array.prototype.filter.call(stage.querySelectorAll('[data-q]'), function () { return true })
   function template(id) { return document.getElementById('t-' + id) }
-
-  svg.removeAttribute('width')
-  svg.removeAttribute('height')
-  var box = svg.getAttribute('viewBox').split(/\s+/).map(Number)
-  var vb = { x: box[0], y: box[1], w: box[2], h: box[3] }
-  function applyView() { svg.setAttribute('viewBox', [vb.x, vb.y, vb.w, vb.h].join(' ')) }
-  function fit() { vb = { x: box[0], y: box[1], w: box[2], h: box[3] }; applyView() }
 
   // A thin line is hard to hit: every connection gets a wider invisible copy of its line.
   Array.prototype.forEach.call(stage.querySelectorAll('.chd-edge > path:not(.chd-pulse)'), function (p) {
@@ -70,6 +69,7 @@ export const PAGE_SCRIPT = String.raw`
       var isEdge = g.classList.contains('chd-edge')
       var old = g.querySelector(':scope > .chd-dots')
       if (old) old.remove()
+      if (g.classList.contains('off')) return
       g.classList.remove('hl-one')
       if (body) body.classList.remove('hl-on')
       if (list.length === 1) {
@@ -119,52 +119,44 @@ export const PAGE_SCRIPT = String.raw`
     })
   }
 
-  // Pan, zoom and select. The pointer is captured only once a drag starts, so a click still reaches the
-  // element under it.
-  var drag = null
-  stage.addEventListener('pointerdown', function (e) {
-    if (e.button > 0) return
-    drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, moved: false, id: itemIdAt(e.target), pid: e.pointerId }
+  // Visibility sets, by the app's rule: an element in no set is always shown, one in sets is shown
+  // while any of them is, and a connection also needs both its ends.
+  var members = Array.prototype.slice.call(document.querySelectorAll('#members > i'))
+  var setBoxes = Array.prototype.slice.call(document.querySelectorAll('input[data-set]'))
+  function applySets() {
+    var shown = {}
+    setBoxes.forEach(function (b) { if (b.checked) shown[b.getAttribute('data-set')] = true })
+    var hidden = Object.create(null)
+    members.forEach(function (m) {
+      var own = (m.getAttribute('data-vis') || '').split(' ').filter(Boolean)
+      var off = own.length > 0 && !own.some(function (i) { return shown[i] })
+      var from = m.getAttribute('data-from')
+      if (from !== null) off = off || !!hidden[from] || !!hidden[m.getAttribute('data-to')]
+      hidden[m.getAttribute('data-id')] = off
+    })
+    Object.keys(byId).forEach(function (id) {
+      byId[id].forEach(function (el) { el.classList.toggle('off', !!hidden[id]) })
+    })
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-gate-of]'), function (g) {
+      g.classList.toggle('off', !!hidden[g.getAttribute('data-gate-of')])
+    })
     tip.hidden = true
-  })
-  stage.addEventListener('pointermove', function (e) {
-    if (!drag) { showTip(e); return }
-    var dx = e.clientX - drag.x
-    var dy = e.clientY - drag.y
-    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) {
-      drag.moved = true
-      try { stage.setPointerCapture(drag.pid) } catch (err) { /* dragging still works over the stage */ }
-      stage.classList.add('panning')
+    if (selected && hidden[selected]) { selected = null; showPanel() }
+    // the highlight dots are placed from what is drawn
+    applyHighlights()
+  }
+  setBoxes.forEach(function (b) { b.onchange = applySets })
+
+  // Pan, zoom and select.
+  var view = panZoom(stage, svg, {
+    down: function () { tip.hidden = true },
+    hover: showTip,
+    click: function (target) {
+      selected = itemIdAt(target)
+      showPanel()
     }
-    if (!drag.moved) return
-    var r = svg.getBoundingClientRect()
-    var k = Math.max(vb.w / r.width, vb.h / r.height)
-    vb.x = drag.vx - dx * k
-    vb.y = drag.vy - dy * k
-    applyView()
   })
-  function end() { stage.classList.remove('panning'); var d = drag; drag = null; return d }
-  stage.addEventListener('pointerup', function () {
-    var d = end()
-    if (!d || d.moved) return
-    selected = d.id
-    showPanel()
-  })
-  stage.addEventListener('pointercancel', end)
   stage.addEventListener('pointerleave', function () { tip.hidden = true })
-  stage.addEventListener('wheel', function (e) {
-    e.preventDefault()
-    var r = svg.getBoundingClientRect()
-    var k = Math.max(vb.w / r.width, vb.h / r.height)
-    var f = e.deltaY < 0 ? 0.88 : 1 / 0.88
-    var px = vb.x + (e.clientX - r.left) * k
-    var py = vb.y + (e.clientY - r.top) * k
-    vb.w *= f
-    vb.h *= f
-    vb.x = px - (e.clientX - r.left) * k * f
-    vb.y = py - (e.clientY - r.top) * k * f
-    applyView()
-  }, { passive: false })
 
   // Hover: the name, the kind and the tags; the note waits for a click.
   function showTip(e) {
@@ -189,7 +181,7 @@ export const PAGE_SCRIPT = String.raw`
   }
 
   // The switches. What they start as is what the page was made with (the checked boxes).
-  $('fit').onclick = fit
+  $('fit').onclick = view.fit
   $('search').oninput = function () { query = this.value; applySearch() }
   var gates = $('gates')
   var anim = $('anim')
@@ -221,7 +213,7 @@ export const PAGE_SCRIPT = String.raw`
     }
     sync()
   })
-  applyHighlights()
+  applySets()
   showPanel()
 })()
 `

@@ -2,7 +2,7 @@
 
 Real, working diagram files. Open any of them with **File → Open** (or drop it onto the window). Each `.chd` is plain JSON (see [`docs/file-format.md`](../docs/file-format.md)); notes sit in a folder beside their diagram, named after it.
 
-Every example also exports to draw.io, from **File → Export → draw.io…** or `chd export <file.chd> -o <file>.drawio`, and to a read-only HTML page with its notes, from **File → Export → HTML page…** or `chd export <file.chd> -o <file>.html` (the features sheet shows the notes best).
+Every example also exports to draw.io, from **File → Export → draw.io…** or `chd export <file.chd> -o <file>.drawio`, and to a read-only HTML page with its notes, from **File → Export → HTML page…** or `chd export <file.chd> -o <file>.html` (the features sheet shows the notes best). The page shows and hides visibility sets too: try the [Immich containers](immich-c4/Containers.chd).
 
 ## Start here
 
@@ -46,6 +46,8 @@ Made-up systems, to show kinds of diagram that are not software architecture.
 ## Reviewing changes
 
 [`review/`](review) has a diagram in two versions, to try the compare window and `chd diff` on: `shop-before.chd` and `shop-after.chd`, a shop architecture before and after an edit (renames, a changed tag, a relabelled connection, recoloured elements, other icons and connections made dotted, solid or animated).
+
+For someone without the app, `chd diff examples/review/shop-before.chd examples/review/shop-after.chd --format html` writes the same review as a page, `shop-after.diff.html`.
 
 ## Architecture checks
 

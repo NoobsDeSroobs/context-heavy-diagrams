@@ -110,7 +110,8 @@
   --cmp-badge: '\2212';
   opacity: 0.75;
 }
-.compare-canvas .react-flow__node.cmp-removed {
+/* As specific as the outline rule above, or its shorthand keeps the line solid. */
+.compare-canvas .react-flow__node.cmp.cmp-removed {
   outline-style: dashed;
 }
 .compare-canvas .cmp-links {
