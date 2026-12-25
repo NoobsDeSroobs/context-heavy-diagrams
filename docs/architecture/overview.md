@@ -55,6 +55,13 @@ Electron runs two JS contexts:
 - **Renderer process** (Chromium, sandboxed) — the React app. One renderer per window, no direct filesystem access. Every renderer shares the same `localStorage` (app-level preferences like theme) but each owns its own diagram's `nodes`/`edges`/undo history independently.
 - **Preload script** — the only bridge between them, exposing a small explicit API (e.g. `window.api.saveDiagram(data)`) instead of giving the renderer raw Node access.
 
+## Diagrams of the app
+
+The app is drawn in itself. Open these in the app; every element has a note.
+
+- [Data flow](CHD-data-flow.chd): who reads and writes a diagram, through which parts, past which boundaries.
+- [Capability map](capabilities.chd): what the tool does, and where each thing is available (app, command line, MCP server). Show one visibility set alone to see what one of them does.
+
 ## Component overview
 
 How an assistant gets the format knowledge and a way to check its edits (the AI menu, the skill, the `chd` command line and the Claude Desktop extension) is its own page: [docs/architecture/ai-integration.md](ai-integration.md).

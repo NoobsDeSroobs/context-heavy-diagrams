@@ -1,22 +1,5 @@
 {
   "version": 1,
-  "highlights": [
-    {
-      "key": "app",
-      "value": "yes",
-      "color": "#0e7490"
-    },
-    {
-      "key": "cli",
-      "value": "yes",
-      "color": "#6b46c1"
-    },
-    {
-      "key": "mcp",
-      "value": "yes",
-      "color": "#c05621"
-    }
-  ],
   "legend": [
     {
       "id": "legend-37fab319-6ff0-4440-9f82-747319059e4c",
@@ -39,10 +22,24 @@
     {
       "id": "legend-2e50f25e-cc89-4913-9275-4463cb69ec4e",
       "kind": "line",
-      "label": "Group of capabilities",
+      "label": "Related capabilities",
       "color": "#a0a4ab",
       "strokeWidth": 2,
       "lineStyle": "dashed"
+    }
+  ],
+  "visibilitySets": [
+    {
+      "id": "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+      "name": "App"
+    },
+    {
+      "id": "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4",
+      "name": "Command line"
+    },
+    {
+      "id": "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+      "name": "MCP server"
     }
   ],
   "nodes": [
@@ -55,7 +52,7 @@
       },
       "size": {
         "width": 448,
-        "height": 576
+        "height": 664
       },
       "data": {
         "label": "Draw"
@@ -73,6 +70,11 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -107,6 +109,11 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -141,6 +148,11 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -175,6 +187,11 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -209,6 +226,11 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -243,6 +265,10 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#b7791f",
         "strokeWidth": 2,
@@ -277,6 +303,9 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -311,6 +340,11 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -345,10 +379,14 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
-        "stroke": "#2b6cb0",
+        "stroke": "#b7791f",
         "strokeWidth": 2,
-        "fill": "#2b6cb0",
+        "fill": "#b7791f",
         "fillOpacity": 14
       },
       "metadata": {
@@ -359,26 +397,29 @@
           "value": "no"
         },
         "mcp": {
-          "value": "no"
+          "value": "yes"
         }
       },
       "data": {
-        "label": "Icons and icon packs\napp",
-        "notes": "capabilities/notes/Icons and icon packs-e0d40e.md"
+        "label": "Put icons on elements\napp · MCP",
+        "notes": "capabilities/notes/Put icons on elements-e0d40e.md"
       }
     },
     {
       "id": "entity-eae996ce-eeec-4fd8-a551-18df4eb81654",
       "type": "entity",
       "position": {
-        "x": 232,
-        "y": 400
+        "x": 16,
+        "y": 576
       },
       "size": {
         "width": 200,
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -413,6 +454,9 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -447,6 +491,9 @@
         "height": 72
       },
       "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -478,7 +525,7 @@
       },
       "size": {
         "width": 448,
-        "height": 576
+        "height": 664
       },
       "data": {
         "label": "Add context"
@@ -496,6 +543,11 @@
         "height": 72
       },
       "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -530,6 +582,11 @@
         "height": 72
       },
       "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -564,6 +621,11 @@
         "height": 72
       },
       "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -598,6 +660,9 @@
         "height": 72
       },
       "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -632,10 +697,14 @@
         "height": 72
       },
       "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
-        "stroke": "#2b6cb0",
+        "stroke": "#b7791f",
         "strokeWidth": 2,
-        "fill": "#2b6cb0",
+        "fill": "#b7791f",
         "fillOpacity": 14
       },
       "metadata": {
@@ -646,11 +715,11 @@
           "value": "no"
         },
         "mcp": {
-          "value": "no"
+          "value": "yes"
         }
       },
       "data": {
-        "label": "Reference images\napp",
+        "label": "Reference images\napp · MCP",
         "notes": "capabilities/notes/Reference images-419888.md"
       }
     },
@@ -666,10 +735,14 @@
         "height": 72
       },
       "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
-        "stroke": "#2b6cb0",
+        "stroke": "#b7791f",
         "strokeWidth": 2,
-        "fill": "#2b6cb0",
+        "fill": "#b7791f",
         "fillOpacity": 14
       },
       "metadata": {
@@ -680,11 +753,11 @@
           "value": "no"
         },
         "mcp": {
-          "value": "no"
+          "value": "yes"
         }
       },
       "data": {
-        "label": "Security assessment (prototype)\napp",
+        "label": "Security assessment (prototype)\napp · MCP",
         "notes": "capabilities/notes/Security assessment (prototype)-148fba.md"
       }
     },
@@ -700,10 +773,14 @@
         "height": 72
       },
       "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
-        "stroke": "#2b6cb0",
+        "stroke": "#b7791f",
         "strokeWidth": 2,
-        "fill": "#2b6cb0",
+        "fill": "#b7791f",
         "fillOpacity": 14
       },
       "metadata": {
@@ -714,11 +791,11 @@
           "value": "no"
         },
         "mcp": {
-          "value": "no"
+          "value": "yes"
         }
       },
       "data": {
-        "label": "Several meanings on a connection\napp",
+        "label": "Several meanings on a connection\napp · MCP",
         "notes": "capabilities/notes/Several meanings on a connection-089d01.md"
       }
     },
@@ -731,7 +808,7 @@
       },
       "size": {
         "width": 448,
-        "height": 576
+        "height": 664
       },
       "data": {
         "label": "Present views"
@@ -749,6 +826,11 @@
         "height": 72
       },
       "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -783,6 +865,11 @@
         "height": 72
       },
       "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -817,6 +904,11 @@
         "height": 72
       },
       "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -851,6 +943,9 @@
         "height": 72
       },
       "parentId": "container-f202013b-f427-43c9-adec-ee947199d1a7",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -882,7 +977,7 @@
       },
       "size": {
         "width": 448,
-        "height": 576
+        "height": 664
       },
       "data": {
         "label": "Find and read"
@@ -900,6 +995,9 @@
         "height": 72
       },
       "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -934,6 +1032,9 @@
         "height": 72
       },
       "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -968,6 +1069,10 @@
         "height": 72
       },
       "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#b7791f",
         "strokeWidth": 2,
@@ -1002,6 +1107,9 @@
         "height": 72
       },
       "parentId": "container-2474defe-2f04-4a8b-9ccc-be0e07860547",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c"
+      ],
       "style": {
         "stroke": "#b7791f",
         "strokeWidth": 2,
@@ -1029,7 +1137,7 @@
       "type": "container",
       "position": {
         "x": 0,
-        "y": 600
+        "y": 688
       },
       "size": {
         "width": 448,
@@ -1051,6 +1159,11 @@
         "height": 72
       },
       "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1085,6 +1198,11 @@
         "height": 72
       },
       "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1119,6 +1237,10 @@
         "height": 72
       },
       "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#b7791f",
         "strokeWidth": 2,
@@ -1153,6 +1275,11 @@
         "height": 72
       },
       "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1187,6 +1314,10 @@
         "height": 72
       },
       "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#b7791f",
         "strokeWidth": 2,
@@ -1221,6 +1352,11 @@
         "height": 72
       },
       "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1255,6 +1391,9 @@
         "height": 72
       },
       "parentId": "container-875fc934-bc92-4453-978d-80fc389a245c",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -1282,7 +1421,7 @@
       "type": "container",
       "position": {
         "x": 472,
-        "y": 600
+        "y": 688
       },
       "size": {
         "width": 448,
@@ -1304,6 +1443,11 @@
         "height": 72
       },
       "parentId": "container-ae4bab9a-4147-49e2-bfdb-de587487c0ec",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1338,6 +1482,11 @@
         "height": 72
       },
       "parentId": "container-ae4bab9a-4147-49e2-bfdb-de587487c0ec",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1372,6 +1521,11 @@
         "height": 72
       },
       "parentId": "container-ae4bab9a-4147-49e2-bfdb-de587487c0ec",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1399,7 +1553,7 @@
       "type": "container",
       "position": {
         "x": 944,
-        "y": 600
+        "y": 688
       },
       "size": {
         "width": 448,
@@ -1421,6 +1575,11 @@
         "height": 72
       },
       "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1455,6 +1614,11 @@
         "height": 72
       },
       "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1489,6 +1653,9 @@
         "height": 72
       },
       "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#2b6cb0",
         "strokeWidth": 2,
@@ -1523,6 +1690,10 @@
         "height": 72
       },
       "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
       "style": {
         "stroke": "#b7791f",
         "strokeWidth": 2,
@@ -1557,6 +1728,11 @@
         "height": 72
       },
       "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1584,7 +1760,7 @@
       "type": "container",
       "position": {
         "x": 1416,
-        "y": 600
+        "y": 688
       },
       "size": {
         "width": 448,
@@ -1606,6 +1782,11 @@
         "height": 72
       },
       "parentId": "container-add8711e-96ef-4f4c-a17c-76509f2c9661",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#2f855a",
         "strokeWidth": 2,
@@ -1640,6 +1821,10 @@
         "height": 72
       },
       "parentId": "container-add8711e-96ef-4f4c-a17c-76509f2c9661",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
       "style": {
         "stroke": "#b7791f",
         "strokeWidth": 2,
@@ -1660,6 +1845,43 @@
       "data": {
         "label": "Connect an AI app\napp · CLI",
         "notes": "capabilities/notes/Connect an AI app-afbd85.md"
+      }
+    },
+    {
+      "id": "entity-aab0d254-a19b-4383-aaad-bb46d61b83ce",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 400
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-ed57f73b-cd9b-4703-946d-6eca8216c999",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Install icon packs\napp",
+        "notes": "capabilities/notes/Install icon packs-1b83ce.md"
       }
     }
   ],

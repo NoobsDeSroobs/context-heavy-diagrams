@@ -13,4 +13,5 @@ merged. See CONTRIBUTING.md.
 - [ ] `npm run typecheck`, `npm run lint` and `npm test` pass
 - [ ] Works on both Windows and Linux (no hard-coded path separators or OS-only APIs)
 - [ ] Docs updated where behaviour or the `.chd` format changed (`docs/file-format.md`)
+- [ ] The diagrams of the app are still true (`docs/architecture/CHD-data-flow.chd` and `capabilities.chd`, notes included), or are updated here
 - [ ] I understand and have tested the code I am submitting, including any written with an AI assistant

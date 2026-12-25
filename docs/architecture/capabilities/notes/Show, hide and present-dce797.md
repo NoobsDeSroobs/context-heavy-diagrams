@@ -1,3 +1,3 @@
 Ticking a set on or off, and presenting a story full window (F5).
 
-- App only. Exports and the HTML page have no stories.
+- App only. Its exports leave hidden elements out; `chd export` draws everything. No export holds stories.
