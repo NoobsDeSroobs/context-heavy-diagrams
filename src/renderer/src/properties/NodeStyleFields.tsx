@@ -4,14 +4,7 @@ import type { TransformPatch } from './transformPatch'
 import { useDiagramContext } from '../canvas/useDiagramContext'
 import { themeAdaptiveColor } from '../styling/themeAdaptiveColor'
 import { displayColor } from '@shared/styling/styleDefaults'
-import {
-  CollapsibleSection,
-  ColorField,
-  FieldRow,
-  NumberField,
-  SliderField,
-  SelectField
-} from '../ui/fields'
+import { CollapsibleSection, ColorField, NumberField, SliderField, SelectField } from '../ui/fields'
 import { computeFieldValue } from './fieldValue'
 import { defaultFontLabel, useFontOptions } from '../styling/useFontOptions'
 import { nodeStyleOf, nodeDefaultsOf } from './styleAccess'
@@ -27,7 +20,6 @@ export function NodeStyleFields({
   includeRotation,
   updateStyle,
   updateTransform,
-  updateLocked,
   beginContinuousEdit,
   endContinuousEdit,
   pushSnapshot
@@ -38,7 +30,6 @@ export function NodeStyleFields({
   includeRotation: boolean
   updateStyle: (patch: Partial<NodeStyle>) => void
   updateTransform: (patch: TransformPatch) => void
-  updateLocked: (locked: boolean) => void
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
   pushSnapshot: () => void
@@ -89,24 +80,9 @@ export function NodeStyleFields({
   const rotation = computeFieldValue(nodes, (n) =>
     typeof n.data?.rotation === 'number' ? (n.data.rotation as number) : 0
   )
-  const locked = computeFieldValue(nodes, (n) => n.data?.locked === true)
 
   return (
     <>
-      <FieldRow label="Locked">
-        <input
-          type="checkbox"
-          checked={locked.value ?? false}
-          ref={(el) => {
-            if (el) el.indeterminate = locked.mixed
-          }}
-          onChange={(e) => {
-            pushSnapshot()
-            updateLocked(e.target.checked)
-          }}
-          title="Blocks drag/resize/rotate and accidental delete via the canvas — every other edit (this panel, tags, connection points) stays allowed"
-        />
-      </FieldRow>
       <CollapsibleSection title="Fill">
         <ColorField
           label="Fill"

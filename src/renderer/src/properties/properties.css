@@ -14,7 +14,7 @@
   border-bottom: 1px solid var(--ev-c-gray-2);
 }
 
-/* "Set as default style" — a plain button, not a
+/* "Set default" (the style) — a plain button, not a
    CollapsibleSection row, since it's a one-shot action rather than a
    field. */
 .property-set-default {
@@ -39,8 +39,8 @@
   gap: 8px;
 }
 
-/* "Copy style" and "Set as default style" share one row at the top of the panel;
-   wraps onto a second line only if the panel is ever too narrow for both. */
+/* "Copy style", "Set default" and the lock toggle share one row at the top of the panel;
+   wraps onto a second line only if the panel is ever too narrow for them. */
 .property-style-actions {
   display: flex;
   flex-wrap: wrap;
@@ -51,6 +51,18 @@
 .property-style-actions > button {
   margin: 0;
   align-self: auto;
+}
+
+.property-lock-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.property-lock-toggle > input {
+  margin: 0;
 }
 
 .property-section-header {

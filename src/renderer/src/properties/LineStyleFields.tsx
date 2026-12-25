@@ -3,42 +3,31 @@ import type { NodeStyle } from '@shared/diagram'
 import { useDiagramContext } from '../canvas/useDiagramContext'
 import { themeAdaptiveColor } from '../styling/themeAdaptiveColor'
 import { LINE_STYLE_DEFAULTS } from '@shared/styling/styleDefaults'
-import {
-  CollapsibleSection,
-  ColorField,
-  FieldRow,
-  NumberField,
-  SliderField,
-  SelectField
-} from '../ui/fields'
+import { CollapsibleSection, ColorField, NumberField, SliderField, SelectField } from '../ui/fields'
 import { computeFieldValue } from './fieldValue'
 import { MARKER_OPTIONS } from '../edges/edgeStyleOptions'
 import { nodeStyleOf } from './styleAccess'
 
 // 'line' nodes — same Start/Line/End shape as
 // EdgeFields above, reading/writing NodeStyle instead of EdgeStyle (they
-// share the same lineStyle/startMarker/endMarker fields), plus Locked
-// since a line has a real position/bounding box unlike an edge. No Fill/
+// share the same lineStyle/startMarker/endMarker fields). No Fill/
 // Font/Transform — a line has no fill and no label in this pass, and its
 // shape is edited by dragging its own points on the canvas, not numeric
 // fields here.
 export function LineStyleFields({
   nodes,
   updateStyle,
-  updateLocked,
   beginContinuousEdit,
   endContinuousEdit,
   pushSnapshot
 }: {
   nodes: Node[]
   updateStyle: (patch: Partial<NodeStyle>) => void
-  updateLocked: (locked: boolean) => void
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
   pushSnapshot: () => void
 }): React.JSX.Element {
   const { theme, paletteColors } = useDiagramContext()
-  const locked = computeFieldValue(nodes, (n) => n.data?.locked === true)
   const startMarker = computeFieldValue(
     nodes,
     (n) => nodeStyleOf(n).startMarker ?? LINE_STYLE_DEFAULTS.startMarker
@@ -66,20 +55,6 @@ export function LineStyleFields({
 
   return (
     <>
-      <FieldRow label="Locked">
-        <input
-          type="checkbox"
-          checked={locked.value ?? false}
-          ref={(el) => {
-            if (el) el.indeterminate = locked.mixed
-          }}
-          onChange={(e) => {
-            pushSnapshot()
-            updateLocked(e.target.checked)
-          }}
-          title="Blocks moving/editing the line's own points via the canvas — this panel stays allowed"
-        />
-      </FieldRow>
       <CollapsibleSection title="Start">
         <SelectField
           label="Marker"

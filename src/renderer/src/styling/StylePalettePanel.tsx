@@ -430,8 +430,8 @@ export default function StylePalettePanel({
         <CollapsibleSection title="Defaults for new elements">
           <p className="required-tags-panel-hint">
             Style an entity/container/text exactly how you want using the property panel, then use
-            its &ldquo;Set as default style&rdquo; button — new elements of that type will start
-            with it. Edges: use the toolbar swatch next to the file name. Global, not per-palette.
+            its &ldquo;Set default&rdquo; button — new elements of that type will start with it.
+            Edges: use the toolbar swatch next to the file name. Global, not per-palette.
           </p>
           <div className="style-palette-defaults-list">
             {defaultRows.map(({ type, style }) => (

@@ -11,6 +11,7 @@ import type { ContainerLabelSide } from '@shared/nodes/containerLabel'
 import type { LabelPosition } from '@shared/stencils/labelPlacement'
 import { CollapsibleSection } from '../ui/fields'
 import MetadataSection from '../tagging/MetadataSection'
+import { LockIcon } from '../tagging/LockBadge'
 import ReferencesSection from '../references/ReferencesSection'
 import { canBrushNodeType } from '../styling/styleBrush'
 import { NodeStyleFields } from './NodeStyleFields'
@@ -18,6 +19,7 @@ import { EdgeFields } from './EdgeFields'
 import { LineStyleFields } from './LineStyleFields'
 import { ConnectionPointFields } from './ConnectionPointFields'
 import { ContainerFields } from './ContainerFields'
+import { computeFieldValue } from './fieldValue'
 import { StencilFields } from './StencilFields'
 import { nodeStyleOf } from './styleAccess'
 import type { TransformPatch } from './transformPatch'
@@ -151,7 +153,6 @@ export default function PropertyPanel({
           key={type}
           nodes={nodes}
           updateStyle={(patch) => onUpdateNodeStyle(ids, patch)}
-          updateLocked={(locked) => onUpdateLocked(ids, locked)}
           beginContinuousEdit={beginContinuousEdit}
           endContinuousEdit={endContinuousEdit}
           pushSnapshot={pushSnapshot}
@@ -168,7 +169,6 @@ export default function PropertyPanel({
         includeRotation={type === 'text'}
         updateStyle={(patch) => onUpdateNodeStyle(ids, patch)}
         updateTransform={(patch) => onUpdateTransform(ids, patch)}
-        updateLocked={(locked) => onUpdateLocked(ids, locked)}
         beginContinuousEdit={beginContinuousEdit}
         endContinuousEdit={endContinuousEdit}
         pushSnapshot={pushSnapshot}
@@ -234,7 +234,7 @@ export default function PropertyPanel({
       </button>
     ) : null
 
-  // "Set as default style": exactly one entity, container or text node selected
+  // "Set default" (the style): exactly one entity, container or text node selected
   // (see PropertyPanelProps' comment on onSetDefaultStyle). It sits beside
   // "Copy style" because both act on the style of the element you are looking at.
   const defaultStyleType =
@@ -248,14 +248,42 @@ export default function PropertyPanel({
       onClick={() => onSetDefaultStyle(defaultStyleType, nodeStyleOf(selectedNodes[0]))}
       title="Newly created elements of this type will start with this exact style"
     >
-      Set as default style
+      Set default
     </button>
   ) : null
+
+  // One lock for every selected node, whatever its type. Edges have no lock.
+  const locked = computeFieldValue(selectedNodes, (n) => n.data?.locked === true)
+  const lockToggle =
+    selectedNodes.length > 0 ? (
+      <label
+        className="property-lock-toggle"
+        title="Locked: blocks drag, resize, rotate and accidental delete on the canvas. Everything in this panel stays editable."
+      >
+        <LockIcon />
+        <input
+          type="checkbox"
+          aria-label="Locked"
+          checked={locked.value ?? false}
+          ref={(el) => {
+            if (el) el.indeterminate = locked.mixed
+          }}
+          onChange={(e) => {
+            pushSnapshot()
+            onUpdateLocked(
+              selectedNodes.map((n) => n.id),
+              e.target.checked
+            )
+          }}
+        />
+      </label>
+    ) : null
   const styleActions =
-    styleBrushButton || setDefaultButton ? (
+    styleBrushButton || setDefaultButton || lockToggle ? (
       <div className="property-style-actions">
         {styleBrushButton}
         {setDefaultButton}
+        {lockToggle}
       </div>
     ) : null
 
