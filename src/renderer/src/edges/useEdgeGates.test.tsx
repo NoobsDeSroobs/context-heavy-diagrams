@@ -21,9 +21,23 @@ function Probe({ data }: NodeProps): React.JSX.Element {
   )
 }
 
-function shown(enabled: boolean, source: string, target: string, path: string): void {
+function shown(
+  enabled: boolean,
+  source: string,
+  target: string,
+  path: string,
+  laneHidden = false
+): void {
   const nodes: Node[] = [
-    { id: 'lane', type: 'default', position: { x: 0, y: 0 }, width: 400, height: 200, data: {} },
+    {
+      id: 'lane',
+      type: 'default',
+      position: { x: 0, y: 0 },
+      width: 400,
+      height: 200,
+      hidden: laneHidden,
+      data: {}
+    },
     {
       id: 'a',
       type: 'default',
@@ -60,6 +74,12 @@ describe('the gates of an edge on the canvas', () => {
     await waitFor(() =>
       expect(screen.getByTestId('gates').textContent).toBe('lane:horizontal:140,200')
     )
+  })
+
+  it('are none at a container that is hidden', async () => {
+    shown(true, 'a', 'b', 'M 140 100 L 140 400', true)
+    await waitFor(() => expect(screen.getByTestId('gates')).toBeTruthy())
+    expect(screen.getByTestId('gates').textContent).toBe('')
   })
 
   it('are none while the switch is off', async () => {

@@ -16,6 +16,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Fixed
 
 - **A removed element's outline is dashed** in the compare window, as its legend shows it. It was drawn solid.
+- **A hidden container has no gates.** Hiding one with a visibility set left the marks where connections crossed its border.
 
 ## 0.21.0 (2026-12-25)
 

@@ -29,7 +29,8 @@ export function useEdgeGates(
     if (!crossing) return null
     return [...crossing.leaving, ...crossing.entering].flatMap((id) => {
       const node = lookup.get(id)
-      if (!node) return []
+      // A container a visibility set hides has no border to go through (ADR 0194).
+      if (!node || node.hidden) return []
       const at = node.internals.positionAbsolute
       const width = node.measured.width ?? node.width ?? 0
       const height = node.measured.height ?? node.height ?? 0
