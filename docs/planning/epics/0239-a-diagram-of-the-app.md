@@ -14,6 +14,12 @@ Diagrams of Context-Heavy Diagrams itself, kept true by whoever changes the code
 - [ ] Link them from `docs/architecture/overview.md`
 - [ ] A line in `CLAUDE.md` and one in the pull request checklist: when preparing a pull request, check that the diagrams are still true and update them in the same pull request
 
+## Where it stands (2026-12-25)
+- The data-flow diagram is finished to the maintainer's satisfaction. They moved it into `docs/architecture/` under a slightly different name, but it was not in the checkout when this was written: find it, check that each element is stored inside the boundary it is drawn in ([known issue](../../known-issues.md#dragging-inside-nested-containers-moves-the-element-to-the-outermost-one)), and commit it with its notes. The draft is `app-diagram-draft/data-flow.chd` in the maintainer's MCP test folder.
+- Next: sketch the capability map, then the maintainer decides whether it stays here or becomes its own epic (leaning: its own, as 0240–0242 need only the data-flow diagram).
+- Then: the link from the overview and the two checklist lines, and this epic into `completed-epics.md`.
+- The same branch carries the lock toggle, the Ctrl+click gestures, the move to 0.21.0 and epic 0243, so the pull request description names them. `npm test` passed after the last code change and the maintainer tried both changes in the app.
+
 ## Notes
 - Structure: "My computer" (a plain grouping) holds the local actors (whoever uses the tools: a person, an AI agent, a terminal or script), Context-Heavy Diagrams (a security boundary: app, command line, MCP server) and the local folders, where the app data folder and the diagram folder are security boundaries. The AI provider is outside the computer.
 - Conventions: a security boundary is a red container tagged `boundary: trust`; an element that is the guarded way across one has a solid red border and the same tag; a logical grouping is a plain container; a grouping that cuts across boundaries is a tag with a highlight. Every look has a legend entry, the arrow included. Containers are always drawn dashed and entities solid, whatever `lineStyle` says.
