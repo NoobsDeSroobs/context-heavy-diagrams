@@ -12,6 +12,7 @@ import { isolateStyle } from '../search/search'
 import { nodeContainerCss, nodeLabelCss } from '../styling/nodeStyleCss'
 import { ConnectionHandles } from './ConnectionHandles'
 import { useConnectionPointMenu } from './connectionPoints'
+import { useOpenOnClick } from './useOpenOnClick'
 
 export const CONTAINER_MIN_WIDTH = 160
 export const CONTAINER_MIN_HEIGHT = 120
@@ -46,6 +47,8 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
   } = useDiagramContext()
   const { updateNodeData, getNode } = useReactFlow()
   const locked = data?.locked === true
+  // On the label only, as the peek: the body is the room for what the container holds.
+  const onLabelClick = useOpenOnClick(id, { note: true })
   const customPoints = (data?.connectionPoints ?? []) as ConnectionPoint[]
   const style = data?.style as NodeStyle | undefined
   // The side the label is on, and how its text lines up along that side.
@@ -124,6 +127,7 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
         className={`container-node-label-box container-node-label-box--${side}-${align}`}
         onMouseEnter={(event) => peekBindings.onNodeMouseEnter(event, { id })}
         onMouseLeave={(event) => peekBindings.onNodeMouseLeave(event, { id })}
+        onClick={onLabelClick}
       >
         <EditableLabel
           className="container-node-label"

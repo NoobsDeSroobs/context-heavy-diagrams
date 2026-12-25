@@ -35,6 +35,7 @@ import { withOpacity } from '../styling/colorOpacity'
 import { nodeContainerCss, nodeLabelCss } from '../styling/nodeStyleCss'
 import { ConnectionHandles } from './ConnectionHandles'
 import { useConnectionPointMenu } from './connectionPoints'
+import { useOpenOnClick } from './useOpenOnClick'
 
 // An event or a verb of a flow (ADR 0080): a base shape with an optional mark on it, taken from the
 // element's kind. Resizable, connectable, never rotated, no notes, tags or icons of its own, and one
@@ -166,14 +167,7 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
     ]
   )
 
-  // Ctrl/Cmd+click opens the linked diagram, as on an entity.
-  const onClick = useCallback(
-    (event: MouseEvent<HTMLDivElement>) => {
-      if (!(event.ctrlKey || event.metaKey)) return
-      handleLinkClick(id, event.clientX, event.clientY)
-    },
-    [id, handleLinkClick]
-  )
+  const onClick = useOpenOnClick(id, { link: true })
 
   // The dotted line from a free label to its shape, from the measured sizes, with the same rules as
   // the exports.

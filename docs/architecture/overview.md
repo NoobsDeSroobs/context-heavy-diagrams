@@ -81,7 +81,7 @@ App-frame files stay at the tree root (`main/index.ts`, `windows.ts`, `App.tsx`,
 | `threat-matrix` | The threat/risk matrix ([ADR 0082](../decisions/0082-security-data-schema.md)). Main: the matrix crawl across linked diagrams. |
 | `references` | Reference images in floating viewers. |
 | `notes` | Notes (Markdown files in a diagram's sibling `notes/` folder), the notes panel and the peek card. |
-| `links` | Renderer: `useLinks`, Ctrl+click navigation and creating or choosing a link. Main: creating and browsing to linked diagrams, and resolving link paths ([ADR 0115](../decisions/0115-paths-stored-in-diagrams-are-untrusted.md)). |
+| `links` | Renderer: `useLinks`, Ctrl+Shift+click navigation and creating or choosing a link. Main: creating and browsing to linked diagrams, and resolving link paths ([ADR 0115](../decisions/0115-paths-stored-in-diagrams-are-untrusted.md)). |
 | `search` | Search overlay; the shared model and linked-diagram walk run in main too. |
 | `document` | Hooks for saving, the window lifecycle (initial load, crash recovery, autosave, the close prompt, file drop), the File commands, dirty state and external-change detection; the conflict dialog and changes since save ([ADR 0040](../decisions/0040-unsaved-work-and-outside-changes-are-never-lost-or-silently-overwritten.md)); the shared `documentSave` plan is executed in main by `documentSaveExec.ts`. |
 | `export` | PNG, SVG and draw.io export, the export dialog, and the pure SVG and draw.io renderers in `shared/export/` that the canvas export and `chd export` both use ([exports](export.md), [ADR 0124](../decisions/0124-svg-export-from-a-shared-pure-renderer.md)). |

@@ -4244,7 +4244,7 @@ function CanvasInner(): React.JSX.Element {
                       : SelectionMode.Partial
                   }
                   deleteKeyCode={storiesPresenting ? null : DELETE_KEYS}
-                  multiSelectionKeyCode="Shift" // frees Ctrl/Cmd+click for linked-diagram navigation
+                  multiSelectionKeyCode="Shift" // frees Ctrl/Cmd+click for notes and linked diagrams
                   colorMode={theme}
                   // Overrides React Flow's light/dark default background. Plain
                   // `backgroundColor` does nothing visible: the paint comes from <Background>'s

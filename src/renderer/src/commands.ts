@@ -223,10 +223,16 @@ export const COMMANDS = [
   },
 
   {
-    id: 'links.follow',
-    title: "Follow a node's linked diagram (or create/link one if it has none)",
+    id: 'links.note',
+    title: 'Open an element’s note (no file is made until you write in it)',
     category: 'Links & notes',
     keys: 'Mod+Click'
+  },
+  {
+    id: 'links.follow',
+    title: "Follow an element's linked diagram (or create/link one if it has none)",
+    category: 'Links & notes',
+    keys: 'Mod+Shift+Click'
   },
   {
     id: 'links.peek',
