@@ -12,7 +12,7 @@ The page switches highlights but has no visibility sets. The app's HTML export l
 ## Tasks
 - [ ] Decide whether it is wanted
 - [ ] A list of the sets in the page, ticked as the diagram opens, hiding by the same rule as the app (an element is visible while any of its sets is shown)
-- [ ] Decide what the app's export does with sets that are hidden when the page is made: left out as now, or carried and unticked
 
 ## Notes
+- What is hidden when the page is made is left out, as now (maintainer, 2026-12-25): what you see at export time is what you get, and highlights that are on then are on in the page.
 - Stories are not part of this.
