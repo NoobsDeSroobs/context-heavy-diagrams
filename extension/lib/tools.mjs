@@ -31,9 +31,15 @@ import {
   metamodelProblems,
   parseMetamodelText
 } from '../../src/shared/conformance/report.ts'
-import { compareDiagrams, diffToJson, notesBetween } from '../../src/shared/compare/report.ts'
+import {
+  compareDiagrams,
+  diffToJson,
+  hasChanges,
+  notesBetween
+} from '../../src/shared/compare/report.ts'
 // The same render as `chd export` (ADR 0138), and the mark that tells an export from a file a person wrote.
 import { EXPORT_EXTENSION, renderExport } from '../../src/cli/exportCommand.ts'
+import { renderDiffPage } from '../../src/cli/diffPage.ts'
 import { hasExportMark } from '../../src/shared/export/exportMark.ts'
 import { DEFAULT_SVG_EXPORT_OPTIONS } from '../../src/shared/export/renderDiagram.ts'
 // The same containment rule the command line applies to a stored note path (ADR 0115).
@@ -417,17 +423,20 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     return full === null ? null : noteOnDisk(full)
   }
 
-  // `chd diff` (ADR 0132): the same shared code, so the same result as `chd diff --json`. The
-  // earlier version is a second file in the folder, or the same file in git at a revision
-  // (`chd diff <file> --rev`, ADR 0142).
-  async function diffDiagrams({
-    old_path: oldPath,
-    old_content: oldContent,
-    new_path: newPath,
-    new_content: newContent,
-    revision,
-    match
-  }) {
+  // The two versions a diff tool was asked for, compared by the shared code `chd diff` uses (ADR
+  // 0132). The earlier version is a second file in the folder, its text, or the same file in git at
+  // a revision (`chd diff <file> --rev`, ADR 0142). `newer` is the later side as given.
+  async function compareVersions(
+    {
+      old_path: oldPath,
+      old_content: oldContent,
+      new_path: newPath,
+      new_content: newContent,
+      revision,
+      match
+    },
+    tool
+  ) {
     const hasOldPath = typeof oldPath === 'string' && oldPath.trim() !== ''
     const earlier = [hasOldPath, oldContent !== undefined, revision !== undefined]
     if (earlier.filter(Boolean).length > 1) {
@@ -438,7 +447,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     const newer = diagramInput(
       { path: newPath, content: newContent },
       { path: 'new_path', content: 'new_content' },
-      'diff_diagrams',
+      tool,
       'new content'
     )
     if (!earlier[0] && !earlier[1]) {
@@ -447,12 +456,14 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
           'new_content needs an earlier version to compare with: give old_path or old_content (a revision compares a file on disk with git)'
         )
       }
-      return diffWithGit(newer, revision ?? 'HEAD', match === true)
+      const at = revision ?? 'HEAD'
+      const compared = await compareWithGit(newer, at, match === true)
+      return { compared, newer, heading: `${basename(newer.rel)} against ${at}` }
     }
     const older = diagramInput(
       { path: oldPath, content: oldContent },
       { path: 'old_path', content: 'old_content' },
-      'diff_diagrams',
+      tool,
       'old content'
     )
     const olderDiagram = parsed(older)
@@ -466,19 +477,23 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
             before: (stored) => noteBeside(older.absolute, stored),
             after: (stored) => noteBeside(newer.absolute, stored)
           })
-    return diffToJson(
-      compareDiagrams(olderDiagram, newerDiagram, {
-        olderName: older.rel,
-        newerName: newer.rel,
-        match: match === true,
-        notes
-      })
-    )
+    const compared = compareDiagrams(olderDiagram, newerDiagram, {
+      olderName: older.rel,
+      newerName: newer.rel,
+      match: match === true,
+      notes
+    })
+    const [from, to] = [basename(older.rel), basename(newer.rel)]
+    return {
+      compared,
+      newer,
+      heading: from === to ? `${to}: what changed` : `${to} against ${from}`
+    }
   }
 
   // The file on disk against the same file at a git revision. Git is asked for that one file only,
   // and the note files on disk are read under the folder rules (ADR 0142).
-  async function diffWithGit(newer, revision, match) {
+  async function compareWithGit(newer, revision, match) {
     if (typeof revision !== 'string') throw new ToolError('revision must be text')
     const result = await buildGitSession(newer.absolute, revision, {
       allowed: noteMayBeRead,
@@ -487,14 +502,54 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     if (!result.ok) throw new ToolError(result.message)
     const { base, next, notesContent } = result.session
     const name = basename(newer.rel)
-    return diffToJson(
-      compareDiagrams(base, next, {
-        olderName: `${name} at ${revision}`,
-        newerName: `${name} on disk`,
-        match,
-        notes: notesContent ?? {}
-      })
+    return compareDiagrams(base, next, {
+      olderName: `${name} at ${revision}`,
+      newerName: `${name} on disk`,
+      match,
+      notes: notesContent ?? {}
+    })
+  }
+
+  // `chd diff --json`.
+  async function diffDiagrams(args) {
+    return diffToJson((await compareVersions(args, 'diff_diagrams')).compared)
+  }
+
+  // `chd diff --format html`: the page, written beside the later diagram as <name>.diff.html. A tool
+  // of its own, so diff_diagrams stays one that only reads. It replaces only a page or an export it
+  // made itself (ADR 0109).
+  async function saveDiffPage({
+    old_path: oldPath,
+    new_path: newPath,
+    revision,
+    match,
+    theme = 'dark'
+  }) {
+    requireSwitch('write', 'Saving the diff page')
+    if (theme !== 'light' && theme !== 'dark') throw new ToolError('theme must be light or dark')
+    const { compared, newer, heading } = await compareVersions(
+      { old_path: oldPath, new_path: newPath, revision, match },
+      'save_diff_page'
     )
+    const page = await renderDiffPage(
+      {
+        compared,
+        diagramDir: dirname(newer.absolute),
+        heading,
+        theme,
+        source: 'save_diff_page'
+      },
+      { iconDir: builtinIconDir() }
+    )
+    const name = `${basename(newer.rel, '.chd')}.diff.html`
+    const saved = writeExportBeside(newer.absolute, name, 'html', Buffer.from(page.text, 'utf-8'))
+    const { classification } = compared
+    return {
+      ...saved,
+      changed: hasChanges(classification),
+      counts: classification.counts,
+      ...(page.warnings.length > 0 ? { warnings: page.warnings } : {})
+    }
   }
 
   // Whether the folder rules allow reading a note at all, whether or not it exists now (git may
@@ -858,6 +913,44 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     }
   }
 
+  // Writes a file an export made beside its diagram. It replaces only one an earlier export made,
+  // which it knows by its mark, never a file a person wrote (ADR 0109).
+  function writeExportBeside(diagramAbsolute, name, format, bytes) {
+    if (bytes.length > MAX_FILE_BYTES) {
+      throw new ToolError(
+        `the export is larger than the ${MAX_FILE_BYTES / (1024 * 1024)} MB limit`
+      )
+    }
+    const target = join(dirname(diagramAbsolute), name)
+    const { absolute: targetAbsolute, relative: targetRel } = resolveInFolder(
+      root,
+      relative(root, target),
+      'read',
+      { mustExist: false }
+    )
+    let replaced = false
+    if (existsSync(targetAbsolute)) {
+      if (lstatSync(targetAbsolute).isSymbolicLink() || !statSync(targetAbsolute).isFile()) {
+        throw new ToolError(`"${targetRel}" is not a plain file, so it was not overwritten.`)
+      }
+      if (!hasExportMark(format, readFileSync(targetAbsolute))) {
+        throw new ToolError(
+          `"${targetRel}" already exists and was not made by an export, so it was not overwritten. Rename or delete it first.`
+        )
+      }
+      replaced = true
+    }
+    try {
+      disk.writeFile(targetAbsolute, bytes, replaced ? undefined : { flag: 'wx' })
+    } catch (error) {
+      if (error.code === 'EEXIST') {
+        throw new ToolError(`"${targetRel}" appeared meanwhile, so it was not overwritten.`)
+      }
+      throw error
+    }
+    return { path: targetRel, replaced }
+  }
+
   // The diagram as an image or a file, drawn as `chd export` draws it (ADR 0124, 0138). Without save
   // it writes nothing and answers with the render; with save it writes the file beside the diagram,
   // named after it, and answers with its path. It replaces only an earlier export of its own, which
@@ -936,39 +1029,8 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       return { parts }
     }
 
-    if (bytes.length > MAX_FILE_BYTES) {
-      throw new ToolError(
-        `the export is larger than the ${MAX_FILE_BYTES / (1024 * 1024)} MB limit`
-      )
-    }
-    const target = join(dirname(absolute), name)
-    const { absolute: targetAbsolute, relative: targetRel } = resolveInFolder(
-      root,
-      relative(root, target),
-      'read',
-      { mustExist: false }
-    )
-    let replaced = false
-    if (existsSync(targetAbsolute)) {
-      if (lstatSync(targetAbsolute).isSymbolicLink() || !statSync(targetAbsolute).isFile()) {
-        throw new ToolError(`"${targetRel}" is not a plain file, so it was not overwritten.`)
-      }
-      if (!hasExportMark(format, readFileSync(targetAbsolute))) {
-        throw new ToolError(
-          `"${targetRel}" already exists and was not made by an export, so it was not overwritten. Rename or delete it first.`
-        )
-      }
-      replaced = true
-    }
-    try {
-      disk.writeFile(targetAbsolute, bytes, replaced ? undefined : { flag: 'wx' })
-    } catch (error) {
-      if (error.code === 'EEXIST') {
-        throw new ToolError(`"${targetRel}" appeared meanwhile, so it was not overwritten.`)
-      }
-      throw error
-    }
-    return { path: targetRel, bytes: bytes.length, replaced, ...warnings }
+    const saved = writeExportBeside(absolute, name, format, bytes)
+    return { path: saved.path, bytes: bytes.length, replaced: saved.replaced, ...warnings }
   }
 
   function roomForLabelTool(question) {
@@ -993,6 +1055,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     validate_metamodel: validateMetamodel,
     check_diagram: checkDiagram,
     diff_diagrams: diffDiagrams,
+    save_diff_page: saveDiffPage,
     read_file: readFile,
     create_file: createFile,
     update_file: updateFile,

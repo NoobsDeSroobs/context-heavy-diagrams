@@ -52,6 +52,10 @@
       "description": "Read-only. See what changed in a diagram: between two files or drafts, or since a commit in git."
     },
     {
+      "name": "save_diff_page",
+      "description": "Writes; deletes no file. Save a web page showing what changed on the diagram, for someone without the app. Only if you enable write operations."
+    },
+    {
       "name": "edit_diagram",
       "description": "Writes; deletes no file. Build or change a diagram step by step: add, connect, move, restyle, tag, link, note, route and delete elements, and learn what is wrong with the layout. Only if you enable write operations."
     },

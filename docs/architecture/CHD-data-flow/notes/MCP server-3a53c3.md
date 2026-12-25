@@ -25,6 +25,7 @@ Every tool is offered whatever operations the permission switches allow, which i
 - `update_file`: replaces one, only with the fingerprint of the version that was read
 - `edit_diagram`: creates or changes a diagram with a list of operations
 - `export_diagram` with `save`: writes beside the diagram, replacing only an earlier export
+- `save_diff_page`: writes `<name>.diff.html`, the changes between two versions, replacing only an earlier export
 
 ## Tool that needs the delete switch
 

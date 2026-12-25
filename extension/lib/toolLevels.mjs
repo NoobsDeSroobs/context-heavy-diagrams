@@ -25,6 +25,7 @@ export const TOOL_LEVELS = {
   validate_metamodel: 'read',
   check_diagram: 'read',
   diff_diagrams: 'read',
+  save_diff_page: 'write',
   inspect_diagram: 'read',
   room_for_label: 'read',
   export_diagram: 'write',

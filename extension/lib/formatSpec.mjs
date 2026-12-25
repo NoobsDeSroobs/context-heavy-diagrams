@@ -20,7 +20,7 @@ topics of the same tool ("build", "fields", "authoring", "layout", "conformance"
 place of the commands the text names: \`node scripts/validate_chd.mjs <file>\` is validate_diagram
 (for a .chdmeta file, \`chd validate\` is validate_metamodel),
 \`chd hash <file>\` is the fingerprint read_file returns, \`chd diff\` is diff_diagrams (its \`--rev\` is
-the revision argument) and \`chd check\` is check_diagram. \`chd edit\` is edit_diagram (\`--base\` is
+the revision argument; \`chd diff --format html\` is save_diff_page) and \`chd check\` is check_diagram. \`chd edit\` is edit_diagram (\`--base\` is
 its base_fingerprint), \`chd ask inspect\` is inspect_diagram and \`chd ask room\` is room_for_label.
 Use update_file/create_file to write, a metamodel too.)
 

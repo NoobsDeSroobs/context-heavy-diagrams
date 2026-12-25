@@ -3,6 +3,7 @@
 // a guess, so the comparison only uses it when the reviewer asks, and says so where it did.
 
 import type { DiagramEdge, DiagramFile, DiagramNode } from '../diagram'
+import { reviewKey } from './classify.ts'
 
 // Elements that exist on one side only (their ids are not in the other version).
 function removedAndAdded<T extends { id: string }>(
@@ -244,6 +245,14 @@ function matchNodes(
 
 function endKey(edge: DiagramEdge, mapped: (id: string) => string): string {
   return `${mapped(edge.source)}\u0000${mapped(edge.target)}\u0000${edge.label ?? ''}`
+}
+
+// The later ids of the matched elements and connections, as review keys.
+export function matchedKeys(matches: IdMatches | null): Set<string> {
+  return new Set([
+    ...[...(matches?.nodes.values() ?? [])].map((id) => reviewKey({ kind: 'node', id })),
+    ...[...(matches?.edges.values() ?? [])].map((id) => reviewKey({ kind: 'edge', id }))
+  ])
 }
 
 // Which removed element is probably which added one, nodes first, then the connections between

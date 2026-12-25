@@ -65,7 +65,10 @@ export const COMMAND_LEVELS = {
   validate: ['read', 'changes nothing.'],
   hash: ['read', 'changes nothing.'],
   check: ['read', 'changes nothing.'],
-  diff: ['read', 'changes nothing; it reads git, it does not change it.'],
+  diff: [
+    'write',
+    'changes no diagram and no git history; with --format html it creates or replaces the page it writes; deletes no file.'
+  ],
   ask: ['read', 'changes nothing.'],
   export: ['write', 'creates or replaces the file it writes, never a diagram; deletes no file.'],
   edit: [
@@ -103,7 +106,7 @@ Usage:
   chd hash <file.chd>                      Print the file's fingerprint (SHA-256 of its bytes)
   chd export <file.chd> [options]          Draw the diagram as an SVG, PNG, draw.io or HTML file
   chd check <file.chd>... --metamodel <m>  Does a diagram follow a metamodel's rules?
-  chd diff <old.chd> <new.chd>             What changed between two versions (or against git)
+  chd diff <old.chd> <new.chd>             What changed between two versions, as text or a page
   chd edit <file.chd> --base <hash>        Build or change a diagram with a list of operations
   chd ask inspect|room ...                 Ask about the layout of a diagram while you build it
   chd mcp <folder> [--allow-write] [--allow-delete]
@@ -343,7 +346,7 @@ async function diffCommand(args) {
     printHelp('diff', bundle.DIFF_USAGE)
     return 0
   }
-  return bundle.runDiff(args)
+  return bundle.runDiff(args, { iconDir: builtinIconDir() })
 }
 
 // `edit` and `ask` share one bundle. `edit` checks what it would write with the skill's validator,

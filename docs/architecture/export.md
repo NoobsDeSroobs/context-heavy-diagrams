@@ -31,6 +31,10 @@ A diagram can leave the app as SVG, PNG, a draw.io file or an HTML page. `chd ex
 
 A third renderer follows the canvas, so this table is where to look when one changes. A test exports every diagram under `examples/` in both themes and checks the file is balanced, deterministic, free of `NaN`, that every reference resolves, that a container comes before its children, and that no style value would break the style string.
 
+## Diff page (`renderCompareHtml`)
+
+`chd diff --format html` and the MCP server's `save_diff_page`: what the app's compare window shows, on one page, without its reverts. The drawing is `renderDiagramSvg` with `compare` set (`compareMarks.ts`: outlines, badges, line colours, the restyle glow, the brush and the dimming of `compare.css`; a test holds the colours to it). The words are the shared review's (`src/shared/compare/`), so the window, the text of `chd diff` and the page say the same. Like the HTML page it has one script, allowed by its hash, and makes no request. The dimming is the Isolate preference's default.
+
 ## HTML page (`renderDiagramHtml`)
 
 One self-contained `.html` that someone without the app opens in a browser to read the diagram: pan, zoom and fit; click or hover an element or a connection for its label, tags and note; highlights with a toggle-all per key; search over labels, tags and notes; switches for gates and edge animation. It is a static snapshot of what the app shows when it is made, in the theme shown, like the other exports (`src/shared/export/html.ts`, called by File → Export → HTML page… and `chd export --format html`).

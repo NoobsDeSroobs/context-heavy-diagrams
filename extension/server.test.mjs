@@ -64,6 +64,7 @@ async function exercise(entry) {
         'list_files',
         'read_file',
         'room_for_label',
+        'save_diff_page',
         'search_files',
         'update_file',
         'validate_diagram',

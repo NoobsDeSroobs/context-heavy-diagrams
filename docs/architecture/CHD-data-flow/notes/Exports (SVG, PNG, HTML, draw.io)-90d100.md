@@ -3,3 +3,5 @@ Copies for reading elsewhere. The `.chd` stays the source, and an export can be 
 - **App**: written where the person chooses.
 - **Command line**: beside the diagram, or where `-o` says.
 - **MCP server**: beside the diagram only, named after it, and only replacing an earlier export of its own.
+
+A diff page shows what changed between two versions; it is named `<name>.diff.html`.

@@ -71,6 +71,7 @@ import {
   pulseRadius
 } from '../styling/edgeAnimation.ts'
 import type { Theme } from '../styling/theme.ts'
+import type { CompareStatus } from '../compare/classify.ts'
 import {
   DEFAULT_FONT_FAMILY,
   PAGE_TOKENS,
@@ -104,6 +105,14 @@ import {
 import { plainColor } from './color.ts'
 import { isolateIcon } from '../icons/isolate.ts'
 import { iconParts } from './iconMarkup.ts'
+import {
+  MARK_REACH,
+  markedGroup,
+  markedLine,
+  nodeMarks,
+  restyleGlow,
+  type CompareMarks
+} from './compareMarks.ts'
 import {
   buildExportLegendItems,
   stencilLegendRows,
@@ -167,6 +176,9 @@ export interface SvgExportOptions {
   portalMark?: PortalMarkKind
   // Marks for the HTML export's page; see PageMarks.
   page?: PageMarks
+  // Draws the diagram as a comparison, as the compare window does: each changed element and
+  // connection marked, the rest dimmed.
+  compare?: CompareMarks
 }
 
 export const DEFAULT_SVG_EXPORT_OPTIONS = {
@@ -718,6 +730,10 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   // The body of an element is wrapped so a single highlight can recolour its border on the page.
   const body = (shape: string): string => (page ? `<g class="chd-body">${shape}</g>` : shape)
   const extent = new Extent()
+  const compare = options.compare
+  // The class and opacity of a group in a comparison; neither in any other drawing.
+  const marked = (status: CompareStatus | undefined): { className: string; opacity: string } =>
+    compare ? markedGroup(status, compare.dimOpacity) : { className: '', opacity: '' }
   // Each drawing of an icon, on an element or in the legend, gets the next number for its ids.
   let iconUses = 0
   const nextIconUse = (): number => iconUses++
@@ -760,11 +776,17 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
         for (const p of flattenPath(d)) extent.add(x + p.x, y + p.y, pad)
       }
       box = { x, y, width, height }
+      const status = compare?.nodes.get(node.id)
+      if (compare) {
+        parts.push(nodeMarks(status, box, compare.cosmeticNodes.has(node.id)))
+        extent.rect(x - MARK_REACH, y - MARK_REACH, width + MARK_REACH * 2, height + MARK_REACH * 2)
+      }
+      const group = marked(status)
       drawn.push({
         z: laid.z,
         layer: 1,
         order: laid.order,
-        svg: `<g class="chd-line" data-id="${esc(node.id)}">${parts.join('')}</g>`
+        svg: `<g class="chd-line${group.className}" data-id="${esc(node.id)}"${group.opacity}>${parts.join('')}</g>`
       })
       obstacles.push(box)
       continue
@@ -906,6 +928,15 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       extent.add(x + width / 2, y - 7)
     }
 
+    const status = compare?.nodes.get(node.id)
+    if (compare) {
+      parts.push(nodeMarks(status, { x, y, width, height }, compare.cosmeticNodes.has(node.id)))
+      if (status || compare.cosmeticNodes.has(node.id)) {
+        extent.rect(x - MARK_REACH, y - MARK_REACH, width + MARK_REACH * 2, height + MARK_REACH * 2)
+      }
+    }
+    const group = marked(status)
+
     const rotation = kind === 'text' ? (node.rotation ?? 0) : 0
     const rotated = rotation % 360 !== 0
     const transform = rotated
@@ -915,7 +946,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       z: laid.z,
       layer: 1,
       order: laid.order,
-      svg: `<g class="chd-${kind}" data-id="${esc(node.id)}"${pageAttrs(node.id, node.metadata)}${transform}>${parts.join('')}</g>`
+      svg: `<g class="chd-${kind}${group.className}" data-id="${esc(node.id)}"${pageAttrs(node.id, node.metadata)}${transform}${group.opacity}>${parts.join('')}</g>`
     })
 
     if (rotated) {
@@ -971,7 +1002,8 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
     const { edge, from, to } = laid
     const matches = matchingHighlights(edge.metadata, highlights, enabled)
     const single = matches.length === 1 ? matches[0] : undefined
-    const look = resolveEdgeLook(edge.style, theme, single)
+    const status = compare?.edges.get(edge.id)
+    const look = markedLine(resolveEdgeLook(edge.style, theme, single), status)
     const d = buildEdgePath(
       edge.style?.routingStyle,
       from,
@@ -1005,12 +1037,13 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       const motion = page ? edgeMotion(edge.style, strokedPath(d, look), look) : undefined
       line = `<path${motion?.line ?? ''} d="${strokedPath(d, look)}" fill="none"${applyStroke(look)}/>${motion?.pulse ?? ''}${arrowheadsFor(d, look)}`
     }
+    if (status === 'restyled') marks.under += restyleGlow(d, look.strokeWidth)
     const at = pointAtRatio(d, edge.style?.labelPosition ?? 0.5)
     drawn.push({
       z: laid.z,
       layer: 0,
       order: laid.order,
-      svg: `<g class="chd-edge" data-id="${esc(edge.id)}"${pageAttrs(edge.id, edge.metadata, { x: at.x, y: at.y - 14 })}>${marks.under}${line}${marks.over}${options.crossings ? gatesFor(edge.source, edge.target, flat) : ''}</g>`
+      svg: `<g class="chd-edge${marked(status).className}" data-id="${esc(edge.id)}"${pageAttrs(edge.id, edge.metadata, { x: at.x, y: at.y - 14 })}${marked(status).opacity}>${marks.under}${line}${marks.over}${options.crossings ? gatesFor(edge.source, edge.target, flat) : ''}</g>`
     })
     const pad =
       look.strokeWidth / 2 +
@@ -1072,7 +1105,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
             `${font} stroke="${esc(color)}" stroke-width="${num(width)}" stroke-linejoin="round" stroke-linecap="round"`
           )
         labels.push(
-          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><defs>${shrunk.runs
+          `<g class="chd-edge-label${marked(status).className}" data-id="${esc(edge.id)}"${marked(status).opacity}><defs>${shrunk.runs
             .map((run, i) => `<path id="${runId(i)}" d="${esc(run.d)}"/>`)
             .join('')}</defs>` +
             (background === 'shrinkwrap'
@@ -1090,8 +1123,10 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
         const chipHeight = Math.max(labelLook.font.size, lines.length * lineHeight) + 2 + 2
         const left = at.x - chipWidth / 2
         const top = at.y - chipHeight / 2
+        // A changed connection's label loses its border, as in the compare window.
+        const border = status ? '' : ` stroke="${tokens.border}"`
         labels.push(
-          `<g class="chd-edge-label" data-id="${esc(edge.id)}"><rect x="${num(left + 0.5)}" y="${num(top + 0.5)}" width="${num(chipWidth - 1)}" height="${num(chipHeight - 1)}" rx="4" fill="${tokens.soft}" stroke="${tokens.border}"/>` +
+          `<g class="chd-edge-label${marked(status).className}" data-id="${esc(edge.id)}"${marked(status).opacity}><rect x="${num(left + 0.5)}" y="${num(top + 0.5)}" width="${num(chipWidth - 1)}" height="${num(chipHeight - 1)}" rx="4" fill="${tokens.soft}"${border}/>` +
             textLines(lines, labelLook, left + 7, textWidth, top + 2) +
             '</g>'
         )

@@ -1467,3 +1467,27 @@ test('read_file can read part of a text file by line and says it is a part', () 
   writeFileSync(join(folder, 'pic.png'), Buffer.from([0x89, 0x50, 0, 0]))
   refusal(() => tools.read_file({ path: 'pic.png', start_line: 1 }), /not text/)
 })
+
+test('save_diff_page writes the page beside the diagram and replaces only its own', async () => {
+  writeFileSync(join(folder, 'old.chd'), diagramJson([entity('a', 'Billing')]))
+  writeFileSync(join(folder, 'new.chd'), diagramJson([entity('a', 'Billing (EU)')]))
+  const args = { old_path: 'old.chd', new_path: 'new.chd' }
+  const first = await make().save_diff_page(args)
+  assert.equal(first.path, 'new.diff.html')
+  assert.equal(first.changed, true)
+  assert.equal(first.replaced, false)
+  const page = readFileSync(join(folder, 'new.diff.html'), 'utf8')
+  assert.match(page, /<title>new\.chd against old\.chd<\/title>/)
+  assert.equal((await make().save_diff_page(args)).replaced, true)
+  writeFileSync(join(folder, 'new.diff.html'), '<p>mine</p>')
+  await assert.rejects(() => make().save_diff_page(args), /was not made by an export/)
+  assert.equal(readFileSync(join(folder, 'new.diff.html'), 'utf8'), '<p>mine</p>')
+})
+
+test('save_diff_page needs the write switch', async () => {
+  const readOnly = createTools({ root, specSources: loadSpecSources() })
+  await assert.rejects(
+    () => readOnly.save_diff_page({ old_path: 'a.chd', new_path: 'a.chd' }),
+    /Enable write/
+  )
+})

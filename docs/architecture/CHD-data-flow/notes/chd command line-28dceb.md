@@ -10,7 +10,7 @@ The `chd` command, for a person, a script or a pipeline.
 - `validate <file|->... [--recursive]`: is a diagram or metamodel well-formed? `--recursive` follows linked diagrams
 - `hash <file>`: the file's fingerprint (SHA-256 of its bytes)
 - `check <file>... --metamodel <file or built-in name> [--json]`: does a diagram follow the rules?
-- `diff <old> <new>`, or `diff <file> [--rev <revision>]` against git; `--match`, `--json`, `--exit-code`
+- `diff <old> <new>`, or `diff <file> [--rev <revision>]` against git; `--match`, `--json`, `--exit-code`. With `--format html` it writes a diff page, see below
 - `ask inspect <file>` (`--styles`, `--issues-only`, `--ids`, `--container`): the elements and layout problems
 - `ask room --label <text> --direction horizontal|vertical`: before two elements are placed, how many pixels to leave between them so that the connection's label does not hide its line or arrowhead
 
@@ -25,12 +25,13 @@ The `chd` command, for a person, a script or a pipeline.
   | `--theme light\|dark` | `dark` |
   | `--highlight <key[=value]>` | no highlight is switched on |
   | `--icon-packs <folder>` | icons of installed packs are left out |
-  | `--padding <px>` (SVG, PNG) | 40 |
+  | `--padding <px>` (SVG, PNG) | 24 |
   | `--background theme\|transparent\|#hex` (SVG, PNG) | `theme` |
   | `--no-legend` (SVG, PNG) | the legend is drawn |
   | `--legend-corner <corner>` (SVG, PNG) | `bottom-left` |
 
   Replaces the file it writes, never a diagram
+- `diff ... --format html`: writes a diff page (`-o`, else `<name>.diff.html` beside the diagram; `--theme`, `--icon-packs` as for `export`). Never over a diagram
 - `edit <file> [--ops <file>] [--base <fingerprint>]`: creates a diagram, or changes one only with `--base`, the fingerprint of the version the change is based on. Only inside the current folder
 - `mcp <folder> [--allow-write] [--allow-delete]`: starts the MCP server
 

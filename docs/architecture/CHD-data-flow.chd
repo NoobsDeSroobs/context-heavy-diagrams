@@ -651,7 +651,7 @@
         }
       },
       "data": {
-        "label": "Exports (SVG, PNG, HTML, draw.io)",
+        "label": "Exports and diff pages (SVG, PNG, HTML, draw.io)",
         "notes": "CHD-data-flow/notes/Exports (SVG, PNG, HTML, draw.io)-90d100.md"
       }
     },
@@ -1258,6 +1258,28 @@
         {
           "x": 1210,
           "y": 285
+        }
+      ]
+    },
+    {
+      "id": "edge-b3bc853a-ffe0-43d8-9840-fb2ce988eab2",
+      "type": "labeled",
+      "source": "entity-f159fc89-5dd4-4425-b9c5-3593af55a91d",
+      "target": "entity-f8716f18-dd4d-44b3-8401-18d62918c9de",
+      "sourceHandle": "left",
+      "targetHandle": "left",
+      "label": "diff",
+      "style": {
+        "routingStyle": "step"
+      },
+      "points": [
+        {
+          "x": 1040,
+          "y": 415
+        },
+        {
+          "x": 1040,
+          "y": 705
         }
       ]
     }
