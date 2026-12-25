@@ -49,11 +49,7 @@
     },
     {
       "name": "diff_diagrams",
-      "description": "Read-only. See what changed in a diagram: between two files or drafts, or since a commit in git."
-    },
-    {
-      "name": "save_diff_page",
-      "description": "Writes; deletes no file. Save a web page showing what changed on the diagram, for someone without the app. Only if you enable write operations."
+      "description": "Writes; deletes no file. See what changed in a diagram: between two files or drafts, or since a commit in git; with save, also write a web page of the changes beside it (replacing only an earlier one). Comparing always works; saving needs write operations."
     },
     {
       "name": "edit_diagram",

@@ -39,8 +39,6 @@ const SERVER_TOOL = {
   ask: 'inspect_diagram',
   export: 'export_diagram'
 }
-// A command's second tool, where one of its formats writes a file and the rest only read.
-const SECOND_TOOL = { diff: 'save_diff_page' }
 // The server's reading tools that the command line leaves to the shell it runs in: a shell has grep,
 // ls and cat, and the server has none.
 const SERVER_ONLY = {
@@ -390,7 +388,7 @@ test('standard input can be used once, and a draft needs something to compare wi
 })
 
 test('every server tool is either behind a chd command or listed as server-only', () => {
-  const covered = new Set([...Object.values(SERVER_TOOL), ...Object.values(SECOND_TOOL)])
+  const covered = new Set(Object.values(SERVER_TOOL))
   for (const tool of Object.keys(tools)) {
     assert.ok(
       covered.has(tool) || tool in SERVER_ONLY,

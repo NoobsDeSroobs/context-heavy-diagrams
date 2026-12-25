@@ -15,8 +15,8 @@
 //
 // A level is what a tool can do at most, for a client or gateway that decides by it. It is not the
 // install's two switches (src/shared/ai/mcpSwitches.ts), which a tool checks inside itself on the one
-// operation that needs it: export_diagram is `write` because it can save, and still draws with the
-// write switch off.
+// operation that needs it: export_diagram and diff_diagrams are `write` because they can save, and
+// still draw and compare with the write switch off.
 export const TOOL_LEVELS = {
   list_files: 'read',
   search_files: 'read',
@@ -24,8 +24,7 @@ export const TOOL_LEVELS = {
   validate_diagram: 'read',
   validate_metamodel: 'read',
   check_diagram: 'read',
-  diff_diagrams: 'read',
-  save_diff_page: 'write',
+  diff_diagrams: 'write',
   inspect_diagram: 'read',
   room_for_label: 'read',
   export_diagram: 'write',

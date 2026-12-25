@@ -33,7 +33,7 @@ A third renderer follows the canvas, so this table is where to look when one cha
 
 ## Diff page (`renderCompareHtml`)
 
-`chd diff --format html` and the MCP server's `save_diff_page`: what the app's compare window shows, on one page, without its reverts. The drawing is `renderDiagramSvg` with `compare` set (`compareMarks.ts`: outlines, badges, line colours, the restyle glow, the brush and the dimming of `compare.css`; a test holds the colours to it). The words are the shared review's (`src/shared/compare/`), so the window, the text of `chd diff` and the page say the same. Like the HTML page it has one script, allowed by its hash, and makes no request. The dimming is the Isolate preference's default.
+`chd diff --format html` and the MCP server's `diff_diagrams` with `save`: what the app's compare window shows, on one page, without its reverts. The drawing is `renderDiagramSvg` with `compare` set (`compareMarks.ts`: outlines, badges, line colours, the restyle glow, the brush and the dimming of `compare.css`; a test holds the colours to it). The words are the shared review's (`src/shared/compare/`), so the window, the text of `chd diff` and the page say the same. Like the HTML page it has one script, allowed by its hash, and makes no request. The dimming is the Isolate preference's default.
 
 ## HTML page (`renderDiagramHtml`)
 

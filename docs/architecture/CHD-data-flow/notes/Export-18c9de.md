@@ -5,7 +5,7 @@ Draws a diagram, for the app, `chd export` and the MCP server's `export_diagram`
 - **SVG** and **PNG**: a picture, with options for theme, highlights, padding, background and legend
 - **HTML**: one self-contained page with tags, notes, highlights and search. It makes no network request
 - **draw.io**: for editing in draw.io / diagrams.net. What draw.io cannot hold is listed
-- **Diff page**: the changes between two versions on one self-contained page, looking as the app's compare window does, made by `chd diff --format html` and `save_diff_page`
+- **Diff page**: the changes between two versions on one self-contained page, looking as the app's compare window does, made by `chd diff --format html` and `diff_diagrams` with `save`
 
 ## Differences
 

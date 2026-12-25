@@ -18,6 +18,8 @@ export const STATUS_COLOR: Record<CompareStatus, string> = {
 export const COSMETIC_COLOR = '#6475e8'
 
 export const REMOVED_OPACITY = 0.75
+// A removed element's outline is dashed, as its legend swatch is.
+export const REMOVED_OUTLINE_DASH = '9 6'
 
 // The compare window dims as strongly as Isolate mode does; this is that preference's default.
 export const DIM_OPACITY = 0.5

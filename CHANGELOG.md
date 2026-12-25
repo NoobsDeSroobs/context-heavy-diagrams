@@ -6,11 +6,15 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Added
 
-- **A page that shows what changed.** `chd diff … --format html` writes one self-contained page: the diagram marked as the app's compare window marks it, with the list of changes beside it, hover cards and the same keys, for someone who does not have the app. It cannot revert anything, and it makes no network request. The MCP server makes the same page with a new tool, `save_diff_page`, which needs the write switch and only replaces a page it made. The "review" examples are a pair to try it on.
+- **A page that shows what changed.** `chd diff … --format html` writes one self-contained page: the diagram marked as the app's compare window marks it, with the list of changes beside it, hover cards and the same keys, for someone who does not have the app. It cannot revert anything, and it makes no network request. The MCP server makes the same page with `diff_diagrams` and `save`, which needs the write switch and replaces only a page it made; because it can now write, the tool is declared a write tool, so a client that asks before writes asks before a comparison too. The "review" examples are a pair to try it on.
 
 ### Changed
 
 - **Exports made without the app are dark.** `chd export` and the MCP server's `export_diagram` drew the light theme unless told otherwise; add `--theme light` (in the tool, `theme: light`) to keep that. A script that redraws a picture for a README now writes a dark one. An export from the app still draws the theme the app shows.
+
+### Fixed
+
+- **A removed element's outline is dashed** in the compare window, as its legend shows it. It was drawn solid.
 
 ## 0.21.0 (2026-12-25)
 

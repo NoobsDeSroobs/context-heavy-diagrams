@@ -58,6 +58,15 @@ test('each element and connection is marked by its status, and the rest dimmed',
   assert.ok(html.includes('class="chd-cmp-glow"'), 'a restyled connection glows')
 })
 
+test('only a removed element has a dashed outline', () => {
+  const html = page()
+  const outlineOf = (id) =>
+    html.slice(groupOf(html, id).index).match(/<rect class="chd-cmp-outline"[^>]*>/)[0]
+  assert.match(outlineOf('gone'), /stroke-dasharray=/)
+  assert.doesNotMatch(outlineOf('new'), /stroke-dasharray=/)
+  assert.doesNotMatch(outlineOf('b'), /stroke-dasharray=/)
+})
+
 test('the list and the hover cards say what the compare window says, escaped', () => {
   const html = page()
   assert.ok(html.includes('data-key="node:b"'))
@@ -94,4 +103,5 @@ test('the marks have the compare window’s colours and strengths', () => {
     assert.ok(css.includes(`--cmp-${status}: ${color};`), status)
   }
   assert.match(css, new RegExp(`opacity: ${REMOVED_OPACITY};`))
+  assert.match(css, /\.react-flow__node\.cmp\.cmp-removed \{\s*outline-style: dashed;/)
 })

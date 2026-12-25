@@ -3,7 +3,12 @@
 // The badges' signs are drawn, not written, so they look the same in every font.
 
 import type { CompareStatus } from '../compare/classify.ts'
-import { COSMETIC_COLOR, REMOVED_OPACITY, STATUS_COLOR } from '../compare/marks.ts'
+import {
+  COSMETIC_COLOR,
+  REMOVED_OPACITY,
+  REMOVED_OUTLINE_DASH,
+  STATUS_COLOR
+} from '../compare/marks.ts'
 import { plainColor } from './color.ts'
 import type { LineLook } from './appearance.ts'
 
@@ -81,8 +86,9 @@ export function nodeMarks(
     const color = STATUS_COLOR[status]
     const bx = x + width + 2
     const by = y - 2
+    const dash = status === 'removed' ? ` stroke-dasharray="${REMOVED_OUTLINE_DASH}"` : ''
     out +=
-      `<rect class="chd-cmp-outline" x="${n(x - 4.5)}" y="${n(y - 4.5)}" width="${n(width + 9)}" height="${n(height + 9)}" rx="9" fill="none" stroke="${color}" stroke-width="3"/>` +
+      `<rect class="chd-cmp-outline" x="${n(x - 4.5)}" y="${n(y - 4.5)}" width="${n(width + 9)}" height="${n(height + 9)}" rx="9" fill="none" stroke="${color}" stroke-width="3"${dash}/>` +
       `<circle cx="${n(bx)}" cy="${n(by)}" r="10" fill="${color}"/>` +
       sign(status, bx, by)
   }

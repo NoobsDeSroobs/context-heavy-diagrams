@@ -9,7 +9,7 @@ In Progress
 ## Tasks
 - [x] Design the page: the compare window's view, changed elements marked in its statuses, and its change list, including changes to the legend, highlights, required tags and the like
 - [x] `chd diff --format html -o <file>`, for two files and for `--rev`, reusing the comparison (`src/shared/compare/report.ts`) and the HTML export's renderer
-- [x] The same in the MCP server ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)): a tool of its own, `save_diff_page`, so `diff_diagrams` stays one that only reads
+- [x] The same in the MCP server ([ADR 0138](../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)): `diff_diagrams` with `save`, as `export_diagram` saves (maintainer, 2026-12-25)
 - [x] Tests, `docs/cli-reference.md`, `docs/architecture/ai-integration.md`, the skill, the example in `examples/README.md`, `CHANGELOG.md`
 - [x] CI: compare `docs/architecture/CHD-data-flow.chd` with the pull request's base and upload the page as a second artefact; skipped when the diagram has not changed or the base has none
 - [x] In the same pull request, make a real change to the data-flow diagram (the diff page), so the first page has something to show

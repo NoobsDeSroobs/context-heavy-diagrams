@@ -31,12 +31,7 @@ import {
   metamodelProblems,
   parseMetamodelText
 } from '../../src/shared/conformance/report.ts'
-import {
-  compareDiagrams,
-  diffToJson,
-  hasChanges,
-  notesBetween
-} from '../../src/shared/compare/report.ts'
+import { compareDiagrams, diffToJson, notesBetween } from '../../src/shared/compare/report.ts'
 // The same render as `chd export` (ADR 0138), and the mark that tells an export from a file a person wrote.
 import { EXPORT_EXTENSION, renderExport } from '../../src/cli/exportCommand.ts'
 import { renderDiffPage } from '../../src/cli/diffPage.ts'
@@ -423,7 +418,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     return full === null ? null : noteOnDisk(full)
   }
 
-  // The two versions a diff tool was asked for, compared by the shared code `chd diff` uses (ADR
+  // The two versions diff_diagrams was asked for, compared by the shared code `chd diff` uses (ADR
   // 0132). The earlier version is a second file in the folder, its text, or the same file in git at
   // a revision (`chd diff <file> --rev`, ADR 0142). `newer` is the later side as given.
   async function compareVersions(
@@ -487,7 +482,7 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     return {
       compared,
       newer,
-      heading: from === to ? `${to}: what changed` : `${to} against ${from}`
+      heading: older.inline || from === to ? `${to}: what changed` : `${to} against ${from}`
     }
   }
 
@@ -510,44 +505,36 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     })
   }
 
-  // `chd diff --json`.
-  async function diffDiagrams(args) {
-    return diffToJson((await compareVersions(args, 'diff_diagrams')).compared)
-  }
-
-  // `chd diff --format html`: the page, written beside the later diagram as <name>.diff.html. A tool
-  // of its own, so diff_diagrams stays one that only reads. It replaces only a page or an export it
-  // made itself (ADR 0109).
-  async function saveDiffPage({
-    old_path: oldPath,
-    new_path: newPath,
-    revision,
-    match,
-    theme = 'dark'
-  }) {
-    requireSwitch('write', 'Saving the diff page')
+  // `chd diff --json`, and with save also `chd diff --format html`: the page, written beside the
+  // later diagram as <name>.diff.html. Comparing needs no switch; saving needs the write one. It
+  // replaces only a page or an export it made itself (ADR 0109).
+  async function diffDiagrams({ save = false, theme = 'dark', ...versions }) {
+    if (save === true) requireSwitch('write', 'Saving the diff page')
     if (theme !== 'light' && theme !== 'dark') throw new ToolError('theme must be light or dark')
-    const { compared, newer, heading } = await compareVersions(
-      { old_path: oldPath, new_path: newPath, revision, match },
-      'save_diff_page'
-    )
+    if (save === true && versions.new_content !== undefined) {
+      throw new ToolError(
+        'the page is written beside the later diagram, so with save give new_path, not new_content'
+      )
+    }
+    const { compared, newer, heading } = await compareVersions(versions, 'diff_diagrams')
+    const result = diffToJson(compared)
+    if (save !== true) return result
     const page = await renderDiffPage(
       {
         compared,
         diagramDir: dirname(newer.absolute),
         heading,
         theme,
-        source: 'save_diff_page'
+        source: 'diff_diagrams'
       },
       { iconDir: builtinIconDir() }
     )
     const name = `${basename(newer.rel, '.chd')}.diff.html`
-    const saved = writeExportBeside(newer.absolute, name, 'html', Buffer.from(page.text, 'utf-8'))
-    const { classification } = compared
+    const bytes = Buffer.from(page.text, 'utf-8')
+    const saved = writeExportBeside(newer.absolute, name, 'html', bytes)
     return {
-      ...saved,
-      changed: hasChanges(classification),
-      counts: classification.counts,
+      ...result,
+      page: { path: saved.path, bytes: bytes.length, replaced: saved.replaced },
       ...(page.warnings.length > 0 ? { warnings: page.warnings } : {})
     }
   }
@@ -1055,7 +1042,6 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     validate_metamodel: validateMetamodel,
     check_diagram: checkDiagram,
     diff_diagrams: diffDiagrams,
-    save_diff_page: saveDiffPage,
     read_file: readFile,
     create_file: createFile,
     update_file: updateFile,
