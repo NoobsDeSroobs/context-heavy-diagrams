@@ -15,7 +15,7 @@ Diagrams of Context-Heavy Diagrams itself, kept true by whoever changes the code
 - [ ] A line in `CLAUDE.md` and one in the pull request checklist: when preparing a pull request, check that the diagrams are still true and update them in the same pull request
 
 ## Notes
-- Conventions: a security boundary has a dotted red border and the tag `boundary: trust`, and the legend shows it as a dotted red line; the legend also says what an arrow means; a logical grouping is a plain container; a grouping that cuts across boundaries is a tag with a highlight.
+- Conventions: a security boundary is a red container tagged `boundary: trust`; an element that is the guarded way across one has a solid red border and the same tag; a logical grouping is a plain container; a grouping that cuts across boundaries is a tag with a highlight. Every look has a legend entry, the arrow included. Containers are always drawn dashed and entities solid, whatever `lineStyle` says.
 - A line is for a barrier that no element stands for. Nothing connects to a line and it cannot be tagged, and `chd diff` does not report a line that moved, so what data passes through (the preload bridge) is an element.
 - Element notes are added once the structure is settled.
 - No linked diagrams: the exported HTML page does not follow links.
