@@ -7,7 +7,7 @@ In Progress
 Diagrams of Context-Heavy Diagrams itself, kept true by whoever changes the code. They are what CI publishes (0240) and compares (0241, 0242).
 
 ## Tasks
-- [ ] A data-flow diagram, `docs/architecture/data-flow.chd`: who reads and writes a diagram, through which parts, past which boundaries (drafted; the maintainer is reviewing it)
+- [x] A data-flow diagram, `docs/architecture/CHD-data-flow.chd`: who reads and writes a diagram, through which parts, past which boundaries
 - [ ] A capability map, `docs/architecture/capabilities.chd`, after the data flow: what the tool does and where each thing is available (app, CLI, MCP)
 - [ ] Build both with the `chd` tools, and change them later by editing, never by rewriting, so ids survive and a diff stays meaningful
 - [ ] The maintainer checks that they are true
@@ -15,7 +15,7 @@ Diagrams of Context-Heavy Diagrams itself, kept true by whoever changes the code
 - [ ] A line in `CLAUDE.md` and one in the pull request checklist: when preparing a pull request, check that the diagrams are still true and update them in the same pull request
 
 ## Where it stands (2026-12-25)
-- The data-flow diagram is finished to the maintainer's satisfaction. They moved it into `docs/architecture/` under a slightly different name, but it was not in the checkout when this was written: find it, check that each element is stored inside the boundary it is drawn in ([known issue](../../known-issues.md#dragging-inside-nested-containers-moves-the-element-to-the-outermost-one)), and commit it with its notes. The draft is `app-diagram-draft/data-flow.chd` in the maintainer's MCP test folder.
+- The data-flow diagram is finished to the maintainer's satisfaction and committed as `docs/architecture/CHD-data-flow.chd`, with its notes.
 - Next: sketch the capability map, then the maintainer decides whether it stays here or becomes its own epic (leaning: its own, as 0240–0242 need only the data-flow diagram).
 - Then: the link from the overview and the two checklist lines, and this epic into `completed-epics.md`.
 - The same branch carries the lock toggle, the Ctrl+click gestures, the move to 0.21.0 and epic 0243, so the pull request description names them. `npm test` passed after the last code change and the maintainer tried both changes in the app.
