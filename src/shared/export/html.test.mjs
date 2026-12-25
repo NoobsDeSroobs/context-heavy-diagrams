@@ -60,6 +60,33 @@ test('the page is one document with one script, and the policy allows only that 
   assert.doesNotMatch(page, /connect-src|unsafe-eval|script-src[^"]*unsafe-inline/)
 })
 
+test('the page lists the visibility sets with something in them, and what is in each', () => {
+  const page = html(
+    diagramOf(
+      [entity('a', 0, 0, { visibilitySetIds: ['now', 'gone'] }), entity('b', 300, 0)],
+      [
+        { id: 'ab', source: 'a', target: 'b' },
+        { id: 'bb', source: 'b', target: 'b' }
+      ],
+      {
+        visibilitySets: [
+          { id: 'empty', name: 'Empty' },
+          { id: 'now', name: '<Today>' }
+        ]
+      }
+    )
+  )
+  const sets = page.match(/<section class="sets">.*?<\/section>/)[0]
+  assert.ok(sets.includes('&lt;Today&gt;'))
+  assert.ok(!sets.includes('Empty'))
+  assert.equal((sets.match(/data-set=/g) ?? []).length, 1)
+  assert.match(page, /<i data-id="a" data-vis="0"><\/i>/)
+  // a connection goes with its end; one that nothing can hide is not listed
+  assert.match(page, /<i data-id="ab" data-vis="" data-from="a" data-to="b"><\/i>/)
+  assert.ok(!page.includes('data-id="bb" data-vis'))
+  assert.ok(!html(sample).includes('<section class="sets">'))
+})
+
 test('the script uses no innerHTML, eval or network API', () => {
   for (const banned of [
     /innerHTML/,

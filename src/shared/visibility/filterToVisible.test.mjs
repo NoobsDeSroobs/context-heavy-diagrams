@@ -43,6 +43,16 @@ test('what the sets hide is left out, and the rest stays as it was', () => {
   assert.equal(out.nodes[0], d.nodes[1])
 })
 
+test('a hidden set is gone, and what another set shows is in that one only', () => {
+  const d = diagram([node('a', 0, { visibilitySetIds: ['today', 'next'] })])
+  const out = filterToVisible(d, hide('next'))
+  assert.equal(out.nodes[0], d.nodes[0])
+  assert.deepEqual(
+    out.visibilitySets.map((s) => s.id),
+    ['today']
+  )
+})
+
 test('an edge goes when its own sets hide it, or when an end is left out', () => {
   const d = diagram(
     [node('a', 0, { visibilitySetIds: ['today'] }), node('b', 200), node('c', 400)],

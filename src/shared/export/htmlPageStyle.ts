@@ -12,7 +12,7 @@ header input[type=search] { background: var(--panel); color: var(--text); border
 .tool { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font: inherit; }
 .tool:has(input:disabled) { opacity: .5; cursor: default; }
 main { display: grid; grid-template-columns: 190px 1fr 320px; min-height: 0; }
-main.no-highlights { grid-template-columns: 1fr 320px; }
+main.no-left { grid-template-columns: 1fr 320px; }
 aside { background: var(--panel); overflow: auto; padding: 12px 14px; }
 aside.left { border-right: 1px solid var(--line); }
 aside.right { border-left: 1px solid var(--line); }
@@ -43,7 +43,9 @@ aside h3 { margin: 0 0 4px; font-size: 11px; letter-spacing: .06em; text-transfo
 details { margin: 0 0 6px; }
 summary { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 4px 0; }
 summary input { margin: 0; }
-label.hl { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+label.hl, label.set { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+.sets { margin-bottom: 14px; }
+#stage .off { display: none !important; }
 .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(128,128,128,.5); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; font-size: 12px; }
@@ -65,5 +67,5 @@ label.hl { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor:
 #tip .kind { margin: 0; }
 #tip .chips { margin: 6px 0 0; }
 footer { padding: 5px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; }
-@media (max-width: 860px) { main, main.no-highlights { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } aside.left { display: none; } aside.right { border-left: 0; border-top: 1px solid var(--line); max-height: 40vh; } }
+@media (max-width: 860px) { main, main.no-left { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } aside.left { display: none; } aside.right { border-left: 0; border-top: 1px solid var(--line); max-height: 40vh; } }
 `

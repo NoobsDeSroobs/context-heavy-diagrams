@@ -138,6 +138,36 @@ export function renderDiagramHtml(diagram: DiagramFile, options: HtmlExportOptio
     search.set(edge.id, [label, ...tags.flatMap((t) => [t.key, t.value])].join(' ').toLowerCase())
   }
 
+  // The visibility sets the page offers (ADR 0194): those with something drawn in them. What was
+  // hidden when the page was made is already gone (filterToVisible).
+  const drawn = [...diagram.nodes, ...diagram.edges]
+  const sets = (diagram.visibilitySets ?? [])
+    .map((set) => ({
+      set,
+      count: drawn.filter((el) => el.visibilitySetIds?.includes(set.id)).length
+    }))
+    .filter((s) => s.count > 0)
+  const setIndex = new Map(sets.map((s, index) => [s.set.id, index]))
+  const setsOf = (ids: readonly string[] | undefined): number[] =>
+    (ids ?? []).flatMap((id) => setIndex.get(id) ?? [])
+  // What the script reads to hide: the sets of each element and connection that can be hidden, the
+  // elements first, since a connection goes with either of its ends.
+  const members: string[] = []
+  const inSets = new Set<string>()
+  for (const node of diagram.nodes) {
+    const own = setsOf(node.visibilitySetIds)
+    if (own.length === 0) continue
+    inSets.add(node.id)
+    members.push(`<i data-id="${escapeHtml(node.id)}" data-vis="${own.join(' ')}"></i>`)
+  }
+  for (const edge of diagram.edges) {
+    const own = setsOf(edge.visibilitySetIds)
+    if (own.length === 0 && !inSets.has(edge.source) && !inSets.has(edge.target)) continue
+    members.push(
+      `<i data-id="${escapeHtml(edge.id)}" data-vis="${own.join(' ')}" data-from="${escapeHtml(edge.source)}" data-to="${escapeHtml(edge.target)}"></i>`
+    )
+  }
+
   const page: PageMarks = { highlights, search }
   const legendItems = defaultLegendItems(diagram, [...enabled])
   const svg = renderDiagramSvg(diagram, {
@@ -174,6 +204,18 @@ export function renderDiagramHtml(diagram: DiagramFile, options: HtmlExportOptio
     )
     .join('')
 
+  // Above the highlights, as the app stacks the two panels.
+  const setsHtml =
+    sets.length === 0
+      ? ''
+      : `<section class="sets"><h3>Visibility sets</h3>${sets
+          .map(
+            ({ set, count }, index) =>
+              `<label class="set"><input type="checkbox" data-set="${index}" checked> <span>${escapeHtml(set.name)}</span> <span class="muted">${count}</span></label>`
+          )
+          .join('')}</section>`
+  const left = setsHtml + (groups.length === 0 ? '' : `<h3>Highlights</h3>${highlightsHtml}`)
+
   const hasGates = svg.includes('chd-crossing-gate')
   const hasMotion = svg.includes('chd-flow') || svg.includes('chd-pulse')
   const hash = sha256Base64(PAGE_SCRIPT)
@@ -192,13 +234,14 @@ ${HTML_MARK_TAG}
 </head>
 <body>
 <header><div class="crumbs">${title}</div><input id="search" type="search" placeholder="Search elements" aria-label="Search elements"><label class="tool"><input type="checkbox" id="gates"${hasGates ? '' : ' disabled'}${hasGates && options.crossings ? ' checked' : ''}> Gates</label><label class="tool"><input type="checkbox" id="anim"${hasMotion ? '' : ' disabled'}${hasMotion && options.animate !== false ? ' checked' : ''}> Animate</label><button class="tool" id="fit" type="button">Fit</button></header>
-<main${groups.length === 0 ? ' class="no-highlights"' : ''}>
-${groups.length === 0 ? '' : `<aside class="left"><h3>Highlights</h3>${highlightsHtml}</aside>`}
+<main${left === '' ? ' class="no-left"' : ''}>
+${left === '' ? '' : `<aside class="left">${left}</aside>`}
 <div id="stage" aria-label="Diagram">${svg}</div>
 <aside class="right" id="panel"></aside>
 </main>
 <div id="tip" hidden></div>
 <footer><span>${escapeHtml(options.madeWith ?? '')}</span><span>Read-only page. It makes no network requests.</span></footer>
+<div id="members" hidden>${members.join('')}</div>
 <template id="t-root"><h2>${title}</h2><p class="muted">Click an element or a connection to read its tags and notes, or hover to peek. Drag to pan, scroll to zoom.</p></template>
 ${templates.join('\n')}
 <script>${PAGE_SCRIPT}</script>

@@ -69,6 +69,7 @@ export const PAGE_SCRIPT =
       var isEdge = g.classList.contains('chd-edge')
       var old = g.querySelector(':scope > .chd-dots')
       if (old) old.remove()
+      if (g.classList.contains('off')) return
       g.classList.remove('hl-one')
       if (body) body.classList.remove('hl-on')
       if (list.length === 1) {
@@ -117,6 +118,34 @@ export const PAGE_SCRIPT =
       })
     })
   }
+
+  // Visibility sets, by the app's rule: an element in no set is always shown, one in sets is shown
+  // while any of them is, and a connection also needs both its ends.
+  var members = Array.prototype.slice.call(document.querySelectorAll('#members > i'))
+  var setBoxes = Array.prototype.slice.call(document.querySelectorAll('input[data-set]'))
+  function applySets() {
+    var shown = {}
+    setBoxes.forEach(function (b) { if (b.checked) shown[b.getAttribute('data-set')] = true })
+    var hidden = Object.create(null)
+    members.forEach(function (m) {
+      var own = (m.getAttribute('data-vis') || '').split(' ').filter(Boolean)
+      var off = own.length > 0 && !own.some(function (i) { return shown[i] })
+      var from = m.getAttribute('data-from')
+      if (from !== null) off = off || !!hidden[from] || !!hidden[m.getAttribute('data-to')]
+      hidden[m.getAttribute('data-id')] = off
+    })
+    Object.keys(byId).forEach(function (id) {
+      byId[id].forEach(function (el) { el.classList.toggle('off', !!hidden[id]) })
+    })
+    Array.prototype.forEach.call(stage.querySelectorAll('[data-gate-of]'), function (g) {
+      g.classList.toggle('off', !!hidden[g.getAttribute('data-gate-of')])
+    })
+    tip.hidden = true
+    if (selected && hidden[selected]) { selected = null; showPanel() }
+    // the highlight dots are placed from what is drawn
+    applyHighlights()
+  }
+  setBoxes.forEach(function (b) { b.onchange = applySets })
 
   // Pan, zoom and select.
   var view = panZoom(stage, svg, {
@@ -184,7 +213,7 @@ export const PAGE_SCRIPT =
     }
     sync()
   })
-  applyHighlights()
+  applySets()
   showPanel()
 })()
 `

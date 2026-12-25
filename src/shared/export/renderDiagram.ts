@@ -992,7 +992,9 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
           g.axis === 'horizontal'
             ? [g.x - half, g.y, g.x + half, g.y]
             : [g.x, g.y - half, g.x, g.y + half]
-        return `<line class="chd-crossing-gate" x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" stroke="${GATE_COLOR[theme]}" stroke-width="${GATE_WIDTH}" stroke-linecap="round"/>`
+        // The page hides a gate with its container.
+        const of = page ? ` data-gate-of="${esc(g.containerId)}"` : ''
+        return `<line class="chd-crossing-gate"${of} x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" stroke="${GATE_COLOR[theme]}" stroke-width="${GATE_WIDTH}" stroke-linecap="round"/>`
       })
       .join('')
   }

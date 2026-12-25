@@ -1,6 +1,8 @@
 // The diagram as a person sees it with some visibility sets hidden (ADR 0194), for the exports that
 // draw from the file's data (SVG, draw.io). What the rule hides is left out; the rest is as it was,
 // except where leaving an element out would leave something that cannot be drawn:
+// - a hidden set leaves the catalogue too, so the HTML page does not offer it, and an element that
+//   is drawn for another of its sets hides with that one, as in the app;
 // - an edge whose end is left out has nothing to join, so it is left out of the export too;
 // - an element inside a container that is left out is put in the nearest container that is
 //   drawn, or on the canvas, at the place it has on screen.
@@ -12,13 +14,10 @@ export function filterToVisible(
   diagram: DiagramFile,
   hiddenSetIds: ReadonlySet<string>
 ): DiagramFile {
-  const visible = visibleFilter(diagram.visibilitySets ?? [], hiddenSetIds)
-  if (
-    diagram.nodes.every((n) => visible(n.visibilitySetIds)) &&
-    diagram.edges.every((e) => visible(e.visibilitySetIds))
-  ) {
-    return diagram
-  }
+  const catalogue = diagram.visibilitySets ?? []
+  const shown = catalogue.filter((s) => !hiddenSetIds.has(s.id))
+  if (shown.length === catalogue.length) return diagram
+  const visible = visibleFilter(catalogue, hiddenSetIds)
   const byId = new Map(diagram.nodes.map((n) => [n.id, n]))
   const kept = new Set(diagram.nodes.filter((n) => visible(n.visibilitySetIds)).map((n) => n.id))
 
@@ -49,5 +48,5 @@ export function filterToVisible(
   const edges = diagram.edges.filter(
     (e) => visible(e.visibilitySetIds) && kept.has(e.source) && kept.has(e.target)
   )
-  return { ...diagram, nodes, edges }
+  return { ...diagram, visibilitySets: shown, nodes, edges }
 }
