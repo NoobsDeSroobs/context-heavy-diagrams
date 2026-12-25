@@ -38,6 +38,40 @@ jobs:
       - run: npm run build
       - run: npm test
 
+  # The diagrams of the app as HTML pages, drawn by the command line built from this checkout.
+  # Uploaded as they are, not zipped, so the file name is the artifact's name.
+  diagrams:
+    name: Diagrams of the app as HTML
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # The command line needs no Electron, so no install script has to run.
+      - run: npm ci --ignore-scripts
+      - run: npm run build:cli
+      - name: Export the diagrams
+        run: |
+          node resources/cli/chd.mjs export docs/architecture/CHD-data-flow.chd -o "$RUNNER_TEMP/CHD-data-flow.html"
+          node resources/cli/chd.mjs export docs/architecture/capabilities.chd -o "$RUNNER_TEMP/capabilities.html"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/CHD-data-flow.html
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/capabilities.html
+          archive: false
+          if-no-files-found: error
+
   audit:
     name: Audit shipped dependencies
     runs-on: ubuntu-latest
