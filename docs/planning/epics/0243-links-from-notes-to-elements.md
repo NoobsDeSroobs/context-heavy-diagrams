@@ -1,7 +1,7 @@
 # 0243: Links from notes to elements
 
 ## Status
-Design decided 2026-12-26, not started. For 0.23.0.
+Built 2026-12-26, for 0.23.0; to be tried in the app.
 
 ## Goal
 A note can link to something else in the same diagram, so that reading it leads you around the canvas. A linked note opens in a window of its own, and the note you were reading stays where you left it.
@@ -32,16 +32,16 @@ A note can link to something else in the same diagram, so that reading it leads 
 - Links go dead when their target is cut and pasted (a paste gives new ids). Accepted for now.
 
 ## Tasks
-- [ ] Parse `#<id>` and `#<id>/note` and resolve the target
-- [ ] Highlight on hover, pan on click, without changing the selection
-- [ ] The warnings, and the greyed dead link
-- [ ] One note view, docked or floating, with a window stack shared with the reference images
-- [ ] More than one note open: loading, saving, outside changes, dropping clean copies
-- [ ] "Copy link" on an element, a connection and a visibility set
-- [ ] Rewrite the links between elements that are copied and pasted together
-- [ ] HTML export: the links work in the page
-- [ ] `docs/file-format.md` and what assistants are told describe the link form
-- [ ] Tests, an example diagram, `CHANGELOG.md`, the app's own diagrams
+- [x] Parse `#<id>` and `#<id>/note` and resolve the target
+- [x] Highlight on hover, pan on click, without changing the selection
+- [x] The warnings, and the greyed dead link
+- [x] One note view, docked or floating, with a window stack shared with the reference images
+- [x] More than one note open: loading, saving, outside changes, dropping clean copies
+- [x] "Copy link" on an element, a connection and a visibility set
+- [x] Rewrite the links between elements that are copied and pasted together
+- [x] HTML export: the links work in the page
+- [x] `docs/file-format.md` and what assistants are told describe the link form
+- [x] Tests, an example diagram, `CHANGELOG.md`, the app's own diagrams
 
 Not in this version: broken links in Diagnostics or `chd validate`.
 

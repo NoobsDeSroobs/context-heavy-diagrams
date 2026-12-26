@@ -8,7 +8,7 @@ MVP complete (2026-08-20). v0.2.1 was the first open-source release (2026-10-19)
 
 ## Now
 
-**Next: links from notes to elements ([0243](docs/planning/epics/0243-links-from-notes-to-elements.md)), design decided, not started; for 0.23.0.** No LLM step joins the release pipeline (decided 2026-12-26: no budget for tokens; the trial is [written up](docs/experiments/ai-check-of-diagrams.md) for others). [0236](docs/planning/epics/later/0236-remap-keys-and-hotkeys.md) (remap the Shift, Ctrl and Alt of mouse gestures) is parked after its first design round; the inventory and the simplified scope are in the epic. Retired 2026-12-04: favourite folders (0111) and a view-only mode (0192). **Parked:** every other epic, in `docs/planning/epics/later/`. 0065 (the bus node) is cancelled.
+**Links from notes to elements ([0243](docs/planning/epics/0243-links-from-notes-to-elements.md)): built on `epic/0243-links-from-notes-to-elements`, to be tried in the app; for 0.23.0.** No LLM step joins the release pipeline (decided 2026-12-26: no budget for tokens; the trial is [written up](docs/experiments/ai-check-of-diagrams.md) for others). [0236](docs/planning/epics/later/0236-remap-keys-and-hotkeys.md) (remap the Shift, Ctrl and Alt of mouse gestures) is parked after its first design round; the inventory and the simplified scope are in the epic. Retired 2026-12-04: favourite folders (0111) and a view-only mode (0192). **Parked:** every other epic, in `docs/planning/epics/later/`. 0065 (the bus node) is cancelled.
 
 
 Merging, pushing, tagging and anything else on the remote is the maintainer's own action.

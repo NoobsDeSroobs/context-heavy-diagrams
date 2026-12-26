@@ -33,7 +33,8 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
     isolateActive,
     isolateOpacity,
     selectAllOfType,
-    groupResize
+    groupResize,
+    noteLinkItems
   } = useDiagramContext()
   const rotation = typeof data?.rotation === 'number' ? (data.rotation as number) : 0
   const locked = data?.locked === true
@@ -70,6 +71,7 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
         : []
       openContextMenu(event.clientX, event.clientY, [
         { label: 'Open note', onSelect: () => openNotesPanel(id) },
+        ...noteLinkItems(id),
         ...linkItems,
         ...detachItem,
         { label: 'Select all text', separatorBefore: true, onSelect: () => selectAllOfType('text') }
@@ -78,6 +80,7 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
     [
       id,
       openContextMenu,
+      noteLinkItems,
       openNotesPanel,
       detachFromParent,
       getNode,

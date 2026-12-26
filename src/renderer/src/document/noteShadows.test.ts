@@ -47,16 +47,16 @@ describe('pruneCleanShadows', () => {
   const open = loadedNoteShadow('c', 'notes/c.md', '1:1', 'text')
 
   it('drops the clean shadows and keeps the edited one and the open one', () => {
-    const out = pruneCleanShadows({ a: clean, b: dirty, c: open }, 'c')
+    const out = pruneCleanShadows({ a: clean, b: dirty, c: open }, new Set(['c']))
     expect(Object.keys(out).sort()).toEqual(['b', 'c'])
   })
 
   it('returns the same object when there is nothing to drop', () => {
     const shadows = { b: dirty, c: open }
-    expect(pruneCleanShadows(shadows, 'c')).toBe(shadows)
+    expect(pruneCleanShadows(shadows, new Set(['c']))).toBe(shadows)
   })
 
   it('drops a clean shadow when no note is open', () => {
-    expect(pruneCleanShadows({ a: clean }, null)).toEqual({})
+    expect(pruneCleanShadows({ a: clean }, new Set<string>())).toEqual({})
   })
 })

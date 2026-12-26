@@ -63,7 +63,8 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
     selectAllOfType,
     groupResize,
     pendingLabelEditId,
-    clearPendingLabelEdit
+    clearPendingLabelEdit,
+    noteLinkItems
   } = useDiagramContext()
   const { updateNodeData, getNode } = useReactFlow()
 
@@ -116,6 +117,7 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
       openContextMenu(event.clientX, event.clientY, [
         { label: 'Add icon', onSelect: () => openIconPicker(id, rect) },
         { label: 'Open note', onSelect: () => openNotesPanel(id) },
+        ...noteLinkItems(id),
         { label: 'Reference images…', onSelect: () => openReferencesFor(id) },
         ...linkItems,
         ...detachItem,
@@ -130,6 +132,7 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
     [
       id,
       openContextMenu,
+      noteLinkItems,
       openIconPicker,
       openNotesPanel,
       openReferencesFor,

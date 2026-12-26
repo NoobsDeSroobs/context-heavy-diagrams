@@ -1,5 +1,6 @@
 import type { Edge, Node } from '@xyflow/react'
 import type { IconRef, IconSlot } from '@shared/diagram'
+import { rewriteNoteLinks } from '../../../shared/notes/noteLinks.ts'
 
 // Real OS clipboard, not in-app state: each diagram has its own BrowserWindow (ADR 0023), so a
 // React-state clipboard couldn't cross windows (separate renderer processes), while the system
@@ -160,6 +161,9 @@ export function remapForPaste(
 ): { nodes: Node[]; edges: Edge[]; notes: Record<string, string> } {
   const idMap = new Map<string, string>()
   for (const n of payload.nodes) idMap.set(n.id, newId(n.type ?? 'entity'))
+  const edgeIds = new Map(payload.edges.map((e) => [e.id, newId('edge')]))
+  // What a pasted note's links move to: they point at the copies pasted with them.
+  const newIds = new Map([...idMap, ...edgeIds])
   const destDiagramBaseName = diagramBaseName(destDiagramPath)
 
   const hasParentInPayload = (n: Node): boolean => n.parentId != null && idMap.has(n.parentId)
@@ -188,7 +192,9 @@ export function remapForPaste(
     const data = { ...retargetNodeData(n.data, payload.sourceDiagramBaseName, destDiagramBaseName) }
     delete data.notes
     const text = payload.notes?.[n.id]
-    if (typeof text === 'string' && text !== '') notes[idMap.get(n.id)!] = text
+    if (typeof text === 'string' && text !== '') {
+      notes[idMap.get(n.id)!] = rewriteNoteLinks(text, newIds)
+    }
     const base = { ...n, id: idMap.get(n.id)!, selected: true, data }
     if (hasParentInPayload(n)) {
       return { ...base, parentId: idMap.get(n.parentId!)! }
@@ -214,7 +220,7 @@ export function remapForPaste(
     delete data.directionSets
     return {
       ...e,
-      id: newId('edge'),
+      id: edgeIds.get(e.id)!,
       source: idMap.get(e.source)!,
       target: idMap.get(e.target)!,
       selected: true,

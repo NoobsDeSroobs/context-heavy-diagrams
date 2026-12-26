@@ -553,6 +553,17 @@ The `.chd` file itself is always plain, deterministic JSON — kept git-friendly
 
 **Linked diagrams** are how drill-down navigation works (e.g. Ctrl/Cmd+Shift+click in this app): an explicit relative path stored on the node, resolved at use time, never inferred from a naming convention. Links only ever point downward (parent → child) — a child never references its parent — which is what makes any diagram independently openable as its own root. A missing target (a broken link, a diagram shared without its children) is expected to be a recoverable error ("linked diagram not found at `<path>`"), not a hard failure — the diagram containing the broken reference still opens and works. Detail file references follow the same "missing is recoverable" handling already.
 
+### Links in notes
+
+A note can link to something in its own diagram with an ordinary Markdown link whose address is `#` followed by an id:
+
+- `[Main process](#<id>)` leads to an element, a connection (edge) or a visibility set.
+- `[Main process](#<id>/note)` leads to an element and opens its note. Only entities, containers and text have notes.
+
+A space, a parenthesis, `<`, `>` or `%` in an id is percent-encoded. An address starting `#user-content-` is a footnote of the note itself, not a link into the diagram. A link to an id the diagram does not have is not an error: the app greys it. A reader that does not follow these links shows their text.
+
+A copy of an element has a new id, so a writer that copies elements with their notes should point the links between them at the copies, as this app does. A link from a note that was not copied keeps the old id.
+
 ## Versioning
 
 `version` is currently always `1`. Two things carry compatibility information: this format `version` (bumped only for a breaking change) and the `savedWith` application version (see below).

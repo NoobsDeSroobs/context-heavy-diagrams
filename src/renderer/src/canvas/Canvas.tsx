@@ -105,6 +105,12 @@ import ColorPickerPopup from '../styling/ColorPickerPopup'
 import StylePicker from '../styling/StylePicker'
 import EdgeLinePreview from '../styling/EdgeLinePreview'
 import NotesPanel from '../notes/NotesPanel'
+import NoteWindow from '../notes/NoteWindow'
+import DockedNote from '../notes/DockedNote'
+import { NoteLinkContext } from '../notes/noteLinkContext'
+import { noteWindowKey, useNoteWindows } from '../notes/useNoteWindows'
+import { useNoteLinks } from '../notes/useNoteLinks'
+import { useStackOrder, useWindowStack } from '../ui/useWindowStack'
 import DiagnosticsPanel from '../diagnostics/DiagnosticsPanel'
 import type { LayoutEntry } from '../layout/LayoutSection'
 import ChangesPanel, { type NotesChangedEntry } from '../document/ChangesPanel'
@@ -192,7 +198,8 @@ import { useHistory } from './useHistory'
 import { usePanels } from './usePanels'
 import type { CanvasApi } from './canvasApi'
 import { useSearch } from '../search/useSearch'
-import { useReferences } from '../references/useReferences'
+import { rewriteNoteLinks } from '@shared/notes/noteLinks'
+import { referenceWindowKey, useReferences } from '../references/useReferences'
 import { useStyleBrush } from '../styling/useStyleBrush'
 import { useLegendLinePick } from '../legend/useLegendLinePick'
 import { useLegend } from '../legend/useLegend'
@@ -628,6 +635,57 @@ function CanvasInner(): React.JSX.Element {
     handlePersonaChange
   } = usePanels(canvasApi, { setNoteShadows, setDefaultEdgeStylePicker })
 
+  // Notes: one in the dock and any number in windows of their own, over one stack shared with the
+  // reference image windows.
+  const {
+    referenceWindows,
+    setReferenceWindows,
+    openReferenceWindow,
+    closeReferenceWindow,
+    addReferencesToNode,
+    removeReferenceFromNode,
+    openReferencesFor
+  } = useReferences(canvasApi)
+  const windowStack = useWindowStack()
+  const noteWindows = useNoteWindows({
+    notesPanelNodeId,
+    setNotesPanelNodeId,
+    openNotesPanel,
+    nodes,
+    setNoteShadows,
+    raise: windowStack.raise
+  })
+  const showNote = useEventCallback(noteWindows.showNote)
+  const stacked = useStackOrder(
+    [
+      ...referenceWindows.map((w) => referenceWindowKey(w.nodeId, w.path)),
+      ...noteWindows.windows.map((w) => noteWindowKey(w.nodeId))
+    ],
+    windowStack
+  )
+  const noteLinks = useNoteLinks({
+    nodes,
+    edges,
+    sets: visibilitySets,
+    hiddenSetIds,
+    noteShadows,
+    openLinked: noteWindows.openLinked,
+    rfInstance
+  })
+  const { noteLinkItems } = noteLinks
+  const closeFrontWindow = useEventCallback(() => {
+    // The front window, note or reference image.
+    const front = stacked.order[stacked.order.length - 1]
+    const note = noteWindows.windows.find((w) => noteWindowKey(w.nodeId) === front)
+    if (note) noteWindows.close(note.nodeId)
+    else
+      setReferenceWindows((prev) =>
+        prev.filter((w) => referenceWindowKey(w.nodeId, w.path) !== front)
+      )
+  })
+  const windowCount = stacked.order.length
+  const { closeAll: closeNoteWindows } = noteWindows
+
   // Stories drive which sets are hidden (ADR 0194).
   const storiesUi = useStories(
     canvasApi,
@@ -669,7 +727,7 @@ function CanvasInner(): React.JSX.Element {
     noteShadows,
     setNoteShadows,
     noteLabel: (nodeId) => noteName(nodes.find((n) => n.id === nodeId)),
-    notesPanelNodeId,
+    openNotesKey: [...noteWindows.openIds].join('\n'),
     reloadHubRef
   })
   const { clear: clearOutsideChanges, reset: resetOutsideChanges } = outsideChanges
@@ -893,6 +951,7 @@ function CanvasInner(): React.JSX.Element {
             anchorRect: new DOMRect(event.clientX, event.clientY, 0, 0)
           })
       },
+      ...noteLinkItems(edge.id),
       { label: 'Select all edges', onSelect: () => selectAllOfType('edge') },
       {
         label: 'Attach automatically',
@@ -1207,16 +1266,6 @@ function CanvasInner(): React.JSX.Element {
     [toggleChangesPanelWith, computeChangesDiff]
   )
 
-  const {
-    referenceWindows,
-    setReferenceWindows,
-    openReferenceWindow,
-    closeReferenceWindow,
-    addReferencesToNode,
-    removeReferenceFromNode,
-    openReferencesFor
-  } = useReferences(canvasApi)
-
   // Select just this node and frame the viewport on it. Used by the
   // References inventory panel and the Diagnostics broken-links section
   // — nothing reference-specific about it.
@@ -1333,24 +1382,37 @@ function CanvasInner(): React.JSX.Element {
   const colorPickerNode = colorPicker ? nodes.find((n) => n.id === colorPicker.nodeId) : undefined
   const colorPickerStyle = (colorPickerNode?.data?.style as NodeStyle | undefined) ?? {}
 
-  // Load a note's shadow from its file the first time its panel is opened this
-  // session (a note with no file yet is seeded synchronously in
-  // openNotesPanel). Stamped before reading (see notes:readWithStamp) so a
-  // change in between is caught, not missed.
+  // Load a note's shadow from its file when it is opened, docked or in a window (a note with no
+  // file yet is seeded synchronously in openNotesPanel). Stamped before reading (see
+  // notes:readWithStamp) so a change in between is caught, not missed.
+  const { openIds: openNoteIds } = noteWindows
   useEffect(() => {
-    if (!notesPanelNodeId || notesPanelNodeId in noteShadows) return
-    const node = nodes.find((n) => n.id === notesPanelNodeId)
-    const existingPath = typeof node?.data?.notes === 'string' ? node.data.notes : undefined
-    if (!existingPath || !currentPath) return
-    const nodeId = notesPanelNodeId
-    window.api.readNotesWithStamp(currentPath, existingPath).then(({ content, stamp }) => {
-      setNoteShadows((prev) =>
-        nodeId in prev
-          ? prev
-          : { ...prev, [nodeId]: loadedNoteShadow(nodeId, existingPath, stamp, content) }
-      )
-    })
-  }, [notesPanelNodeId, noteShadows, nodes, currentPath, setNoteShadows])
+    if (!currentPath) return
+    for (const nodeId of openNoteIds) {
+      if (nodeId in noteShadows) continue
+      const node = nodes.find((n) => n.id === nodeId)
+      const existingPath = typeof node?.data?.notes === 'string' ? node.data.notes : undefined
+      if (!existingPath) continue
+      window.api.readNotesWithStamp(currentPath, existingPath).then(({ content, stamp }) => {
+        setNoteShadows((prev) =>
+          nodeId in prev
+            ? prev
+            : { ...prev, [nodeId]: loadedNoteShadow(nodeId, existingPath, stamp, content) }
+        )
+      })
+    }
+  }, [openNoteIds, noteShadows, nodes, currentPath, setNoteShadows])
+
+  const editNoteText = useCallback(
+    (nodeId: string, content: string) => {
+      // The one edit site: the note's own dirty flag, not the diagram's.
+      setNoteShadows((prev) => ({
+        ...prev,
+        [nodeId]: editNote(prev[nodeId] ?? newNoteShadow(nodeId), content)
+      }))
+    },
+    [setNoteShadows]
+  )
 
   // Style seeded onto a brand-new edge: the global
   // default-edge-style preference, overlaid with the active edge direction
@@ -2382,11 +2444,15 @@ function CanvasInner(): React.JSX.Element {
   // Copies made inside this diagram (Ctrl+D, Alt+drag): the clone is on the canvas at once and its
   // note follows as soon as the original's text has been read.
   const carryNotes = useCallback(
-    (pairs: { from: Node; to: string }[]) => {
+    (pairs: { from: Node; to: string }[], edgeIds: [string, string][] = []) => {
+      // A copied note's links move to the copies made with it.
+      const newIds = new Map([...pairs.map((p): [string, string] => [p.from.id, p.to]), ...edgeIds])
       void readNoteTexts(pairs.map((p) => p.from)).then((texts) =>
         keepNewNotes(
           Object.fromEntries(
-            pairs.flatMap((p) => (p.from.id in texts ? [[p.to, texts[p.from.id]]] : []))
+            pairs.flatMap((p) =>
+              p.from.id in texts ? [[p.to, rewriteNoteLinks(texts[p.from.id], newIds)]] : []
+            )
           )
         )
       )
@@ -2521,20 +2587,19 @@ function CanvasInner(): React.JSX.Element {
       if (n.parentId) clone.parentId = idMap.get(n.parentId) ?? n.parentId
       return clone
     })
-    const edgeClones = allEdges
-      .filter((e) => ids.has(e.source) && ids.has(e.target))
-      .map((e) => {
-        const data: Record<string, unknown> = { ...e.data }
-        delete data.directionSets
-        return {
-          ...e,
-          id: newNodeId('edge'),
-          source: idMap.get(e.source)!,
-          target: idMap.get(e.target)!,
-          selected: false,
-          data
-        }
-      })
+    const copiedEdges = allEdges.filter((e) => ids.has(e.source) && ids.has(e.target))
+    const edgeClones = copiedEdges.map((e) => {
+      const data: Record<string, unknown> = { ...e.data }
+      delete data.directionSets
+      return {
+        ...e,
+        id: newNodeId('edge'),
+        source: idMap.get(e.source)!,
+        target: idMap.get(e.target)!,
+        selected: false,
+        data
+      }
+    })
     beginContinuousEdit()
     setNodes((nds) =>
       sortNodesForHierarchy([
@@ -2543,7 +2608,10 @@ function CanvasInner(): React.JSX.Element {
       ])
     )
     if (edgeClones.length > 0) setEdges((eds) => [...eds, ...edgeClones])
-    carryNotes(sources.map((from) => ({ from, to: idMap.get(from.id)! })))
+    carryNotes(
+      sources.map((from) => ({ from, to: idMap.get(from.id)! })),
+      copiedEdges.map((e, i): [string, string] => [e.id, edgeClones[i].id])
+    )
     return idMap.get(grabbedId) ?? null
   })
 
@@ -3103,6 +3171,7 @@ function CanvasInner(): React.JSX.Element {
         }
       } else {
         setNoteShadows({})
+        closeNoteWindows()
       }
       resetOutsideChanges()
       setContextMenu(null)
@@ -3163,7 +3232,8 @@ function CanvasInner(): React.JSX.Element {
       noteShadowsRef,
       setReferenceWindows,
       hubBaselineRef,
-      resetOutsideChanges
+      resetOutsideChanges,
+      closeNoteWindows
     ]
   )
 
@@ -3329,8 +3399,8 @@ function CanvasInner(): React.JSX.Element {
           setReferencesPanelOpen(false)
         } else if (changesPanelOpen) {
           setChangesPanelOpen(false)
-        } else if (referenceWindows.length > 0) {
-          setReferenceWindows((prev) => prev.slice(0, -1))
+        } else if (windowCount > 0) {
+          closeFrontWindow()
         } else if (iconPicker) {
           setIconPicker(null)
         } else if (colorPicker) {
@@ -3430,8 +3500,8 @@ function CanvasInner(): React.JSX.Element {
     changesPanelOpen,
     toggleChangesPanel,
     toggleEdgeAnimation,
-    referenceWindows,
-    setReferenceWindows,
+    windowCount,
+    closeFrontWindow,
     iconPicker,
     colorPicker,
     linePicker,
@@ -3944,7 +4014,8 @@ function CanvasInner(): React.JSX.Element {
       openContextMenu,
       openIconPicker,
       openColorPicker,
-      openNotesPanel,
+      openNotesPanel: showNote,
+      noteLinkItems,
       openReferencesFor,
       openReferenceWindow,
       addReferencesToNode,
@@ -3987,7 +4058,8 @@ function CanvasInner(): React.JSX.Element {
       openContextMenu,
       openIconPicker,
       openColorPicker,
-      openNotesPanel,
+      showNote,
+      noteLinkItems,
       openReferencesFor,
       openReferenceWindow,
       addReferencesToNode,
@@ -4596,6 +4668,7 @@ function CanvasInner(): React.JSX.Element {
                 onRemoveSelection={visibilitySetsUi.removeSelectionFrom}
                 onRemoveMember={visibilitySetsUi.removeMemberFrom}
                 onSelectMember={visibilitySetsUi.selectMember}
+                onCopyLink={noteLinks.copySetLink}
                 onClose={() => setVisibilitySetsPanelOpen(false)}
               />
             )}
@@ -4660,23 +4733,21 @@ function CanvasInner(): React.JSX.Element {
           onWidthChange={(utilityDockWidth) => updatePreferences({ utilityDockWidth })}
         >
           {notesPanelNodeId && (
-            <NotesPanel
-              title={notesPanelTitle(nodes.find((n) => n.id === notesPanelNodeId))}
-              content={noteShadows[notesPanelNodeId]?.content ?? ''}
-              saveState={noteSaveState(noteShadows[notesPanelNodeId])}
-              onChange={(content) => {
-                // The one edit site: the note's own dirty flag, not the diagram's.
-                setNoteShadows((prev) => ({
-                  ...prev,
-                  [notesPanelNodeId]: editNote(
-                    prev[notesPanelNodeId] ?? newNoteShadow(notesPanelNodeId),
-                    content
-                  )
-                }))
-              }}
-              // usePanels drops the clean copy once the panel is closed.
-              onClose={() => setNotesPanelNodeId(null)}
-            />
+            <NoteLinkContext.Provider value={noteLinks.actions}>
+              <DockedNote flash={noteWindows.dockFlash}>
+                <NotesPanel
+                  title={notesPanelTitle(nodes.find((n) => n.id === notesPanelNodeId))}
+                  content={noteShadows[notesPanelNodeId]?.content ?? ''}
+                  saveState={noteSaveState(noteShadows[notesPanelNodeId])}
+                  onChange={(content) => editNoteText(notesPanelNodeId, content)}
+                  mode={noteWindows.dockMode}
+                  onModeChange={noteWindows.setDockMode}
+                  onUndock={noteWindows.undock}
+                  // useNoteWindows drops the clean copy once the note is closed.
+                  onClose={() => setNotesPanelNodeId(null)}
+                />
+              </DockedNote>
+            </NoteLinkContext.Provider>
           )}
           {diagnosticsPanelOpen && (
             <DiagnosticsPanel
@@ -4854,19 +4925,45 @@ function CanvasInner(): React.JSX.Element {
             Array.isArray(owner.data?.references) &&
             (owner.data.references as string[]).includes(w.path)
           if (!stillAttached) return null
+          const key = referenceWindowKey(w.nodeId, w.path)
           return (
             <ReferenceWindow
-              key={`${w.nodeId}::${w.path}`}
+              key={key}
               diagramPath={currentPath}
               nodeId={w.nodeId}
               path={w.path}
               ownerLabel={String(owner?.data?.label ?? '')}
               index={index}
+              zIndex={stacked.zIndexOf(key)}
+              onRaise={() => windowStack.raise(key)}
               onClose={() => closeReferenceWindow(w.nodeId, w.path)}
               onRemove={() => removeReferenceFromNode(w.nodeId, w.path)}
             />
           )
         })}
+        <NoteLinkContext.Provider value={noteLinks.actions}>
+          {persona === 'diagram' &&
+            !storiesPresenting &&
+            noteWindows.windows.map((w) => (
+              <NoteWindow
+                key={w.nodeId}
+                title={notesPanelTitle(nodes.find((n) => n.id === w.nodeId))}
+                content={noteShadows[w.nodeId]?.content ?? ''}
+                saveState={noteSaveState(noteShadows[w.nodeId])}
+                onChange={(content) => editNoteText(w.nodeId, content)}
+                mode={w.mode}
+                onModeChange={(mode) => noteWindows.setMode(w.nodeId, mode)}
+                onDock={() => noteWindows.dock(w.nodeId)}
+                onClose={() => noteWindows.close(w.nodeId)}
+                rect={w.rect}
+                onRectChange={(rect) => noteWindows.setRect(w.nodeId, rect)}
+                zIndex={stacked.zIndexOf(noteWindowKey(w.nodeId))}
+                onRaise={() => windowStack.raise(noteWindowKey(w.nodeId))}
+                flash={noteWindows.flashOf(w.nodeId)}
+              />
+            ))}
+        </NoteLinkContext.Provider>
+        {noteLinks.highlightCss && <style>{noteLinks.highlightCss}</style>}
         {aboutDialogOpen && <AboutDialog onClose={() => setAboutDialogOpen(false)} />}
         {shortcutsDialogOpen && <ShortcutsDialog onClose={() => setShortcutsDialogOpen(false)} />}
         {glossaryDialogOpen && <GlossaryDialog onClose={() => setGlossaryDialogOpen(false)} />}

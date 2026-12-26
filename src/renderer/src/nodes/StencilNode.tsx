@@ -55,7 +55,8 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
     selectAllOfType,
     groupResize,
     pendingLabelEditId,
-    clearPendingLabelEdit
+    clearPendingLabelEdit,
+    noteLinkItems
   } = useDiagramContext()
   const { updateNodeData, getNode, getZoom } = useReactFlow()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -144,6 +145,7 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
       openContextMenu(event.clientX, event.clientY, [
         linkItems[0],
         ...linkItems.slice(1),
+        ...noteLinkItems(id),
         ...detachItem,
         addConnectionPointItem(rect, event.clientX, event.clientY),
         {
@@ -156,6 +158,7 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
     [
       id,
       openContextMenu,
+      noteLinkItems,
       detachFromParent,
       getNode,
       linkedPath,

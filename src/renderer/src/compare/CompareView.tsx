@@ -58,6 +58,7 @@ function useReadOnlyContext(
       openIconPicker: noop,
       openColorPicker: noop,
       openNotesPanel: noop,
+      noteLinkItems: () => [],
       openReferencesFor: noop,
       openReferenceWindow: noop,
       addReferencesToNode: noop,

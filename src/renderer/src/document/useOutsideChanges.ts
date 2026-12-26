@@ -31,7 +31,8 @@ interface Inputs {
   noteShadows: Record<string, NoteShadow>
   setNoteShadows: React.Dispatch<React.SetStateAction<Record<string, NoteShadow>>>
   noteLabel: (nodeId: string) => string
-  notesPanelNodeId: string | null
+  // The ids of the open notes, joined: a change to it is a note opening or closing.
+  openNotesKey: string
   reloadHubRef: React.MutableRefObject<((path: string) => Promise<void>) | null>
 }
 
@@ -47,7 +48,7 @@ export function useOutsideChanges({
   noteShadows,
   setNoteShadows,
   noteLabel,
-  notesPanelNodeId,
+  openNotesKey,
   reloadHubRef
 }: Inputs): OutsideChanges {
   const [files, setFiles] = useState<ChangedFile[]>([])
@@ -98,10 +99,10 @@ export function useOutsideChanges({
     return () => window.removeEventListener('focus', onFocus)
   }, [currentPath, check])
 
-  // A note panel opening on a copy already in memory would otherwise hide a change made meanwhile.
+  // A note opening on a copy already in memory would otherwise hide a change made meanwhile.
   useEffect(() => {
-    if (notesPanelNodeId) void check()
-  }, [notesPanelNodeId, check])
+    if (openNotesKey) void check()
+  }, [openNotesKey, check])
 
   const reload = useEventCallback(async () => {
     if (!currentPath || files.length === 0) return

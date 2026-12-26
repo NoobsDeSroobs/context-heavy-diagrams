@@ -17,6 +17,8 @@ interface VisibilitySetsPanelProps {
   onRemoveSelection: (id: string) => void
   onRemoveMember: (setId: string, member: SetMember) => void
   onSelectMember: (member: SetMember) => void
+  // Copies a Markdown link to the set, to paste into a note.
+  onCopyLink: (id: string) => void
   onClose: () => void
 }
 
@@ -31,7 +33,8 @@ function SetRow({
   onAddSelection,
   onRemoveSelection,
   onRemoveMember,
-  onSelectMember
+  onSelectMember,
+  onCopyLink
 }: {
   set: VisibilitySet
   shown: boolean
@@ -44,6 +47,7 @@ function SetRow({
   onRemoveSelection: () => void
   onRemoveMember: (member: SetMember) => void
   onSelectMember: (member: SetMember) => void
+  onCopyLink: () => void
 }): React.JSX.Element {
   // The name is edited in place and kept when the field loses focus or Enter is pressed.
   const [draft, setDraft] = useState(set.name)
@@ -119,6 +123,14 @@ function SetRow({
         >
           Remove selected
         </button>
+        <button
+          type="button"
+          title="Copy a link to this set, to paste into a note"
+          aria-label={`Copy link to ${set.name}`}
+          onClick={onCopyLink}
+        >
+          Copy link
+        </button>
       </div>
       {open && (
         <ul className="visibility-set-members" aria-label={`In ${set.name}`}>
@@ -175,6 +187,7 @@ export default function VisibilitySetsPanel({
   onRemoveSelection,
   onRemoveMember,
   onSelectMember,
+  onCopyLink,
   onClose
 }: VisibilitySetsPanelProps): React.JSX.Element {
   const [name, setName] = useState('')
@@ -220,6 +233,7 @@ export default function VisibilitySetsPanel({
             onRemoveSelection={() => onRemoveSelection(set.id)}
             onRemoveMember={(member) => onRemoveMember(set.id, member)}
             onSelectMember={onSelectMember}
+            onCopyLink={() => onCopyLink(set.id)}
           />
         ))}
         <div className="visibility-set-add">

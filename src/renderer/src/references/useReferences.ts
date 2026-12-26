@@ -7,6 +7,10 @@ export interface ReferenceWindowEntry {
   path: string
 }
 
+// The window's name in the stack of floating windows.
+export const referenceWindowKey = (nodeId: string, path: string): string =>
+  `reference:${nodeId}::${path}`
+
 export interface ReferencesState {
   referenceWindows: ReferenceWindowEntry[]
   setReferenceWindows: React.Dispatch<React.SetStateAction<ReferenceWindowEntry[]>>
