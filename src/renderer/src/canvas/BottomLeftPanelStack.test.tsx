@@ -55,6 +55,7 @@ describe('BottomLeftPanelStack', () => {
           onRemoveSelection={noop}
           onRemoveMember={noop}
           onSelectMember={noop}
+          onCopyLink={noop}
           onClose={noop}
         />
       </BottomLeftPanelStack>

@@ -34,6 +34,14 @@ body {
   overflow-y: auto;
   background: var(--color-background-soft);
   border-left: 1px solid var(--ev-c-gray-2);
+  /* Above the toolbar, which floats over the canvas and, when long or in a narrow window, over
+     this dock too. */
+  z-index: 15;
+}
+
+/* An open menu goes above the dock in turn. */
+.toolbar:has(.menu-bar-dropdown) {
+  z-index: 16;
 }
 
 /* Per-mode width, not one fixed value for the dock as a whole — a palette

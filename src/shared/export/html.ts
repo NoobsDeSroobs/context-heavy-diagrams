@@ -18,7 +18,7 @@ import { sha256Base64 } from './sha256.ts'
 // browser. It is a static snapshot of what the app shows when the export is made, in the theme the
 // app shows: the drawing is the shared SVG renderer's, the notes are written as cleaned HTML here, and
 // the page's one script only switches classes on what is already there (htmlPageScript.ts). Nothing in
-// the page is a link and it makes no request; its content security policy allows only that script,
+// the page points outside it and it makes no request; its content security policy allows only that script,
 // by its hash. Pure, so the app and `chd export` give the same page.
 
 export interface HtmlExportOptions {
@@ -99,6 +99,21 @@ export function renderDiagramHtml(diagram: DiagramFile, options: HtmlExportOptio
   const nodes = new Map(diagram.nodes.map((n) => [n.id, n]))
   const labelOf = (id: string): string => nodes.get(id)?.data.label ?? ''
 
+  // The visibility sets the page offers (ADR 0194): those with something drawn in them. What was
+  // hidden when the page was made is already gone (filterToVisible).
+  const drawn = [...diagram.nodes, ...diagram.edges]
+  const sets = (diagram.visibilitySets ?? [])
+    .map((set) => ({
+      set,
+      count: drawn.filter((el) => el.visibilitySetIds?.includes(set.id)).length
+    }))
+    .filter((s) => s.count > 0)
+  // What a note's link can lead to: only what this page draws.
+  const targets = {
+    items: new Set(drawn.map((el) => el.id)),
+    sets: new Map(sets.map((s, index) => [s.set.id, index]))
+  }
+
   const templates: string[] = []
   const search = new Map<string, string>()
 
@@ -111,7 +126,7 @@ export function renderDiagramHtml(diagram: DiagramFile, options: HtmlExportOptio
       (node.type === 'text' && markdown !== undefined)
     if (!selectable) continue
     const tags = tagsOf(node.metadata, highlights)
-    const note = markdown ? noteToHtml(markdown) : ''
+    const note = markdown ? noteToHtml(markdown, targets) : ''
     const label = node.data.label ?? ''
     const kind = node.type === 'stencil' ? (node.data.kind ?? 'stencil') : (node.type ?? 'entity')
     const linked = node.data.linkedDiagram
@@ -138,18 +153,8 @@ export function renderDiagramHtml(diagram: DiagramFile, options: HtmlExportOptio
     search.set(edge.id, [label, ...tags.flatMap((t) => [t.key, t.value])].join(' ').toLowerCase())
   }
 
-  // The visibility sets the page offers (ADR 0194): those with something drawn in them. What was
-  // hidden when the page was made is already gone (filterToVisible).
-  const drawn = [...diagram.nodes, ...diagram.edges]
-  const sets = (diagram.visibilitySets ?? [])
-    .map((set) => ({
-      set,
-      count: drawn.filter((el) => el.visibilitySetIds?.includes(set.id)).length
-    }))
-    .filter((s) => s.count > 0)
-  const setIndex = new Map(sets.map((s, index) => [s.set.id, index]))
   const setsOf = (ids: readonly string[] | undefined): number[] =>
-    (ids ?? []).flatMap((id) => setIndex.get(id) ?? [])
+    (ids ?? []).flatMap((id) => targets.sets.get(id) ?? [])
   // What the script reads to hide: the sets of each element and connection that can be hidden, the
   // elements first, since a connection goes with either of its ends.
   const members: string[] = []

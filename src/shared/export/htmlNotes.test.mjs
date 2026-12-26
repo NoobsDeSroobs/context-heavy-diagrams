@@ -148,3 +148,19 @@ test('sha256Base64 matches Node for several lengths', () => {
     )
   }
 })
+
+test('a link into the diagram is a button for what the page holds, else only its text', () => {
+  const targets = { items: new Set(['a', 'x"y']), sets: new Map([['s', 0]]) }
+  const html = noteToHtml(
+    '[A](#a) [note of A](#a/note) [set](#s) [gone](#nope) [odd](#x%22y)',
+    targets
+  )
+  assert.match(html, /<button type="button" class="go" data-go="a">A<\/button>/)
+  assert.match(html, /<button type="button" class="go" data-go="a" data-note>note of A<\/button>/)
+  assert.match(html, /<button type="button" class="go" data-go-set="0">set<\/button>/)
+  assert.match(html, /<\/button> gone <button/)
+  assert.match(html, /data-go="x&quot;y"/)
+  assert.doesNotMatch(html, /#|href/)
+  // With nothing to lead to, a link into the diagram is its text.
+  assert.equal(noteToHtml('[A](#a)'), '<p>A</p>')
+})

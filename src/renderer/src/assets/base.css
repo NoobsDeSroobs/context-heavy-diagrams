@@ -33,6 +33,9 @@
   /* Text for a warning that must stand out without being an error. */
   --color-warning-text: #f2a444;
 
+  /* Links in text. The browser's own blue cannot be read on the dark panels. */
+  --color-link: #a9c8ff;
+
   /* The two tiers of settings (the Diagram settings and Preferences tabs). They differ in
      lightness as well as hue, so they stay apart in greyscale and for people who cannot tell the
      hues apart; both keep at least 3:1 against the panel (settingsTiers.test.mjs checks it). */
@@ -85,6 +88,7 @@
     --color-background-soft: var(--ev-c-white-soft);
     --color-background-mute: var(--ev-c-white-mute);
     --color-warning-text: #b45309;
+    --color-link: #1a56c4;
 
   --tier-diagram: #05306e;
   --tier-diagram-on: #ffffff;
@@ -113,6 +117,7 @@
   --color-background-soft: var(--ev-c-white-soft);
   --color-background-mute: var(--ev-c-white-mute);
   --color-warning-text: #b45309;
+  --color-link: #1a56c4;
 
   --tier-diagram: #05306e;
   --tier-diagram-on: #ffffff;

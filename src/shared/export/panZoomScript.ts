@@ -60,6 +60,32 @@ export const PAN_ZOOM_SCRIPT = String.raw`
     return {
       at: at,
       fit: function () { vb = { x: box[0], y: box[1], w: box[2], h: box[3] }; apply() },
+      // Brings what is drawn by these elements into view by moving only, and not at all if it is
+      // there already; 'out' zooms out when it cannot fit.
+      reveal: function (els, out) {
+        var l = Infinity, t = Infinity, rt = -Infinity, b = -Infinity
+        els.forEach(function (el) {
+          var r = el.getBoundingClientRect()
+          if (!r.width && !r.height) return
+          var p = at(r.left, r.top)
+          var q = at(r.right, r.bottom)
+          l = Math.min(l, p.x)
+          t = Math.min(t, p.y)
+          rt = Math.max(rt, q.x)
+          b = Math.max(b, q.y)
+        })
+        if (l === Infinity) return
+        var s = svg.getBoundingClientRect()
+        var from = at(s.left, s.top)
+        var to = at(s.right, s.bottom)
+        if (l >= from.x && t >= from.y && rt <= to.x && b <= to.y) return
+        var k = out ? Math.max(1, (rt - l) * 1.1 / (to.x - from.x), (b - t) * 1.1 / (to.y - from.y)) : 1
+        vb.w *= k
+        vb.h *= k
+        vb.x = (l + rt) / 2 - vb.w / 2
+        vb.y = (t + b) / 2 - vb.h / 2
+        apply()
+      },
       // Frames a rectangle of the drawing with room around it, no closer than 'closest' screen
       // pixels to one of the drawing's.
       show: function (x, y, w, h, closest) {

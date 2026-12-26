@@ -43,7 +43,8 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
     isolateActive,
     isolateOpacity,
     selectAllOfType,
-    groupResize
+    groupResize,
+    noteLinkItems
   } = useDiagramContext()
   const { updateNodeData, getNode } = useReactFlow()
   const locked = data?.locked === true
@@ -82,11 +83,13 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
           label: 'Select all containers',
           separatorBefore: true,
           onSelect: () => selectAllOfType('container')
-        }
+        },
+        ...noteLinkItems(id)
       ])
     },
     [
       openContextMenu,
+      noteLinkItems,
       openNotesPanel,
       openReferencesFor,
       addConnectionPointItem,

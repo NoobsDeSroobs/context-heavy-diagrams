@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -303,6 +303,41 @@ test('text has no folder: a path to a missing file is not looked for, and the re
   await writeFile(file, JSON.stringify(diagram))
   assert.equal(validateFile(file).warnings.length, 3)
   assert.equal(validateFile(file).notes, undefined)
+})
+
+test('a link in a note that leads nowhere is warned about, once for each note', async () => {
+  await writeFile(
+    join(dir, 'a.md'),
+    [
+      '[B](#b) [B note](#b/note) [wire](#e) [set](#today) `[shown](#code)`',
+      '[gone](#nope) [gone](#nope) [wire note](#e/note) [step](#s/note)'
+    ].join('\n')
+  )
+  await writeFile(join(dir, 'b.md'), '[back](#a)')
+  const nodes = [
+    node('a', { data: { notes: 'a.md' } }),
+    node('b', { data: { notes: 'b.md' } }),
+    node('c', { data: { notes: 'a.md' } }),
+    node('s', { type: 'stencil' })
+  ]
+  const { warnings } = await check(nodes, [edge()], {
+    visibilitySets: [{ id: 'today', name: 'Today' }]
+  })
+  const dead = warnings.filter((w) => w.includes('lead nowhere'))
+  assert.equal(dead.length, 1)
+  assert.match(dead[0], /note 'a\.md' has 3 link\(s\)/)
+  assert.match(dead[0], /'#nope' \(nothing in this diagram has that id\)/)
+  assert.match(dead[0], /'#e\/note' \(it has no note\), '#s\/note'/)
+})
+
+test('a note outside the folder of the diagram is not read', async () => {
+  const inner = join(dir, 'inner')
+  await mkdir(inner)
+  await writeFile(join(dir, 'outside.md'), '[gone](#nope)')
+  const file = join(inner, 'd.chd')
+  const nodes = [node('a', { data: { notes: '../outside.md' } })]
+  await writeFile(file, JSON.stringify({ version: 1, nodes, edges: [] }))
+  assert.deepEqual(validateFile(file).warnings, [])
 })
 
 test('an installed icon needs a pack name and a path of a subset folder and an .svg file', async () => {

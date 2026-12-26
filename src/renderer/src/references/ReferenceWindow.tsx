@@ -14,6 +14,9 @@ interface ReferenceWindowProps {
   ownerLabel: string
   // Cascade offset so several opened at once don't stack exactly.
   index: number
+  // Its place among the floating windows, and the click that brings it to the front.
+  zIndex: number
+  onRaise: () => void
   onClose: () => void
   onRemove: () => void
 }
@@ -43,6 +46,8 @@ export default function ReferenceWindow({
   path,
   ownerLabel,
   index,
+  zIndex,
+  onRaise,
   onClose,
   onRemove
 }: ReferenceWindowProps): React.JSX.Element {
@@ -183,7 +188,14 @@ export default function ReferenceWindow({
     <div
       className="reference-window nodrag nopan nowheel"
       data-node-id={nodeId}
-      style={{ left: pos.x, top: pos.y, width: size.width, height: size.height + HEADER_PX }}
+      style={{
+        left: pos.x,
+        top: pos.y,
+        width: size.width,
+        height: size.height + HEADER_PX,
+        zIndex
+      }}
+      onPointerDownCapture={onRaise}
     >
       <div
         className="reference-window-header"

@@ -158,6 +158,66 @@ export const PAGE_SCRIPT =
   })
   stage.addEventListener('pointerleave', function () { tip.hidden = true })
 
+  // Links in a note lead into the drawing (htmlNotes.ts): hovering one marks what it points at, a
+  // click moves there. A link to a note also selects the element, which shows it.
+  function linkAt(target) {
+    return target && target.closest ? target.closest('[data-go], [data-go-set]') : null
+  }
+  function targetsOf(link) {
+    var set = link.getAttribute('data-go-set')
+    var ids = [link.getAttribute('data-go')]
+    if (set !== null) {
+      ids = members.filter(function (m) {
+        return (m.getAttribute('data-vis') || '').split(' ').indexOf(set) !== -1
+      }).map(function (m) { return m.getAttribute('data-id') })
+    }
+    return ids.reduce(function (all, id) { return all.concat(byId[id] || []) }, [])
+  }
+  function mark(els, marking) {
+    els.forEach(function (el) { el.classList.toggle('linked', marking) })
+  }
+  var noticeTimer = 0
+  function notice(e, text) {
+    tip.textContent = text
+    tip.hidden = false
+    tip.style.left = Math.max(4, Math.min(e.clientX, window.innerWidth - tip.offsetWidth - 8)) + 'px'
+    tip.style.top = (e.clientY + 16) + 'px'
+    clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(function () { tip.hidden = true }, 2500)
+  }
+  panel.addEventListener('mouseover', function (e) {
+    var link = linkAt(e.target)
+    if (link) mark(targetsOf(link), true)
+  })
+  panel.addEventListener('mouseout', function (e) {
+    var link = linkAt(e.target)
+    if (link) mark(targetsOf(link), false)
+  })
+  panel.addEventListener('click', function (e) {
+    var link = linkAt(e.target)
+    if (!link) return
+    var els = targetsOf(link)
+    var shown = els.filter(function (el) { return !el.classList.contains('off') })
+    if (shown.length === 0) {
+      notice(e, 'It is hidden by a visibility set.')
+      return
+    }
+    var id = link.getAttribute('data-go')
+    if (link.hasAttribute('data-note')) {
+      if (template(id) && template(id).content.querySelector('.note')) {
+        // the link leaves the panel with the old note, so it never sees the pointer leave
+        mark(els, false)
+        selected = id
+        showPanel()
+      } else {
+        notice(e, 'It has no note.')
+      }
+    }
+    view.reveal(shown, id === null || shown[0].classList.contains('chd-edge'))
+    mark(shown, true)
+    setTimeout(function () { mark(shown, false) }, 1500)
+  })
+
   // Hover: the name, the kind and the tags; the note waits for a click.
   function showTip(e) {
     var id = itemIdAt(e.target)

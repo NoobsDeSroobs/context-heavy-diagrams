@@ -1,12 +1,51 @@
 import { describe, expect, it } from 'vitest'
 import type { Node } from '@xyflow/react'
-import { healHierarchy, removeContainerReparenting, sortNodesForHierarchy } from './hierarchy'
+import {
+  containerHolding,
+  healHierarchy,
+  removeContainerReparenting,
+  sortNodesForHierarchy
+} from './hierarchy'
 
 const node = (id: string, x: number, y: number, parentId?: string): Node => ({
   id,
   position: { x, y },
   data: {},
   ...(parentId ? { parentId } : {})
+})
+
+describe('containerHolding', () => {
+  const container = (
+    id: string,
+    x: number,
+    y: number,
+    size: number,
+    zIndex: number,
+    parentId?: string
+  ): Node => ({ ...node(id, x, y, parentId), width: size, height: size, data: { zIndex } })
+
+  const holder = (containers: Node[], x: number, y: number, size = 0): string | undefined =>
+    containerHolding(
+      { x, y, width: size, height: size },
+      containers,
+      new Map(containers.map((n) => [n.id, n]))
+    )?.id
+
+  it('takes the innermost of nested containers, even when the outer one is on top', () => {
+    const nested = [container('outer', 0, 0, 400, 9), container('inner', 100, 100, 200, 1, 'outer')]
+    expect(holder(nested, 150, 150, 50)).toBe('inner')
+    expect(holder(nested, 20, 20, 50)).toBe('outer')
+  })
+
+  it('takes the one on top of two that do not hold each other', () => {
+    const overlapping = [container('low', 0, 0, 200, 1), container('high', 50, 50, 200, 2)]
+    expect(holder(overlapping, 100, 100, 20)).toBe('high')
+  })
+
+  it('takes none that holds only part of it, or is covered by it', () => {
+    expect(holder([container('small', 100, 100, 50, 1)], 80, 80, 200)).toBeUndefined()
+    expect(holder([container('small', 100, 100, 50, 1)], 90, 110, 30)).toBeUndefined()
+  })
 })
 
 describe('sortNodesForHierarchy', () => {

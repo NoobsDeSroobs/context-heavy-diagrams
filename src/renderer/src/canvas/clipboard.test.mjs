@@ -109,3 +109,18 @@ test('the clipboard holds the note text only for elements that have some', () =>
   assert.equal(buildClipboardPayload(nodes, [], null).notes, undefined)
   assert.deepEqual(buildClipboardPayload(nodes, [], null, { a: 'x' }).notes, { a: 'x' })
 })
+
+test('a pasted note links to the copies pasted with it, and to the originals of the rest', () => {
+  const nodes = [entity('a', 0, 0, 100, 60), entity('b', 200, 0, 100, 60)]
+  const edges = [{ id: 'e1', source: 'a', target: 'b' }]
+  const withText = {
+    ...payload(nodes, edges),
+    notes: { a: '[B](#b) [the line](#e1) [B note](#b/note) [elsewhere](#c)' }
+  }
+  const pasted = remapForPaste(withText, newId, { x: 0, y: 0 }, null)
+  const [a, b] = pasted.nodes
+  assert.equal(
+    pasted.notes[a.id],
+    `[B](#${b.id}) [the line](#${pasted.edges[0].id}) [B note](#${b.id}/note) [elsewhere](#c)`
+  )
+})

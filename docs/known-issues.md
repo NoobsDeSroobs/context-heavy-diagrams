@@ -23,7 +23,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 - [`validate` and `check` read as the same thing, and are not](#validate-and-check-read-as-the-same-thing-and-are-not) — Worked around (descriptions say which question each answers).
 - [An edge with waypoints vanishes while most of it is in view](#an-edge-with-waypoints-vanishes-while-most-of-it-is-in-view) — Open, accepted above 400 elements (a smaller diagram is drawn whole).
 - [Files made with the assistant tools open as unsaved](#files-made-with-the-assistant-tools-open-as-unsaved) — Open (each new example needed a script).
-- [Dragging inside nested containers moves the element to the outermost one](#dragging-inside-nested-containers-moves-the-element-to-the-outermost-one) — Open, found in the code and in a saved file, not reproduced in the app.
+- [Dragging inside nested containers moves the element to the outermost one](#dragging-inside-nested-containers-moves-the-element-to-the-outermost-one) — Solved (the innermost container is taken).
 
 ---
 
@@ -33,7 +33,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 **Cause (from the code):** `onNodeDragStop` in `src/renderer/src/canvas/Canvas.tsx` takes the first intersecting container, and nodes are sorted parents first, so the first is the outermost.
 
-**Status:** Open. The direction is to take the innermost container that holds the element.
+**Status:** Solved (2026-12-26). Dragging and dropping both take the innermost container that holds the element (`containerHolding` in `src/renderer/src/canvas/hierarchy.ts`); a container the dragged one covers is no longer taken as its parent. A file saved with the wrong parent keeps it until the element is moved again.
 
 ---
 
@@ -859,13 +859,17 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 
 ---
 
-## The Property panel is drawn over the menu bar
+## The Properties panel was drawn under the menu bar
 
-**Status:** Open (reported 2026-10-22)
+**Status:** Solved (2026-12-26; reported 2026-10-22)
 
-**Symptom:** the Properties panel on the right overlaps the menu bar instead of sitting below it, so the menu bar is partly covered (and, in a narrow window, the panel also covers nodes). Expected: the panel starts under the menu bar.
+**Symptom:** the menu bar covered the top of the Properties panel on the right, when the bar was long (a long file name, a notice) or the window narrow. Expected: the panel is drawn above the menu bar.
 
-**Cause:** not investigated; probably the panel's stacking order or its top offset in the dock layout.
+**Cause:** the toolbar floats over the canvas view, the dock included, with a `z-index`; the dock had none.
+
+**Resolution:** the dock is drawn above the toolbar, and the toolbar above the dock while a menu is open. The right end of a long toolbar is hidden under the panel while it is open.
+
+**References:** `src/renderer/src/app.css`
 
 ---
 

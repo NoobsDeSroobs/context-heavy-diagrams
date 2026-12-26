@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type HTMLAttributes } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import NoteAnchor from './NoteAnchor'
 import type { NoteSaveState } from './notesLabels'
+
+export type NoteMode = 'edit' | 'preview'
 
 interface NotesPanelProps {
   title: string
@@ -10,11 +13,19 @@ interface NotesPanelProps {
   saveState: NoteSaveState
   onChange: (content: string) => void
   onClose: () => void
+  // Given when the note can leave the dock, or go back to it.
+  onUndock?: () => void
+  onDock?: () => void
+  // Edit or preview, when the caller keeps it (so it survives a move between dock and window).
+  mode?: NoteMode
+  onModeChange?: (mode: NoteMode) => void
+  // What makes the toolbar the handle of a floating window.
+  headerProps?: HTMLAttributes<HTMLDivElement>
 }
 
-type Mode = 'edit' | 'preview'
+const COMPONENTS = { a: NoteAnchor }
 
-// Fixed right-side dock, not a modal. Deliberately minimal
+// One note, shown in the dock or in a floating window. Deliberately minimal
 // formatting toolbar (bold/italic/heading/bullet), not a rich editor, per
 // the brief's own framing: most substantial edits happen in an external
 // editor, this is just enough to jot something down without leaving the app.
@@ -23,9 +34,16 @@ export default function NotesPanel({
   content,
   saveState,
   onChange,
-  onClose
+  onClose,
+  onUndock,
+  onDock,
+  mode: givenMode,
+  onModeChange,
+  headerProps
 }: NotesPanelProps): React.JSX.Element {
-  const [mode, setMode] = useState<Mode>('preview')
+  const [ownMode, setOwnMode] = useState<NoteMode>('preview')
+  const mode = givenMode ?? ownMode
+  const setMode = onModeChange ?? setOwnMode
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const wrapSelection = (before: string, after: string = before): void => {
@@ -57,14 +75,14 @@ export default function NotesPanel({
 
   return (
     <div className="notes-panel">
-      <div className="notes-panel-toolbar">
+      <div className="notes-panel-toolbar" {...headerProps}>
         <span className="notes-panel-title" title={title}>
           {title}
         </span>
         {saveState === 'unsaved' && (
           <span
             className="notes-panel-state notes-panel-state-unsaved"
-            title="Your edits are kept while this panel is closed, and written to the file when you save the diagram."
+            title="Your edits are kept while this note is closed, and written to the file when you save the diagram."
           >
             Unsaved
           </span>
@@ -94,6 +112,16 @@ export default function NotesPanel({
         <button type="button" onClick={() => setMode(mode === 'edit' ? 'preview' : 'edit')}>
           {mode === 'edit' ? 'Preview' : 'Edit'}
         </button>
+        {onUndock && (
+          <button type="button" title="Show this note in a window of its own" onClick={onUndock}>
+            Undock
+          </button>
+        )}
+        {onDock && (
+          <button type="button" title="Put this note back in the side panel" onClick={onDock}>
+            Dock
+          </button>
+        )}
         <button type="button" title="Close" aria-label="Close" onClick={onClose}>
           ✕
         </button>
@@ -112,7 +140,9 @@ export default function NotesPanel({
           <div className="notes-panel-preview" dir="auto">
             {/* remark-gfm: tables, strikethrough, task lists — react-markdown
                 is CommonMark-only without it (see known-issues.md). */}
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
+              {content}
+            </ReactMarkdown>
           </div>
         )}
       </div>

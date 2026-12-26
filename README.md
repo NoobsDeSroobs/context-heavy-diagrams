@@ -68,7 +68,7 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 
 ### Drill-down diagrams and hidden context
 - **Linked diagrams.** A node can link to another `.chd`, and Ctrl/Cmd+Shift-click opens it. Links only point downward, so any diagram in a tree opens as its own root.
-- **Per-node notes** in Markdown, shown in a side panel.
+- **Per-node notes** in Markdown, shown in a side panel or in windows of their own. A note can link to an element, a connection or a visibility set, so reading it leads you around the diagram.
 - **Reference images** pinned to a node, shown in floating zoomable windows.
 - **Search** with a small query language (`tag:env=prod`, `has:notes`, `-has:notes` for what lacks notes, and more), optionally drilling into linked diagrams, with an isolate mode that dims everything else.
 

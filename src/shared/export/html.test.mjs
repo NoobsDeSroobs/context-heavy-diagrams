@@ -310,3 +310,31 @@ test('every example diagram makes a page', () => {
     assert.equal((page.match(/<script/g) ?? []).length, 1, file)
   }
 })
+
+test('a note links to what the page draws: an element, a connection and a visibility set', () => {
+  const node = (id, x, extra = {}) => ({
+    id,
+    type: 'entity',
+    position: { x, y: 0 },
+    size: { width: 100, height: 60 },
+    data: { label: id },
+    ...extra
+  })
+  const diagram = diagramOf(
+    [node('a', 0), node('b', 300, { visibilitySetIds: ['today'] })],
+    [{ id: 'e1', source: 'a', target: 'b' }],
+    { visibilitySets: [{ id: 'today', name: 'Today' }] }
+  )
+  const html = renderDiagramHtml(diagram, {
+    theme: 'light',
+    icons: new Map(),
+    notes: new Map([['a', '[B](#b) [line](#e1) [now](#today) [gone](#c)']]),
+    edgeStraightSegmentLength: 20,
+    title: 'Links'
+  })
+  assert.match(html, /data-go="b">B</)
+  assert.match(html, /data-go="e1">line</)
+  assert.match(html, /data-go-set="0">now</)
+  assert.doesNotMatch(html, /data-go="c"/)
+  assert.doesNotMatch(html, /\(#/)
+})

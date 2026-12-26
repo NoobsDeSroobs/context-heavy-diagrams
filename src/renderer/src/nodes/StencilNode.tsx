@@ -55,7 +55,8 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
     selectAllOfType,
     groupResize,
     pendingLabelEditId,
-    clearPendingLabelEdit
+    clearPendingLabelEdit,
+    noteLinkItems
   } = useDiagramContext()
   const { updateNodeData, getNode, getZoom } = useReactFlow()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -150,12 +151,14 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
           label: 'Select all behaviours',
           separatorBefore: true,
           onSelect: () => selectAllOfType('stencil')
-        }
+        },
+        ...noteLinkItems(id)
       ])
     },
     [
       id,
       openContextMenu,
+      noteLinkItems,
       detachFromParent,
       getNode,
       linkedPath,

@@ -55,7 +55,7 @@ export interface DiagramDescription {
   highlights?: HighlightDefinition[]
   legend?: LegendEntry[]
   // The visibility sets of the diagram and how many elements are in each (ADR 0194).
-  visibilitySets?: { name: string; elements: number }[]
+  visibilitySets?: { id: string; name: string; elements: number }[]
   // Each story with its steps in words, by the names of the sets (ADR 0194).
   stories?: { name: string; start?: string; steps: string[] }[]
 }
@@ -113,7 +113,9 @@ export function describeDiagram(
     ...(diagram.legend?.length ? { legend: diagram.legend } : {}),
     ...(diagram.visibilitySets?.length
       ? {
+          // The id is what a link in a note names (docs/file-format.md, "Links in notes").
           visibilitySets: diagram.visibilitySets.map((set) => ({
+            id: set.id,
             name: set.name,
             elements: [...diagram.nodes, ...diagram.edges].filter((el) =>
               el.visibilitySetIds?.includes(set.id)
