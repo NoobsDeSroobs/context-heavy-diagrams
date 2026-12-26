@@ -25,5 +25,5 @@ Code blocks keep their spacing.
 Point at a link to see what it leads to, click to go there.
 
 - [The Database](#entity-6201310f-552c-4d5e-9e90-7de39ca65729) is on the canvas, so the view moves only if it is out of sight.
-- [The API's note](#entity-24f8e431-93c2-4c30-aa76-08efbe10f0a4/note) is one click away. In the app it opens in a window of its own, and this one stays where it is.
+- [The API's note](#entity-24f8e431-93c2-4c30-aa76-08efbe10f0a4/note) is one click away. It takes this one's place in the side panel, so undock this one first to keep it on screen.
 - [Why the Backend is a group](#container-db6977cd-1671-4e6a-a55c-0528b34b37a9/note)

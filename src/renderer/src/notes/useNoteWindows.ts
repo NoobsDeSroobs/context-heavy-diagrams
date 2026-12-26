@@ -22,7 +22,8 @@ export interface NoteWindowsState {
   openIds: ReadonlySet<string>
   // "Open note" on the canvas: the window that has it comes to the front, else it opens docked.
   showNote: (nodeId: string) => void
-  // A link to a note: as above, but a note not open yet gets a window of its own.
+  // A link to a note: as above, in preview so its own links work, and the dock flashes if the note
+  // is already there.
   openLinked: (nodeId: string) => void
   undock: () => void
   dock: (nodeId: string) => void
@@ -99,10 +100,11 @@ export function useNoteWindows({
       if (windows.some((w) => w.nodeId === nodeId)) bringForward(nodeId)
       else if (nodeId === notesPanelNodeId) setDockFlash((n) => n + 1)
       else {
-        setWindows((prev) => [...prev, { nodeId, rect: newRect(prev.length), mode: 'preview' }])
+        setDockMode('preview')
+        openNotesPanel(nodeId)
       }
     },
-    [windows, notesPanelNodeId, bringForward]
+    [windows, notesPanelNodeId, bringForward, openNotesPanel]
   )
 
   const undock = useCallback(() => {

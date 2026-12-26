@@ -4,7 +4,7 @@
 Built 2026-12-26, for 0.23.0; to be tried in the app.
 
 ## Goal
-A note can link to something else in the same diagram, so that reading it leads you around the canvas. A linked note opens in a window of its own, and the note you were reading stays where you left it.
+A note can link to something else in the same diagram, so that reading it leads you around the canvas. A linked note opens in the dock; a note you want to keep on screen is undocked first.
 
 ## Decided
 
@@ -12,6 +12,7 @@ A note can link to something else in the same diagram, so that reading it leads 
 - Ordinary Markdown with the id. `[Main process](#<id>)` shows the target; `[Main process](#<id>/note)` shows it and opens its note.
 - Targets: an element, a connection, a visibility set. Only entities, containers and text have notes, so `/note` means something on those alone.
 - Hover highlights, a click pans. The canvas moves only on a click; zoom and selection stay as they are.
+- A `/note` link opens the note in the dock, in place of the one there (changed 2026-12-26 after trying it: no window pops up by itself).
 - A target that is hidden or gone, or `/note` on something with no note, gives a warning in the app's alert dialog, naming the reason (for a hidden one, the set). The link changes no visibility. A dead link is greyed in the note.
 - Links stay text in the Ctrl+hover card, and stay inside one diagram.
 

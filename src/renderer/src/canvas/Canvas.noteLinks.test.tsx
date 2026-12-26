@@ -73,18 +73,23 @@ async function start(): Promise<{ api: Record<string, unknown>; container: HTMLE
 }
 
 describe('links in notes', () => {
-  it('opens a linked note in a window of its own, only once', async () => {
+  it('opens a linked note in the dock, in place of the one there', async () => {
     const { container } = await start()
     fireEvent.click(await link('the desk'))
-    await waitFor(() => expect(windowOf('Ticketing')).not.toBeNull())
-    await link('billing')
-    fireEvent.click(await link('the desk'))
-    expect(screen.getAllByRole('dialog', { name: 'Note: Ticketing' })).toHaveLength(1)
-    // The note being read stays where it was.
-    expect(dockTitle(container)).toBe('Billing')
-    // A link back to the docked note opens no window for it.
+    await waitFor(() => expect(dockTitle(container)).toBe('Ticketing'))
+    expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(await link('billing'))
-    expect(windowOf('Billing')).toBeNull()
+    await waitFor(() => expect(dockTitle(container)).toBe('Billing'))
+  })
+
+  it('leaves a note that is in a window there', async () => {
+    const { container } = await start()
+    fireEvent.click(screen.getByText('Undock'))
+    fireEvent.click(await link('the desk'))
+    await waitFor(() => expect(dockTitle(container)).toBe('Ticketing'))
+    fireEvent.click(await link('billing'))
+    expect(dockTitle(container)).toBe('Ticketing')
+    expect(screen.getAllByRole('dialog', { name: 'Note: Billing' })).toHaveLength(1)
   })
 
   it('greys a link that leads nowhere and says why when it is clicked', async () => {
@@ -130,12 +135,13 @@ describe('notes in windows', () => {
 
   it('swaps the two notes when one docks while the dock holds another', async () => {
     const { container } = await start()
+    fireEvent.click(screen.getByText('Undock'))
     fireEvent.click(await link('the desk'))
-    await waitFor(() => expect(windowOf('Ticketing')).not.toBeNull())
-    fireEvent.click(within(windowOf('Ticketing')!).getByText('Dock'))
-    expect(dockTitle(container)).toBe('Ticketing')
-    expect(windowOf('Ticketing')).toBeNull()
-    expect(windowOf('Billing')).not.toBeNull()
+    await waitFor(() => expect(dockTitle(container)).toBe('Ticketing'))
+    fireEvent.click(within(windowOf('Billing')!).getByText('Dock'))
+    expect(dockTitle(container)).toBe('Billing')
+    expect(windowOf('Billing')).toBeNull()
+    expect(windowOf('Ticketing')).not.toBeNull()
   })
 
   it('keeps a floating note when another panel takes the dock, and Escape closes it', async () => {
