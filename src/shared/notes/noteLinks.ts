@@ -47,6 +47,16 @@ export function noteLinkMarkdown(text: string, id: string, note: boolean): strin
 // An inline link's address, or a reference definition's: what comes before the id, then the id.
 const ADDRESS = /(\]\(\s*<?#|^ {0,3}\[[^\]\n]+\]:[ \t]*<?#)([^\s)>]+)/gm
 
+// Code shows how a link is written without being one: fenced blocks, then code within a line.
+const FENCED = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm
+const CODE_SPAN = /(`+)(?:(?!\n[ \t]*\n)[\s\S])*?[^`]\1(?!`)/g
+
+// Every link into the diagram that a note holds.
+export function noteLinksIn(markdown: string): NoteLink[] {
+  const prose = markdown.replace(/\r\n/g, '\n').replace(FENCED, '').replace(CODE_SPAN, '')
+  return Array.from(prose.matchAll(ADDRESS)).flatMap((match) => parseNoteLink(`#${match[2]}`) ?? [])
+}
+
 // The note text with links to the ids of `newIds` moved to their new ids, for elements that are
 // copied together: the copy's links point at the copies, not at the originals.
 export function rewriteNoteLinks(markdown: string, newIds: ReadonlyMap<string, string>): string {

@@ -43,8 +43,9 @@ A note can link to something else in the same diagram, so that reading it leads 
 - [x] HTML export: the links work in the page
 - [x] `docs/file-format.md` and what assistants are told describe the link form
 - [x] Tests, an example diagram, `CHANGELOG.md`, the app's own diagrams
+- [x] `inspect` gives the id of a visibility set, and `chd validate` warns about a link that leads nowhere
 
-Not in this version: broken links in Diagnostics or `chd validate`.
+Not in this version: broken links in Diagnostics.
 
 ## Notes
 

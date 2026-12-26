@@ -1,6 +1,47 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { noteLinkMarkdown, parseNoteLink, rewriteNoteLinks } from './noteLinks.ts'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { bundleNoteLinks, NOTE_LINKS_BUNDLE } from '../../../scripts/build-cli.mjs'
+import { noteLinkMarkdown, noteLinksIn, parseNoteLink, rewriteNoteLinks } from './noteLinks.ts'
+
+test('the links of a note are found, those shown as code are not', () => {
+  const note = [
+    'See [A](#a) and [B](#b/note), and `[not](#code)` or ``a ` [no](#code2)``.',
+    '',
+    '```markdown',
+    '[fenced](#c)',
+    '```',
+    '',
+    '[ref]: #d',
+    '',
+    '~~~',
+    '[left open](#e)'
+  ].join('\r\n')
+  assert.deepEqual(noteLinksIn(note), [
+    { id: 'a', note: false },
+    { id: 'b', note: true },
+    { id: 'd', note: false }
+  ])
+})
+
+// The skill's script imports a generated copy of this file; it must be the current one.
+test('the committed note_links.mjs is what the build makes of noteLinks.ts', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'chd-bundle-'))
+  try {
+    const fresh = join(dir, 'note_links.mjs')
+    await bundleNoteLinks(fresh)
+    const normalise = async (file) => (await readFile(file, 'utf-8')).replaceAll('\r\n', '\n')
+    assert.equal(
+      await normalise(NOTE_LINKS_BUNDLE),
+      await normalise(fresh),
+      'run `npm run build:cli` and commit scripts/note_links.mjs'
+    )
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
 
 test('an address with an id is a link to it, /note asks for its note too', () => {
   assert.deepEqual(parseNoteLink('#entity-1'), { id: 'entity-1', note: false })

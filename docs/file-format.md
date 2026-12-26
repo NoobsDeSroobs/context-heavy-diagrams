@@ -560,7 +560,7 @@ A note can link to something in its own diagram with an ordinary Markdown link w
 - `[Main process](#<id>)` leads to an element, a connection (edge) or a visibility set.
 - `[Main process](#<id>/note)` leads to an element and opens its note. Only entities, containers and text have notes.
 
-A space, a parenthesis, `<`, `>` or `%` in an id is percent-encoded. An address starting `#user-content-` is a footnote of the note itself, not a link into the diagram. A link to an id the diagram does not have is not an error: the app greys it. A reader that does not follow these links shows their text.
+A space, a parenthesis, `<`, `>` or `%` in an id is percent-encoded. An address starting `#user-content-` is a footnote of the note itself, not a link into the diagram. A link to an id the diagram does not have is not an error: the app greys it, and `chd validate` warns about it. A reader that does not follow these links shows their text.
 
 A copy of an element has a new id, so a writer that copies elements with their notes should point the links between them at the copies, as this app does. A link from a note that was not copied keeps the old id.
 

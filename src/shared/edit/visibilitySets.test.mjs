@@ -139,7 +139,9 @@ test('inspect names the sets of each element and counts the members', () => {
     { op: 'add_to_visibility_set', set: 'Today', ids: ['api', 'e1'] }
   )
   const described = describeDiagram(diagram)
-  assert.deepEqual(described.visibilitySets, [{ name: 'Today', elements: 2 }])
+  assert.deepEqual(described.visibilitySets, [
+    { id: diagram.visibilitySets[0].id, name: 'Today', elements: 2 }
+  ])
   assert.deepEqual(described.nodes.find((n) => n.id === 'api').visibilitySets, ['Today'])
   assert.equal(described.nodes.find((n) => n.id === 'db').visibilitySets, undefined)
   assert.deepEqual(described.edges[0].visibilitySets, ['Today'])
