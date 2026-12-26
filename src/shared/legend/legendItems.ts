@@ -7,6 +7,8 @@ import type {
   LineStyleKind,
   MarkerKind
 } from '../diagram/index.ts'
+import { EDGE_STYLE_DEFAULTS } from '../styling/styleDefaults.ts'
+import type { Theme } from '../styling/theme.ts'
 import { highlightId, isTransparentHighlight } from '../tagging/highlights.ts'
 import {
   DEFAULT_END_OUTCOME,
@@ -53,10 +55,23 @@ export function directionSetLegendRow(
   }
 }
 
+// The colour of an entry that names none, as the legend panel draws it: a connection's own default
+// for a line, the panel's grey for a dot.
+const DOT_COLOR = { dark: '#515c67', light: '#c7ccd1' }
+
+export function legendSwatchColor(
+  swatch: { kind: 'line' | 'entity'; color?: string },
+  theme: Theme
+): string {
+  if (swatch.color) return swatch.color
+  return swatch.kind === 'line' ? EDGE_STYLE_DEFAULTS.stroke[theme] : DOT_COLOR[theme]
+}
+
 export type ExportLegendSwatch =
   | {
       kind: 'line'
-      color: string
+      // Absent: see legendSwatchColor.
+      color?: string
       strokeWidth?: number
       lineStyle?: LineStyleKind
       dashLength?: number
@@ -64,7 +79,7 @@ export type ExportLegendSwatch =
       startMarker?: MarkerKind
       endMarker?: MarkerKind
     }
-  | { kind: 'entity'; color: string }
+  | { kind: 'entity'; color?: string }
   | { kind: 'icon'; icon: IconRef }
   | { kind: 'highlight'; color: string }
   // A kind of stencil the diagram uses (ADR 0080): its shape and mark, in the kind's own colour. An
@@ -172,7 +187,7 @@ export function buildExportLegendItems(
         ? { kind: 'icon', icon: entry.icon as IconRef }
         : {
             kind: entry.kind,
-            color: entry.color ?? '#000000',
+            color: entry.color,
             strokeWidth: entry.strokeWidth,
             lineStyle: entry.lineStyle,
             dashLength: entry.dashLength,

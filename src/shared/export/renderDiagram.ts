@@ -117,7 +117,8 @@ import {
   buildExportLegendItems,
   stencilLegendRows,
   directionSetLegendRow,
-  type ExportLegendItem
+  type ExportLegendItem,
+  legendSwatchColor
 } from '../legend/legendItems.ts'
 import { placeLegend, type LegendCorner, type Rect } from '../legend/legendPlacement.ts'
 import { layoutEdges, layoutNodes, orientEdges, type LaidOutNode } from './model.ts'
@@ -415,6 +416,16 @@ function arrowheadsFor(d: string, look: LineLook): string {
 
 // ---- text -----------------------------------------------------------------------------------
 
+// A label in a box wraps this much early: the font a PNG is drawn in (Inter) is up to 5% wider than
+// the width estimate, and a text element cuts off what runs past it.
+const WRAP_FIT = 0.95
+
+// Wraps early, but never splits a word for it: one that fits the box as it is stays whole.
+function wrapInBox(text: string, width: number, font: FontSpec): string[] {
+  const longest = Math.max(0, ...text.split(/\s+/).map((word) => measureText(word, font)))
+  return wrapText(text, Math.max(width * WRAP_FIT, Math.min(width, longest)), font)
+}
+
 function fontFace(font: FontSpec): string {
   return (
     `font-family="${esc(font.family ?? DEFAULT_FONT_FAMILY)}" font-size="${num(font.size)}"` +
@@ -592,7 +603,7 @@ function drawLegend(
     const cy = rowTop + rowHeight / 2
     const { swatch } = item
     if (swatch.kind === 'entity') {
-      const paint = plainColor(swatch.color)
+      const paint = plainColor(legendSwatchColor(swatch, options.theme))
       parts.push(
         `<circle cx="${num(swatchX + 14)}" cy="${num(cy)}" r="7"${paintAttrs('fill', paint)}/>`
       )
@@ -621,7 +632,7 @@ function drawLegend(
         parts.push(iconElement(asset, swatchX + 4, cy - 10, 20, tokens.text, nextIconUse()))
       }
     } else {
-      const paint = plainColor(swatch.color)
+      const paint = plainColor(legendSwatchColor(swatch, options.theme))
       const dash = dasharrayOf(dashPattern(swatch))
       // At most 3 thick, as in the legend panel; the line stops short of a pointed head.
       const width = Math.min(3, Math.max(1, swatch.strokeWidth ?? 2))
@@ -863,7 +874,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       const side = containerLabelSideOf(node.data.labelPosition)
       const shape = { x, y, width, height }
       const room = containerLabelRoom(side, shape, sw)
-      const lines = wrapText(text, room, labelLook.font)
+      const lines = wrapInBox(text, room, labelLook.font)
       const blockWidth = Math.min(room, blockWidthOf(lines, labelLook.font))
       const at = containerLabelPlace(
         side,
@@ -884,8 +895,12 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       // An arrow's band takes room on the left, so the label is centred in what is left.
       const insets = kind === 'stencil' ? stencilLabelInsets(node.data.kind) : { left: 0, right: 0 }
       const available = Math.max(0, width - sw * 2 - padding * 2 - insets.left - insets.right)
-      const lines = wrapText(text, available, labelLook.font)
-      const blockWidth = Math.min(available, blockWidthOf(lines, labelLook.font))
+      const lines = wrapInBox(text, available, labelLook.font)
+      // Text that wraps fills the box, as in CSS, so left-aligned lines start at its padding.
+      const wrapped = lines.length > text.split('\n').length
+      const blockWidth = wrapped
+        ? available
+        : Math.min(available, blockWidthOf(lines, labelLook.font))
       const blockHeight = lines.length * lineHeight
       // A text node clips its label to its own box, and a label too tall for it starts at the top
       // and is cut off at the bottom; every other label is centred, overflowing equally both ways.

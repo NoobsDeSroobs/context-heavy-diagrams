@@ -1007,6 +1007,21 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 
 **References:** `src/renderer/src/canvas/keepAutoEnds.ts`, `src/renderer/src/canvas/Canvas.tsx` (`onEdgesChange`)
 
+## Text in a box of a PNG export was cut at the right edge
+
+**Status:** Solved (2026-12)
+**Found:** 2026-12-26, in the PNG of `examples/immich-c4/Components.chd`
+
+**Symptom:** the long lines of a wide text element ended mid-word at its right edge.
+
+**Cause:** the export wraps by estimated widths (`textLayout.ts`), and the font a PNG is drawn in (Inter) is up to 5% wider than the estimate. A text element clips what runs past it.
+
+**Fix:** labels in boxes wrap 5% early, without splitting a word that fits. The estimate itself is unchanged, since the canvas's edge labels and the layout checks use it too.
+
+**Lesson:** anything that must fit by estimate needs room for the widest font it can be drawn in. `textFit.test.mjs` measures the wrapped lines in Inter.
+
+**References:** `src/shared/export/renderDiagram.ts`, `src/shared/export/textFit.test.mjs`
+
 ## A PNG showed black discs and a solid line at a portal
 
 **Status:** Solved (2026-12)
