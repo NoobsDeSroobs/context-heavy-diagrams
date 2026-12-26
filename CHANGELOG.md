@@ -7,7 +7,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Added
 
 - **Visibility sets in the HTML page.** A page exported as HTML lists the diagram's sets, and a reader ticks them on and off as in the app. What was hidden when the page was made is not in it.
-- **A picture of what changed.** `chd diff … --format png` or `svg` writes the same review as a still picture: the marked diagram with the legend above and the list of changes beside it. The MCP server draws it with `diff_diagrams` and `format`, so an assistant can look at what it changed, and writes it beside the diagram with `save`.
+- **A picture of what changed.** `chd diff … --format png` or `svg` writes the same review as a still picture: the marked diagram with the legend above and the list of changes beside it, which names every change and fits what each one changed into the room beside the drawing. The MCP server draws it with `diff_diagrams` and `format`, so an assistant can look at what it changed, and writes it beside the diagram with `save`.
 - **A page that shows what changed.** `chd diff … --format html` writes one self-contained page: the diagram marked as the app's compare window marks it, with the list of changes beside it, hover cards and the same keys, for someone who does not have the app. It cannot revert anything, and it makes no network request. The MCP server makes the same page with `diff_diagrams` and `save`, which needs the write switch and replaces only a page it made; because it can now write, the tool is declared a write tool, so a client that asks before writes asks before a comparison too. The "review" examples are a pair to try it on.
 
 ### Changed
@@ -18,6 +18,9 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 - **A removed element's outline is dashed** in the compare window, as its legend shows it. It was drawn solid.
 - **A hidden container has no gates.** Hiding one with a visibility set left the marks where connections crossed its border.
+- **A changed note shows what changed.** The preview, in the compare window and `chd diff`, listed every line between the first and the last edit as changed, and cut a long line from its start, so an edit late in it did not show. It lists the edited lines, each from just before the edit.
+- **Text in an exported box is no longer cut off** at the right edge in a PNG. A long label may wrap one word earlier than before in SVG, PNG and HTML exports.
+- **A legend entry with no colour was black** in exports, hard to see in the dark theme. It is drawn as the legend panel draws it.
 
 ## 0.21.0 (2026-12-25)
 
