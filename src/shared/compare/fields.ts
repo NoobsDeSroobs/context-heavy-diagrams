@@ -5,7 +5,7 @@
 import type { DiagramEdge, DiagramNode, MetadataEntry, RiskCell } from '../diagram'
 import type { IconRef } from '../icons/schema.ts'
 import { ICON_SLOTS, iconName } from '../icons/names.ts'
-import { previewTextChange } from './textPreview.ts'
+import { fromDifference, previewTextChange } from './textPreview.ts'
 
 // 'link' is a path or file reference (orange); 'content' is what an element says or connects to
 // (yellow); 'style' is a look that carries meaning: colour, line, markers, animation, icons
@@ -48,6 +48,11 @@ function show(value: unknown): string {
 }
 
 function change(name: string, before: unknown, after: unknown): string[] {
+  if (typeof before === 'string' && typeof after === 'string') {
+    // Two long values that differ late would otherwise be cut to the same words.
+    const [was, now] = fromDifference(before.split('\n')[0].trim(), after.split('\n')[0].trim())
+    return [`${name}: ${quoted(was)} → ${quoted(now)}`]
+  }
   return [`${name}: ${show(before)} → ${show(after)}`]
 }
 
