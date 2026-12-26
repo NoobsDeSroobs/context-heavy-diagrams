@@ -158,11 +158,23 @@ describe('copying a link', () => {
     const menu = (): void => {
       fireEvent.contextMenu(container.querySelector('.react-flow__node[data-id="a"] > div')!)
     }
-    menu()
-    fireEvent.click(await screen.findByText('Copy link'))
+    const choose = async (label: string): Promise<void> => {
+      menu()
+      fireEvent.click(await screen.findByText('Copy link'))
+      fireEvent.click(screen.getByText(label))
+    }
+    await choose('To the element')
     expect(api.copyToClipboard).toHaveBeenLastCalledWith('[Billing](#a)')
-    menu()
-    fireEvent.click(await screen.findByText('Copy link to note'))
+    await choose('To its note')
     expect(api.copyToClipboard).toHaveBeenLastCalledWith('[Billing](#a/note)')
+    expect(screen.queryByText('To the element')).toBeNull()
+  })
+
+  it('has no submenu where there is no note to link to', async () => {
+    const { api, container } = renderCanvas(diagram(), bridge())
+    await screen.findByText('Check')
+    fireEvent.contextMenu(container.querySelector('.react-flow__node[data-id="s"] > div')!)
+    fireEvent.click(await screen.findByText('Copy link'))
+    expect(api.copyToClipboard).toHaveBeenLastCalledWith('[Check](#s)')
   })
 })

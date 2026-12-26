@@ -108,12 +108,18 @@ export function useNoteLinks({
     const text = node
       ? label.trim() || String(node.data?.kind ?? node.type ?? 'element')
       : edgeLabel.trim() || `${name(edge!.source)} to ${name(edge!.target)}`
-    return [
-      { label: 'Copy link', onSelect: () => copy(text, id, false) },
-      ...(node && canHaveNote(node)
-        ? [{ label: 'Copy link to note', onSelect: () => copy(text, id, true) }]
-        : [])
-    ]
+    // A submenu only where there is a choice: without a note there is one thing to copy.
+    return node && canHaveNote(node)
+      ? [
+          {
+            label: 'Copy link',
+            submenu: [
+              { label: 'To the element', onSelect: () => copy(text, id, false) },
+              { label: 'To its note', onSelect: () => copy(text, id, true) }
+            ]
+          }
+        ]
+      : [{ label: 'Copy link', onSelect: () => copy(text, id, false) }]
   })
 
   const copySetLink = useEventCallback((setId: string) => {

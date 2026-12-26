@@ -71,10 +71,14 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
         : []
       openContextMenu(event.clientX, event.clientY, [
         { label: 'Open note', onSelect: () => openNotesPanel(id) },
-        ...noteLinkItems(id),
         ...linkItems,
         ...detachItem,
-        { label: 'Select all text', separatorBefore: true, onSelect: () => selectAllOfType('text') }
+        {
+          label: 'Select all text',
+          separatorBefore: true,
+          onSelect: () => selectAllOfType('text')
+        },
+        ...noteLinkItems(id)
       ])
     },
     [

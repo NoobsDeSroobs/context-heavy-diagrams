@@ -145,14 +145,14 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
       openContextMenu(event.clientX, event.clientY, [
         linkItems[0],
         ...linkItems.slice(1),
-        ...noteLinkItems(id),
         ...detachItem,
         addConnectionPointItem(rect, event.clientX, event.clientY),
         {
           label: 'Select all behaviours',
           separatorBefore: true,
           onSelect: () => selectAllOfType('stencil')
-        }
+        },
+        ...noteLinkItems(id)
       ])
     },
     [

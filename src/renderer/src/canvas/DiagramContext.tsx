@@ -26,7 +26,7 @@ export interface DiagramContextValue {
   openColorPicker: (nodeId: string, kind: 'fill' | 'border', anchorRect: DOMRect) => void
   // Fixed right-side dock — no anchor needed, it's not attached to the node.
   openNotesPanel: (nodeId: string) => void
-  // "Copy link" items for an element's or a connection's context menu, for pasting into a note.
+  // The "Copy link" item for an element's or a connection's context menu, for pasting into a note.
   noteLinkItems: (id: string) => ContextMenuItem[]
   // Reference images. openReferencesFor: entity/
   // container right-click "Reference images…" — opens a floating viewer

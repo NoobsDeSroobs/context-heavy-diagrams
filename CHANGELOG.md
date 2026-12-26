@@ -6,7 +6,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Added
 
-- **Links in notes.** A note can link to an element, a connection or a visibility set of the same diagram, so reading it leads you around the canvas. Point at a link and its target is outlined; click and the view moves to it, keeping your zoom and selection. A link to a note opens that note in a window of its own. Right-click an element or a connection and choose **Copy link** or **Copy link to note**, or use **Copy link** on a visibility set, then paste into a note. A link that leads nowhere is greyed, and clicking it says why. The links work in the HTML page too.
+- **Links in notes.** A note can link to an element, a connection or a visibility set of the same diagram, so reading it leads you around the canvas. Point at a link and its target is outlined; click and the view moves to it, keeping your zoom and selection. A link to a note opens that note in a window of its own. Right-click an element or a connection and choose **Copy link** (to the element or to its note), or use **Copy link** on a visibility set, then paste into a note. A link that leads nowhere is greyed, and clicking it says why. The links work in the HTML page too.
 - **Notes in windows.** **Undock** takes a note out of the side panel into a window you can move and resize, and **Dock** puts it back. Several notes can be open at once, and a note stays open when another panel takes the side. Click a window to bring it forward; Esc closes the front one.
 
 ### File format

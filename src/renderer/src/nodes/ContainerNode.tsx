@@ -77,14 +77,14 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
         { label: 'Attach contained entities', onSelect: () => attachContainedNodes(id) },
         ...detachItem,
         { label: 'Open note', onSelect: () => openNotesPanel(id) },
-        ...noteLinkItems(id),
         { label: 'Reference images…', onSelect: () => openReferencesFor(id) },
         addConnectionPointItem(rect, event.clientX, event.clientY),
         {
           label: 'Select all containers',
           separatorBefore: true,
           onSelect: () => selectAllOfType('container')
-        }
+        },
+        ...noteLinkItems(id)
       ])
     },
     [

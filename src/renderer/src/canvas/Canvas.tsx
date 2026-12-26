@@ -951,8 +951,8 @@ function CanvasInner(): React.JSX.Element {
             anchorRect: new DOMRect(event.clientX, event.clientY, 0, 0)
           })
       },
-      ...noteLinkItems(edge.id),
       { label: 'Select all edges', onSelect: () => selectAllOfType('edge') },
+      ...noteLinkItems(edge.id),
       {
         label: 'Attach automatically',
         onSelect: () => {

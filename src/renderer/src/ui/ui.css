@@ -25,7 +25,8 @@
 
 .context-menu {
   position: fixed;
-  z-index: 50;
+  /* Above the floating windows (z 60 and up), below modal dialogs (z 100). */
+  z-index: 90;
   display: flex;
   flex-direction: column;
   background: var(--color-background-soft);
@@ -49,6 +50,36 @@
 
 .context-menu-item:hover {
   background: var(--ev-button-alt-hover-bg);
+}
+
+.context-menu-anchor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.context-menu-parent {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* A flyout beside its parent item; it opens left or upwards where the window has no room. */
+.context-menu.context-submenu {
+  position: absolute;
+  left: 100%;
+  top: -5px;
+  white-space: nowrap;
+}
+
+.context-menu.context-submenu.to-left {
+  left: auto;
+  right: 100%;
+}
+
+.context-menu.context-submenu.upwards {
+  top: auto;
+  bottom: -5px;
 }
 
 .context-menu-separator {
