@@ -23,7 +23,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 - [`validate` and `check` read as the same thing, and are not](#validate-and-check-read-as-the-same-thing-and-are-not) — Worked around (descriptions say which question each answers).
 - [An edge with waypoints vanishes while most of it is in view](#an-edge-with-waypoints-vanishes-while-most-of-it-is-in-view) — Open, accepted above 400 elements (a smaller diagram is drawn whole).
 - [Files made with the assistant tools open as unsaved](#files-made-with-the-assistant-tools-open-as-unsaved) — Open (each new example needed a script).
-- [Dragging inside nested containers moves the element to the outermost one](#dragging-inside-nested-containers-moves-the-element-to-the-outermost-one) — Open, found in the code and in a saved file, not reproduced in the app.
+- [Dragging inside nested containers moves the element to the outermost one](#dragging-inside-nested-containers-moves-the-element-to-the-outermost-one) — Solved (the innermost container is taken).
 
 ---
 
@@ -33,7 +33,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 **Cause (from the code):** `onNodeDragStop` in `src/renderer/src/canvas/Canvas.tsx` takes the first intersecting container, and nodes are sorted parents first, so the first is the outermost.
 
-**Status:** Open. The direction is to take the innermost container that holds the element.
+**Status:** Solved (2026-12-26). Dragging and dropping both take the innermost container that holds the element (`containerHolding` in `src/renderer/src/canvas/hierarchy.ts`); a container the dragged one covers is no longer taken as its parent. A file saved with the wrong parent keeps it until the element is moved again.
 
 ---
 

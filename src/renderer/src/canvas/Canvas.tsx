@@ -249,7 +249,7 @@ import {
 import { deriveNodeFields, deriveEdgeFields, newNodeId, nextZIndex } from './nodeFields'
 import { connectionSourceIds } from './multiConnection'
 import { isVoidDrop, pointFromEvent, visibleCanvasCenter } from './screenGeometry'
-import { sortNodesForHierarchy, removeContainerReparenting } from './hierarchy'
+import { sortNodesForHierarchy, removeContainerReparenting, containerHolding } from './hierarchy'
 import { resolveEndpointPosition } from '../edges/endpointPosition'
 import { notesPanelTitle, noteName, noteSaveState } from '../notes/notesLabels'
 import { toDiagramFile, fromDiagramFile } from '../document/diagramConversion'
@@ -1589,11 +1589,8 @@ function CanvasInner(): React.JSX.Element {
 
   // Drag-and-drop counterpart to the addXNode callbacks below: those spawn near the
   // viewport centre via spawnPosition, this places a node centred under the drop point and
-  // reparents it into a container as onNodeDragStop does. It can't use
-  // rfInstance.getIntersectingNodes because the new node isn't registered with React Flow at drop
-  // time, so it tests drop-point containment against the current containers by hand (simpler than
-  // rectangle overlap, and closer to "I dropped it here"). Of several containing (nested)
-  // containers, the highest zIndex wins, matching what is visually on top.
+  // reparents it into a container as onNodeDragStop does. It tests the drop point, not the new
+  // node's rectangle, which is closer to "I dropped it here".
   // `presetId` lets a caller that must reference the new node right away (spawnEntityAt, wiring an
   // edge to it) choose the id up front.
   const addNodeAtPosition = useCallback(
@@ -1606,24 +1603,11 @@ function CanvasInner(): React.JSX.Element {
       pushSnapshot()
       setNodes((nds) => {
         const byId = new Map(nds.map((n) => [n.id, n]))
-        const parent = nds
-          .filter((n) => n.type === 'container')
-          .map((n) => {
-            const abs = absolutePosition(n, byId)
-            return { node: n, bounds: boundsFrom(abs.x, abs.y, n.width ?? 0, n.height ?? 0) }
-          })
-          .filter(
-            ({ bounds }) =>
-              dropPoint.x >= bounds.left &&
-              dropPoint.x <= bounds.right &&
-              dropPoint.y >= bounds.top &&
-              dropPoint.y <= bounds.bottom
-          )
-          .sort(
-            (a, b) =>
-              ((b.node.data?.zIndex as number | undefined) ?? 0) -
-              ((a.node.data?.zIndex as number | undefined) ?? 0)
-          )[0]?.node
+        const parent = containerHolding(
+          dropPoint,
+          nds.filter((n) => n.type === 'container'),
+          byId
+        )
 
         let width: number
         let height: number
@@ -2273,16 +2257,23 @@ function CanvasInner(): React.JSX.Element {
         }
 
         for (const dragged of nodesToProcess) {
-          const target = rfInstance
-            .getIntersectingNodes(dragged, false)
-            .find(
+          const current = byId.get(dragged.id)
+          if (!current) continue
+          const abs = absolutePosition(dragged, byId)
+          const target = containerHolding(
+            {
+              ...abs,
+              width: dragged.width ?? dragged.measured?.width,
+              height: dragged.height ?? dragged.measured?.height
+            },
+            [...byId.values()].filter(
               (n) =>
                 n.type === 'container' && n.id !== dragged.id && !isDescendantOf(n.id, dragged.id)
-            )
+            ),
+            byId
+          )
           const newParentId = target?.id
-          const current = byId.get(dragged.id)
-          if (!current || newParentId === current.parentId) continue
-          const abs = absolutePosition(dragged, byId)
+          if (newParentId === current.parentId) continue
           const position = newParentId
             ? subtractPosition(abs, absolutePosition(byId.get(newParentId)!, byId))
             : abs
@@ -2293,7 +2284,7 @@ function CanvasInner(): React.JSX.Element {
         return sortNodesForHierarchy(result)
       })
     },
-    [rfInstance, setNodes, computeGroupSnap, carryPoints]
+    [setNodes, computeGroupSnap, carryPoints]
   )
 
   // Ctrl/Cmd held when a drag starts: the points of an edge with only one end in the drag follow
