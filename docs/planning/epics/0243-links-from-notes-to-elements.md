@@ -1,54 +1,63 @@
 # 0243: Links from notes to elements
 
 ## Status
-Not Started
+Design decided 2026-12-26, not started. For 0.23.0.
 
 ## Goal
 A note can link to something else in the same diagram, so that reading it leads you around the canvas. A linked note opens in a window of its own, and the note you were reading stays where you left it.
 
+## Decided
+
+### Links
+- Ordinary Markdown with the id. `[Main process](#<id>)` shows the target; `[Main process](#<id>/note)` shows it and opens its note.
+- Targets: an element, a connection, a visibility set. Only entities, containers and text have notes, so `/note` means something on those alone.
+- Hover highlights, a click pans. The canvas moves only on a click; zoom and selection stay as they are.
+- A target that is hidden or gone, or `/note` on something with no note, gives a warning in the app's alert dialog, naming the reason (for a hidden one, the set). The link changes no visibility. A dead link is greyed in the note.
+- Links stay text in the Ctrl+hover card, and stay inside one diagram.
+
+### Note windows
+- Notes only: every other panel stays fixed in the dock.
+- Windows inside the app, not OS windows. No tabs.
+- The Notes panel and a floating window are one note view in two frames, both editable, with Dock and Undock.
+- A floating window closes with its own ✕, without docking first.
+- A note is open in one place only: a link to it brings its window to the front, or flashes the dock.
+- The dock holds one note. Docking a second swaps them: the docked one takes the window's place.
+- A click raises a window (reference images too), and Esc closes the front one.
+- Windows close with the diagram or with their element; positions are not saved.
+- An undocked note stays open when another panel takes the dock.
+
+### Other
+- HTML export: the links work in the page, only for ids that are in the diagram.
+- Not a beta.
+- Links go dead when their target is cut and pasted (a paste gives new ids). Accepted for now.
+
 ## Tasks
-- [ ] Decide the open questions below
-- [ ] Link form in the Notes panel: show an element, a connection or a visibility set; open an element's note
-- [ ] Highlight on hover and pan on click, without changing the selection
-- [ ] A window for a linked note, beside the one being read
+- [ ] Parse `#<id>` and `#<id>/note` and resolve the target
+- [ ] Highlight on hover, pan on click, without changing the selection
+- [ ] The warnings, and the greyed dead link
+- [ ] One note view, docked or floating, with a window stack shared with the reference images
+- [ ] More than one note open: loading, saving, outside changes, dropping clean copies
 - [ ] "Copy link" on an element, a connection and a visibility set
 - [ ] Rewrite the links between elements that are copied and pasted together
-- [ ] Diagnostics lists links whose target is gone
 - [ ] HTML export: the links work in the page
 - [ ] `docs/file-format.md` and what assistants are told describe the link form
-- [ ] Tests, an example diagram, `CHANGELOG.md`
+- [ ] Tests, an example diagram, `CHANGELOG.md`, the app's own diagrams
+
+Not in this version: broken links in Diagnostics or `chd validate`.
 
 ## Notes
 
-### Wanted
-- Link targets: an element, its note, a visibility set.
-- On hover or click, the camera goes to the target and highlights it.
-- A linked note gets a new window: you often go on reading the first note, or read it while referring to the linked one. A Back button in one panel does not do this.
-
-### Proposed, not yet decided
-- Ordinary Markdown with the id: `[Main process](#<id>)` shows the target, `[Main process](#<id>/note)` also opens its note. Elsewhere it is only a link that goes nowhere. Connections and sets have no notes.
-- Hover highlights, click pans. Panning on hover would move the canvas each time the pointer crosses a link.
-- A link to a set highlights its members and does not show or hide the set.
-- The linked note is read-only at first, and shows unsaved edits as the Ctrl+hover card does.
-- Links stay text in the Ctrl+hover card, which cannot take the pointer.
-- Links stay inside one diagram; linked diagrams are not covered in the first version.
-
-### Open
-- Which window? Floating inside the app (as reference images are; the leaning) or a desktop window that can go on a second screen. Unsaved note text and the canvas live in the main window, so a desktop window needs new messages between windows, and so a design pass ([ADR 0112](../../decisions/0112-electron-hardening-sandbox-and-navigation.md)).
-- What does a link to a hidden element do: say it is hidden, or show its set?
-- Should `chd validate` report broken links? Notes are separate files from the diagram.
-- Does it ship as a beta?
-
 ### Challenges
 - Nobody types ids, so without "Copy link" a person cannot write a link. An assistant takes the id from `inspect_diagram`.
-- A deleted target leaves a dead link. The link text does not follow a rename.
-- Pasted elements get new ids.
-- A floating window covers part of the canvas, so a pan has to put the target in the part left uncovered.
-- A hover on a target outside the view shows nothing.
-- The HTML export writes a link as its text followed by the address, so each link would show an id. Its note writer writes no attributes at all, on purpose (`src/shared/export/htmlNotes.ts`): an in-page link has to be a checked exception, to an id that is in the diagram.
-- A click must be handled in the app and never navigate the window (ADR 0112).
+- The link text does not follow a rename.
+- The code assumes one open note in several places (`usePanels`, `useOutsideChanges`, the note load in `Canvas`).
+- The HTML export writes a link as its text followed by the address. Its note writer writes no attributes, on purpose (`src/shared/export/htmlNotes.ts`): an in-page link has to be a checked exception.
+- A click is handled in the app and never navigates the window ([ADR 0112](../../decisions/0112-electron-hardening-sandbox-and-navigation.md)).
+- Outside the app (GitHub, another editor) these links go nowhere. Linking the other note's file would work there but break on a rename.
+
+### OS windows, if wanted later
+Not tried. Electron lets the page open a blank window and draw into it, so state is shared with no messaging. It needs the window-open guard to allow that one kind (ADR 0112), styles and theme copied, keys forwarded, and each panel moved there audited for its use of `window` and `document`.
 
 ### Already there
 - The Notes panel can be opened for any element by id (`openNotesPanel`).
-- Search and Diagnostics already frame an element (`revealNode`).
 - Reference images have a floating, resizable window (`ReferenceWindow.tsx`).
