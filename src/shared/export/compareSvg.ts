@@ -26,7 +26,8 @@ import { measureText, wrapText, type FontSpec } from './textLayout.ts'
 
 // A comparison of two versions of a diagram as one still picture: what the compare window shows,
 // without its buttons (ADR 0201). The legend and the notices on top, the marked drawing on the left
-// and the list of changes on the right, which a picture cannot fold or hover, so every row is there.
+// and the list of changes on the right. A picture cannot scroll or hover, so the list names every
+// change, and the lines under the names take only the room beside the drawing.
 // The drawing is the shared SVG renderer's with the window's marks and the words are the shared
 // review's (ADR 0138). Pure and deterministic.
 
@@ -47,6 +48,12 @@ const MIN_WIDTH = 900
 const ROW_LEFT = 30
 const ROW_RIGHT = 14
 const LINE = 17
+// The list's header, a row's name with the space above it, and the room under the last row.
+const LIST_HEAD = 36
+const ROW_HEAD = 25
+const LIST_FOOT = 12
+// A small drawing still leaves the list this much height.
+const LIST_MIN_HEIGHT = 600
 const HEX = /#[0-9a-fA-F]{6}\b/g
 // The width estimate is for the fonts an SVG viewer has; the PNG's bundled font is wider, so text
 // wraps this much early.
@@ -194,7 +201,53 @@ function churnSentences(compared: Compared): { text: string; tint: string } | nu
   }
 }
 
-function listBlock(compared: Compared, theme: Theme, palette: Palette): Block {
+// The lines under a row, in the pieces that belong together: an old note line with its new one, and
+// the two halves of a value change too long for one line, so that the new value is not cut away.
+function pieces(lines: string[], width: number): string[][] {
+  const found: string[][] = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (line.startsWith('− ') && lines[i + 1]?.startsWith('+ ')) {
+      found.push([line, lines[++i]])
+      continue
+    }
+    const arrow = /^[−+] /.test(line) ? -1 : line.indexOf(' → ')
+    const long = measureText(withChips(line), BODY) > width * FIT
+    found.push(arrow > 0 && long ? [line.slice(0, arrow), line.slice(arrow + 1)] : [line])
+  }
+  return found
+}
+
+interface Row {
+  item: ReviewItem
+  under: string[][]
+  shown: number
+}
+
+// The lines a row takes under its name with `count` of its pieces shown: theirs, and one saying
+// that there are more.
+function linesTaken(row: Row, count: number): number {
+  const more = count > 0 && count < row.under.length ? 1 : 0
+  return row.under.slice(0, count).flat().length + more
+}
+
+// The room left under the names goes one piece per row at a time, so one long note cannot take it
+// all. The names have their room already: the list grows before it drops one.
+function shareRoom(rows: Row[], room: number): void {
+  let free = room - LIST_HEAD - LIST_FOOT - rows.length * ROW_HEAD
+  const most = Math.max(0, ...rows.map((row) => row.under.length))
+  for (let count = 1; count <= most; count++) {
+    for (const row of rows) {
+      if (row.shown !== count - 1 || count > row.under.length) continue
+      const cost = (linesTaken(row, count) - linesTaken(row, count - 1)) * LINE
+      if (cost > free) continue
+      row.shown = count
+      free -= cost
+    }
+  }
+}
+
+function listBlock(compared: Compared, theme: Theme, palette: Palette, room: number): Block {
   const c = compared.classification
   const matched = matchedKeys(compared.matches)
   const everything = flattenReview(c.review)
@@ -209,18 +262,18 @@ function listBlock(compared: Compared, theme: Theme, palette: Palette): Block {
     describeCount({ nodes: elements, edges: everything.length - elements }),
     { ...muted, anchor: 'end' }
   )
-  let y = 36
+  let y = LIST_HEAD
 
-  const paragraph = (text: string): void => {
-    for (const line of wrap(withChips(text), textWidth)) {
-      y += LINE
-      svg += textElement(ROW_LEFT, y, lineMarkup(line, theme, palette), muted)
-    }
+  // Never wrapped: more changed lines say more than the whole of a few.
+  const oneLine = (text: string): void => {
+    y += LINE
+    const fitted = cut(withChips(text), textWidth, BODY)
+    svg += textElement(ROW_LEFT, y, lineMarkup(fitted, theme, palette), muted)
   }
 
-  const row = (item: ReviewItem): void => {
+  const row = ({ item, under, shown }: Row): void => {
     svg += `<line x1="0" x2="${LIST_WIDTH}" y1="${n(y + 7)}" y2="${n(y + 7)}" stroke="${palette.border}"/>`
-    y += 25
+    y += ROW_HEAD
     svg += `<circle cx="18" cy="${n(y - 4)}" r="5" fill="${STATUS_COLOR[item.change.status]}"/>`
     const kind = kindName(item).toUpperCase()
     svg += textElement(ROW_LEFT, y, kind, { ...muted, size: 10 })
@@ -233,18 +286,26 @@ function listBlock(compared: Compared, theme: Theme, palette: Palette): Block {
     }
     const label = cut(item.label.replace(/\s+/g, ' '), LIST_WIDTH - x - ROW_RIGHT, BOLD)
     svg += textElement(x, y, escapeXml(label), { fill: palette.text, bold: true })
-    for (const line of changeLines(item)) paragraph(line)
-    if (matched.has(reviewKey(item))) paragraph('matched by name and place (a guess)')
-    if (item.connections && item.connections.length > 0) paragraph(withItNote(item))
+    for (const line of under.slice(0, shown).flat()) oneLine(line)
+    if (shown > 0 && shown < under.length) oneLine('… more not shown')
   }
 
   if (c.review.length === 0) {
     y += 10
-    paragraph('No element or connection changed.')
+    oneLine('No element or connection changed.')
   } else {
-    for (const item of c.review) row(item)
+    const rows = c.review.map((item): Row => {
+      const lines = [
+        ...changeLines(item),
+        ...(matched.has(reviewKey(item)) ? ['matched by name and place (a guess)'] : []),
+        ...(item.connections && item.connections.length > 0 ? [withItNote(item)] : [])
+      ]
+      return { item, under: pieces(lines, textWidth), shown: 0 }
+    })
+    shareRoom(rows, room)
+    rows.forEach(row)
   }
-  const height = y + 12
+  const height = y + LIST_FOOT
   return {
     svg: `<rect width="${LIST_WIDTH}" height="${n(height)}" rx="6" fill="${palette.soft}" stroke="${palette.border}"/>${svg}`,
     height
@@ -304,7 +365,7 @@ export function renderCompareSvg(compared: Compared, options: CompareSvgOptions)
 
   // The drawing keeps its own coordinates, centred in the room left of the list.
   const room = inner - GAP - LIST_WIDTH
-  const list = listBlock(compared, theme, palette)
+  const list = listBlock(compared, theme, palette, Math.max(drawingHeight, LIST_MIN_HEIGHT))
   const mainHeight = Math.max(drawingHeight, list.height)
   body += `<rect x="${PAD}" y="${n(y)}" width="${n(room)}" height="${n(mainHeight)}" rx="6" fill="none" stroke="${palette.border}"/>`
   body += drawing.replace('<svg ', `<svg x="${n(PAD + (room - drawingWidth) / 2)}" y="${n(y)}" `)
