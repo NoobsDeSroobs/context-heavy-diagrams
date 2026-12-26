@@ -1475,13 +1475,13 @@ test('diff_diagrams with save writes the page beside the diagram and replaces on
   const plain = await make().diff_diagrams(args)
   assert.equal(existsSync(join(folder, 'new.diff.html')), false, 'nothing is written without save')
 
-  const { page, ...result } = await make().diff_diagrams({ ...args, save: true })
+  const { saved, ...result } = await make().diff_diagrams({ ...args, save: true })
   assert.deepEqual(result, plain, 'saving answers with the same review')
-  assert.equal(page.path, 'new.diff.html')
-  assert.equal(page.replaced, false)
+  assert.equal(saved.path, 'new.diff.html')
+  assert.equal(saved.replaced, false)
   const html = readFileSync(join(folder, 'new.diff.html'), 'utf8')
   assert.match(html, /<title>new\.chd against old\.chd<\/title>/)
-  assert.equal((await make().diff_diagrams({ ...args, save: true })).page.replaced, true)
+  assert.equal((await make().diff_diagrams({ ...args, save: true })).saved.replaced, true)
 
   writeFileSync(join(folder, 'new.diff.html'), '<p>mine</p>')
   await assert.rejects(
@@ -1489,6 +1489,52 @@ test('diff_diagrams with save writes the page beside the diagram and replaces on
     /was not made by an export/
   )
   assert.equal(readFileSync(join(folder, 'new.diff.html'), 'utf8'), '<p>mine</p>')
+})
+
+test('diff_diagrams draws a picture without writing, a draft included', async () => {
+  writeFileSync(join(folder, 'old.chd'), diagramJson([entity('a', 'Billing')]))
+  writeFileSync(join(folder, 'new.chd'), diagramJson([entity('a', 'Billing (EU)')]))
+  const readOnly = createTools({ root, specSources: loadSpecSources() })
+  const args = { old_path: 'old.chd', new_path: 'new.chd' }
+
+  const png = await readOnly.diff_diagrams({ ...args, format: 'png' })
+  assert.equal(png.mimeType, 'image/png')
+  assert.equal(png.path, 'new.diff.png')
+  assert.equal(Buffer.from(png.data, 'base64').subarray(1, 4).toString('latin1'), 'PNG')
+  const svg = await readOnly.diff_diagrams({ ...args, format: 'svg' })
+  assert.match(svg.parts[0].text, /^<svg /)
+  const html = await readOnly.diff_diagrams({ ...args, format: 'html' })
+  assert.match(html.parts[0].text, /^<!doctype html>/)
+
+  const draft = await readOnly.diff_diagrams({
+    old_path: 'old.chd',
+    new_content: diagramJson([entity('a', 'Draft')]),
+    format: 'png'
+  })
+  assert.equal(draft.mimeType, 'image/png')
+  assert.equal(draft.path, undefined, 'a draft has no file to be named after')
+  assert.equal(existsSync(join(folder, 'new.diff.png')), false)
+})
+
+test('diff_diagrams with save and a picture format writes it, replacing only its own', async () => {
+  writeFileSync(join(folder, 'old.chd'), diagramJson([entity('a', 'Billing')]))
+  writeFileSync(join(folder, 'new.chd'), diagramJson([entity('a', 'Billing (EU)')]))
+  const args = { old_path: 'old.chd', new_path: 'new.chd', save: true }
+  for (const format of ['svg', 'png']) {
+    const name = `new.diff.${format}`
+    const first = await make().diff_diagrams({ ...args, format })
+    assert.equal(first.saved.path, name)
+    assert.equal(first.saved.replaced, false)
+    assert.equal((await make().diff_diagrams({ ...args, format })).saved.replaced, true)
+    writeFileSync(join(folder, name), 'mine')
+    await assert.rejects(
+      () => make().diff_diagrams({ ...args, format }),
+      /was not made by an export/
+    )
+    assert.equal(readFileSync(join(folder, name), 'utf8'), 'mine')
+  }
+  await assert.rejects(() => make().diff_diagrams({ ...args, format: 'json' }), /with save/)
+  await assert.rejects(() => make().diff_diagrams({ ...args, format: 'pdf' }), /format must be/)
 })
 
 test('diff_diagrams compares without the write switch and needs it to save', async () => {

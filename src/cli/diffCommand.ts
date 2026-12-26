@@ -14,7 +14,12 @@ import { containedPath } from '../main/containedPath.ts'
 import { buildGitSession } from '../main/compare/gitCompare.ts'
 import { readStdin, STDIN, STDIN_LABEL } from './stdin.ts'
 import { cliLog } from './verbose.ts'
-import { renderDiffPage } from './diffPage.ts'
+import {
+  DIFF_DRAWINGS,
+  renderDiffDrawing,
+  type DiffDrawing,
+  type DiffDrawingResult
+} from './diffOutput.ts'
 import type { ExportEnv } from './loadIcons.ts'
 
 // `chd diff`: what changed in a diagram between two versions, the same review the app's compare
@@ -37,14 +42,16 @@ element is not a change; a changed note, link, label, tag or connection is.
   --match               The ids were replaced (an assistant rewrote the diagram): pair removed and
                         added elements with the same type and similar name and place, so they show
                         as edited, not replaced. A guess; it says how many it paired.
-  --format <format>     text (default), json or html. html writes one self-contained page that
-                        shows the changes on the diagram as the app's compare window does, for
-                        someone without the app; it makes no network request.
+  --format <format>     text (default), json, html, svg or png. The last three draw the changes on
+                        the diagram as the app's compare window does, for someone without the app:
+                        html one self-contained page that makes no network request, svg and png a
+                        still picture with the list of changes beside it.
   --json                The same as --format json.
-  -o, --output <file>   Where to write the html page (default: next to the diagram, as
-                        <name>.diff.html). '-' is stdout. An output ending in .html means html.
-  --theme light|dark    Which look the page has (default: dark)
-  --icon-packs <folder> The icon-packs folder, to draw the icons of installed packs on the page
+  -o, --output <file>   Where to write the html, svg or png (default: next to the diagram, as
+                        <name>.diff.html, .diff.svg or .diff.png). '-' is stdout. An output ending
+                        in .html, .svg or .png means that format.
+  --theme light|dark    Which look the drawing has (default: dark)
+  --icon-packs <folder> The icon-packs folder, to draw the icons of installed packs
   --exit-code           Exit 1 when anything changed (like git diff --exit-code).
 
 It never changes a diagram. A changed note (a note file) is found by comparing the note files
@@ -61,13 +68,18 @@ interface Parsed {
   files: string[]
   rev?: string
   match: boolean
-  format: 'text' | 'json' | 'html'
+  format: 'text' | 'json' | DiffDrawing
   exitCode: boolean
-  // For the html page.
+  // For a drawing: html, svg or png.
   output?: string
   theme?: 'light' | 'dark'
   iconPacks?: string
 }
+
+const FORMATS: readonly string[] = ['text', 'json', ...DIFF_DRAWINGS]
+
+const isDrawing = (format: string | undefined): format is DiffDrawing =>
+  (DIFF_DRAWINGS as readonly string[]).includes(format ?? '')
 
 function parseArgs(args: string[]): Parsed {
   const parsed: Parsed = { files: [], match: false, format: 'text', exitCode: false }
@@ -96,21 +108,27 @@ function parseArgs(args: string[]): Parsed {
     } else if (arg.startsWith('-') && arg !== STDIN) throw new UsageError(`unknown option '${arg}'`)
     else parsed.files.push(arg)
   }
-  if (format !== undefined && format !== 'text' && format !== 'json' && format !== 'html') {
-    throw new UsageError('--format must be text, json or html')
+  if (format !== undefined && !FORMATS.includes(format)) {
+    throw new UsageError('--format must be text, json, html, svg or png')
   }
   if (json && format !== undefined && format !== 'json') {
     throw new UsageError(`--json and --format ${format} ask for different things`)
   }
-  const htmlOutput = parsed.output !== undefined && extname(parsed.output).toLowerCase() === '.html'
-  parsed.format = json ? 'json' : (format ?? (htmlOutput ? 'html' : 'text'))
-  if (parsed.format !== 'html') {
+  const ending = extname(parsed.output ?? '')
+    .slice(1)
+    .toLowerCase()
+  parsed.format = json
+    ? 'json'
+    : ((format as Parsed['format'] | undefined) ?? (isDrawing(ending) ? ending : 'text'))
+  if (!isDrawing(parsed.format)) {
     const extra = [
       parsed.output !== undefined && '-o',
       parsed.theme !== undefined && '--theme',
       parsed.iconPacks !== undefined && '--icon-packs'
     ].filter(Boolean)
-    if (extra.length > 0) throw new UsageError(`${extra.join(', ')} only apply to --format html`)
+    if (extra.length > 0) {
+      throw new UsageError(`${extra.join(', ')} only apply to --format html, svg or png`)
+    }
   }
   if (parsed.files.length === 0) throw new UsageError('no diagram file given')
   if (parsed.files.length > 2) throw new UsageError(`unexpected argument '${parsed.files[2]}'`)
@@ -212,8 +230,13 @@ async function compare(parsed: Parsed): Promise<Loaded> {
   return { compared, file, heading }
 }
 
-// Writes the page, and says where; a page is never written over anything but an .html file.
-async function writePage(parsed: Parsed, loaded: Loaded, env: ExportEnv): Promise<number> {
+// Writes the drawing, and says where; it is never written over a file of another kind.
+async function writeDrawing(
+  parsed: Parsed,
+  format: DiffDrawing,
+  loaded: Loaded,
+  env: ExportEnv
+): Promise<number> {
   let iconPacks: string | undefined
   if (parsed.iconPacks !== undefined) {
     iconPacks = resolve(parsed.iconPacks)
@@ -222,23 +245,20 @@ async function writePage(parsed: Parsed, loaded: Loaded, env: ExportEnv): Promis
       return 2
     }
   }
+  const name = `${basename(loaded.file, extname(loaded.file))}.diff.${format}`
   const output =
-    parsed.output === '-'
-      ? '-'
-      : resolve(
-          parsed.output ??
-            join(dirname(loaded.file), `${basename(loaded.file, extname(loaded.file))}.diff.html`)
-        )
-  if (output !== '-' && extname(output).toLowerCase() !== '.html') {
+    parsed.output === '-' ? '-' : resolve(parsed.output ?? join(dirname(loaded.file), name))
+  if (output !== '-' && extname(output).toLowerCase() !== `.${format}`) {
     console.error(
-      `chd: the output must be an .html file (it never overwrites a diagram): '${output}'`
+      `chd: the output must be an .${format} file (it never overwrites a diagram): '${output}'`
     )
     return 2
   }
-  let page: { text: string; warnings: string[] }
+  let drawing: DiffDrawingResult
   try {
-    page = await renderDiffPage(
+    drawing = await renderDiffDrawing(
       {
+        format,
         compared: loaded.compared,
         diagramDir: dirname(loaded.file),
         heading: loaded.heading,
@@ -249,16 +269,17 @@ async function writePage(parsed: Parsed, loaded: Loaded, env: ExportEnv): Promis
       env
     )
   } catch (error) {
-    console.error(`chd: can't draw the page: ${error instanceof Error ? error.message : error}`)
+    console.error(`chd: can't draw the changes: ${error instanceof Error ? error.message : error}`)
     return 3
   }
-  for (const message of page.warnings) console.error(`chd: ${message}`)
+  for (const message of drawing.warnings) console.error(`chd: ${message}`)
+  const content = drawing.format === 'png' ? drawing.png.png : drawing.text
   if (output === '-') {
-    process.stdout.write(page.text)
+    process.stdout.write(content)
     return 0
   }
   try {
-    writeFileSync(output, page.text, 'utf-8')
+    writeFileSync(output, content, typeof content === 'string' ? 'utf-8' : undefined)
   } catch (error) {
     console.error(`chd: can't write '${output}': ${error instanceof Error ? error.message : error}`)
     return 3
@@ -286,8 +307,8 @@ export async function runDiff(args: string[], env: ExportEnv = {}): Promise<numb
   }
   const result = loaded.compared
   cliLog().debug(`diff: ${hasChanges(result.classification) ? 'there are changes' : 'no changes'}`)
-  if (parsed.format === 'html') {
-    const failed = await writePage(parsed, loaded, env)
+  if (isDrawing(parsed.format)) {
+    const failed = await writeDrawing(parsed, parsed.format, loaded, env)
     if (failed !== 0) return failed
   } else {
     console.log(

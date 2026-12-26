@@ -47,7 +47,7 @@ Made-up systems, to show kinds of diagram that are not software architecture.
 
 [`review/`](review) has a diagram in two versions, to try the compare window and `chd diff` on: `shop-before.chd` and `shop-after.chd`, a shop architecture before and after an edit (renames, a changed tag, a relabelled connection, recoloured elements, other icons and connections made dotted, solid or animated).
 
-For someone without the app, `chd diff examples/review/shop-before.chd examples/review/shop-after.chd --format html` writes the same review as a page, `shop-after.diff.html`.
+For someone without the app, `chd diff examples/review/shop-before.chd examples/review/shop-after.chd --format html` writes the same review as a page, `shop-after.diff.html`, and `--format png` (or `svg`) as a still picture, `shop-after.diff.png`.
 
 ## Architecture checks
 

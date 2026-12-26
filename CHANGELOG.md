@@ -7,6 +7,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Added
 
 - **Visibility sets in the HTML page.** A page exported as HTML lists the diagram's sets, and a reader ticks them on and off as in the app. What was hidden when the page was made is not in it.
+- **A picture of what changed.** `chd diff … --format png` or `svg` writes the same review as a still picture: the marked diagram with the legend above and the list of changes beside it. The MCP server draws it with `diff_diagrams` and `format`, so an assistant can look at what it changed, and writes it beside the diagram with `save`.
 - **A page that shows what changed.** `chd diff … --format html` writes one self-contained page: the diagram marked as the app's compare window marks it, with the list of changes beside it, hover cards and the same keys, for someone who does not have the app. It cannot revert anything, and it makes no network request. The MCP server makes the same page with `diff_diagrams` and `save`, which needs the write switch and replaces only a page it made; because it can now write, the tool is declared a write tool, so a client that asks before writes asks before a comparison too. The "review" examples are a pair to try it on.
 
 ### Changed

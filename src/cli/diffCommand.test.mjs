@@ -218,11 +218,40 @@ test('-o ending in .html means html, - is standard output, and --exit-code still
   assert.equal(same.status, 0, same.stderr)
 })
 
-test('the html options are refused elsewhere, and the page never overwrites a diagram', () => {
+test('--format svg and png write a picture beside the later diagram', async () => {
+  for (const format of ['svg', 'png']) {
+    const done = run(['diff', 'earlier.chd', 'later.chd', '--format', format, '--exit-code'], dir)
+    assert.equal(done.status, 1, done.stderr)
+    assert.ok(done.stdout.includes(`later.diff.${format}`))
+  }
+  const svg = await readFile(join(dir, 'later.diff.svg'), 'utf-8')
+  assert.ok(svg.startsWith('<svg '))
+  assert.match(svg, /<title>later\.chd against earlier\.chd<\/title>/)
+  assert.ok(!svg.includes(dir), 'the folder the diagrams are in is not in the picture')
+  assert.ok(svg.includes('>Orders (EU)</text>'), 'the renamed element is in the list')
+  const png = await readFile(join(dir, 'later.diff.png'))
+  assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG')
+})
+
+test('-o ending in .svg or .png means that format, and - is standard output', () => {
+  const named = run(
+    ['diff', 'earlier.chd', 'later.chd', '-o', 'named.png', '--theme', 'light'],
+    dir
+  )
+  assert.equal(named.status, 0, named.stderr)
+  assert.ok(named.stdout.includes('named.png'))
+  const piped = run(['diff', 'earlier.chd', 'later.chd', '--format', 'svg', '-o', '-'], dir)
+  assert.equal(piped.status, 0, piped.stderr)
+  assert.ok(piped.stdout.startsWith('<svg '))
+})
+
+test('the drawing options are refused elsewhere, and a drawing never overwrites a diagram', () => {
   for (const args of [
     ['-o', 'out.txt'],
     ['--theme', 'light'],
     ['--format', 'html', '-o', 'later.chd'],
+    ['--format', 'png', '-o', 'later.chd'],
+    ['--format', 'svg', '-o', 'page.html'],
     ['--format', 'xml'],
     ['--json', '--format', 'html']
   ]) {

@@ -34,7 +34,7 @@ import {
 import { compareDiagrams, diffToJson, notesBetween } from '../../src/shared/compare/report.ts'
 // The same render as `chd export` (ADR 0138), and the mark that tells an export from a file a person wrote.
 import { EXPORT_EXTENSION, renderExport } from '../../src/cli/exportCommand.ts'
-import { renderDiffPage } from '../../src/cli/diffPage.ts'
+import { DIFF_DRAWINGS, renderDiffDrawing } from '../../src/cli/diffOutput.ts'
 import { hasExportMark } from '../../src/shared/export/exportMark.ts'
 import { DEFAULT_SVG_EXPORT_OPTIONS } from '../../src/shared/export/renderDiagram.ts'
 // The same containment rule the command line applies to a stored note path (ADR 0115).
@@ -453,7 +453,12 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
       }
       const at = revision ?? 'HEAD'
       const compared = await compareWithGit(newer, at, match === true)
-      return { compared, newer, heading: `${basename(newer.rel)} against ${at}` }
+      return {
+        compared,
+        newer,
+        heading: `${basename(newer.rel)} against ${at}`,
+        diagramDir: dirname(newer.absolute)
+      }
     }
     const older = diagramInput(
       { path: oldPath, content: oldContent },
@@ -482,7 +487,9 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     return {
       compared,
       newer,
-      heading: older.inline || from === to ? `${to}: what changed` : `${to} against ${from}`
+      heading: older.inline || from === to ? `${to}: what changed` : `${to} against ${from}`,
+      // Where icons are read from: beside the later diagram, or the earlier one for a draft.
+      diagramDir: dirname((newer.inline ? older.absolute : newer.absolute) ?? join(root, 'draft'))
     }
   }
 
@@ -505,37 +512,66 @@ export function createTools({ root, allowWrite = false, allowDelete = false, spe
     })
   }
 
-  // `chd diff --json`, and with save also `chd diff --format html`: the page, written beside the
-  // later diagram as <name>.diff.html. Comparing needs no switch; saving needs the write one. It
-  // replaces only a page or an export it made itself (ADR 0109).
-  async function diffDiagrams({ save = false, theme = 'dark', ...versions }) {
-    if (save === true) requireSwitch('write', 'Saving the diff page')
+  // `chd diff --json`, and with another format `chd diff --format html|svg|png`: the changes drawn.
+  // Without save it writes nothing and answers with them, a PNG as an image the assistant can look
+  // at; with save it writes the file beside the later diagram as <name>.diff.<format> (html unless
+  // another is asked for). Comparing and drawing need no switch; saving needs the write one. It
+  // replaces only a file an export made (ADR 0109).
+  async function diffDiagrams({ save = false, theme = 'dark', format: asked, ...versions }) {
+    if (save === true) requireSwitch('write', 'Saving the diff')
+    const format = asked ?? (save === true ? 'html' : 'json')
+    if (format !== 'json' && !DIFF_DRAWINGS.includes(format)) {
+      throw new ToolError(`format must be one of json, ${DIFF_DRAWINGS.join(', ')}`)
+    }
+    if (save === true && format === 'json') {
+      throw new ToolError(`with save, format must be one of ${DIFF_DRAWINGS.join(', ')}`)
+    }
     if (theme !== 'light' && theme !== 'dark') throw new ToolError('theme must be light or dark')
     if (save === true && versions.new_content !== undefined) {
       throw new ToolError(
-        'the page is written beside the later diagram, so with save give new_path, not new_content'
+        'the file is written beside the later diagram, so with save give new_path, not new_content'
       )
     }
-    const { compared, newer, heading } = await compareVersions(versions, 'diff_diagrams')
-    const result = diffToJson(compared)
-    if (save !== true) return result
-    const page = await renderDiffPage(
-      {
-        compared,
-        diagramDir: dirname(newer.absolute),
-        heading,
-        theme,
-        source: 'diff_diagrams'
-      },
+    const { compared, newer, heading, diagramDir } = await compareVersions(
+      versions,
+      'diff_diagrams'
+    )
+    if (format === 'json') return diffToJson(compared)
+    const drawing = await renderDiffDrawing(
+      { format, compared, diagramDir, heading, theme, source: 'diff_diagrams' },
       { iconDir: builtinIconDir() }
     )
-    const name = `${basename(newer.rel, '.chd')}.diff.html`
-    const bytes = Buffer.from(page.text, 'utf-8')
-    const saved = writeExportBeside(newer.absolute, name, 'html', bytes)
+    const bytes = drawing.png ? Buffer.from(drawing.png.png) : Buffer.from(drawing.text, 'utf-8')
+    const name = newer.inline ? undefined : `${basename(newer.rel, '.chd')}.diff.${format}`
+    const warnings = drawing.warnings.length > 0 ? { warnings: drawing.warnings } : {}
+
+    if (save !== true) {
+      if (drawing.png) {
+        return {
+          binary: true,
+          ...(name
+            ? { path: posix.join(posix.dirname(newer.rel.replaceAll(sep, '/')), name) }
+            : {}),
+          mimeType: 'image/png',
+          width: drawing.png.width,
+          height: drawing.png.height,
+          bytes: bytes.length,
+          ...warnings,
+          data: bytes.toString('base64')
+        }
+      }
+      const parts = [{ type: 'text', text: drawing.text }]
+      if (drawing.warnings.length > 0) {
+        parts.push({ type: 'text', text: `Left out or changed: ${drawing.warnings.join('; ')}` })
+      }
+      return { parts }
+    }
+
+    const saved = writeExportBeside(newer.absolute, name, format, bytes)
     return {
-      ...result,
-      page: { path: saved.path, bytes: bytes.length, replaced: saved.replaced },
-      ...(page.warnings.length > 0 ? { warnings: page.warnings } : {})
+      ...diffToJson(compared),
+      saved: { path: saved.path, bytes: bytes.length, replaced: saved.replaced },
+      ...warnings
     }
   }
 

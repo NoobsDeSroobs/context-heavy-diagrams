@@ -1182,4 +1182,4 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   )
 }
 
-export { highlightId }
+export { highlightId, esc as escapeXml }

@@ -35,6 +35,10 @@ A third renderer follows the canvas, so this table is where to look when one cha
 
 `chd diff --format html` and the MCP server's `diff_diagrams` with `save`: what the app's compare window shows, on one page, without its reverts. The drawing is `renderDiagramSvg` with `compare` set (`compareMarks.ts`: outlines, badges, line colours, the restyle glow, the brush and the dimming of `compare.css`; a test holds the colours to it). The words are the shared review's (`src/shared/compare/`), so the window, the text of `chd diff` and the page say the same. Like the HTML page it has one script, allowed by its hash, and makes no request. The dimming is the Isolate preference's default.
 
+## Diff picture (`renderCompareSvg`)
+
+`chd diff --format svg|png` and `diff_diagrams` with `format`: the same view as one still picture (`compareSvg.ts`). The drawing is the same `renderDiagramSvg` call as the page's, nested in an SVG that adds the window's legend, its notices and its change list. Nothing folds or hovers in a picture, so every row is in the list and a matched element says so in its row. The layout is one marked drawing, as the window has, not the two versions side by side: that would be a design only the picture has ([ADR 0201](../decisions/0201-the-app-is-the-reference-for-every-view-of-a-diagram.md)), and each drawing would be half the size. The PNG is the SVG through the same renderer as `chd export`'s. Text is wrapped by estimated widths, a little early to allow for the PNG's wider font.
+
 ## HTML page (`renderDiagramHtml`)
 
 One self-contained `.html` that someone without the app opens in a browser to read the diagram: pan, zoom and fit; click or hover an element or a connection for its label, tags and note; highlights with a toggle-all per key; visibility sets shown and hidden; search over labels, tags and notes; switches for gates and edge animation. It is a static snapshot of what the app shows when it is made, in the theme shown, like the other exports (`src/shared/export/html.ts`, called by File → Export → HTML page… and `chd export --format html`).

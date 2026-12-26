@@ -4,7 +4,7 @@ The MCP server for one folder: `chd mcp <folder>`, or the Claude Desktop extensi
 
 Set by whoever installs the server. Both are off by default.
 
-- **Write**: `--allow-write` on `chd mcp`, or "Enable write and update operations?" in the extension. Needed to create, replace and change files and to save an export or a diff page.
+- **Write**: `--allow-write` on `chd mcp`, or "Enable write and update operations?" in the extension. Needed to create, replace and change files and to save an export or a diff.
 - **Delete**: `--allow-delete`, or "Enable delete operations?". Needed to delete a note.
 
 Every tool is offered whatever operations the permission switches allow, which is a separate and more granular control mechanism than controlling access at a tool level. One that needs a switch that is off refuses and names it. The check is made in the tool and again where it writes to disk.
@@ -15,7 +15,7 @@ Every tool is offered whatever operations the permission switches allow, which i
 - `get_format_spec`: the rules of the `.chd` format
 - `validate_diagram`, `validate_metamodel`: is the file well-formed?
 - `check_diagram`: does a diagram follow a metamodel?
-- `diff_diagrams` without `save`: what changed, between two versions or since a git commit
+- `diff_diagrams` without `save`: what changed, between two versions or since a git commit; with `format`, drawn as a picture to look at or a page
 - `inspect_diagram`, `room_for_label`: the elements and the layout as they stand
 - `export_diagram` without `save`: draws SVG, PNG, HTML or draw.io and returns it
 
@@ -25,7 +25,7 @@ Every tool is offered whatever operations the permission switches allow, which i
 - `update_file`: replaces one, only with the fingerprint of the version that was read
 - `edit_diagram`: creates or changes a diagram with a list of operations
 - `export_diagram` with `save`: writes beside the diagram, replacing only an earlier export
-- `diff_diagrams` with `save`: writes `<name>.diff.html`, a page of the changes, replacing only an earlier export
+- `diff_diagrams` with `save`: writes `<name>.diff.html`, `.diff.svg` or `.diff.png`, the changes drawn, replacing only an earlier export
 
 ## Tool that needs the delete switch
 

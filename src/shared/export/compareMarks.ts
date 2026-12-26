@@ -2,9 +2,10 @@
 // changed element, a paint brush for a changed look, a recoloured line, and dimming for the rest.
 // The badges' signs are drawn, not written, so they look the same in every font.
 
-import type { CompareStatus } from '../compare/classify.ts'
+import type { Classification, CompareStatus } from '../compare/classify.ts'
 import {
   COSMETIC_COLOR,
+  DIM_OPACITY,
   REMOVED_OPACITY,
   REMOVED_OUTLINE_DASH,
   STATUS_COLOR
@@ -20,6 +21,17 @@ export interface CompareMarks {
   cosmeticNodes: ReadonlySet<string>
   // How strongly the unchanged is dimmed.
   dimOpacity: number
+}
+
+// The marks of a comparison, for the drawing of its merged diagram (`classification.view`).
+export function compareMarksOf(c: Classification): CompareMarks {
+  return {
+    nodes: new Map([...c.nodes].map(([id, change]) => [id, change.status])),
+    edges: new Map([...c.edges].map(([id, change]) => [id, change.status])),
+    cosmeticNodes: c.restyledNodes,
+    // The Isolate preference's default, which the compare window dims by.
+    dimOpacity: DIM_OPACITY
+  }
 }
 
 // The class and opacity of an element's or a connection's group.
