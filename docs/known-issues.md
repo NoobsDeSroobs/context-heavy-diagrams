@@ -859,13 +859,17 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 
 ---
 
-## The Property panel is drawn over the menu bar
+## The Properties panel was drawn under the menu bar
 
-**Status:** Open (reported 2026-10-22)
+**Status:** Solved (2026-12-26; reported 2026-10-22)
 
-**Symptom:** the Properties panel on the right overlaps the menu bar instead of sitting below it, so the menu bar is partly covered (and, in a narrow window, the panel also covers nodes). Expected: the panel starts under the menu bar.
+**Symptom:** the menu bar covered the top of the Properties panel on the right, when the bar was long (a long file name, a notice) or the window narrow. Expected: the panel is drawn above the menu bar.
 
-**Cause:** not investigated; probably the panel's stacking order or its top offset in the dock layout.
+**Cause:** the toolbar floats over the canvas view, the dock included, with a `z-index`; the dock had none.
+
+**Resolution:** the dock is drawn above the toolbar, and the toolbar above the dock while a menu is open. The right end of a long toolbar is hidden under the panel while it is open.
+
+**References:** `src/renderer/src/app.css`
 
 ---
 
