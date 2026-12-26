@@ -27,7 +27,7 @@ Merging, pushing, tagging and anything else on the remote is the maintainer's ow
 - **Icons:** edit `build/icon.svg` and run `npm run icons`; commit the regenerated files only once the SVG is final.
 - **Comments** cite ADRs, never epics, and state the reason, not who asked ([CLAUDE.md](CLAUDE.md)). A comment-only change can be proven by compiling the changed files before and after with comments stripped.
 - **Editing examples and other `.chd` files:** read and write them with `parseDiagram` and `serializeDiagram` (`src/shared/diagram`), which gives the app's exact format; do not rewrite them with a shell. Check that every note and link path resolves. Several files are CRLF in the working tree and some LF: keep each file's own endings (Prettier's `endOfLine: auto` warns on a mixed file), and use the Edit tool or a pattern that tolerates `\r?\n`. `grep` over `$(git ls-files)` breaks on file names with spaces.
-- **Versioning:** `package.json` still says the released 0.22.0; bump to `0.23.0` and open its changelog heading as the first commit of the next branch. Do not bump per epic ([CLAUDE.md](CLAUDE.md), Releases).
+- **Versioning:** `0.23.0` is open (the changelog heading says unreleased). Do not bump per epic ([CLAUDE.md](CLAUDE.md), Releases).
 - **Assistant guidance still to do:** (a second trial round after `npm run build:extension`; what to teach about routing).
 - **Left open from loosely attached edges** (the completed entry for 0188 lists them): a mark on an automatic edge end, choosing one end from the menu, the connection-line preview.
 - The product is **Context-Heavy Diagrams**, the repo `NoobsDeSroobs/context-heavy-diagrams`.
