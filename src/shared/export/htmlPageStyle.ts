@@ -1,8 +1,8 @@
 // The style of the HTML export's page. The page's own colours follow the theme the drawing was made
 // in; the drawing carries its own colours. Written with String.raw so nothing in it is an escape.
 export const PAGE_STYLE = String.raw`
-:root { --bg:#fff; --panel:#f6f6f8; --text:#1b1b1f; --muted:#6b6b76; --line:#d9d9e0; --hit:#2f6fed; }
-:root[data-theme="dark"] { --bg:#1b1b1f; --panel:#25252b; --text:#f2f2f5; --muted:#a0a0ad; --line:#3a3a44; --hit:#7aa2ff; }
+:root { --bg:#fff; --panel:#f6f6f8; --text:#1b1b1f; --muted:#6b6b76; --line:#d9d9e0; --hit:#2f6fed; --link:#1a56c4; }
+:root[data-theme="dark"] { --bg:#1b1b1f; --panel:#25252b; --text:#f2f2f5; --muted:#a0a0ad; --line:#3a3a44; --hit:#7aa2ff; --link:#a9c8ff; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; grid-template-rows: auto 1fr auto; }
@@ -61,7 +61,7 @@ label.hl, label.set { display: flex; align-items: center; gap: 6px; padding: 2px
 .note table { border-collapse: collapse; }
 .note th, .note td { border: 1px solid var(--line); padding: 2px 8px; }
 .url { color: var(--muted); font-size: 12px; word-break: break-all; }
-.go { font: inherit; color: var(--hit); background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; cursor: pointer; }
+.go { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; cursor: pointer; }
 #stage g.linked { filter: drop-shadow(0 0 5px var(--hit)); }
 #tip { position: fixed; z-index: 10; max-width: 280px; pointer-events: none; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; box-shadow: 0 4px 16px rgba(0,0,0,.25); font-size: 13px; }
 #tip[hidden] { display: none; }

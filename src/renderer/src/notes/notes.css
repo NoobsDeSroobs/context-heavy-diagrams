@@ -53,6 +53,10 @@
   }
 }
 
+.notes-panel-preview a {
+  color: var(--color-link);
+}
+
 /* A link into the diagram; one that leads nowhere is greyed. */
 .notes-panel-preview a.note-link {
   cursor: pointer;
