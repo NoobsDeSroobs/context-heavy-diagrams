@@ -117,7 +117,8 @@ import {
   buildExportLegendItems,
   stencilLegendRows,
   directionSetLegendRow,
-  type ExportLegendItem
+  type ExportLegendItem,
+  legendSwatchColor
 } from '../legend/legendItems.ts'
 import { placeLegend, type LegendCorner, type Rect } from '../legend/legendPlacement.ts'
 import { layoutEdges, layoutNodes, orientEdges, type LaidOutNode } from './model.ts'
@@ -602,7 +603,7 @@ function drawLegend(
     const cy = rowTop + rowHeight / 2
     const { swatch } = item
     if (swatch.kind === 'entity') {
-      const paint = plainColor(swatch.color)
+      const paint = plainColor(legendSwatchColor(swatch, options.theme))
       parts.push(
         `<circle cx="${num(swatchX + 14)}" cy="${num(cy)}" r="7"${paintAttrs('fill', paint)}/>`
       )
@@ -631,7 +632,7 @@ function drawLegend(
         parts.push(iconElement(asset, swatchX + 4, cy - 10, 20, tokens.text, nextIconUse()))
       }
     } else {
-      const paint = plainColor(swatch.color)
+      const paint = plainColor(legendSwatchColor(swatch, options.theme))
       const dash = dasharrayOf(dashPattern(swatch))
       // At most 3 thick, as in the legend panel; the line stops short of a pointed head.
       const width = Math.min(3, Math.max(1, swatch.strokeWidth ?? 2))

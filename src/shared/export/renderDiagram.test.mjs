@@ -605,3 +605,24 @@ test('a label that runs right to left is drawn from its other end so it reads up
   // the path starts at its left end
   assert.ok(Number(d) < 150)
 })
+
+test('a legend entry with no colour is drawn as the legend panel draws it', () => {
+  const diagram = diagramOf([entity('a', 0, 0)], [], {
+    legend: [
+      { id: 'l', kind: 'line', label: 'Call' },
+      { id: 'd', kind: 'entity', label: 'System' }
+    ]
+  })
+  for (const [theme, line, dot] of [
+    ['dark', '#6b7684', '#515c67'],
+    ['light', '#8a8a92', '#c7ccd1']
+  ]) {
+    const svg = render(diagram, {
+      theme,
+      legend: { items: defaultLegendItems(diagram), corner: 'bottom-left' }
+    })
+    const legend = svg.slice(svg.indexOf('<g class="chd-legend">'))
+    assert.match(legend, new RegExp(`<line [^>]*stroke="${line}"`), theme)
+    assert.match(legend, new RegExp(`<circle [^>]*fill="${dot}"`), theme)
+  }
+})

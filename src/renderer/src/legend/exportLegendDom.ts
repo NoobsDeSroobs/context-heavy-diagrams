@@ -3,7 +3,7 @@ import { installedIconOf } from '@shared/icons/iconRefs'
 import { loadInstalledIconMarkup } from '../icons/installedIcons'
 import { markerUrl } from '../edges/markerIds'
 import { markerTrim } from '@shared/export/markerShapes'
-import type { ExportLegendItem } from '@shared/legend/legendItems'
+import { legendSwatchColor, type ExportLegendItem } from '@shared/legend/legendItems'
 import { STENCIL_SWATCH_SIZE, stencilSwatchSvgFor } from '@shared/stencils/swatch'
 import { dasharrayOf, dashPattern } from '@shared/styling/edgeDash'
 
@@ -76,6 +76,9 @@ export function resolveLegendColors(probeParent: HTMLElement): {
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
+const appTheme = (): 'light' | 'dark' =>
+  document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+
 function buildSwatch(
   item: ExportLegendItem,
   iconMarkup: Map<string, ResolvedIcon>,
@@ -88,12 +91,12 @@ function buildSwatch(
   const { swatch } = item
   if (swatch.kind === 'entity') {
     const dot = document.createElement('span')
-    dot.style.cssText = `display: block; width: 14px; height: 14px; border-radius: 50%; background: ${swatch.color};`
+    dot.style.cssText = `display: block; width: 14px; height: 14px; border-radius: 50%; background: ${legendSwatchColor(swatch, appTheme())};`
     wrapper.appendChild(dot)
     return wrapper
   }
   if (swatch.kind === 'stencil') {
-    const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
+    const theme = appTheme()
     const span = document.createElement('span')
     const { width, height } = STENCIL_SWATCH_SIZE
     span.style.cssText = `display: block; width: ${width}px; height: ${height}px;`
@@ -139,7 +142,7 @@ function buildSwatch(
   line.setAttribute('y1', '8')
   line.setAttribute('x2', String(26 - markerTrim(swatch.endMarker, strokeWidth)))
   line.setAttribute('y2', '8')
-  line.setAttribute('stroke', swatch.color)
+  line.setAttribute('stroke', legendSwatchColor(swatch, appTheme()))
   line.setAttribute('stroke-width', String(strokeWidth))
   line.setAttribute('stroke-linecap', 'round')
   const dash = dasharrayOf(dashPattern(swatch))
