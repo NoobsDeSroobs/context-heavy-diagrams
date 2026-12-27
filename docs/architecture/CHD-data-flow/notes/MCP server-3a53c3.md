@@ -1,11 +1,11 @@
-The MCP server for one folder: `chd mcp <folder>`, or the Claude Desktop extension, which runs the same server.
+The MCP server for one folder: [`chd mcp <folder>`](#entity-7906c7d1-5aab-4268-ae8e-6913f628dceb), or the Claude Desktop extension, which runs the same server.
 
 ## Install switches
 
 Set by whoever installs the server. Both are off by default.
 
 - **Write**: `--allow-write` on `chd mcp`, or "Enable write and update operations?" in the extension. Needed to create, replace and change files and to save an export or a diff.
-- **Delete**: `--allow-delete`, or "Enable delete operations?". Needed to delete a note.
+- **Delete**: `--allow-delete`, or "Enable delete operations?". Needed to delete a [note](#entity-fc5c5445-5d7f-4d54-9561-0e436f6094b1).
 
 Every tool is offered whatever operations the permission switches allow, which is a separate and more granular control mechanism than controlling access at a tool level. One that needs a switch that is off refuses and names it. The check is made in the tool and again where it writes to disk.
 
@@ -13,17 +13,17 @@ Every tool is offered whatever operations the permission switches allow, which i
 
 - `list_files`, `search_files`, `read_file`: find and read files
 - `get_format_spec`: the rules of the `.chd` format
-- `validate_diagram`, `validate_metamodel`: is the file well-formed?
-- `check_diagram`: does a diagram follow a metamodel?
-- `diff_diagrams` without `save`: what changed, between two versions or since a git commit; with `format`, drawn as a picture to look at or a page
-- `inspect_diagram`, `room_for_label`: the elements and the layout as they stand
-- `export_diagram` without `save`: draws SVG, PNG, HTML or draw.io and returns it
+- `validate_diagram`, `validate_metamodel`: is the file well-formed? For a diagram, also: do the links in its notes lead somewhere?
+- `check_diagram`: does a diagram follow a [metamodel](#entity-a522091d-5ee1-4b97-a37b-1bce40f3e7e0)?
+- `diff_diagrams` without `save`: what changed, between two versions or since a [git commit](#entity-c29b79d6-5837-44e1-b8cb-130412a87818); with `format`, drawn as a picture to look at or a page
+- `inspect_diagram`, `room_for_label`: the elements and the layout as they stand, with the ids a note links to
+- `export_diagram` without `save`: [draws](#entity-f8716f18-dd4d-44b3-8401-18d62918c9de) SVG, PNG, HTML or draw.io and returns it
 
 ## Tools that need the write switch
 
 - `create_file`: a new `.chd`, `.md`, `.txt`, `.svg` or `.chdmeta`; never over an existing one
 - `update_file`: replaces one, only with the fingerprint of the version that was read
-- `edit_diagram`: creates or changes a diagram with a list of operations
+- `edit_diagram`: creates or changes a diagram with a list of operations; the answer warns about links in notes that lead nowhere
 - `export_diagram` with `save`: writes beside the diagram, replacing only an earlier export
 - `diff_diagrams` with `save`: writes `<name>.diff.html`, `.diff.svg` or `.diff.png`, the changes drawn, replacing only an earlier export
 
@@ -46,7 +46,7 @@ Up to 200 in one call, all applied or none.
 
 ## Limits
 
-- Only the one folder, and never dot-files.
+- Only the one [folder](#container-8c67b797-19ef-496b-8dff-b3c4d8bf7a76), and never dot-files.
 - It does not read executables, installers, archives, disk images, video or audio.
 - Text files up to 5 MB.
-- Whatever it reads is sent to the assistant's provider.
+- Whatever it reads is sent to the [assistant](#entity-d0b34b79-2a10-46d1-a126-70e18d89fc46)'s [provider](#entity-070058c7-532d-4609-bd9b-e904be3512bd).
