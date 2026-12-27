@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "savedWith": "0.20.0",
+  "savedWith": "0.23.0",
   "highlights": [
     {
       "key": "writes",
@@ -81,6 +81,7 @@
       },
       "zIndex": 30,
       "parentId": "container-3c459290-de20-4ac2-8ca5-5ea8cbdf0eb5",
+      "locked": true,
       "data": {
         "label": "Local actors",
         "notes": "CHD-data-flow/notes/Local actors-4d1f4c.md"
@@ -127,6 +128,7 @@
       },
       "zIndex": 50,
       "parentId": "container-014ddcf6-8842-4449-9b30-0752d3d5d173",
+      "locked": true,
       "style": {
         "stroke": "#c53030",
         "strokeWidth": 2
@@ -201,6 +203,7 @@
         }
       ],
       "parentId": "container-014ddcf6-8842-4449-9b30-0752d3d5d173",
+      "locked": true,
       "data": {
         "label": "Shared code: engines",
         "notes": "CHD-data-flow/notes/Shared code- engines-ef133f.md"
@@ -219,6 +222,7 @@
       },
       "zIndex": 70,
       "parentId": "container-3c459290-de20-4ac2-8ca5-5ea8cbdf0eb5",
+      "locked": true,
       "data": {
         "label": "Local folders"
       }
@@ -236,6 +240,7 @@
       },
       "zIndex": 80,
       "parentId": "container-8a569541-59c7-48eb-94d1-e2b3008dca11",
+      "locked": true,
       "style": {
         "stroke": "#c53030",
         "strokeWidth": 2
@@ -652,7 +657,7 @@
       },
       "data": {
         "label": "Exports and diffs (SVG, PNG, HTML, draw.io)",
-        "notes": "CHD-data-flow/notes/Exports (SVG, PNG, HTML, draw.io)-90d100.md"
+        "notes": "CHD-data-flow/notes/Exports and diffs (SVG, PNG, HTML, draw.io)-90d100.md"
       }
     },
     {
@@ -809,6 +814,7 @@
         }
       ],
       "parentId": "container-8a569541-59c7-48eb-94d1-e2b3008dca11",
+      "locked": true,
       "style": {
         "stroke": "#c53030",
         "strokeWidth": 2
