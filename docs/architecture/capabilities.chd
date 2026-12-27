@@ -1883,6 +1883,45 @@
         "label": "Install icon packs\napp",
         "notes": "capabilities/notes/Install icon packs-1b83ce.md"
       }
+    },
+    {
+      "id": "entity-8dc411ea-c2ed-4ac2-afa1-69aea077b471",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 312
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-0c5727ae-b89a-4086-9cd4-a8cbe4321f8a",
+      "visibilitySetIds": [
+        "vis-2614948c-3c55-46eb-9e46-df4a09a5879c",
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5",
+        "vis-c9fd1657-6636-4d9d-8cac-f8baf3e7e5e4"
+      ],
+      "style": {
+        "stroke": "#2f855a",
+        "strokeWidth": 2,
+        "fill": "#2f855a",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "yes"
+        },
+        "mcp": {
+          "value": "yes"
+        }
+      },
+      "data": {
+        "label": "Link notes to elements\napp · CLI · MCP",
+        "notes": "capabilities/notes/Link notes to elements-77b471.md"
+      }
     }
   ],
   "edges": []

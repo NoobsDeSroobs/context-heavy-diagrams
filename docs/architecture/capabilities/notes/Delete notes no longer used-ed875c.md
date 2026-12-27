@@ -1,3 +1,3 @@
-- App: saving deletes the note of an element removed since the last save.
-- MCP: `delete_file`, for a note no diagram uses (delete switch).
+- App: [saving](#entity-6eb92bbf-0d40-4935-915a-730d2b742b54) deletes the note of an element removed since the last save.
+- MCP: `delete_file`, for a [note](#entity-4389226b-505d-44dc-abec-bc55800ccd20) no diagram uses ([delete switch](#entity-755a14ce-eadc-4f99-8cf4-8d0074afbd85)).
 - Command line: none; the shell does it.
