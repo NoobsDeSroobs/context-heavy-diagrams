@@ -29,7 +29,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ## An installed Linux build has no icon
 
-**Status:** Solved (not yet seen on a Linux machine).
+**Status:** Solved.
 
 **Symptom:** after installing on Linux the app menu shows no icon, or a generic one.
 
@@ -39,7 +39,7 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ## On Linux, `.chd` files open in the app but show a generic document icon
 
-**Status:** Solved (not yet seen to work on a Linux machine).
+**Status:** Solved (the icon declaration is seen to work on Ubuntu).
 
 **Cause:** a file's icon on Linux comes from its MIME type, and electron-builder declares the type with `<icon name="x-office-document"/>`. The system's database also gives `*.chd` to MAME disk images (`application/x-mame-chd`).
 
