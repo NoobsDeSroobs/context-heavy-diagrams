@@ -27,6 +27,16 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ---
 
+## An installed Linux build has no icon
+
+**Status:** Solved (not yet seen on a Linux machine).
+
+**Symptom:** after installing on Linux the app menu shows no icon, or a generic one.
+
+**Cause:** electron-builder installs a lone `build/icon.png` as it is, at `hicolor/1024x1024/apps/`. The hicolor icon theme lists nothing above 512 px, so the file is never looked up.
+
+**Fix:** `npm run icons` also writes `build/icons/` with one PNG per size up to 512 px, which electron-builder takes first. `desktopName` in `package.json` makes the running window carry the same name as the desktop entry.
+
 ## Dragging inside nested containers moves the element to the outermost one
 
 **Symptom:** an element drawn inside an inner container is stored as a child of an outer one, so it reads as outside the inner boundary. Nothing looks different on the canvas; `inspect` and `diff` show the wrong parent.

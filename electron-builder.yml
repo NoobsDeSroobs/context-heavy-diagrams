@@ -102,6 +102,10 @@ linux:
   category: Utility
 appImage:
   artifactName: ${name}-${version}.${ext}
+  # Empty on purpose: the default puts --no-sandbox in the menu entry and switches Chromium's
+  # sandbox off (ADR 0112). The AppImage's start script still adds it where the system cannot
+  # run the sandbox.
+  executableArgs: []
 npmRebuild: false
 # No `publish` block on purpose: the app has no auto-update and makes no network
 # requests (ADR 0113).

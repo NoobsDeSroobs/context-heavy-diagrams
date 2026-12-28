@@ -1,6 +1,6 @@
 // Regenerates every app icon file from the one SVG master:
 //   npm run icons
-// Writes build/icon.png, build/icon.ico, build/icon.icns and resources/icon.png.
+// Writes build/icon.png, build/icon.ico, build/icon.icns, build/icons/ and resources/icon.png.
 // Runs under Electron because its Chromium renders the SVG; no extra dependency is needed.
 import { app, BrowserWindow } from 'electron'
 import fs from 'node:fs'
@@ -94,6 +94,13 @@ app
     // Windows and Linux icons are full-bleed; the window icon is the same image at 512 px.
     fs.writeFileSync(path.join(root, 'build', 'icon.png'), await png(1024))
     fs.writeFileSync(path.join(root, 'resources', 'icon.png'), await png(512))
+
+    // Linux installs one file per size, and the desktop's icon theme lists nothing above 512 px:
+    // given only the 1024 px icon.png, the installed app has no icon. electron-builder takes this
+    // folder before icon.png.
+    fs.mkdirSync(path.join(root, 'build', 'icons'), { recursive: true })
+    for (const size of [16, 24, 32, 48, 64, 128, 256, 512])
+      fs.writeFileSync(path.join(root, 'build', 'icons', `${size}x${size}.png`), await png(size))
 
     const ico = []
     for (const size of [16, 24, 32, 48, 64, 128])

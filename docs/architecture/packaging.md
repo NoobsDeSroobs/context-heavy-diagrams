@@ -60,7 +60,7 @@ Things to expect:
 
 ### The icon
 
-The app icon comes from one SVG master, `build/icon.svg`. `npm run icons` regenerates `build/icon.png`, `build/icon.ico`, `build/icon.icns` and `resources/icon.png` from it; do not edit those four by hand. electron-builder picks up `build/icon.*` by name, so no config is needed. The macOS file is unverified on a Mac.
+The app icon comes from one SVG master, `build/icon.svg`. `npm run icons` regenerates `build/icon.png`, `build/icon.ico`, `build/icon.icns`, `build/icons/` and `resources/icon.png` from it; do not edit those by hand. electron-builder picks them up by name, so no config is needed. `build/icons/` is for Linux, which needs one file per size up to 512 px. The macOS file is unverified on a Mac.
 
 ## Linux
 
@@ -74,6 +74,8 @@ Expected output, based on `electron-builder.yml`'s config (unverified until an a
 - `dist/context-heavy-diagrams-<version>.AppImage` — a single self-contained executable, no installation step; the recipient marks it executable (`chmod +x`) and runs it directly. Closest Linux equivalent to the Windows installer's simplicity.
 - `dist/context-heavy-diagrams-<version>.deb` — a Debian package (Ubuntu/Debian and derivatives), installed via `dpkg -i` or a graphical package installer.
 - A `snap` package, installed via `snap install --dangerous <file>.snap` since it won't be signed/published to the Snap Store in Phase 1.
+
+**Chromium's sandbox** ([ADR 0112](../decisions/0112-electron-hardening-sandbox-and-navigation.md)): `appImage.executableArgs` is empty so the AppImage's menu entry does not pass `--no-sandbox`. Its start script still adds it where unprivileged user namespaces are blocked, which Ubuntu 24.04 and later do by default. The deb installs an AppArmor profile that allows them.
 
 **File association (unverified)**: the `linux.fileAssociations` entry should make the deb/snap ship the `application/vnd.context-heavy-diagram+json` MIME type and list it in the desktop entry, so a file manager offers the app for `.chd`. An AppImage cannot register an association on its own (a tool such as AppImageLauncher can). Run the build on Linux and check the MIME definition and double-click, then update this paragraph.
 
