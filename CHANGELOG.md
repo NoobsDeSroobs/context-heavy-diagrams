@@ -7,6 +7,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Fixed
 
 - **No icon on Linux.** An installed app had no icon in the menu, because the package shipped it in one size only, too large for the desktop to use. It now comes in every usual size.
+- **`.chd` files had a generic document icon on Linux.** With the deb they now get the app's icon.
 - **The AppImage's menu entry turned Chromium's sandbox off.** It no longer does. Where the system blocks the sandbox, as Ubuntu 24.04 and later do by default, the AppImage still starts without it; the deb keeps it.
 
 ## 0.23.0 (2026-12-26)

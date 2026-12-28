@@ -100,6 +100,11 @@ linux:
     - deb
   maintainer: Magnus Elden <5158595+NoobsDeSroobs@users.noreply.github.com>
   category: Utility
+deb:
+  # The icon of a .chd file, and how to tell one from a MAME disk image. The AppImage registers
+  # no file type.
+  fpm:
+    - build/linux/mime.xml=/usr/share/mime/packages/context-heavy-diagrams_icon.xml
 appImage:
   artifactName: ${name}-${version}.${ext}
   # Empty on purpose: the default puts --no-sandbox in the menu entry and switches Chromium's
