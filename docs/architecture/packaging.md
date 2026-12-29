@@ -90,7 +90,7 @@ Output:
 
 The same build leaves the server bundle unpacked as `resources/extension/server.mjs`, which `chd mcp <folder>` runs for any MCP client. The AI menu's **Install the MCP server for → Claude Desktop…** (Windows and macOS) shows a short explanation, then asks the OS to open the `.mcpb`; Claude Desktop shows its own install prompt, asks for the diagram folder and offers the two switches (write and update, delete), both off. **Other apps: copy server settings…** opens one dialog (`McpSettingsDialog`) with the folder, the two switches and Copy MCP config, and puts the settings on the clipboard: the app's executable run as plain Node (`ELECTRON_RUN_AS_NODE`) with `chd.mjs mcp <folder>`, which works on Linux too; from an AppImage it says it cannot, because the mount path changes on every start.
 
-**Testing it**: `npm test` starts the real server over stdio, from source, from the esbuild bundle and through `chd mcp`, with the MCP SDK's client. Manual check with Claude Desktop (done on Windows 2026-10-16: it installs and the tools work; macOS untried): use the menu item, pick a folder, confirm the tools appear, ask for a diagram, and try an update with the option on and off.
+**Testing it**: `npm test` starts the real server over stdio, from source, from the esbuild bundle and through `chd mcp`, with the MCP SDK's client. Manual check with Claude Desktop (done on Windows 2026-10-16: it installs and the tools work; Claude has also been tested on macOS): use the menu item, pick a folder, confirm the tools appear, ask for a diagram, and try an update with the option on and off.
 
 ## The `chd` command-line launcher
 
