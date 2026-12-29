@@ -119,10 +119,12 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 
 Get the files from the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases). The builds are not signed yet, so your system may warn you before it runs one. If a release has no file for your system, take an earlier release or build from source below, and please [report any problem](https://github.com/NoobsDeSroobs/context-heavy-diagrams/issues).
 
+In the file names and commands below, replace `<version>` with the version you download, such as `0.23.0`.
+
 ### Windows
 
 1. Download `context-heavy-diagrams-<version>-setup.exe` and `SHA256SUMS`.
-2. Check the download: run `Get-FileHash <file>` in PowerShell and compare the result with `SHA256SUMS`.
+2. Check the download: run `Get-FileHash context-heavy-diagrams-<version>-setup.exe` in PowerShell and compare the result with `SHA256SUMS`.
 3. Run the installer. Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**.
 4. In the setup wizard, choose whether to open `.chd` files with the app, whether to enable AI features, and whether to add the `chd` command to your `PATH`.
 5. Start the app from the desktop shortcut.
@@ -132,29 +134,35 @@ Get the files from the [releases page](https://github.com/NoobsDeSroobs/context-
 
 The deb is for Ubuntu, Debian and their relatives:
 
-1. Download the `.deb` file and `SHA256SUMS-linux`.
+1. Download `context-heavy-diagrams_<version>_amd64.deb` and `SHA256SUMS-linux`.
 2. In the folder you downloaded them to, check the download: `sha256sum -c SHA256SUMS-linux --ignore-missing`.
-3. Install it: `sudo apt install ./context-heavy-diagrams*.deb`.
+3. Install it: `sudo apt install ./context-heavy-diagrams_<version>_amd64.deb`.
 4. Start the app from the application menu. `.chd` files also open with it.
 5. On its first start the app asks whether to show the AI menu, whether to add the `chd` command to your `PATH`, and whether to install the default icon pack.
 
 The AppImage is for other distributions. It registers no file type and cannot add the `chd` command. On Ubuntu 24.04 and later, prefer the deb: the system makes the AppImage start without Chromium's sandbox.
 
-1. Download the `.AppImage` file and `SHA256SUMS-linux`.
+1. Download `context-heavy-diagrams-<version>.AppImage` and `SHA256SUMS-linux`.
 2. In the folder you downloaded them to, check the download: `sha256sum -c SHA256SUMS-linux --ignore-missing`.
-3. Make it executable: `chmod +x context-heavy-diagrams-*.AppImage`.
-4. Run it: `./context-heavy-diagrams-*.AppImage`. A recent Ubuntu may first need `libfuse2`.
+3. Make it executable: `chmod +x context-heavy-diagrams-<version>.AppImage`.
+4. Run it: `./context-heavy-diagrams-<version>.AppImage`. A recent Ubuntu may first need `libfuse2`.
 5. On its first start the app asks whether to show the AI menu, and whether to install the default icon pack.
 
 ### macOS
 
 The `chd` command is not available on macOS. One DMG covers Apple Silicon and Intel.
 
-1. Download the `.dmg` file and `SHA256SUMS-macos`.
+1. Download `context-heavy-diagrams-<version>.dmg` and `SHA256SUMS-macos`.
 2. In the folder you downloaded them to, check the download: `shasum -a 256 -c SHA256SUMS-macos`.
 3. Open the DMG and drag the app to Applications.
 4. Open the app. macOS says it cannot verify it: right-click the app and choose **Open**, or allow it under System Settings, Privacy & Security, **Open Anyway**.
 5. On its first start the app asks whether to show the AI menu, and whether to install the default icon pack.
+
+### How far the builds have been tried
+
+- **Windows:** the app is built mainly on Windows, and tried on Windows 11.
+- **Linux:** every release is tried on Ubuntu before it is released.
+- **macOS:** the app has been installed and tried on a Mac.
 
 ## Try it
 
