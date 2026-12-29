@@ -6,7 +6,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Added
 
-- **First-start questions on Linux and macOS**, for what the Windows installer asks on its options page. The app asks whether to show the AI menu, with the same warning about data leaving your computer; the menu stays off until you answer. With the deb on Linux it also asks whether to add `chd` to your PATH, and links it from `~/.local/bin` only if you say yes. You are asked once, after updating too.
+- **First-start questions on Linux and macOS**, for what the Windows installer asks on its options page. The app asks whether to show the AI menu, with the same warning about data leaving your computer; on a new install the menu stays off until you answer. With the deb on Linux it also asks whether to add `chd` to your PATH, and links it from `~/.local/bin` only if you say yes. You are asked once, after updating too.
 
 ### Fixed
 
