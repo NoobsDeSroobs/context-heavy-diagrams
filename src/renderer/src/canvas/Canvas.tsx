@@ -96,6 +96,7 @@ import { useModifierHeldClass } from '../edges/useModifierHeldClass'
 import { useCarryEdgePoints } from '../edges/useCarryEdgePoints'
 import { usePrefersReducedMotion } from '../edges/usePrefersReducedMotion'
 import { edgeAnimationIsOn } from '@shared/preferences/preferences'
+import { resetPreferencesPatch } from '@shared/preferences/reset'
 import { portalNotices, portalNumbers } from '@shared/portals/portals'
 import DiagramContext, { type DiagramContextValue } from './DiagramContext'
 import ContextMenu, { type ContextMenuItem } from '../ui/ContextMenu'
@@ -264,7 +265,7 @@ const MINIMAP_WIDTH = 200
 const MINIMAP_HEIGHT = 150
 
 function CanvasInner(): React.JSX.Element {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, resetTheme } = useTheme()
   const [nodes, setNodes, onNodesChangeBase] = useNodesState<Node>([])
   const [edges, setEdges, onEdgesChangeBase] = useEdgesState<Edge>([])
   const carryPoints = useCarryEdgePoints(nodes, edges, setEdges)
@@ -377,6 +378,10 @@ function CanvasInner(): React.JSX.Element {
     () => updatePreferences({ showMinimap: !minimapOn }),
     [updatePreferences, minimapOn]
   )
+  const resetPreferences = useCallback(() => {
+    updatePreferences(resetPreferencesPatch())
+    resetTheme()
+  }, [updatePreferences, resetTheme])
   useModifierHeldClass()
   // What is drawn: the diagram's font, else the personal default.
   const effectiveFontFamily = effectiveDiagramFont(diagramFontFamily, preferences.defaultFontFamily)
@@ -4844,7 +4849,7 @@ function CanvasInner(): React.JSX.Element {
                 setPreferencesPanelOpen(false)
                 setDiagramSettingsPanelOpen(false)
               }}
-              preferences={{ preferences, onChange: updatePreferences }}
+              preferences={{ preferences, onChange: updatePreferences, onReset: resetPreferences }}
               diagram={{
                 maxConnectionPointsPerSide: diagramMaxConnectionPointsPerSide,
                 preferencesDefault: preferences.maxConnectionPointsPerSide,

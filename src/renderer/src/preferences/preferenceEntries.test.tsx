@@ -17,7 +17,9 @@ function PreferencesTab(props: PreferenceEntriesInput): React.JSX.Element {
 }
 
 function hoverCardBoxes(prefs: PreferenceEntriesInput['preferences']): string[] {
-  const { container } = render(<PreferencesTab preferences={prefs} onChange={vi.fn()} />)
+  const { container } = render(
+    <PreferencesTab preferences={prefs} onChange={vi.fn()} onReset={vi.fn()} />
+  )
   const row = [...container.querySelectorAll('.property-field')].find((r) =>
     r.textContent?.startsWith('Hover card')
   )
@@ -33,7 +35,7 @@ describe('the hover card size row', () => {
 
   it('has the width and the height on one row', () => {
     const { container } = render(
-      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} />
+      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} onReset={vi.fn()} />
     )
     const rows = [...container.querySelectorAll('.property-field')].filter((r) =>
       r.textContent?.includes('Hover card')
@@ -56,7 +58,7 @@ describe('the beta features group', () => {
 
   it('is left out when the release has no beta', () => {
     const { container } = render(
-      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} />
+      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} onReset={vi.fn()} />
     )
     expect(container.querySelector('#beta-features')).toBeNull()
   })
@@ -67,6 +69,7 @@ describe('the beta features group', () => {
         preferences={normalizePreferences({})}
         betaFeatures={beta}
         onChange={vi.fn()}
+        onReset={vi.fn()}
       />
     )
     const group = container.querySelector('#beta-features')
@@ -82,9 +85,26 @@ describe('the beta features group', () => {
         preferences={{ ...DEFAULT_PREFERENCES, features: { other: true } }}
         betaFeatures={beta}
         onChange={onChange}
+        onReset={vi.fn()}
       />
     )
     fireEvent.click(container.querySelector('#beta-features input') as HTMLInputElement)
     expect(onChange).toHaveBeenCalledWith({ features: { other: true, loops: true } })
+  })
+})
+
+describe('Reset preferences', () => {
+  it('is last on the tab and resets only once confirmed', () => {
+    const onReset = vi.fn()
+    const { getByRole, queryByRole } = render(
+      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={vi.fn()} onReset={onReset} />
+    )
+    fireEvent.click(getByRole('button', { name: 'Reset preferences…' }))
+    fireEvent.click(getByRole('button', { name: 'Cancel' }))
+    expect(onReset).not.toHaveBeenCalled()
+    fireEvent.click(getByRole('button', { name: 'Reset preferences…' }))
+    fireEvent.click(getByRole('button', { name: 'Reset' }))
+    expect(onReset).toHaveBeenCalledTimes(1)
+    expect(queryByRole('button', { name: 'Cancel' })).toBeNull()
   })
 })

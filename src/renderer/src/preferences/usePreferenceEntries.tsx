@@ -8,6 +8,7 @@ import { useFontOptions } from '../styling/useFontOptions'
 import MetamodelsFolderSection from '../conformance/MetamodelsFolderSection'
 import { BETA_FEATURES, type BetaFeature } from '@shared/features/features'
 import BetaFeaturesSection from './BetaFeaturesSection'
+import ResetPreferencesSection from './ResetPreferencesSection'
 import { BETA_FEATURES_ANCHOR } from './betaFeaturesAnchor'
 import type { SettingsEntry } from '../settings/settingsEntries'
 
@@ -43,6 +44,7 @@ const PORTAL_MARK_OPTIONS: { value: string; label: string }[] = [
 export interface PreferenceEntriesInput {
   preferences: AppPreferences
   onChange: (patch: Partial<AppPreferences>) => void
+  onReset: () => void
   // The beta features to list; a test passes its own.
   betaFeatures?: readonly BetaFeature[]
 }
@@ -96,6 +98,7 @@ function entry(
 export function usePreferenceEntries({
   preferences,
   onChange,
+  onReset,
   betaFeatures = BETA_FEATURES
 }: PreferenceEntriesInput): SettingsEntry[] {
   // Same rAF-coalescing as ColorField (ui/fields.tsx). This
@@ -347,5 +350,14 @@ export function usePreferenceEntries({
       )
     )
   }
+  entries.push(
+    entry(
+      'Reset',
+      'reset-preferences',
+      'Reset preferences',
+      'Put the settings back to their defaults',
+      <ResetPreferencesSection onReset={onReset} />
+    )
+  )
   return entries
 }

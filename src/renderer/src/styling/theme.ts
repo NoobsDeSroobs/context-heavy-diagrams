@@ -29,11 +29,14 @@ function applyTheme(theme: Theme | null): void {
 }
 
 // Resolved current theme (for React Flow's colorMode, which needs a
-// concrete 'light' | 'dark', never "system") plus a setter that always
-// makes an explicit, persisted choice — there's no UI path back to
-// "follow system" once you've picked one, matching a plain
-// "theme toggle" framing rather than a three-state picker.
-export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void } {
+// concrete 'light' | 'dark', never "system"), a setter that always makes
+// an explicit, persisted choice, and a reset back to following the system,
+// which only Reset preferences uses: the toggle has two states.
+export function useTheme(): {
+  theme: Theme
+  setTheme: (theme: Theme) => void
+  resetTheme: () => void
+} {
   const [stored, setStored] = useState<Theme | null>(readStoredTheme)
   const [system, setSystem] = useState<Theme>(systemTheme)
 
@@ -62,6 +65,10 @@ export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void } {
     localStorage.setItem(STORAGE_KEY, theme)
     setStored(theme)
   }, [])
+  const resetTheme = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY)
+    setStored(null)
+  }, [])
 
   const theme = stored ?? system
   // The built-in default look is data (styleDefaults.ts) handed to the
@@ -71,5 +78,5 @@ export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void } {
     applyDefaultStyleVars(theme)
   }, [theme])
 
-  return { theme, setTheme }
+  return { theme, setTheme, resetTheme }
 }
