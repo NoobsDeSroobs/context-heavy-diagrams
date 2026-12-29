@@ -4,7 +4,15 @@
 // The installer is per-user and writes to HKCU, so run it on a CI runner or a throwaway account:
 // it registers an uninstall entry and the .chd association, like a real install.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -100,6 +108,15 @@ const uninstaller = existsSync(dir)
   : undefined
 note(uninstaller !== undefined, 'an uninstaller was installed')
 if (uninstaller) {
+  // A silent uninstall keeps the preferences. Real ones are left as they are.
+  const data = join(process.env.APPDATA, 'context-heavy-diagrams')
+  const prefs = join(data, 'settings.json')
+  const ownPrefs = !existsSync(prefs)
+  if (ownPrefs) {
+    mkdirSync(data, { recursive: true })
+    writeFileSync(prefs, '{}')
+  }
+
   // `_?=` makes the uninstaller run in place and wait, instead of copying itself away and
   // returning at once.
   const uninstall = spawnSync(join(dir, uninstaller), ['/S', `_?=${dir}`], { timeout: 300_000 })
@@ -108,6 +125,8 @@ if (uninstaller) {
     `silent uninstall exits 0 (got ${uninstall.status ?? uninstall.error})`
   )
   note(!present('context-heavy-diagrams.exe'), 'the program is gone after uninstalling')
+  note(existsSync(prefs), 'the preferences are kept')
+  if (ownPrefs) rmSync(prefs, { force: true })
 }
 
 rmSync(join(dir, '..'), { recursive: true, force: true })

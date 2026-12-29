@@ -61,6 +61,8 @@
   !insertmacro ChdPathAdd
   !insertmacro ChdPathHas
 !else
+  Var ChdRemovePrefs
+  Var ChdRemovePrefsBox
   !insertmacro ChdPathRemove "un."
 !endif
 
@@ -350,8 +352,55 @@
   ${endIf}
 !macroend
 
-; Removes only what customInstall wrote. Skipped on an update: the old version's
-; uninstaller runs first and must not undo a choice the new one keeps.
+; Replaces the uninstaller's welcome page, to ask whether the preferences go too. A silent
+; uninstall shows no page and keeps them.
+!macro customUnWelcomePage
+  Function un.ChdWelcomePageCreate
+    !insertmacro MUI_HEADER_TEXT "Uninstall ${PRODUCT_NAME}" "Your diagrams are not touched."
+    nsDialogs::Create 1018
+    Pop $0
+    ${If} $0 == error
+      Abort
+    ${EndIf}
+
+    ${NSD_CreateLabel} 0 0u 100% 20u "This removes ${PRODUCT_NAME} from your computer."
+    Pop $0
+    ${NSD_CreateCheckbox} 0 28u 100% 12u "Also remove my preferences"
+    Pop $ChdRemovePrefsBox
+    ${NSD_SetState} $ChdRemovePrefsBox $ChdRemovePrefs
+    ${NSD_CreateLabel} 12u 41u 94% 40u "Settings, theme and first-start answers, so that installing again starts fresh. Icon packs, your own metamodels and recovery copies of unsaved work are kept."
+    Pop $0
+
+    GetDlgItem $0 $HWNDPARENT 1
+    SendMessage $0 ${WM_SETTEXT} 0 "STR:$(^UninstallBtn)"
+    nsDialogs::Show
+  FunctionEnd
+
+  Function un.ChdWelcomePageLeave
+    ${NSD_GetState} $ChdRemovePrefsBox $ChdRemovePrefs
+  FunctionEnd
+
+  UninstPage custom un.ChdWelcomePageCreate un.ChdWelcomePageLeave
+!macroend
+
+; The preference files in the app's data folder, which is named after the package. Local
+; Storage holds the theme, and the settings of early versions, which would otherwise come back.
+!macro ChdRemovePreferences
+  ; Electron's data is per user, also for an install for all users.
+  ${If} $installMode == "all"
+    SetShellVarContext current
+  ${EndIf}
+  Delete "$APPDATA\${APP_PACKAGE_NAME}\settings.json"
+  Delete "$APPDATA\${APP_PACKAGE_NAME}\asked-*"
+  Delete "$APPDATA\${APP_PACKAGE_NAME}\Preferences"
+  RMDir /r "$APPDATA\${APP_PACKAGE_NAME}\Local Storage"
+  ${If} $installMode == "all"
+    SetShellVarContext all
+  ${EndIf}
+!macroend
+
+; Removes what customInstall wrote, and the preferences if asked to. Skipped on an update: the
+; old version's uninstaller runs first and must not undo a choice the new one keeps.
 !macro customUnInstall
   ${ifNot} ${isUpdated}
     !insertmacro ChdAssocRemove
@@ -361,6 +410,9 @@
     Delete "$oldDesktopLink"
     Push "$INSTDIR\bin"
     Call un.ChdPathRemove
+    ${If} $ChdRemovePrefs == ${BST_CHECKED}
+      !insertmacro ChdRemovePreferences
+    ${EndIf}
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   ${endIf}
 !macroend

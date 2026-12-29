@@ -67,7 +67,9 @@ The installer reads the installed version from its uninstall entry.
 
 On the options page the boxes show what is set up now, and only a changed box changes anything, so unticking one removes it. The AI box is not there, since the preference is seeded only once. A silent install keeps everything. Installers before 0.24.0 do not check versions, so an old one still installs over a newer app. An option added later needs a `CHD_..._SINCE` version in `installer.nsh` to be asked for on an upgrade.
 
-Uninstalling keeps the preferences under `%APPDATA%`, so uninstalling and installing again does not reset them.
+#### Uninstalling
+
+The uninstaller keeps the preferences unless **Also remove my preferences** is ticked (unticked by default, and a silent uninstall keeps them). It then deletes `settings.json`, the first-start markers, `Local Storage` and Chromium's `Preferences` in `%APPDATA%\context-heavy-diagrams`. Icon packs, metamodels and recovery copies stay.
 - The association is deliberately *not* done through electron-builder's `fileAssociations` on Windows, because that registers unconditionally. `fileAssociations` is only set on the `mac` and `linux` sections.
 - The app runs as **one instance**: double-clicking a second `.chd` while it is open opens another window in the same process (a development run skips this).
 - The document icon is the app icon for now.
