@@ -25,6 +25,7 @@
 !include LogicLib.nsh
 !include WordFunc.nsh
 !include "chdPath.nsh"
+!include "removeFolder.nsh"
 
 !define CHD_PROGID "ContextHeavyDiagrams.Diagram"
 !define CHD_BACKUP_VALUE "ContextHeavyDiagrams.backup"
@@ -61,8 +62,8 @@
   !insertmacro ChdPathAdd
   !insertmacro ChdPathHas
 !else
-  Var ChdRemovePrefs
-  Var ChdRemovePrefsBox
+  Var ChdRemoveData
+  Var ChdRemoveDataBox
   !insertmacro ChdPathRemove "un."
 !endif
 
@@ -352,8 +353,8 @@
   ${endIf}
 !macroend
 
-; Replaces the uninstaller's welcome page, to ask whether the preferences go too. A silent
-; uninstall shows no page and keeps them.
+; Replaces the uninstaller's welcome page, to ask whether the app data goes too. A silent
+; uninstall shows no page and keeps it.
 !macro customUnWelcomePage
   Function un.ChdWelcomePageCreate
     !insertmacro MUI_HEADER_TEXT "Uninstall ${PRODUCT_NAME}" "Your diagrams are not touched."
@@ -365,10 +366,10 @@
 
     ${NSD_CreateLabel} 0 0u 100% 20u "This removes ${PRODUCT_NAME} from your computer."
     Pop $0
-    ${NSD_CreateCheckbox} 0 28u 100% 12u "Also remove my preferences"
-    Pop $ChdRemovePrefsBox
-    ${NSD_SetState} $ChdRemovePrefsBox $ChdRemovePrefs
-    ${NSD_CreateLabel} 12u 41u 94% 40u "Settings, theme and first-start answers, so that installing again starts fresh. Icon packs, your own metamodels and recovery copies of unsaved work are kept."
+    ${NSD_CreateCheckbox} 0 28u 100% 12u "Also delete all app data"
+    Pop $ChdRemoveDataBox
+    ${NSD_SetState} $ChdRemoveDataBox $ChdRemoveData
+    ${NSD_CreateLabel} 12u 41u 94% 60u "Preferences, style palettes, recent diagrams, installed icon packs and imported icons, metamodels added to the app and recovery copies of unsaved work. This cannot be undone, and diagrams that use those icons will show them as missing."
     Pop $0
 
     GetDlgItem $0 $HWNDPARENT 1
@@ -377,29 +378,25 @@
   FunctionEnd
 
   Function un.ChdWelcomePageLeave
-    ${NSD_GetState} $ChdRemovePrefsBox $ChdRemovePrefs
+    ${NSD_GetState} $ChdRemoveDataBox $ChdRemoveData
   FunctionEnd
 
   UninstPage custom un.ChdWelcomePageCreate un.ChdWelcomePageLeave
 !macroend
 
-; The preference files in the app's data folder, which is named after the package. Local
-; Storage holds the theme, and the settings of early versions, which would otherwise come back.
-!macro ChdRemovePreferences
+; The app's whole data folder, which is named after the package.
+!macro ChdRemoveAppData
   ; Electron's data is per user, also for an install for all users.
   ${If} $installMode == "all"
     SetShellVarContext current
   ${EndIf}
-  Delete "$APPDATA\${APP_PACKAGE_NAME}\settings.json"
-  Delete "$APPDATA\${APP_PACKAGE_NAME}\asked-*"
-  Delete "$APPDATA\${APP_PACKAGE_NAME}\Preferences"
-  RMDir /r "$APPDATA\${APP_PACKAGE_NAME}\Local Storage"
+  !insertmacro ChdRemoveFolder "$APPDATA\${APP_PACKAGE_NAME}"
   ${If} $installMode == "all"
     SetShellVarContext all
   ${EndIf}
 !macroend
 
-; Removes what customInstall wrote, and the preferences if asked to. Skipped on an update: the
+; Removes what customInstall wrote, and the app data if asked to. Skipped on an update: the
 ; old version's uninstaller runs first and must not undo a choice the new one keeps.
 !macro customUnInstall
   ${ifNot} ${isUpdated}
@@ -410,8 +407,8 @@
     Delete "$oldDesktopLink"
     Push "$INSTDIR\bin"
     Call un.ChdPathRemove
-    ${If} $ChdRemovePrefs == ${BST_CHECKED}
-      !insertmacro ChdRemovePreferences
+    ${If} $ChdRemoveData == ${BST_CHECKED}
+      !insertmacro ChdRemoveAppData
     ${EndIf}
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   ${endIf}

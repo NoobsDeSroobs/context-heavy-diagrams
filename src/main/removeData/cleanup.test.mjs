@@ -48,6 +48,11 @@ test('the remover waits for the app to end, then removes the folder', async () =
     const data = join(folder, 'the data')
     await mkdir(join(data, 'icon-packs'), { recursive: true })
     await writeFile(join(data, 'settings.json'), '{}')
+    // Only the link of a junction (a symlink elsewhere) goes, never what it leads to.
+    const outside = join(folder, 'outside')
+    await mkdir(outside)
+    await writeFile(join(outside, 'keep.txt'), 'mine')
+    await symlink(outside, join(data, 'metamodels'), 'junction')
     // Stands in for the app: the remover must leave the folder alone while it runs.
     const app = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'])
     const { command, args, env } = remover(
@@ -66,6 +71,6 @@ test('the remover waits for the app to end, then removes the folder', async () =
     await appEnded
     await helperEnded
     assert.equal(existsSync(data), false)
-    assert.equal(existsSync(folder), true)
+    assert.equal(existsSync(join(outside, 'keep.txt')), true)
   })
 })

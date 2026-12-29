@@ -130,7 +130,7 @@ In the file names and commands below, replace `<version>` with the version you d
 5. Start the app from the Start menu.
 6. On its first start the app asks whether to install the default icon pack.
 
-Uninstalling keeps your preferences, unless you tick **Also remove my preferences**. To remove everything the app keeps for you, on any system, choose **Help → Remove all app data…** before you uninstall.
+Uninstalling keeps your app data, unless you tick **Also delete all app data**. On any system you can also choose **Help → Remove all app data…** before you uninstall.
 
 ### Linux
 

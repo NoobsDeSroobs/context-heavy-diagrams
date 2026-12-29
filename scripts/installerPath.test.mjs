@@ -1,23 +1,14 @@
 // The installer's PATH functions (build/chdPath.nsh, ADR 0139), compiled with the NSIS that
 // electron-builder downloads and run against a scratch registry key, never the real PATH.
-// Skipped off Windows, and where electron-builder has not downloaded NSIS yet (any `npm run
-// build:win` fetches it).
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { makensis, skip } from './findMakensis.mjs'
 
 const here = import.meta.dirname
-const cache = join(process.env.LOCALAPPDATA ?? '', 'electron-builder', 'Cache', 'nsis-3.0.4.1')
-const makensis = existsSync(cache)
-  ? readdirSync(cache)
-      .map((name) => join(cache, name, 'makensis.exe'))
-      .find((file) => existsSync(file))
-  : undefined
-const skip =
-  process.platform !== 'win32' ? 'Windows only' : !makensis ? 'NSIS is not cached' : false
 
 const KEY = `Software\\ChdPathTest-${process.pid}`
 const FOLDER = 'C:\\Apps\\Chd\\bin'

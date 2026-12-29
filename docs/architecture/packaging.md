@@ -69,7 +69,7 @@ On the options page the boxes show what is set up now, and only a changed box ch
 
 #### Uninstalling
 
-The uninstaller keeps the preferences unless **Also remove my preferences** is ticked (unticked by default, and a silent uninstall keeps them). It then deletes `settings.json`, the first-start markers, `Local Storage` and Chromium's `Preferences` in `%APPDATA%\context-heavy-diagrams`. Icon packs, metamodels and recovery copies stay.
+The uninstaller keeps the app data unless **Also delete all app data** is ticked (unticked by default, and a silent uninstall keeps it). It then removes the whole of `%APPDATA%\context-heavy-diagrams`, icon packs, metamodels and recovery copies included, for the person running the uninstaller only. It uses `cmd`'s `rmdir`, not NSIS's `RMDir /r`, which follows junctions (`build/removeFolder.nsh`).
 
 The whole data folder is removed from inside the app, on every system, with **Help → Remove all app data…**. The app removes the Linux `chd` link if it made it, closes, and a helper process deletes the folder once it has gone (`src/main/removeData`). A folder moved with `--user-data-dir` is never removed.
 - The association is deliberately *not* done through electron-builder's `fileAssociations` on Windows, because that registers unconditionally. `fileAssociations` is only set on the `mac` and `linux` sections.
