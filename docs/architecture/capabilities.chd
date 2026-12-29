@@ -1922,6 +1922,43 @@
         "label": "Link notes to elements\napp · CLI · MCP",
         "notes": "capabilities/notes/Link notes to elements-77b471.md"
       }
+    },
+    {
+      "id": "entity-0c9da772-9361-4cbc-86c8-021e0c9459be",
+      "type": "entity",
+      "position": {
+        "x": 232,
+        "y": 224
+      },
+      "size": {
+        "width": 200,
+        "height": 72
+      },
+      "parentId": "container-bb2cf446-9665-4a3a-b18e-f3135037a01e",
+      "visibilitySetIds": [
+        "vis-99280547-dcdd-408d-9040-8e979b194ce5"
+      ],
+      "style": {
+        "stroke": "#2b6cb0",
+        "strokeWidth": 2,
+        "fill": "#2b6cb0",
+        "fillOpacity": 14
+      },
+      "metadata": {
+        "app": {
+          "value": "yes"
+        },
+        "cli": {
+          "value": "no"
+        },
+        "mcp": {
+          "value": "no"
+        }
+      },
+      "data": {
+        "label": "Remove all app data\napp",
+        "notes": "capabilities/notes/Remove all app data-9459be.md"
+      }
     }
   ],
   "edges": []
