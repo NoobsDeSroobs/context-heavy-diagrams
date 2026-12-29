@@ -172,16 +172,6 @@
   border-style: dashed;
 }
 
-/* The colour picker opens from its swatch towards the right, and on Linux it may not turn back at
-   the screen's edge. A swatch alone on its row therefore goes first, not at the panel's far edge. */
-.property-field:has(> input[type='color']) {
-  justify-content: flex-start;
-}
-
-.property-field > input[type='color'] {
-  order: -1;
-}
-
 .property-field-clear {
   cursor: pointer;
   flex: 0 0 auto;

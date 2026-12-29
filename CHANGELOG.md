@@ -17,7 +17,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **No icon on Linux.** An installed app had no icon in the menu, because the package shipped it in one size only, too large for the desktop to use. It now comes in every usual size.
 - **`.chd` files had a generic document icon on Linux.** With the deb they now get the app's icon.
 - **The AppImage's menu entry turned Chromium's sandbox off.** It no longer does. Where the system blocks the sandbox, as Ubuntu 24.04 and later do by default, the AppImage still starts without it; the deb keeps it.
-- **The colour picker could open off the screen.** The swatches of **Selected edge color** in Preferences and of a new legend entry sat at the right edge of the panel. They now sit on the left.
+- **The colour picker could open off the screen** on Linux. It now opens towards the middle of the window: leftwards from a swatch in the right half.
 
 ## 0.23.0 (2026-12-26)
 

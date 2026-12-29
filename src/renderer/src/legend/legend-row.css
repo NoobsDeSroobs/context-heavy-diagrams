@@ -141,14 +141,9 @@
 .legend-draft-color {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
   font-size: 12px;
   color: var(--color-text);
-}
-
-/* First, not at the panel's far edge, where the colour picker would open off the screen. */
-.legend-draft-color input {
-  order: -1;
 }
 
 .legend-draft-routing select {
