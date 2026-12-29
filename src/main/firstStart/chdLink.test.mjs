@@ -33,7 +33,7 @@ test('links the launcher from ~/.local/bin, creating the folder', { skip }, asyn
 
 test('says to log in again when the folder is not on the PATH yet', { skip }, async () => {
   await inTempHome(async (home) => {
-    assert.match(await linkChd('/opt/app/chd', home, '/usr/bin'), /log out and in again/)
+    assert.match(await linkChd('/opt/app/chd', home, '/usr/bin'), /Log out and in again/)
   })
 })
 

@@ -27,5 +27,5 @@ export async function linkChd(
   // Many systems add the folder to the PATH at login, and only if it exists by then.
   return (searchPath ?? '').split(delimiter).includes(dirname(link))
     ? 'chd was added. Open a new terminal and type chd.'
-    : 'chd was added. If a new terminal does not find it, log out and in again.'
+    : 'chd was added. Log out and in again before you use it: a new terminal is not enough. If it is still not found, add ~/.local/bin to your PATH.'
 }

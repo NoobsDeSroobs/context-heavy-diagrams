@@ -140,7 +140,7 @@ The deb is for Ubuntu, Debian and their relatives:
 2. In the folder you downloaded them to, check the download: `sha256sum -c SHA256SUMS-linux --ignore-missing`.
 3. Install it: `sudo apt install ./context-heavy-diagrams_<version>_amd64.deb`. It does not ask where to install: the app goes to `/opt/Context-Heavy Diagrams`.
 4. Start the app from the application menu. `.chd` files also open with it.
-5. On its first start the app asks whether to show the AI menu, whether to add the `chd` command to your `PATH`, and whether to install the default icon pack.
+5. On its first start the app asks whether to show the AI menu, whether to add the `chd` command to your `PATH`, and whether to install the default icon pack. After a yes to `chd`, log out and in again before using it, unless the app says a new terminal is enough.
 
 The AppImage is for other distributions. It registers no file type and cannot add the `chd` command. On Ubuntu 24.04 and later, prefer the deb: the system makes the AppImage start without Chromium's sandbox.
 
