@@ -119,7 +119,7 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 
 Get the files from the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases). The builds are not signed yet, so your system may warn you before it runs one. If a release has no file for your system, take an earlier release or build from source below, and please [report any problem](https://github.com/NoobsDeSroobs/context-heavy-diagrams/issues).
 
-In the file names and commands below, replace `<version>` with the version you download, such as `0.23.0`.
+In the file names and commands below, replace `<version>` with the version you download, such as `0.24.0`.
 
 ### Windows
 
