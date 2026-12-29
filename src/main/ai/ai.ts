@@ -159,7 +159,7 @@ async function installClaudeExtension(win: BrowserWindow | null): Promise<Claude
 // Where the `chd` launcher sits in an installed app (electron-builder extraFiles,
 // ADR 0106). Undefined in dev (no launcher is built) and in an AppImage, whose
 // exe lives in a temporary mount — a path written into AGENTS.md would rot.
-function installedCliPath(): string | undefined {
+export function installedCliPath(): string | undefined {
   if (!app.isPackaged || process.env.APPIMAGE) return undefined
   const launcher = join(dirname(process.execPath), process.platform === 'win32' ? 'chd.cmd' : 'chd')
   return existsSync(launcher) ? launcher : undefined

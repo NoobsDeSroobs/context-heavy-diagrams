@@ -41,7 +41,8 @@ nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
-  createDesktopShortcut: always
+  # Made by build/installer.nsh, only when its box is ticked.
+  createDesktopShortcut: false
 mac:
   # Declares the .chd document type; Finder double-clicks arrive as an
   # open-file event. Icon omitted: reuses the app icon until branding.
@@ -100,8 +101,17 @@ linux:
     - deb
   maintainer: Magnus Elden <5158595+NoobsDeSroobs@users.noreply.github.com>
   category: Utility
+deb:
+  # The icon of a .chd file, and how to tell one from a MAME disk image. The AppImage registers
+  # no file type.
+  fpm:
+    - build/linux/mime.xml=/usr/share/mime/packages/context-heavy-diagrams_icon.xml
 appImage:
   artifactName: ${name}-${version}.${ext}
+  # Empty on purpose: the default puts --no-sandbox in the menu entry and switches Chromium's
+  # sandbox off (ADR 0112). The AppImage's start script still adds it where the system cannot
+  # run the sandbox.
+  executableArgs: []
 npmRebuild: false
 # No `publish` block on purpose: the app has no auto-update and makes no network
 # requests (ADR 0113).

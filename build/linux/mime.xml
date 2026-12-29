@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Adds to the type electron-builder declares from linux.fileAssociations. It is installed under
+     a name that sorts after that file, so this icon replaces its generic document icon. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.context-heavy-diagram+json">
+    <icon name="context-heavy-diagrams"/>
+    <!-- MAME's disk images claim *.chd too; the content tells them apart. -->
+    <magic priority="40">
+      <match type="string" offset="0" value="{">
+        <match type="string" offset="1:32" value="&quot;version&quot;">
+          <match type="string" offset="1:128" value="&quot;viewport&quot;"/>
+        </match>
+      </match>
+    </magic>
+  </mime-type>
+</mime-info>

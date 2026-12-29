@@ -1,6 +1,6 @@
 # Progress
 
-Where we are right now: a short pointer, not a log. The backlog is in [docs/planning/](docs/planning/README.md), finished epics in [docs/planning/completed-epics.md](docs/planning/completed-epics.md), decisions in [docs/decisions/](docs/decisions/), hard bugs in [docs/known-issues.md](docs/known-issues.md). History is in `git log`. Last updated 2026-12-26.
+Where we are right now: a short pointer, not a log. The backlog is in [docs/planning/](docs/planning/README.md), finished epics in [docs/planning/completed-epics.md](docs/planning/completed-epics.md), decisions in [docs/decisions/](docs/decisions/), hard bugs in [docs/known-issues.md](docs/known-issues.md). History is in `git log`. Last updated 2026-12-29.
 
 ## Status
 
@@ -8,7 +8,7 @@ MVP complete (2026-08-20). v0.2.1 was the first open-source release (2026-10-19)
 
 ## Now
 
-**0.23.0 is prepared on `epic/0243-links-from-notes-to-elements`** (links from notes to elements, [0243](docs/planning/completed-epics.md#0243-links-from-notes-to-elements)); the maintainer merges and tags it. **Next, in this order (agreed 2026-12-26):** rerouting guidance for assistants ([0168](docs/planning/epics/later/0168-teach-assistants-to-reroute-edges.md)), following labels in the layout check ([0234](docs/planning/epics/later/0234-the-layout-check-and-the-assistants-know-following-labels.md)), an end-to-end smoke test ([0155](docs/planning/epics/later/0155-end-to-end-smoke-test.md)). No LLM step joins the release pipeline (decided 2026-12-26: no budget for tokens; the trial is [written up](docs/experiments/ai-check-of-diagrams.md) for others). [0236](docs/planning/epics/later/0236-remap-keys-and-hotkeys.md) (remap the Shift, Ctrl and Alt of mouse gestures) is parked after its first design round; the inventory and the simplified scope are in the epic. Retired 2026-12-04: favourite folders (0111) and a view-only mode (0192). **Parked:** every other epic, in `docs/planning/epics/later/`. 0065 (the bus node) is cancelled.
+**0.24.0 is ready to tag:** the installer and Linux updates. Nothing of 0168 is done yet. **Next, in this order (agreed 2026-12-26):** rerouting guidance for assistants ([0168](docs/planning/epics/later/0168-teach-assistants-to-reroute-edges.md)), following labels in the layout check ([0234](docs/planning/epics/later/0234-the-layout-check-and-the-assistants-know-following-labels.md)), an end-to-end smoke test ([0155](docs/planning/epics/later/0155-end-to-end-smoke-test.md)). No LLM step joins the release pipeline (decided 2026-12-26: no budget for tokens; the trial is [written up](docs/experiments/ai-check-of-diagrams.md) for others). [0236](docs/planning/epics/later/0236-remap-keys-and-hotkeys.md) (remap the Shift, Ctrl and Alt of mouse gestures) is parked after its first design round; the inventory and the simplified scope are in the epic. Retired 2026-12-04: favourite folders (0111) and a view-only mode (0192). **Parked:** every other epic, in `docs/planning/epics/later/`. 0065 (the bus node) is cancelled.
 
 
 Merging, pushing, tagging and anything else on the remote is the maintainer's own action.
@@ -27,7 +27,7 @@ Merging, pushing, tagging and anything else on the remote is the maintainer's ow
 - **Icons:** edit `build/icon.svg` and run `npm run icons`; commit the regenerated files only once the SVG is final.
 - **Comments** cite ADRs, never epics, and state the reason, not who asked ([CLAUDE.md](CLAUDE.md)). A comment-only change can be proven by compiling the changed files before and after with comments stripped.
 - **Editing examples and other `.chd` files:** read and write them with `parseDiagram` and `serializeDiagram` (`src/shared/diagram`), which gives the app's exact format; do not rewrite them with a shell. Check that every note and link path resolves. Several files are CRLF in the working tree and some LF: keep each file's own endings (Prettier's `endOfLine: auto` warns on a mixed file), and use the Edit tool or a pattern that tolerates `\r?\n`. `grep` over `$(git ls-files)` breaks on file names with spaces.
-- **Versioning:** once `v0.23.0` is tagged, open `0.24.0` (`package.json`, `package-lock.json`, a changelog heading) on the next branch. Do not bump per epic ([CLAUDE.md](CLAUDE.md), Releases).
+- **Versioning:** `0.24.0` is ready to tag (the changelog heading is dated); once it is tagged and the tag is pushed, bump to the next ([CLAUDE.md](CLAUDE.md), Releases).
 - **Assistant guidance still to do:** (a second trial round after `npm run build:extension`; what to teach about routing).
 - **Left open from loosely attached edges** (the completed entry for 0188 lists them): a mark on an automatic edge end, choosing one end from the menu, the connection-line preview.
 - The product is **Context-Heavy Diagrams**, the repo `NoobsDeSroobs/context-heavy-diagrams`.

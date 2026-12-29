@@ -1,23 +1,14 @@
 // The installer's PATH functions (build/chdPath.nsh, ADR 0139), compiled with the NSIS that
 // electron-builder downloads and run against a scratch registry key, never the real PATH.
-// Skipped off Windows, and where electron-builder has not downloaded NSIS yet (any `npm run
-// build:win` fetches it).
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { makensis, skip } from './findMakensis.mjs'
 
 const here = import.meta.dirname
-const cache = join(process.env.LOCALAPPDATA ?? '', 'electron-builder', 'Cache', 'nsis-3.0.4.1')
-const makensis = existsSync(cache)
-  ? readdirSync(cache)
-      .map((name) => join(cache, name, 'makensis.exe'))
-      .find((file) => existsSync(file))
-  : undefined
-const skip =
-  process.platform !== 'win32' ? 'Windows only' : !makensis ? 'NSIS is not cached' : false
 
 const KEY = `Software\\ChdPathTest-${process.pid}`
 const FOLDER = 'C:\\Apps\\Chd\\bin'
@@ -38,6 +29,7 @@ function build() {
     `!include "${join(here, '..', 'build', 'chdPath.nsh')}"`,
     '!insertmacro ChdPathRemove ""',
     '!insertmacro ChdPathAdd',
+    '!insertmacro ChdPathHas',
     'Section',
     '  FileOpen $0 "$EXEDIR\\op.txt" r',
     '  FileRead $0 $1',
@@ -45,6 +37,12 @@ function build() {
     '  Push "' + FOLDER + '"',
     '  ${If} $1 == "add"',
     '    Call ChdPathAdd',
+    '  ${ElseIf} $1 == "has"',
+    '    Call ChdPathHas',
+    '    Pop $2',
+    '    FileOpen $0 "$EXEDIR\\has.txt" w',
+    '    FileWrite $0 $2',
+    '    FileClose $0',
     '  ${Else}',
     '    Call ChdPathRemove',
     '  ${EndIf}',
@@ -72,6 +70,10 @@ function getPath() {
 function run(op) {
   writeFileSync(join(work, 'op.txt'), op)
   execFileSync(exe, [], { stdio: 'pipe' })
+}
+function has() {
+  run('has')
+  return readFileSync(join(work, 'has.txt'), 'utf8')
 }
 function fresh() {
   try {
@@ -136,6 +138,15 @@ test('the PATH functions', { skip }, async (t) => {
     setPath(FOLDER)
     run('remove')
     assert.equal(getPath(), null)
+  })
+
+  await t.test('has finds a whole entry, whatever its case, and nothing else', () => {
+    fresh()
+    assert.equal(has(), '0')
+    setPath(`C:\\a;${FOLDER}2`)
+    assert.equal(has(), '0')
+    setPath(`C:\\a;${FOLDER.toUpperCase()};C:\\b`)
+    assert.equal(has(), '1')
   })
 
   await t.test('a PATH too long for NSIS strings is left as it is', () => {

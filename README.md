@@ -2,7 +2,7 @@
 
 **An offline desktop diagramming tool. Diagrams are plain-text files that diff cleanly in git, and every box can carry notes, tags, images and a link to a deeper diagram. The canvas stays readable while the context lives behind it.**
 
-> **Early open-source release (0.x).** It is built and tested mainly on Windows. Linux and macOS have been tried by other people on real hardware, who report that it works as intended. A Windows installer is on the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases) ([download](#download)); on other systems you build it from source (below). File compatibility is a priority, but expect rough edges. `1.0.0` is reserved for when the tool is feature-complete.
+> **Early open-source release (0.x).** Builds for Windows, Linux and macOS are on the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases) ([installation](#installation)). File compatibility is a priority, but expect rough edges. `1.0.0` is reserved for when the tool is feature-complete.
 
 ![Context-Heavy Diagrams showing the Immich containers diagram in dark mode, with a highlight by language on, a legend, and the note of the immich-server container open](docs/images/hero.png)
 
@@ -113,16 +113,57 @@ A diagram is a small, deterministic text file, so git can do for it what it does
 - Export to draw.io (diagrams.net) files, from the File menu or `chd export --format drawio`
 - Architecture checks: a diagram can be checked against the rules of a diagram metamodel (hexagonal and data-flow diagrams ship with the app, and you can write your own metamodels), from Diagnostics or with `chd check` in CI
 - Review what changed between two versions of a diagram, e.g. after an AI assistant edited it: a compare window draws the later version with added, removed, link-or-note-changed, modified and restyled (colour, line, marker, animation or icon) elements coloured and everything else dimmed. You also get a list of changes to step through and a per-change revert (View → Changes → Compare with git revision…, or **Review changes** when the file changes on disk); `chd diff` prints the same review for a terminal or CI, and `chd diff --format html`, `svg` or `png` draws it as a page or a picture for someone without the app
-- The `chd` command line tool (`spec`, `validate`, `hash`, `export`, `check`, `diff`, `edit`, `ask`, `mcp`; see the [reference](docs/cli-reference.md))
+- The `chd` command line tool (`spec`, `validate`, `hash`, `export`, `check`, `diff`, `edit`, `ask`, `mcp`; see the [reference](docs/cli-reference.md)), on Windows and Linux; it is not available on macOS
 
-## Download
+## Installation
 
-**Windows:** get `context-heavy-diagrams-<version>-setup.exe` from the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases), together with `SHA256SUMS`. The installer is **not signed yet**, so Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**. You have to accept the install this way until the installers are signed. To check the download, compare `Get-FileHash <file>` in PowerShell with `SHA256SUMS`.
+Get the files from the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases). The builds are not signed yet, so your system may warn you before it runs one. If a release has no file for your system, take an earlier release or build from source below, and please [report any problem](https://github.com/NoobsDeSroobs/context-heavy-diagrams/issues).
 
-**Linux and macOS:** each release also has a Linux AppImage and deb and a macOS DMG (Apple Silicon and Intel in one file), with checksums in `SHA256SUMS-linux` and `SHA256SUMS-macos`. **Both have been tried on real hardware by other people, who report that they work as intended.** CI builds both and checks only that the program starts as a command-line tool, and the release notes say how far they have been tried. They are attached when their build succeeds, so an older release may have none. Please [report what you find](https://github.com/NoobsDeSroobs/context-heavy-diagrams/issues), or build from source below.
+In the file names and commands below, replace `<version>` with the version you download, such as `0.24.0`.
 
-- **AppImage:** make it executable and run it. A recent Ubuntu may need `libfuse2` for it; the deb does not.
-- **macOS:** the app is not notarised, so macOS says it cannot verify it. Right-click the app and choose **Open**, or allow it under System Settings, Privacy & Security, **Open Anyway**.
+### Windows
+
+1. Download `context-heavy-diagrams-<version>-setup.exe` and `SHA256SUMS`.
+2. Check the download: run `Get-FileHash context-heavy-diagrams-<version>-setup.exe` in PowerShell and compare the result with `SHA256SUMS`.
+3. Run the installer. Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**.
+4. In the setup wizard, choose whether to open `.chd` files with the app, whether to enable AI features, whether to add the `chd` command to your `PATH`, and whether to create a desktop shortcut. It does not ask where to install: the app goes under `%LOCALAPPDATA%\Programs`. Over an earlier version it keeps your choices, with **Change setup options** if you want to change them; to go back to an older version, uninstall first.
+5. Start the app from the Start menu.
+6. On its first start the app asks whether to install the default icon pack.
+
+Uninstalling keeps your app data, unless you tick **Also delete all app data**. On any system you can also choose **Help → Remove all app data…** before you uninstall.
+
+### Linux
+
+The deb is for Ubuntu, Debian and their relatives:
+
+1. Download `context-heavy-diagrams_<version>_amd64.deb` and `SHA256SUMS-linux`.
+2. In the folder you downloaded them to, check the download: `sha256sum -c SHA256SUMS-linux --ignore-missing`.
+3. Install it: `sudo apt install ./context-heavy-diagrams_<version>_amd64.deb`. It does not ask where to install: the app goes to `/opt/Context-Heavy Diagrams`.
+4. Start the app from the application menu. `.chd` files also open with it.
+5. On its first start the app asks whether to show the AI menu, whether to add the `chd` command to your `PATH`, and whether to install the default icon pack. After a yes to `chd`, log out and in again before using it, unless the app says a new terminal is enough.
+
+The AppImage is for other distributions. It registers no file type and cannot add the `chd` command. On Ubuntu 24.04 and later, prefer the deb: the system makes the AppImage start without Chromium's sandbox.
+
+1. Download `context-heavy-diagrams-<version>.AppImage` and `SHA256SUMS-linux`.
+2. In the folder you downloaded them to, check the download: `sha256sum -c SHA256SUMS-linux --ignore-missing`.
+3. Make it executable: `chmod +x context-heavy-diagrams-<version>.AppImage`.
+4. Run it: `./context-heavy-diagrams-<version>.AppImage`. A recent Ubuntu may first need `libfuse2`.
+5. On its first start the app asks whether to show the AI menu, and whether to install the default icon pack.
+
+### macOS
+
+The `chd` command is not available on macOS. One DMG covers Apple Silicon and Intel.
+
+1. Download `context-heavy-diagrams-<version>.dmg` and `SHA256SUMS-macos`.
+2. In the folder you downloaded them to, check the download: `shasum -a 256 -c SHA256SUMS-macos`.
+3. Open the DMG and drag the app to Applications.
+4. Open the app. macOS says it cannot verify it: right-click the app and choose **Open**, or allow it under System Settings, Privacy & Security, **Open Anyway**.
+5. On its first start the app asks whether to show the AI menu, and whether to install the default icon pack.
+
+### How far the builds have been tried
+
+- **Windows and linux:** the app is built and tried by the maintainer on Windows and Ubuntu.
+- **macOS:** the app has been installed and tried on a Mac by a few users.
 
 ## Try it
 
@@ -135,13 +176,13 @@ npm install
 npm run dev
 ```
 
-Then open a file from [`examples/`](examples/README.md) with **File → Open**, or drop it onto the window. (Double-clicking a `.chd` in your file manager only works with an installed build: the Windows installer offers to associate the file type, and Linux and macOS are unverified for it. A dev run from source never registers it.) `hello-world/hello-world.chd` is the smallest example, the [tutorial](examples/tutorial/tutorial.chd) is a guide you follow while you draw, and the [getting-started guide](docs/getting-started.md) walks through drawing your first diagram. The Immich diagrams are a C4 drill-down from context to components, and `examples/synthetic-cases/` has a customer journey, a motivation view and a Power BI star schema.
+Then open a file from [`examples/`](examples/README.md) with **File → Open**, or drop it onto the window. (Double-clicking a `.chd` in your file manager only works with an installed build: the Windows installer offers to associate the file type, and the Linux deb and the macOS app register it. A dev run from source never registers it.) `hello-world/hello-world.chd` is the smallest example, the [tutorial](examples/tutorial/tutorial.chd) is a guide you follow while you draw, and the [getting-started guide](docs/getting-started.md) walks through drawing your first diagram. The Immich diagrams are a C4 drill-down from context to components, and `examples/synthetic-cases/` has a customer journey, a motivation view and a Power BI star schema.
 
 Other scripts: `npm test`, `npm run typecheck`, `npm run lint`. To build an installer for your own machine run `npm run build:win`, `build:mac` or `build:linux` (see [packaging](docs/architecture/packaging.md)). In VS Code, the **Debug All** launch configuration attaches to both the main and renderer processes.
 
 ## Working with AI assistants
 
-**Make sure you toggle the AI features on during installation or enable it in Preferences if you want to use the AI native features!**
+**Make sure you toggle the AI features on (during installation on Windows, when the app asks on its first start on Linux and macOS, or in Preferences) if you want to use the AI native features!**
 
 An **AI** menu helps an assistant (Claude or another) read and write your diagrams safely: copy-paste instructions for a plain chat, a skill and `AGENTS.md` for agents working in a folder, a `chd` command-line tool to validate files, and an MCP server that an app such as Claude Desktop, Claude Code or Cursor can use to read, check and create diagrams in one folder. Everything runs locally and writes are guarded by a stale-edit check, but **whatever an assistant reads is sent to its provider**. Details are in [docs/architecture/ai-integration.md](docs/architecture/ai-integration.md). If you want a model to check at release time that your diagrams are still true, [one trial of that](docs/experiments/ai-check-of-diagrams.md) says what to expect and what it costs. The Windows installer asks whether to enable the menu; either way you can switch it on or off at any time in Preferences, and it is on by default in a build from source.
 

@@ -1,0 +1,34 @@
+/* Help -> Remove all app data (RemoveDataDialog.tsx): About's shell, wider, with a scrolling body. */
+.remove-data-dialog {
+  width: 460px;
+  max-height: calc(100vh - 32px);
+}
+
+.remove-data-dialog .about-dialog-body {
+  overflow-y: auto;
+}
+
+.remove-data-dialog ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.remove-data-path {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.remove-data-blocked {
+  font-weight: 600;
+}
+
+.remove-data-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remove-data-dialog .alert-dialog-actions button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

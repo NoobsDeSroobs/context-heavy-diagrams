@@ -3,6 +3,7 @@ import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { registerDiagramHandlers } from './document/diagram'
 import { registerIconHandlers } from './icons/icons'
 import { registerIconPackHandlers } from './icons/packManager'
+import { registerFirstStartHandlers } from './firstStart/firstStart'
 import { registerReferenceHandlers } from './references/references'
 import { registerNotesHandlers } from './notes/notes'
 import { registerLinkHandlers } from './links/links'
@@ -32,6 +33,7 @@ import { registerAiHandlers } from './ai/ai'
 import { registerMetamodelHandlers } from './conformance/metamodels'
 import { registerClipboardHandlers } from './canvas/clipboard'
 import { registerCompareHandlers } from './compare/compareWindow'
+import { registerRemoveDataHandlers } from './removeData/removeData'
 import { disableProxyDiscovery, enforceOffline } from './offline'
 
 // One running instance: settings, crash-recovery snapshots and the
@@ -83,6 +85,7 @@ app.whenReady().then(async () => {
   registerDiagramHandlers()
   registerIconHandlers()
   registerIconPackHandlers()
+  registerFirstStartHandlers()
   registerReferenceHandlers()
   registerNotesHandlers()
   registerLinkHandlers()
@@ -99,6 +102,7 @@ app.whenReady().then(async () => {
   registerMetamodelHandlers()
   registerClipboardHandlers()
   registerCompareHandlers()
+  registerRemoveDataHandlers()
 
   // The renderer never needs camera, microphone, geolocation, notifications or
   // any other permission-gated capability (ADR 0112), so refuse every request.

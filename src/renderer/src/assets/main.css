@@ -35,6 +35,7 @@
 @import '../ui/ui.css';
 @import '../document/document.css';
 @import '../ai/ai.css';
+@import '../removeData/removeData.css';
 @import '../bulk-create/bulk-create.css';
 @import '../threat-matrix/threat-matrix.css';
 @import '../canvas/canvas.css';

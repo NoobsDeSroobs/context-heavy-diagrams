@@ -306,9 +306,9 @@ body {
   cursor: pointer;
 }
 
-/* The first-start question about the default icon pack: one line across the top of the
-   window, above the canvas, which gets a line shorter while it is there. */
-.icon-pack-offer {
+/* A first-start question: one line across the top of the window, above the canvas, which gets
+   shorter while it is there. */
+.first-start-question {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -320,17 +320,17 @@ body {
   font-size: 12px;
 }
 
-.icon-pack-offer-text {
+.first-start-question-text {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.icon-pack-offer-actions {
+.first-start-question-actions {
   display: flex;
   gap: 8px;
 }
 
-.icon-pack-offer button {
+.first-start-question button {
   font-size: 12px;
   padding: 1px 10px;
   cursor: pointer;

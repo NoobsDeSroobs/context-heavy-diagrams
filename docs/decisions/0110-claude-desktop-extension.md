@@ -198,9 +198,8 @@ writing is narrow:
 - An unsigned bundle may show a warning in Claude Desktop, like the unsigned
   installer does; signing is a later release concern.
 - **Verified on Windows with Claude Desktop (2026-10-16):** the bundle installs and
-  the tools work. **macOS is still unverified.** The server itself is also tested
-  directly and over the MCP protocol with the SDK's client, from source and from
-  the shipped bundle.
+  the tools work. The server itself is also tested directly and over the MCP
+  protocol with the SDK's client, from source and from the shipped bundle.
 - Using the extension means diagram contents leave the machine through the
   assistant. The installer's AI warning, the extension's description and the
   install dialog all say so, as does the notice at the top of the AI menu.

@@ -38,6 +38,8 @@ import type {
   RemoveResult
 } from '@shared/icons/installedPacks'
 import type { AppPreferences } from '@shared/preferences/preferences'
+import type { FirstStartQuestion } from '@shared/firstStart/questions'
+import type { RemovalSummary } from '@shared/removeData/summary'
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { LinkedSearchLink, LinkedSearchResult } from '@shared/search/linkedSearch'
 import type { SearchCriteria } from '@shared/search/search'
@@ -57,6 +59,8 @@ export interface DiagramApi {
   onIconPacksChanged(callback: () => void): () => void
   onIconPackOffer(callback: () => void): () => void
   answerIconPackOffer(accept: boolean): Promise<void>
+  onFirstStartQuestions(callback: (questions: FirstStartQuestion[]) => void): () => void
+  answerFirstStartQuestion(question: FirstStartQuestion, accept: boolean): Promise<string | null>
   // Only the icon pack manager's own bridge (preload/iconPacks.ts) has these.
   installIconPack(): Promise<InstallResult>
   installTablerPack(): Promise<InstallResult>
@@ -144,6 +148,8 @@ export interface DiagramApi {
   writePreferences(preferences: AppPreferences): Promise<void>
   onPreferencesChanged(callback: (preferences: AppPreferences) => void): () => void
   getAppVersion(): Promise<string>
+  describeDataRemoval(): Promise<RemovalSummary>
+  removeAllData(): Promise<RemovalSummary>
   listLog(): Promise<LogEntry[]>
   clearLog(): Promise<void>
   reportLog(level: 'warn' | 'error', message: string, hint?: string): void

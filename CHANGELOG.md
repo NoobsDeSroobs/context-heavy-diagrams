@@ -2,6 +2,24 @@
 
 What changed for people using the tool, one entry per minor or major release. The reasons are in [docs/decisions/](docs/decisions/); the full history is in `git log`.
 
+## 0.24.0 (2026-12-29)
+
+### Added
+
+- **First-start questions on Linux and macOS**, for what the Windows installer asks on its options page. The app asks whether to show the AI menu, with the same warning about data leaving your computer; on a new install the menu stays off until you answer. With the deb on Linux it also asks whether to add `chd` to your PATH, and links it from `~/.local/bin` only if you say yes. You are asked once, after updating too.
+- **The desktop shortcut is a choice** in the Windows installer, unticked by default. Installing a new version no longer puts back a shortcut you deleted.
+- **The Windows installer knows what is installed.** Over an older or the same version it says so, asks only about what is new, and keeps your choices; **Change setup options** shows them all, and unticking one removes it. An older installer stops and asks you to uninstall first (from 0.24.0 on). Before, a new version asked everything again with the default ticks.
+- **Reset preferences…**, last on the Preferences tab, puts the settings and the theme back to their defaults. What you made stays (style palettes, default styles, gravity presets, starred and recent diagrams, the metamodels folder), and so does your choice about the AI menu.
+- **The Windows uninstaller can delete all app data** too, with a box that is unticked by default: preferences, icon packs, metamodels added to the app and recovery copies. Your diagrams stay.
+- **Help → Remove all app data…** deletes everything the app keeps for you, on Windows, Linux and macOS, and closes it: preferences, installed icon packs, metamodels, recovery copies, caches and the Linux `chd` link. Your diagrams and the files in your own folders stay.
+
+### Fixed
+
+- **No icon on Linux.** An installed app had no icon in the menu, because the package shipped it in one size only, too large for the desktop to use. It now comes in every usual size.
+- **`.chd` files had a generic document icon on Linux.** With the deb they now get the app's icon.
+- **The AppImage's menu entry turned Chromium's sandbox off.** It no longer does. Where the system blocks the sandbox, as Ubuntu 24.04 and later do by default, the AppImage still starts without it; the deb keeps it.
+- **The colour picker could open off the screen** on Linux. It now opens towards the middle of the window: leftwards from a swatch in the right half.
+
 ## 0.23.0 (2026-12-26)
 
 ### Added

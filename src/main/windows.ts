@@ -17,6 +17,7 @@ import {
 import { resolveLinkPath } from './links/linkPaths'
 import { isSafeExternalUrl, isSameDocument } from './navigationGuard'
 import { offerDefaultPacks } from './icons/packManager'
+import { offerFirstStartQuestions } from './firstStart/firstStart'
 import { log } from './log/log'
 
 const FILTERS = [{ name: 'Diagram', extensions: ['chd'] }]
@@ -110,6 +111,11 @@ function rememberWindowState(win: BrowserWindow): void {
 // prompt) from a fresh OS-initiated one.
 const closeApproved = new WeakSet<BrowserWindow>()
 
+// For a close the app itself starts, with nothing unsaved in the window.
+export function approveClose(win: BrowserWindow): void {
+  closeApproved.add(win)
+}
+
 function attachCloseGuard(win: BrowserWindow): void {
   win.on('close', (event) => {
     if (closeApproved.has(win)) return
@@ -118,16 +124,18 @@ function attachCloseGuard(win: BrowserWindow): void {
   })
 }
 
-// The first-start question about the default icon pack (ADR 0188) is asked once per run, from the
-// first window, a moment after its page has loaded so a diagram opened from the file manager is
-// already on screen.
-let offeredDefaultPacks = false
-function offerDefaultIconPacksOnce(win: BrowserWindow): void {
-  if (offeredDefaultPacks) return
-  offeredDefaultPacks = true
+// The first-start questions (the default icon pack, ADR 0188, and what an installer could not ask)
+// are asked once per run, from the first window, a moment after its page has loaded so a diagram
+// opened from the file manager is already on screen.
+let askedFirstStartQuestions = false
+function askFirstStartQuestionsOnce(win: BrowserWindow): void {
+  if (askedFirstStartQuestions) return
+  askedFirstStartQuestions = true
   win.webContents.once('did-finish-load', () => {
     setTimeout(() => {
-      if (!win.isDestroyed()) void offerDefaultPacks(win)
+      if (win.isDestroyed()) return
+      void offerFirstStartQuestions(win)
+      void offerDefaultPacks(win)
     }, 1500)
   })
 }
@@ -191,7 +199,7 @@ export function createWindow(initialPath?: string): BrowserWindow {
     lastFocusedWindow = win
   })
   attachCloseGuard(win)
-  offerDefaultIconPacksOnce(win)
+  askFirstStartQuestionsOnce(win)
 
   // The window must never show anything but the app's own page: a link in a
   // note or diagram would otherwise load a remote page in a window that has

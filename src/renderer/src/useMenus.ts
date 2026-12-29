@@ -85,6 +85,7 @@ export interface MenuInputs {
   setDebugLogDialogOpen: (open: boolean) => void
   setMcpDialogOpen: (open: boolean) => void
   setAboutDialogOpen: (open: boolean) => void
+  setRemoveDataDialogOpen: (open: boolean) => void
   // Opens the Preferences panel (without toggling it shut).
   showPreferencesPanel: () => void
 }
@@ -165,6 +166,7 @@ export function useMenus(inputs: MenuInputs): {
     setDebugLogDialogOpen,
     setMcpDialogOpen,
     setAboutDialogOpen,
+    setRemoveDataDialogOpen,
     showPreferencesPanel
   } = inputs
   const hasSelectedNodes = selectedNodes.length > 0
@@ -457,6 +459,12 @@ export function useMenus(inputs: MenuInputs): {
         label: 'Debug log…',
         title: 'Warnings and errors since the app started, with what to do about them',
         onSelect: () => setDebugLogDialogOpen(true)
+      },
+      {
+        label: 'Remove all app data…',
+        title: 'Delete everything the app keeps for you on this computer',
+        separatorBefore: true,
+        onSelect: () => setRemoveDataDialogOpen(true)
       },
       { label: 'About', separatorBefore: true, onSelect: () => setAboutDialogOpen(true) }
     ]

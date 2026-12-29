@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { readFileSync, writeFileSync } from 'fs'
-import { access, readFile, writeFile } from 'fs/promises'
+import { access, mkdir, readFile, writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
 import {
   DEFAULT_PREFERENCES,
@@ -8,6 +8,7 @@ import {
   type AppPreferences
 } from '@shared/preferences/preferences'
 import { parseInstallOptions } from '@shared/ai/installOptions'
+import { firstRunPreferences } from '@shared/firstStart/questions'
 import { log, reasonOf } from '../log/log'
 
 // Real per-OS preferences file — replaces the renderer's
@@ -43,29 +44,38 @@ export async function readPreferences(): Promise<AppPreferences | null> {
   }
 }
 
-// First-run defaults chosen in the Windows installer: the installer
-// writes install-options.json next to the executable, and this turns it into
-// the initial settings file. Strictly first-run — if a settings file already
-// exists (an upgrade, a reinstall, a user who has since changed Preferences)
-// the options are left alone, so the Preferences panel stays the only source of
-// truth. Skipped when not packaged: a dev run has no installer and its
-// execPath is Electron's own binary.
+// The initial settings file. On Windows it holds what was chosen in the installer, which writes
+// install-options.json next to the executable; elsewhere it keeps the AI menu off until the app's
+// own first-start question is answered. Strictly first-run — if a settings file already exists (an
+// upgrade, a reinstall, a user who has since changed Preferences) nothing is written, so the
+// Preferences panel stays the only source of truth. Skipped when not packaged: a dev run has no
+// installer and its execPath is Electron's own binary.
 export async function seedPreferencesFromInstallOptions(): Promise<void> {
-  if (!app.isPackaged) return
+  // A launch for automated driving is asked nothing, so it keeps the defaults.
+  if (!app.isPackaged || app.commandLine.hasSwitch('remote-debugging-port')) return
   try {
     await access(preferencesFile())
     return
   } catch {
     // No settings file yet — fall through and look for installer options.
   }
+  let installOptions: Partial<AppPreferences> = {}
   try {
     const raw = await readFile(join(dirname(process.execPath), 'install-options.json'), 'utf-8')
-    const options = parseInstallOptions(raw)
-    if (Object.keys(options).length > 0) {
-      await writeFile(preferencesFile(), JSON.stringify(options), 'utf-8')
-    }
+    installOptions = parseInstallOptions(raw)
   } catch {
-    // No installer options (portable run, AppImage, Linux/macOS): defaults apply.
+    // No installer options (portable run, AppImage, Linux/macOS).
+  }
+  const options = firstRunPreferences(installOptions, process.platform)
+  if (Object.keys(options).length === 0) return
+  try {
+    await mkdir(app.getPath('userData'), { recursive: true })
+    await writeFile(preferencesFile(), JSON.stringify(options), 'utf-8')
+  } catch (error) {
+    log.warn(
+      `The first-run preferences could not be written: ${reasonOf(error)}`,
+      'Check that the preferences folder of the app is writable. The app works without it.'
+    )
   }
 }
 

@@ -54,6 +54,11 @@ jobs:
       - run: npm test
       # --publish never: electron-builder must not upload anything itself.
       - run: npm run build:win -- --publish never
+      # These need the NSIS compiler the build has just downloaded, so `npm test` above skips them.
+      - name: Test the installer's NSIS pieces
+        run: node --test scripts/installerPath.test.mjs scripts/installerRemoveFolder.test.mjs
+        env:
+          CHD_REQUIRE_NSIS: '1'
       # Installs the installer silently, runs `chd --version` and uninstalls (ADR 0139); a broken
       # installer stops the release here, before anything is published.
       - name: Smoke-test the installer
@@ -65,8 +70,10 @@ jobs:
           node scripts/changelog-section.mjs "$version" > notes.md || echo "Fixes; see the commit history." > notes.md
           {
             cat notes.md
-            printf '\n### Installing\n\nThe installer is not signed yet. Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**. The SHA-256 of the installer is in `SHA256SUMS`.\n'
-            printf '\n### Linux and macOS\n\nA Linux AppImage and deb and a macOS DMG are attached when their builds succeed. **People have tried both the Linux files and the macOS one on real hardware and report that they work as intended.** CI itself checks only that the program is built and that `chd --version` runs. Please report what you find. The macOS app is not notarised: open it with right-click, **Open**, or under System Settings, Privacy & Security, **Open Anyway**. Their SHA-256 are in `SHA256SUMS-linux` and `SHA256SUMS-macos`.\n'
+            printf '\n### Installing on Windows\n\n1. Download `context-heavy-diagrams-%s-setup.exe`. Its SHA-256 is in `SHA256SUMS`.\n2. Run it. The installer is not signed yet, so Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**.\n3. Choose your setup options in the wizard.\n4. Start the app from the Start menu.\n' "$version"
+            printf '\n### Installing on Linux\n\nThe Linux and macOS files are attached when their builds succeed. The SHA-256 of the Linux files are in `SHA256SUMS-linux`.\n\nThe deb, for Ubuntu, Debian and their relatives:\n\n1. Download `context-heavy-diagrams_%s_amd64.deb`.\n2. In that folder, run `sudo apt install ./context-heavy-diagrams_%s_amd64.deb`.\n3. Start the app from the application menu.\n4. Answer the questions on its first start.\n\nThe AppImage, for other distributions:\n\n1. Download `context-heavy-diagrams-%s.AppImage`.\n2. In that folder, run `chmod +x context-heavy-diagrams-%s.AppImage`.\n3. Run `./context-heavy-diagrams-%s.AppImage`.\n4. Answer the questions on its first start.\n' "$version" "$version" "$version" "$version" "$version"
+            printf '\n### Installing on macOS\n\nThe `chd` command is not available on macOS. The SHA-256 of the DMG is in `SHA256SUMS-macos`.\n\n1. Download `context-heavy-diagrams-%s.dmg`.\n2. Open it and drag the app to Applications.\n3. Open the app. It is not notarised: right-click it and choose **Open**, or allow it under System Settings, Privacy & Security, **Open Anyway**.\n4. Answer the questions on its first start.\n' "$version"
+            printf '\n### How far these builds have been tried\n\n- **Windows:** the app is built mainly on Windows, and tried on Windows 11.\n- **Linux:** every release is tried on Ubuntu before it is released.\n- **macOS:** the app has been installed and tried on a Mac.\n'
             printf '\n### Source code\n\nThis installer is built from the source at %s/%s/tree/%s (GPL-3.0-or-later). The licence and the third-party notices are installed next to the program, as `LICENSE.txt` and `THIRD-PARTY-NOTICES.md`.\n' "$GITHUB_SERVER_URL" "$GH_REPO" "$TAG"
           } > release-notes.md
       - name: Publish the release
@@ -82,8 +89,7 @@ jobs:
           fi
 
   # The Linux and macOS builds are published after the Windows release exists and only add files
-  # to it, so a failure here never blocks the tested installer. The release notes say how far they
-  # have been tried on real hardware (ADR 0139).
+  # to it, so a failure here never blocks the tested installer (ADR 0139).
   linux:
     name: Linux builds
     needs: windows
@@ -118,7 +124,7 @@ jobs:
           deb=$(ls ./*.deb | head -n 1 | sed 's|^\./||')
           [ -f "$appimage" ] && [ -n "$deb" ] || { echo "Expected files are missing"; ls; exit 1; }
           sha256sum "$appimage" "$deb" > SHA256SUMS-linux
-          gh release upload "$TAG" "$appimage#Linux AppImage" "$deb#Linux deb package" SHA256SUMS-linux --clobber
+          gh release upload "$TAG" "$appimage" "$deb" SHA256SUMS-linux --clobber
 
   macos:
     name: macOS build
@@ -153,4 +159,4 @@ jobs:
           dmg="context-heavy-diagrams-$version.dmg"
           [ -f "$dmg" ] || { echo "Expected file is missing"; ls; exit 1; }
           shasum -a 256 "$dmg" > SHA256SUMS-macos
-          gh release upload "$TAG" "$dmg#macOS DMG, Apple Silicon and Intel" SHA256SUMS-macos --clobber
+          gh release upload "$TAG" "$dmg" SHA256SUMS-macos --clobber
