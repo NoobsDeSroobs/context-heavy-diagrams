@@ -220,6 +220,6 @@ These are the honest gaps, roughly in the order they are likely to matter.
 4. **Shapes and notation.** Entities, containers, text and lines, with icons, plus 16 flow elements (steps, decisions, parallel paths and events) inspired by BPMN. There are no large shape or template libraries, no conformant BPMN (no pools and message flows, data objects or boundary events, and no import or export of BPMN files) and no ArchiMate vocabulary.
 5. **Data and integrations.** There is no shared model across diagrams beyond tags and search, and no connection to a CMDB, cloud accounts or ticket trackers. However, you can add a profile containing rules for a specific diagram type. 
 6. **Collaboration and sharing.** Nothing beyond git, and no web view for a reader without the app. A story can be presented from the app, but there is no export of it to slides or a web page. Should be fairly straightforward to implement, but not seen as a priority.
-7. **Release state.** An early open-source release: the builds for Windows, Linux and macOS are unsigned, it is built mainly on Windows (and has been installed and tested on Windows 11, Ubuntu and macOS), and it has one maintainer.
+7. **Release state.** An early open-source release: the builds for Windows, Linux and macOS are unsigned, and it has one maintainer.
 
 Some of these are planned (see [the planning documents](planning/README.md)). Real-time collaboration and a formal metamodel are deliberate non-goals: the tool stays a flexible drawing tool, and leaves model-driven work to the platforms above.

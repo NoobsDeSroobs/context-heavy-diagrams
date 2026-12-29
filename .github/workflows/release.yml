@@ -65,8 +65,9 @@ jobs:
           node scripts/changelog-section.mjs "$version" > notes.md || echo "Fixes; see the commit history." > notes.md
           {
             cat notes.md
-            printf '\n### Installing\n\nThe installer is not signed yet. Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**. The SHA-256 of the installer is in `SHA256SUMS`.\n'
-            printf '\n### Linux and macOS\n\nA Linux AppImage and deb and a macOS DMG are attached when their builds succeed. **The app has been installed and tested on Ubuntu and macOS.** CI itself checks only that the program is built and that it starts as a command-line tool. Please report what you find. The `chd` command is not available on macOS. The macOS app is not notarised: open it with right-click, **Open**, or under System Settings, Privacy & Security, **Open Anyway**. Their SHA-256 are in `SHA256SUMS-linux` and `SHA256SUMS-macos`.\n'
+            printf '\n### Installing on Windows\n\n1. Download the `-setup.exe` file. Its SHA-256 is in `SHA256SUMS`.\n2. Run it. The installer is not signed yet, so Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**.\n3. Choose your setup options in the wizard.\n4. Start the app from the desktop shortcut.\n'
+            printf '\n### Installing on Linux\n\nThe Linux and macOS files are attached when their builds succeed. The SHA-256 of the Linux files are in `SHA256SUMS-linux`.\n\nThe deb, for Ubuntu, Debian and their relatives:\n\n1. Download the `.deb` file.\n2. In that folder, run `sudo apt install ./context-heavy-diagrams*.deb`.\n3. Start the app from the application menu.\n4. Answer the questions on its first start.\n\nThe AppImage, for other distributions:\n\n1. Download the `.AppImage` file.\n2. In that folder, run `chmod +x context-heavy-diagrams-*.AppImage`.\n3. Run `./context-heavy-diagrams-*.AppImage`.\n4. Answer the questions on its first start.\n'
+            printf '\n### Installing on macOS\n\nThe `chd` command is not available on macOS. The SHA-256 of the DMG is in `SHA256SUMS-macos`.\n\n1. Download the `.dmg` file.\n2. Open it and drag the app to Applications.\n3. Open the app. It is not notarised: right-click it and choose **Open**, or allow it under System Settings, Privacy & Security, **Open Anyway**.\n4. Answer the questions on its first start.\n'
             printf '\n### Source code\n\nThis installer is built from the source at %s/%s/tree/%s (GPL-3.0-or-later). The licence and the third-party notices are installed next to the program, as `LICENSE.txt` and `THIRD-PARTY-NOTICES.md`.\n' "$GITHUB_SERVER_URL" "$GH_REPO" "$TAG"
           } > release-notes.md
       - name: Publish the release
@@ -82,8 +83,7 @@ jobs:
           fi
 
   # The Linux and macOS builds are published after the Windows release exists and only add files
-  # to it, so a failure here never blocks the tested installer. The release notes say how far they
-  # have been tried on real hardware (ADR 0139).
+  # to it, so a failure here never blocks the tested installer (ADR 0139).
   linux:
     name: Linux builds
     needs: windows

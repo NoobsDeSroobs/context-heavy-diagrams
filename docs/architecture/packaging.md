@@ -2,7 +2,7 @@
 
 How to produce a real, double-click-installable build of this app, for each platform this project actually targets. This covers **Phase 1 only**: an unsigned installer, good enough to hand directly to a non-technical person. Phase 2 (code signing, a real distribution channel, auto-update) isn't built yet, and this doc will grow to cover it once that happens.
 
-**Platforms**: this project's own required target is Linux + Windows (see [docs/project-brief.md](../project-brief.md)). Mac is covered here too: plenty of real users are on one. The app has been installed and tested on Windows 11, Ubuntu and macOS.
+**Platforms**: this project's own required target is Linux + Windows (see [docs/project-brief.md](../project-brief.md)). Mac is covered here too: plenty of real users are on one.
 
 ## Prerequisites
 
