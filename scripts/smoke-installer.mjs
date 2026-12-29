@@ -4,7 +4,7 @@
 // The installer is per-user and writes to HKCU, so run it on a CI runner or a throwaway account:
 // it registers an uninstall entry and the .chd association, like a real install.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -65,6 +65,35 @@ const userPath = spawnSync('reg', ['query', 'HKCU\\Environment', '/v', 'Path'], 
 note(!userPath?.toLowerCase().includes(dir.toLowerCase()), 'the PATH was not changed')
 // Nor does it make a desktop shortcut.
 if (!hadShortcut) note(!existsSync(shortcut), 'no desktop shortcut was made')
+
+// Installing over itself keeps what the first install chose.
+const seed = join(dir, 'install-options.json')
+if (present('install-options.json')) {
+  writeFileSync(seed, '{ "aiFeaturesEnabled": false }\n')
+  const again = spawnSync(installer, ['/S', `/D=${dir}`], { timeout: 300_000 })
+  note(again.status === 0, `silent reinstall exits 0 (got ${again.status ?? again.error})`)
+  note(
+    present('install-options.json') && readFileSync(seed, 'utf8').includes('false'),
+    'the reinstall kept install-options.json'
+  )
+  if (!hadShortcut) note(!existsSync(shortcut), 'the reinstall made no desktop shortcut')
+}
+
+// An installer older than the installed version stops (exit code 2).
+const uninstallKeys = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall'
+const found = spawnSync('reg', ['query', uninstallKeys, '/s', '/d', '/f', dir], {
+  encoding: 'utf8'
+}).stdout
+const key = /^HKEY_\S+/m.exec(found ?? '')?.[0]
+note(key !== undefined, 'the install is registered')
+if (key) {
+  const setVersion = (value) =>
+    spawnSync('reg', ['add', key, '/v', 'DisplayVersion', '/d', value, '/f'])
+  setVersion('999.0.0')
+  const older = spawnSync(installer, ['/S', `/D=${dir}`], { timeout: 300_000 })
+  note(older.status === 2, `an older installer stops (got ${older.status ?? older.error})`)
+  setVersion(version)
+}
 
 const uninstaller = existsSync(dir)
   ? readdirSync(dir).find((f) => /^Uninstall .*\.exe$/.test(f))

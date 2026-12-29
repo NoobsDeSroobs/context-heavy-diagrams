@@ -8,6 +8,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 - **First-start questions on Linux and macOS**, for what the Windows installer asks on its options page. The app asks whether to show the AI menu, with the same warning about data leaving your computer; on a new install the menu stays off until you answer. With the deb on Linux it also asks whether to add `chd` to your PATH, and links it from `~/.local/bin` only if you say yes. You are asked once, after updating too.
 - **The desktop shortcut is a choice** in the Windows installer, unticked by default. Installing a new version no longer puts back a shortcut you deleted.
+- **The Windows installer knows what is installed.** Over an older or the same version it says so, asks only about what is new, and keeps your choices; **Change setup options** shows them all, and unticking one removes it. An older installer stops and asks you to uninstall first (from 0.24.0 on). Before, a new version asked everything again with the default ticks.
 
 ### Fixed
 

@@ -46,14 +46,28 @@ Produces `dist/context-heavy-diagrams-<version>-setup.exe` — a self-contained 
 
 ### File association and installer options
 
-The Windows wizard has one options page with four checkboxes (`build/installer.nsh`). The first two below are ticked by default. The ones that add `chd` to the PATH (see [the launcher](#the-chd-command-line-launcher)) and a desktop shortcut are not; an unticked shortcut box leaves an existing shortcut alone:
+The Windows wizard has one options page with four checkboxes (`build/installer.nsh`). On a new install the first two below are ticked; the ones that add `chd` to the PATH (see [the launcher](#the-chd-command-line-launcher)) and a desktop shortcut are not:
 
 - **Open .chd diagram files with this app.** Writes the per-user `.chd` association (ProgID `ContextHeavyDiagrams.Diagram`, under `HKCUSoftwareClasses`). Untick it if another program, for example a MAME/RetroArch emulator, should keep `.chd`. The installer remembers the previous owner and the uninstaller hands it back; it only removes the `.chd` default if it still points at us.
 - **Enable AI features.** The checkbox carries a warning that anything shared with an AI assistant, diagram contents included, may leave the computer. Writes `install-options.json` next to the exe; on the very first run the app turns it into the initial `aiFeaturesEnabled` preference (`seedPreferencesFromInstallOptions`). Never re-applied once a settings file exists, so an update or reinstall never undoes a later change in Preferences.
 
 Things to expect:
 - **Windows decides the default app, not the installer.** Even with the box ticked, the first double-click may show an "open with" chooser; picking "Always" there is what makes it stick. This is Windows' user-choice protection, not a bug.
-- An **update** (`--updated`) skips the options page and leaves both choices alone.
+- An **update** (`--updated`) asks nothing and changes nothing.
+
+#### Over an installed version
+
+The installer reads the installed version from its uninstall entry.
+
+| Installed | What the wizard does |
+|---|---|
+| Older | Says it upgrades from that version. Asks for options newer than it, and offers **Change setup options** |
+| Same | The same page, worded as a reinstall |
+| Newer | Says to uninstall first, then stops (silently: exit code 2) |
+
+On the options page the boxes show what is set up now, and only a changed box changes anything, so unticking one removes it. The AI box is not there, since the preference is seeded only once. A silent install keeps everything. Installers before 0.24.0 do not check versions, so an old one still installs over a newer app. An option added later needs a `CHD_..._SINCE` version in `installer.nsh` to be asked for on an upgrade.
+
+Uninstalling keeps the preferences under `%APPDATA%`, so uninstalling and installing again does not reset them.
 - The association is deliberately *not* done through electron-builder's `fileAssociations` on Windows, because that registers unconditionally. `fileAssociations` is only set on the `mac` and `linux` sections.
 - The app runs as **one instance**: double-clicking a second `.chd` while it is open opens another window in the same process (a development run skips this).
 - The document icon is the app icon for now.

@@ -126,7 +126,7 @@ In the file names and commands below, replace `<version>` with the version you d
 1. Download `context-heavy-diagrams-<version>-setup.exe` and `SHA256SUMS`.
 2. Check the download: run `Get-FileHash context-heavy-diagrams-<version>-setup.exe` in PowerShell and compare the result with `SHA256SUMS`.
 3. Run the installer. Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**.
-4. In the setup wizard, choose whether to open `.chd` files with the app, whether to enable AI features, whether to add the `chd` command to your `PATH`, and whether to create a desktop shortcut. It does not ask where to install: the app goes under `%LOCALAPPDATA%\Programs`.
+4. In the setup wizard, choose whether to open `.chd` files with the app, whether to enable AI features, whether to add the `chd` command to your `PATH`, and whether to create a desktop shortcut. It does not ask where to install: the app goes under `%LOCALAPPDATA%\Programs`. Over an earlier version it keeps your choices, with **Change setup options** if you want to change them; to go back to an older version, uninstall first.
 5. Start the app from the Start menu.
 6. On its first start the app asks whether to install the default icon pack.
 

@@ -117,6 +117,53 @@
   FunctionEnd
 !macroend
 
+; Takes the folder from the stack and leaves 1 there when the PATH has an entry equal to it, else 0.
+!macro ChdPathHas
+  Function ChdPathHas
+    Exch $R0
+    Push $R1
+    Push $R2
+    Push $R3
+    Push $R4
+    Push $R5
+    Push $R7
+    Push $R8
+    Push $R9
+
+    !insertmacro ChdPathRead
+    StrCpy $R2 0
+    StrCpy $R4 ""
+    StrCpy $R5 0
+    ${Do}
+      StrCpy $R3 $R1 1 $R2
+      ${If} $R3 == ""
+      ${OrIf} $R3 == ";"
+        ${If} $R4 == $R0
+          StrCpy $R5 1
+        ${EndIf}
+        StrCpy $R4 ""
+        ${If} $R3 == ""
+          ${ExitDo}
+        ${EndIf}
+      ${Else}
+        StrCpy $R4 "$R4$R3"
+      ${EndIf}
+      IntOp $R2 $R2 + 1
+    ${Loop}
+    StrCpy $R0 $R5
+
+    Pop $R9
+    Pop $R8
+    Pop $R7
+    Pop $R5
+    Pop $R4
+    Pop $R3
+    Pop $R2
+    Pop $R1
+    Exch $R0
+  FunctionEnd
+!macroend
+
 ; Takes the folder from the stack and puts it at the end of the PATH, once.
 !macro ChdPathAdd
   Function ChdPathAdd
