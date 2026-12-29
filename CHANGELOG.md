@@ -4,6 +4,10 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ## 0.24.0 (unreleased)
 
+### Added
+
+- **First-start questions on Linux and macOS**, for what the Windows installer asks on its options page. The app asks whether to show the AI menu, with the same warning about data leaving your computer; the menu stays off until you answer. With the deb on Linux it also asks whether to add `chd` to your PATH, and links it from `~/.local/bin` only if you say yes. You are asked once, after updating too.
+
 ### Fixed
 
 - **No icon on Linux.** An installed app had no icon in the menu, because the package shipped it in one size only, too large for the desktop to use. It now comes in every usual size.

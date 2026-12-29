@@ -225,6 +225,7 @@ import { useDirtyState } from '../document/useDirtyState'
 import { useOutsideChanges } from '../document/useOutsideChanges'
 import OutsideChangeNotice from '../document/OutsideChangeNotice'
 import IconPackOffer from '../icons/IconPackOffer'
+import FirstStartQuestions from '../firstStart/FirstStartQuestions'
 import { useSave } from '../document/useSave'
 import { useWindowLifecycle } from '../document/useWindowLifecycle'
 import { useWindowTitle } from '../document/useWindowTitle'
@@ -4091,6 +4092,7 @@ function CanvasInner(): React.JSX.Element {
     <DiagramContext.Provider value={diagramContextValue}>
       {/* Outer app shell: [canvas view [diagram dock]] [utility dock], nested
           not flat. */}
+      <FirstStartQuestions />
       <IconPackOffer />
       <div
         className={`app-shell${storiesPresenting ? ' is-presenting' : ''}${

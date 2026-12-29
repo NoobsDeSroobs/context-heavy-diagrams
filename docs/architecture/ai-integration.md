@@ -2,7 +2,7 @@
 
 How a person who has just installed the app gets Claude (or another assistant) working on their `.chd` diagrams, without hand-feeding it a spec, a skill or a server. There is no single mechanism: people use assistants in three different ways, and each way can only consume a different kind of delivery. The app's job is to deliver the format knowledge and a way to check an edit, in whichever shape the person's setup can use, from one menu.
 
-All of it sits behind one switch: **AI features** (the `aiFeaturesEnabled` preference, default on, set at install time on Windows and changeable in Preferences — [ADR 0103](../decisions/0103-ai-menu-and-feature-preference.md)). The preference only shows or hides the **AI** menu; it gates the interface, not any capability.
+All of it sits behind one switch: **AI features** (the `aiFeaturesEnabled` preference, chosen at install time on Windows, asked on first start on Linux and macOS, and changeable in Preferences — [ADR 0103](../decisions/0103-ai-menu-and-feature-preference.md)). The preference only shows or hides the **AI** menu; it gates the interface, not any capability.
 
 ## The three setups
 

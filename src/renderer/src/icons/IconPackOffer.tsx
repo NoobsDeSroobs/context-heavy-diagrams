@@ -14,15 +14,15 @@ export default function IconPackOffer(): React.JSX.Element | null {
     void window.api.answerIconPackOffer(accept)
   }
   return (
-    <div className="icon-pack-offer" role="status">
+    <div className="first-start-question" role="status">
       <span
-        className="icon-pack-offer-text"
+        className="first-start-question-text"
         title="You can also install it later from View > Icon packs."
       >
         <strong>Install the default icon pack?</strong> Tabler Icons, about 5,000 line icons;
         diagrams that use them show nothing until it is installed.
       </span>
-      <span className="icon-pack-offer-actions">
+      <span className="first-start-question-actions">
         <button type="button" onClick={() => answer(true)}>
           Install
         </button>

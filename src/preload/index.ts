@@ -32,6 +32,7 @@ import type {
 } from '@shared/conformance/metamodelsFolder'
 import type { AddIconResult, InstalledIconResult, PackList } from '@shared/icons/installedPacks'
 import type { AppPreferences } from '@shared/preferences/preferences'
+import type { FirstStartQuestion } from '@shared/firstStart/questions'
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { LinkedSearchLink, LinkedSearchResult } from '@shared/search/linkedSearch'
 import type { SearchCriteria } from '@shared/search/search'
@@ -106,6 +107,18 @@ const api = {
 
   answerIconPackOffer(accept: boolean): Promise<void> {
     return ipcRenderer.invoke('iconPacks:answerOffer', accept)
+  },
+
+  // The questions an installer could not ask: main says which, the window shows them and answers
+  // yes or no. No path goes either way, and an answer from a window that was not asked is ignored.
+  onFirstStartQuestions(callback: (questions: FirstStartQuestion[]) => void): () => void {
+    const listener = (_event: unknown, questions: FirstStartQuestion[]): void => callback(questions)
+    ipcRenderer.on('firstStart:ask', listener)
+    return () => ipcRenderer.off('firstStart:ask', listener)
+  },
+
+  answerFirstStartQuestion(question: FirstStartQuestion, accept: boolean): Promise<string | null> {
+    return ipcRenderer.invoke('firstStart:answer', question, accept)
   },
 
   // Reference images — same sibling-folder model as

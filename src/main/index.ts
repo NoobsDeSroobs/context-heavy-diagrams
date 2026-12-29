@@ -3,6 +3,7 @@ import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { registerDiagramHandlers } from './document/diagram'
 import { registerIconHandlers } from './icons/icons'
 import { registerIconPackHandlers } from './icons/packManager'
+import { registerFirstStartHandlers } from './firstStart/firstStart'
 import { registerReferenceHandlers } from './references/references'
 import { registerNotesHandlers } from './notes/notes'
 import { registerLinkHandlers } from './links/links'
@@ -83,6 +84,7 @@ app.whenReady().then(async () => {
   registerDiagramHandlers()
   registerIconHandlers()
   registerIconPackHandlers()
+  registerFirstStartHandlers()
   registerReferenceHandlers()
   registerNotesHandlers()
   registerLinkHandlers()
