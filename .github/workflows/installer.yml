@@ -26,6 +26,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:win -- --publish never
+      # These need the NSIS compiler the build has just downloaded, so `npm test` in CI skips them.
+      - run: node --test scripts/installerPath.test.mjs scripts/installerRemoveFolder.test.mjs
+        env:
+          CHD_REQUIRE_NSIS: '1'
       - run: node scripts/smoke-installer.mjs
 
   linux:

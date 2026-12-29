@@ -54,6 +54,11 @@ jobs:
       - run: npm test
       # --publish never: electron-builder must not upload anything itself.
       - run: npm run build:win -- --publish never
+      # These need the NSIS compiler the build has just downloaded, so `npm test` above skips them.
+      - name: Test the installer's NSIS pieces
+        run: node --test scripts/installerPath.test.mjs scripts/installerRemoveFolder.test.mjs
+        env:
+          CHD_REQUIRE_NSIS: '1'
       # Installs the installer silently, runs `chd --version` and uninstalls (ADR 0139); a broken
       # installer stops the release here, before anything is published.
       - name: Smoke-test the installer
