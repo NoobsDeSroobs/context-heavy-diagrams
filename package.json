@@ -81,7 +81,7 @@
     "vitest": "^5.0.5"
   },
   "overrides": {
-    "tar": "^8.1.2"
+    "tar": "^8.1.4"
   },
   "allowScripts": {
     "electron-winstaller": false,
