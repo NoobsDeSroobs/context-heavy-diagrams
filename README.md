@@ -126,7 +126,7 @@ In the file names and commands below, replace `<version>` with the version you d
 1. Download `context-heavy-diagrams-<version>-setup.exe` and `SHA256SUMS`.
 2. Check the download: run `Get-FileHash context-heavy-diagrams-<version>-setup.exe` in PowerShell and compare the result with `SHA256SUMS`.
 3. Run the installer. Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**.
-4. In the setup wizard, choose whether to open `.chd` files with the app, whether to enable AI features, whether to add the `chd` command to your `PATH`, and whether to create a desktop shortcut.
+4. In the setup wizard, choose whether to open `.chd` files with the app, whether to enable AI features, whether to add the `chd` command to your `PATH`, and whether to create a desktop shortcut. It does not ask where to install: the app goes under `%LOCALAPPDATA%\Programs`.
 5. Start the app from the Start menu.
 6. On its first start the app asks whether to install the default icon pack.
 
@@ -136,7 +136,7 @@ The deb is for Ubuntu, Debian and their relatives:
 
 1. Download `context-heavy-diagrams_<version>_amd64.deb` and `SHA256SUMS-linux`.
 2. In the folder you downloaded them to, check the download: `sha256sum -c SHA256SUMS-linux --ignore-missing`.
-3. Install it: `sudo apt install ./context-heavy-diagrams_<version>_amd64.deb`.
+3. Install it: `sudo apt install ./context-heavy-diagrams_<version>_amd64.deb`. It does not ask where to install: the app goes to `/opt/Context-Heavy Diagrams`.
 4. Start the app from the application menu. `.chd` files also open with it.
 5. On its first start the app asks whether to show the AI menu, whether to add the `chd` command to your `PATH`, and whether to install the default icon pack.
 
@@ -160,9 +160,8 @@ The `chd` command is not available on macOS. One DMG covers Apple Silicon and In
 
 ### How far the builds have been tried
 
-- **Windows:** the app is built mainly on Windows, and tried on Windows 11.
-- **Linux:** every release is tried on Ubuntu before it is released.
-- **macOS:** the app has been installed and tried on a Mac.
+- **Windows and linux:** the app is built and tried by the maintainer on Windows and Ubuntu.
+- **macOS:** the app has been installed and tried on a Mac by a few users.
 
 ## Try it
 
