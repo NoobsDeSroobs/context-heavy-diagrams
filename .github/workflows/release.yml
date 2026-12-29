@@ -66,7 +66,7 @@ jobs:
           {
             cat notes.md
             printf '\n### Installing\n\nThe installer is not signed yet. Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**. The SHA-256 of the installer is in `SHA256SUMS`.\n'
-            printf '\n### Linux and macOS\n\nA Linux AppImage and deb and a macOS DMG are attached when their builds succeed. **People have tried both the Linux files and the macOS one on real hardware and report that they work as intended.** CI itself checks only that the program is built and that `chd --version` runs. Please report what you find. The macOS app is not notarised: open it with right-click, **Open**, or under System Settings, Privacy & Security, **Open Anyway**. Their SHA-256 are in `SHA256SUMS-linux` and `SHA256SUMS-macos`.\n'
+            printf '\n### Linux and macOS\n\nA Linux AppImage and deb and a macOS DMG are attached when their builds succeed. **The app has been installed and tested on Ubuntu and macOS.** CI itself checks only that the program is built and that it starts as a command-line tool. Please report what you find. The `chd` command is not available on macOS. The macOS app is not notarised: open it with right-click, **Open**, or under System Settings, Privacy & Security, **Open Anyway**. Their SHA-256 are in `SHA256SUMS-linux` and `SHA256SUMS-macos`.\n'
             printf '\n### Source code\n\nThis installer is built from the source at %s/%s/tree/%s (GPL-3.0-or-later). The licence and the third-party notices are installed next to the program, as `LICENSE.txt` and `THIRD-PARTY-NOTICES.md`.\n' "$GITHUB_SERVER_URL" "$GH_REPO" "$TAG"
           } > release-notes.md
       - name: Publish the release

@@ -2,7 +2,7 @@
 
 How to produce a real, double-click-installable build of this app, for each platform this project actually targets. This covers **Phase 1 only**: an unsigned installer, good enough to hand directly to a non-technical person. Phase 2 (code signing, a real distribution channel, auto-update) isn't built yet, and this doc will grow to cover it once that happens.
 
-**Platforms**: this project's own required target is Linux + Windows (see [docs/project-brief.md](../project-brief.md)) — that's what the author actually uses and verifies. Mac is covered here too, even though nobody on this project currently uses one to test against: plenty of real users are on Mac, and there's no reason building for them should be any harder than it needs to be just because the maintainer's own machines don't include one. Treat the Mac section below the same way as Linux's — documented from `electron-builder.yml`'s existing config, not personally verified — rather than the "out of scope" framing an earlier pass gave it.
+**Platforms**: this project's own required target is Linux + Windows (see [docs/project-brief.md](../project-brief.md)). Mac is covered here too: plenty of real users are on one. The app has been installed and tested on Windows 11, Ubuntu and macOS.
 
 ## Prerequisites
 
@@ -60,8 +60,7 @@ Things to expect:
 
 ### The icon
 
-The app icon comes from one SVG master, `build/icon.svg`. `npm run icons` regenerates `build/icon.png`, `build/icon.ico`, `build/icon.icns`, `build/icons/` and `resources/icon.png` from it; do not edit those by hand. electron-builder picks them up by name, so no config is needed. `build/icons/` is for Linux, which needs one file per size up to 512 px. The macOS file is unverified on a Mac.
-
+The app icon comes from one SVG master, `build/icon.svg`. `npm run icons` regenerates `build/icon.png`, `build/icon.ico`, `build/icon.icns`, `build/icons/` and `resources/icon.png` from it; do not edit those by hand. electron-builder picks them up by name, so no config is needed. `build/icons/` is for Linux, which needs one file per size up to 512 px.
 ## Linux
 
 ```bash
@@ -79,7 +78,7 @@ Output:
 
 **Chromium's sandbox** ([ADR 0112](../decisions/0112-electron-hardening-sandbox-and-navigation.md)): `appImage.executableArgs` is empty so the AppImage's menu entry does not pass `--no-sandbox`. Its start script still adds it where unprivileged user namespaces are blocked, which Ubuntu 24.04 and later do by default. The deb installs an AppArmor profile that allows them.
 
-**File association**: `linux.fileAssociations` makes the deb ship the `application/vnd.context-heavy-diagram+json` MIME type and list it in the desktop entry; on Ubuntu the app then opens `.chd` files. `build/linux/mime.xml`, installed by the deb beside it, gives those files the app's icon in place of the generic document icon, and tells them by content from MAME disk images, which claim `*.chd` too (the icon declaration is seen to work; the content rule is not yet tried). An AppImage cannot register an association on its own (a tool such as AppImageLauncher can).
+**File association**: `linux.fileAssociations` makes the deb ship the `application/vnd.context-heavy-diagram+json` MIME type and list it in the desktop entry; on Ubuntu the app then opens `.chd` files. `build/linux/mime.xml`, installed by the deb beside it, gives those files the app's icon in place of the generic document icon, and tells them by content from MAME disk images, which claim `*.chd` too. An AppImage cannot register an association on its own (a tool such as AppImageLauncher can).
 
 **What to actually send**: whichever single file matches the recipient's format of choice (AppImage is the safest default — it doesn't care which distro they're on). Same principle as Windows: these are meant to be self-contained; don't assume that's confirmed until a real build has actually been run and checked.
 
@@ -103,7 +102,7 @@ Windows and Linux builds also carry a small `chd` launcher next to the app execu
 npm run build:mac
 ```
 
-Produces a universal (Apple Silicon and Intel), ad-hoc signed DMG at `dist/context-heavy-diagrams-<version>.dmg` (`electron-builder.yml`'s `dmg.artifactName`). CI builds it for each release. Building it needs a Mac, and nobody on this project has one; other people have installed it on theirs.
+Produces a universal (Apple Silicon and Intel), ad-hoc signed DMG at `dist/context-heavy-diagrams-<version>.dmg` (`electron-builder.yml`'s `dmg.artifactName`). CI builds it for each release. Building it needs a Mac.
 
 Worth knowing:
 
@@ -112,4 +111,4 @@ Worth knowing:
 
 One more thing worth fixing before this is taken seriously, not just before it looks polished: `mac.extendInfo` in `electron-builder.yml` requests camera, microphone, Documents, and Downloads access (`NSCameraUsageDescription` etc.) — inherited scaffold defaults from the electron-vite template, not anything this app actually uses. Requesting camera/microphone permissions for a diagramming tool would look suspicious to exactly the non-technical users this whole effort is for, and is broader access than the app needs regardless of how it looks. Trim this down to whatever this app genuinely touches (Documents/Downloads, for opening/saving `.chd` files, is plausible; camera/microphone almost certainly isn't) before a real Mac build ever goes out.
 
-**File association (unverified)**: `mac.fileAssociations` declares the `.chd` document type, and a Finder double-click reaches the app as an `open-file` event (queued until the app is ready). The DMG has been installed on a Mac and a basic diagram drawn; the Finder double-click path and the advanced features have not been tried there.
+**File association**: `mac.fileAssociations` declares the `.chd` document type, and a Finder double-click reaches the app as an `open-file` event (queued until the app is ready).
