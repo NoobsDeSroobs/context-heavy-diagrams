@@ -5,7 +5,7 @@
 // it registers an uninstall entry and the .chd association, like a real install.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 if (process.platform !== 'win32') {
@@ -28,6 +28,9 @@ function fail(message) {
   console.error(message)
   process.exit(1)
 }
+
+const shortcut = join(homedir(), 'Desktop', 'Context-Heavy Diagrams.lnk')
+const hadShortcut = existsSync(shortcut)
 
 // NSIS wants /D=<folder> last and unquoted; the scratch folder has no spaces.
 const install = spawnSync(installer, ['/S', `/D=${dir}`], { timeout: 300_000 })
@@ -60,6 +63,8 @@ const userPath = spawnSync('reg', ['query', 'HKCU\\Environment', '/v', 'Path'], 
   encoding: 'utf8'
 }).stdout
 note(!userPath?.toLowerCase().includes(dir.toLowerCase()), 'the PATH was not changed')
+// Nor does it make a desktop shortcut.
+if (!hadShortcut) note(!existsSync(shortcut), 'no desktop shortcut was made')
 
 const uninstaller = existsSync(dir)
   ? readdirSync(dir).find((f) => /^Uninstall .*\.exe$/.test(f))

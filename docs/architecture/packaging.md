@@ -42,11 +42,11 @@ Produces `dist/context-heavy-diagrams-<version>-setup.exe` — a self-contained 
 2. Windows shows a blue **"Windows protected your PC"** screen.
 3. Click the small **"More info"** link.
 4. Click **"Run anyway"**.
-5. A short wizard follows: pick "just for me" (the default; no admin/UAC prompt), then the setup-options page (below), then it installs and adds a desktop shortcut.
+5. A short wizard follows: pick "just for me" (the default; no admin/UAC prompt), then the setup-options page (below), then it installs and adds a Start menu entry.
 
 ### File association and installer options
 
-The Windows wizard has one options page with three checkboxes (`build/installer.nsh`). Two are ticked by default; the third, which adds `chd` to the PATH, is not (see [the launcher](#the-chd-command-line-launcher)):
+The Windows wizard has one options page with four checkboxes (`build/installer.nsh`). The first two below are ticked by default. The ones that add `chd` to the PATH (see [the launcher](#the-chd-command-line-launcher)) and a desktop shortcut are not; an unticked shortcut box leaves an existing shortcut alone:
 
 - **Open .chd diagram files with this app.** Writes the per-user `.chd` association (ProgID `ContextHeavyDiagrams.Diagram`, under `HKCUSoftwareClasses`). Untick it if another program, for example a MAME/RetroArch emulator, should keep `.chd`. The installer remembers the previous owner and the uninstaller hands it back; it only removes the `.chd` default if it still points at us.
 - **Enable AI features.** The checkbox carries a warning that anything shared with an AI assistant, diagram contents included, may leave the computer. Writes `install-options.json` next to the exe; on the very first run the app turns it into the initial `aiFeaturesEnabled` preference (`seedPreferencesFromInstallOptions`). Never re-applied once a settings file exists, so an update or reinstall never undoes a later change in Preferences.

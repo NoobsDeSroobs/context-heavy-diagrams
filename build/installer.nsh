@@ -1,11 +1,15 @@
 ; Custom NSIS pieces for the Windows installer, pulled in through
 ; `nsis.include` in electron-builder.yml. The installer is the assisted (wizard)
-; form so it can ask three questions on one options page:
+; form so it can ask four questions on one options page:
 ;   1. Associate .chd files with this app (double-click to open).
 ;   2. Enable AI features (seeds the aiFeaturesEnabled preference).
 ;   3. Put the chd command on the PATH (ADR 0139).
-; The first two default to ticked, the third to unticked. All are first-run choices: an update
+;   4. Create a desktop shortcut.
+; The first two default to ticked, the last two to unticked. All are first-run choices: an update
 ; (--updated) skips the page and leaves everything as the user last left it.
+;
+; The desktop shortcut is made here because electron-builder's own setting cannot ask. An unticked
+; box leaves an existing shortcut alone, and never puts a deleted one back.
 ;
 ; The file association is written here, by hand, instead of through
 ; electron-builder's global `fileAssociations`, because that registers
@@ -27,9 +31,11 @@
   Var ChdAssocWanted
   Var ChdAiWanted
   Var ChdPathWanted
+  Var ChdDesktopWanted
   Var ChdAssocBox
   Var ChdAiBox
   Var ChdPathBox
+  Var ChdDesktopBox
   !insertmacro ChdPathRemove ""
   !insertmacro ChdPathAdd
 !else
@@ -41,6 +47,7 @@
   StrCpy $ChdAssocWanted ${BST_CHECKED}
   StrCpy $ChdAiWanted ${BST_CHECKED}
   StrCpy $ChdPathWanted ${BST_UNCHECKED}
+  StrCpy $ChdDesktopWanted ${BST_UNCHECKED}
 !macroend
 
 !macro customPageAfterChangeDir
@@ -61,17 +68,21 @@
     ${NSD_CreateLabel} 12u 11u 94% 24u "Untick this if another program, for example an emulator, should keep opening .chd files. You can still open diagrams from File > Open or by dragging them onto the window."
     Pop $0
 
-    ${NSD_CreateCheckbox} 0 40u 100% 12u "Enable AI features (adds an AI menu)"
+    ${NSD_CreateCheckbox} 0 36u 100% 12u "Enable AI features (adds an AI menu)"
     Pop $ChdAiBox
     ${NSD_SetState} $ChdAiBox $ChdAiWanted
-    ${NSD_CreateLabel} 12u 52u 94% 40u "Warning: this only prepares your diagrams for AI tools you choose to use. Anything you share with an AI assistant, including diagram contents, may leave your computer and be sent to the company that runs it. Leave this off if your diagrams are confidential. You can change this later in Preferences."
+    ${NSD_CreateLabel} 12u 48u 94% 40u "Warning: this only prepares your diagrams for AI tools you choose to use. Anything you share with an AI assistant, including diagram contents, may leave your computer and be sent to the company that runs it. Leave this off if your diagrams are confidential. You can change this later in Preferences."
     Pop $0
 
-    ${NSD_CreateCheckbox} 0 98u 100% 12u "Add the chd command to your PATH (type chd in a terminal)"
+    ${NSD_CreateCheckbox} 0 90u 100% 12u "Add the chd command to your PATH (type chd in a terminal)"
     Pop $ChdPathBox
     ${NSD_SetState} $ChdPathBox $ChdPathWanted
-    ${NSD_CreateLabel} 12u 110u 94% 18u "Adds the app's bin folder to your user PATH; terminals that are already open need to be reopened. Uninstalling removes it again."
+    ${NSD_CreateLabel} 12u 102u 94% 18u "Adds the app's bin folder to your user PATH; terminals that are already open need to be reopened. Uninstalling removes it again."
     Pop $0
+
+    ${NSD_CreateCheckbox} 0 124u 100% 12u "Create a desktop shortcut"
+    Pop $ChdDesktopBox
+    ${NSD_SetState} $ChdDesktopBox $ChdDesktopWanted
 
     nsDialogs::Show
   FunctionEnd
@@ -80,6 +91,7 @@
     ${NSD_GetState} $ChdAssocBox $ChdAssocWanted
     ${NSD_GetState} $ChdAiBox $ChdAiWanted
     ${NSD_GetState} $ChdPathBox $ChdPathWanted
+    ${NSD_GetState} $ChdDesktopBox $ChdDesktopWanted
   FunctionEnd
 
   Page custom ChdOptionsPageCreate ChdOptionsPageLeave
@@ -100,6 +112,12 @@
     ${If} $ChdPathWanted == ${BST_CHECKED}
       Push "$INSTDIR\bin"
       Call ChdPathAdd
+    ${EndIf}
+
+    ${If} $ChdDesktopWanted == ${BST_CHECKED}
+      CreateShortCut "$newDesktopLink" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
+      ClearErrors
+      WinShell::SetLnkAUMI "$newDesktopLink" "${APP_ID}"
     ${EndIf}
 
     ${If} $ChdAssocWanted == ${BST_CHECKED}
@@ -142,6 +160,9 @@
     DeleteRegKey /ifempty SHELL_CONTEXT "Software\Classes\.chd"
     DeleteRegKey SHELL_CONTEXT "Software\Classes\${CHD_PROGID}"
     Delete "$INSTDIR\install-options.json"
+    ; electron-builder leaves the desktop alone when it did not make the shortcut.
+    WinShell::UninstShortcut "$oldDesktopLink"
+    Delete "$oldDesktopLink"
     Push "$INSTDIR\bin"
     Call un.ChdPathRemove
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
