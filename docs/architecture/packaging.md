@@ -70,6 +70,8 @@ On the options page the boxes show what is set up now, and only a changed box ch
 #### Uninstalling
 
 The uninstaller keeps the preferences unless **Also remove my preferences** is ticked (unticked by default, and a silent uninstall keeps them). It then deletes `settings.json`, the first-start markers, `Local Storage` and Chromium's `Preferences` in `%APPDATA%\context-heavy-diagrams`. Icon packs, metamodels and recovery copies stay.
+
+The whole data folder is removed from inside the app, on every system, with **Help → Remove all app data…**. The app removes the Linux `chd` link if it made it, closes, and a helper process deletes the folder once it has gone (`src/main/removeData`). A folder moved with `--user-data-dir` is never removed.
 - The association is deliberately *not* done through electron-builder's `fileAssociations` on Windows, because that registers unconditionally. `fileAssociations` is only set on the `mac` and `linux` sections.
 - The app runs as **one instance**: double-clicking a second `.chd` while it is open opens another window in the same process (a development run skips this).
 - The document icon is the app icon for now.

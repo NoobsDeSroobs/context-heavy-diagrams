@@ -33,6 +33,7 @@ import { registerAiHandlers } from './ai/ai'
 import { registerMetamodelHandlers } from './conformance/metamodels'
 import { registerClipboardHandlers } from './canvas/clipboard'
 import { registerCompareHandlers } from './compare/compareWindow'
+import { registerRemoveDataHandlers } from './removeData/removeData'
 import { disableProxyDiscovery, enforceOffline } from './offline'
 
 // One running instance: settings, crash-recovery snapshots and the
@@ -101,6 +102,7 @@ app.whenReady().then(async () => {
   registerMetamodelHandlers()
   registerClipboardHandlers()
   registerCompareHandlers()
+  registerRemoveDataHandlers()
 
   // The renderer never needs camera, microphone, geolocation, notifications or
   // any other permission-gated capability (ADR 0112), so refuse every request.

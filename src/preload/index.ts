@@ -33,6 +33,7 @@ import type {
 import type { AddIconResult, InstalledIconResult, PackList } from '@shared/icons/installedPacks'
 import type { AppPreferences } from '@shared/preferences/preferences'
 import type { FirstStartQuestion } from '@shared/firstStart/questions'
+import type { RemovalSummary } from '@shared/removeData/summary'
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { LinkedSearchLink, LinkedSearchResult } from '@shared/search/linkedSearch'
 import type { SearchCriteria } from '@shared/search/search'
@@ -422,6 +423,14 @@ const api = {
   // open, cheap enough not to bother.
   getAppVersion(): Promise<string> {
     return ipcRenderer.invoke('app:getVersion')
+  },
+
+  // Help -> Remove all app data. Neither takes a path: main decides what is removed.
+  describeDataRemoval(): Promise<RemovalSummary> {
+    return ipcRenderer.invoke('removeData:describe')
+  },
+  removeAllData(): Promise<RemovalSummary> {
+    return ipcRenderer.invoke('removeData:run')
   },
 
   // Help -> Debug log: the warnings and errors since the app started, kept in memory by main only.

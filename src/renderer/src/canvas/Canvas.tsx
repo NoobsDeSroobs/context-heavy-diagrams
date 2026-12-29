@@ -147,6 +147,7 @@ import MultiConnectionLine from '../edges/MultiConnectionLine'
 import SettingsPanelHost from '../settings/SettingsPanelHost'
 import AlignDistributePanel from '../alignment/AlignDistributePanel'
 import AboutDialog from '../AboutDialog'
+import RemoveDataDialog from '../removeData/RemoveDataDialog'
 import McpSettingsDialog from '../ai/McpSettingsDialog'
 import ShortcutsDialog from '../ShortcutsDialog'
 import GlossaryDialog from '../GlossaryDialog'
@@ -337,6 +338,7 @@ function CanvasInner(): React.JSX.Element {
   // per edge inside LabeledEdge, not here: one shared hoveredEdgeId materialized onto
   // edge.data rebuilt the whole edges array on every hover.
   const [aboutDialogOpen, setAboutDialogOpen] = useState(false)
+  const [removeDataDialogOpen, setRemoveDataDialogOpen] = useState(false)
   const [shortcutsDialogOpen, setShortcutsDialogOpen] = useState(false)
   const [glossaryDialogOpen, setGlossaryDialogOpen] = useState(false)
   const [debugLogDialogOpen, setDebugLogDialogOpen] = useState(false)
@@ -3980,7 +3982,8 @@ function CanvasInner(): React.JSX.Element {
     setGlossaryDialogOpen,
     setDebugLogDialogOpen,
     setMcpDialogOpen,
-    setAboutDialogOpen
+    setAboutDialogOpen,
+    setRemoveDataDialogOpen
   })
 
   // Whichever named palette is active, resolved live —
@@ -4963,6 +4966,12 @@ function CanvasInner(): React.JSX.Element {
         </NoteLinkContext.Provider>
         {noteLinks.highlightCss && <style>{noteLinks.highlightCss}</style>}
         {aboutDialogOpen && <AboutDialog onClose={() => setAboutDialogOpen(false)} />}
+        {removeDataDialogOpen && (
+          <RemoveDataDialog
+            hasUnsavedChanges={isDirty}
+            onClose={() => setRemoveDataDialogOpen(false)}
+          />
+        )}
         {shortcutsDialogOpen && <ShortcutsDialog onClose={() => setShortcutsDialogOpen(false)} />}
         {glossaryDialogOpen && <GlossaryDialog onClose={() => setGlossaryDialogOpen(false)} />}
         {debugLogDialogOpen && <DebugLogDialog onClose={() => setDebugLogDialogOpen(false)} />}

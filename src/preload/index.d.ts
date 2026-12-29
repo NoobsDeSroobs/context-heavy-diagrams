@@ -39,6 +39,7 @@ import type {
 } from '@shared/icons/installedPacks'
 import type { AppPreferences } from '@shared/preferences/preferences'
 import type { FirstStartQuestion } from '@shared/firstStart/questions'
+import type { RemovalSummary } from '@shared/removeData/summary'
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { LinkedSearchLink, LinkedSearchResult } from '@shared/search/linkedSearch'
 import type { SearchCriteria } from '@shared/search/search'
@@ -147,6 +148,8 @@ export interface DiagramApi {
   writePreferences(preferences: AppPreferences): Promise<void>
   onPreferencesChanged(callback: (preferences: AppPreferences) => void): () => void
   getAppVersion(): Promise<string>
+  describeDataRemoval(): Promise<RemovalSummary>
+  removeAllData(): Promise<RemovalSummary>
   listLog(): Promise<LogEntry[]>
   clearLog(): Promise<void>
   reportLog(level: 'warn' | 'error', message: string, hint?: string): void

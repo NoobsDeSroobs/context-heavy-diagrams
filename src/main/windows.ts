@@ -111,6 +111,11 @@ function rememberWindowState(win: BrowserWindow): void {
 // prompt) from a fresh OS-initiated one.
 const closeApproved = new WeakSet<BrowserWindow>()
 
+// For a close the app itself starts, with nothing unsaved in the window.
+export function approveClose(win: BrowserWindow): void {
+  closeApproved.add(win)
+}
+
 function attachCloseGuard(win: BrowserWindow): void {
   win.on('close', (event) => {
     if (closeApproved.has(win)) return

@@ -11,6 +11,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **The Windows installer knows what is installed.** Over an older or the same version it says so, asks only about what is new, and keeps your choices; **Change setup options** shows them all, and unticking one removes it. An older installer stops and asks you to uninstall first (from 0.24.0 on). Before, a new version asked everything again with the default ticks.
 - **Reset preferences…**, last on the Preferences tab, puts the settings and the theme back to their defaults. What you made stays (style palettes, default styles, gravity presets, starred and recent diagrams, the metamodels folder), and so does your choice about the AI menu.
 - **The Windows uninstaller can remove your preferences** too, with a box that is unticked by default. Your diagrams, icon packs, metamodels and recovery copies stay.
+- **Help → Remove all app data…** deletes everything the app keeps for you, on Windows, Linux and macOS, and closes it: preferences, installed icon packs, metamodels, recovery copies, caches and the Linux `chd` link. Your diagrams and the files in your own folders stay.
 
 ### Fixed
 
