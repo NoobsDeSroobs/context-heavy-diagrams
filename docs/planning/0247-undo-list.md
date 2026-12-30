@@ -22,6 +22,7 @@ They decide most rows below.
 | R9 | When is the history lost? | Closing, opening another diagram. Today also when reloading after an outside change: should that be a step instead? | |
 | R10 | How many steps? | 50 today. More is cheap, since unchanged elements are shared between steps | |
 | R11 | Can you undo past a save? | Yes, as today, and the diagram then counts as changed | |
+| R12 | How are repeated small changes (arrow keys and the like) kept from filling the history? | One step per burst. It holds the state from before the first press; later presses join it until a pause of about a second, another action or another selection. Key release alone is not enough: ten taps are ten releases | There has to be a cooldown, or the state is saved on key release |
 
 ## Creating and removing
 
@@ -40,7 +41,7 @@ They decide most rows below.
 | Change | Today | Proposed step | Your call |
 |---|---|---|---|
 | Drag an element, also into or out of a container | Yes | One per drag | |
-| Move with the arrow keys | **No**, and the diagram does not count as changed (a bug) | One per burst of key presses, or one per press? | |
+| Move with the arrow keys | **No**. It also does not count as changed, so Ctrl+S alone does not write the move (a bug) | One per burst (R12) | Wait with it: a step per press would fill the 50 at once |
 | Resize, rotate | Yes | One per gesture | |
 | Type a position, size or angle | Yes | One per field | |
 | Align, distribute, tidy | Yes, one step | As today | |
