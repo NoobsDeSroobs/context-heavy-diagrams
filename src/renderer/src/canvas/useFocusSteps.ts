@@ -34,11 +34,22 @@ export function useFocusSteps(store: DiagramStore): void {
         settle(field)
       }
     }
+    // Every gesture is a mouse one, so letting go of the button ends it, should its own end never
+    // be reported: it would swallow every change after it. A moment later, so that what the drop
+    // writes is still part of it.
+    const onPointerUp = (): void => {
+      setTimeout(() => {
+        store.end()
+        if (isField(document.activeElement)) hold(document.activeElement)
+      })
+    }
+    window.addEventListener('pointerup', onPointerUp, true)
     document.addEventListener('focusin', onFocusIn)
     document.addEventListener('focusout', onFocusOut)
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('change', onChange)
     return () => {
+      window.removeEventListener('pointerup', onPointerUp, true)
       document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('focusout', onFocusOut)
       document.removeEventListener('keydown', onKeyDown)

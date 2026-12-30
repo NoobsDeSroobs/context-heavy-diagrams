@@ -239,13 +239,14 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       gesture = 'gesture'
     },
     end: () => {
-      if (!gesture) return
+      if (gesture !== 'gesture') return
       gesture = null
       closeWithTask()
     },
     hold: (alive) => {
       if (gesture === 'gesture') return
-      close()
+      // Holding what is held already goes on with its step.
+      if (gesture === null) close()
       gesture = 'held'
       stillHeld = alive
     },

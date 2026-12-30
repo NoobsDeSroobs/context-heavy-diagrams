@@ -221,4 +221,14 @@ describe('a field being edited', () => {
     await act(() => store.end())
     expect(steps(store)).toBe(2)
   })
+
+  it('goes on with its step when the same field is held again', async () => {
+    const { store } = setup()
+    store.hold(() => true)
+    await act(() => rename(store, 'a', 'T'))
+    store.hold(() => true)
+    await act(() => rename(store, 'a', 'Te'))
+    await act(() => store.release())
+    expect(steps(store)).toBe(1)
+  })
 })
