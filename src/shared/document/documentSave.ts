@@ -281,6 +281,8 @@ export interface Conflict {
   // Absolute path for the hub, folder-relative for a note.
   path: string
   nodeId?: string
+  // A new note whose name a file already has: the question is whether to load it or replace it.
+  exists?: boolean
 }
 
 export type SavedNote = { path: string; stamp: Stamp }
@@ -374,10 +376,17 @@ export function resolveConflicts(
   const reloadHub = hub === 'disk'
   const runOps: NoteOp[] = []
   const adoptDiskNodeIds: string[] = []
+  // An element takes a file that was already there, so the diagram has to say so.
+  let linksExisting = false
 
   for (const op of pendingOps) {
     const decision = decisions[op.nodeId]
     if (decision === 'disk') {
+      if (op.from === null) {
+        // Without the diagram there is nothing to link it to: stays unsaved, and is asked again.
+        if (reloadHub) continue
+        linksExisting = true
+      }
       adoptDiskNodeIds.push(op.nodeId)
       // A pending rename still happens — moving whatever is on disk now.
       if (!reloadHub && op.from !== null && op.from !== op.to) {
@@ -398,7 +407,7 @@ export function resolveConflicts(
   return {
     runOps,
     adoptDiskNodeIds,
-    writeHub: !reloadHub && (hub === 'mine' || runOps.some(changesReference)),
+    writeHub: !reloadHub && (hub === 'mine' || linksExisting || runOps.some(changesReference)),
     reloadHub
   }
 }

@@ -10,6 +10,8 @@ export interface ConflictItem {
   key: string
   kind: 'hub' | 'note'
   label: string
+  // Set for a new note whose name a file already has: its path.
+  existingPath?: string
 }
 
 export type ConflictDecisions = Record<string, Decision>

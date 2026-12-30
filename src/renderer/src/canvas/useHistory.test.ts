@@ -6,12 +6,14 @@ import { useHistory } from './useHistory'
 function setup(): {
   graphRef: { current: { nodes: Node[]; edges: Edge[] } }
   hook: ReturnType<typeof renderHook<ReturnType<typeof useHistory>, unknown>>
+  markDirty: ReturnType<typeof vi.fn<() => void>>
 } {
   const graphRef = { current: { nodes: [] as Node[], edges: [] as Edge[] } }
+  const markDirty = vi.fn<() => void>()
   const hook = renderHook(() =>
-    useHistory({ graphRef, setNodes: vi.fn(), setEdges: vi.fn(), markDirty: vi.fn() })
+    useHistory({ graphRef, setNodes: vi.fn(), setEdges: vi.fn(), markDirty })
   )
-  return { graphRef, hook }
+  return { graphRef, hook, markDirty }
 }
 
 describe('useHistory.pushSnapshot', () => {
@@ -30,5 +32,21 @@ describe('useHistory.pushSnapshot', () => {
     graphRef.current = { nodes: [{ id: 'a', position: { x: 0, y: 0 }, data: {} }], edges: [] }
     act(() => hook.result.current.pushSnapshot())
     expect(hook.result.current.past).toHaveLength(2)
+  })
+})
+
+describe('useHistory undo and redo', () => {
+  it('mark the diagram as changed, and do nothing when there is nothing to go to', () => {
+    const { hook, markDirty } = setup()
+    act(() => hook.result.current.undo())
+    act(() => hook.result.current.redo())
+    expect(markDirty).not.toHaveBeenCalled()
+
+    act(() => hook.result.current.pushSnapshot())
+    markDirty.mockClear()
+    act(() => hook.result.current.undo())
+    expect(markDirty).toHaveBeenCalledTimes(1)
+    act(() => hook.result.current.redo())
+    expect(markDirty).toHaveBeenCalledTimes(2)
   })
 })

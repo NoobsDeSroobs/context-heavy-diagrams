@@ -145,6 +145,34 @@ Add an entry whenever a bug takes real investigation to track down, or a design 
 
 ---
 
+## Changing only the capitals in a label deleted the element's note
+
+**Status:** Solved (2026-12-30). Found while fixing a related overwrite; reproduced on Windows.
+
+**Symptoms:** After renaming an element from, say, "api" to "API" and saving, its note file was gone. Windows and macOS only.
+
+**Cause:** The note's file name follows the label, so the save copied the file to the new name and then removed the old one. Where the file system ignores capitals the two names are one file.
+
+**Fix:** a change of capitals only is made by renaming the file, and nothing is removed afterwards. In the same pass, a note no longer replaces a file it was not read from.
+
+**References:** `src/main/document/documentSaveExec.ts`, `documentSaveExec.test.mjs`
+
+---
+
+## A move made with the arrow keys was not saved
+
+**Status:** Solved (2026-12-30). Found by reading the code. Undo still does not cover arrow moves.
+
+**Symptoms:** After moving elements only with the arrow keys, closing did not ask, Save wrote nothing, and Ctrl+Z did not undo the move.
+
+**Cause:** React Flow reports an arrow-key move as a `position` change with `dragging: false`, the same as a drag letting go, not one without the flag as the code and its test assumed. It was read as the end of a gesture, so no snapshot was taken and nothing marked the diagram changed.
+
+**Fix:** any finished move marks the diagram changed. Lesson: a test that feeds a library's events by hand proves nothing about what the library sends; drive the real control.
+
+**References:** `src/renderer/src/canvas/Canvas.tsx` (`onNodesChange`), `Canvas.editing.test.tsx`
+
+---
+
 ## Putting nodes back outside a load adds a stray undo step
 
 **Status:** Solved (2026-10-26)

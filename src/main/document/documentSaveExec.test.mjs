@@ -1,7 +1,7 @@
 // Run with `npm test`. Exercises the executor against a real temp directory.
 import { test, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, stat, writeFile, mkdir } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm, stat, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -684,4 +684,147 @@ test('the note of a removed element stays when another diagram in the folder nam
   assert.equal(r.status, 'saved')
   assert.deepEqual(r.deletedNotes, [])
   assert.equal(has('d/notes/Shared-1.md'), true)
+})
+
+// --- a note never replaces a file it was not read from (ADR 0040) ------------
+
+const revertSpy = () => {
+  const seen = []
+  const renamed = []
+  return {
+    seen,
+    renamed,
+    serializeHub: (ids, to) => {
+      seen.push(ids)
+      renamed.push(to)
+      return 'HUB'
+    }
+  }
+}
+
+test('a new note whose name is taken is held back and asked about', async () => {
+  await put('d/notes/A-1.md', 'an old note')
+  const spy = revertSpy()
+  const r = await executeSave(
+    req({ writeHub: true, ops: [write('n1', null, 'd/notes/A-1.md', 'typed')] }),
+    deps(spy)
+  )
+  assert.deepEqual(r.conflicts, [
+    { kind: 'note', path: 'd/notes/A-1.md', nodeId: 'n1', exists: true }
+  ])
+  assert.equal(await read('d/notes/A-1.md'), 'an old note')
+  assert.deepEqual(spy.seen, [['n1']])
+  assert.deepEqual(r.remaining, { hub: true, nodeIds: ['n1'] })
+})
+
+test('a new note replaces the file once overwriting was chosen', async () => {
+  await put('d/notes/A-1.md', 'an old note')
+  await executeSave(
+    req({ overwrite: true, ops: [write('n1', null, 'd/notes/A-1.md', 'typed')] }),
+    deps()
+  )
+  assert.equal(await read('d/notes/A-1.md'), 'typed')
+})
+
+test('a file that already holds the new note text is no conflict', async () => {
+  await put('d/notes/A-1.md', 'typed')
+  const r = await executeSave(req({ ops: [write('n1', null, 'd/notes/A-1.md', 'typed')] }), deps())
+  assert.deepEqual(r.conflicts, [])
+  assert.equal(r.notes.n1.path, 'd/notes/A-1.md')
+})
+
+test('a taken name is asked about even while the diagram is held back', async () => {
+  await put('d.chd', 'v1')
+  const baseline = await stamp(diagram)
+  await put('d.chd', 'changed outside the app!')
+  await put('d/notes/A-1.md', 'an old note')
+  const r = await executeSave(
+    req({
+      writeHub: true,
+      expectedHubStamp: baseline,
+      ops: [write('n1', null, 'd/notes/A-1.md', 'typed')]
+    }),
+    deps()
+  )
+  assert.deepEqual(
+    r.conflicts.map((c) => c.nodeId ?? 'hub'),
+    ['hub', 'n1']
+  )
+})
+
+test('a rename onto a taken name takes the next free number', async () => {
+  await put('d/notes/Old-1.md', 'mine')
+  await put('d/notes/New-1.md', 'someone else')
+  await put('d/notes/New-1-1.md', 'someone else again')
+  const spy = revertSpy()
+  const r = await executeSave(
+    req({ writeHub: true, ops: [move('n1', 'd/notes/Old-1.md', 'd/notes/New-1.md')] }),
+    deps(spy)
+  )
+  assert.equal(await read('d/notes/New-1.md'), 'someone else')
+  assert.equal(await read('d/notes/New-1-2.md'), 'mine')
+  assert.equal(has('d/notes/Old-1.md'), false)
+  assert.equal(r.notes.n1.path, 'd/notes/New-1-2.md')
+  assert.deepEqual(spy.renamed, [{ n1: 'd/notes/New-1-2.md' }])
+  assert.deepEqual(r.warnings, [])
+})
+
+test('a note that already has its number stays where it is', async () => {
+  await put('d/notes/New-1.md', 'someone else')
+  await put('d/notes/New-1-1.md', 'mine')
+  const spy = revertSpy()
+  const r = await executeSave(
+    req({ writeHub: true, ops: [move('n1', 'd/notes/New-1-1.md', 'd/notes/New-1.md')] }),
+    deps(spy)
+  )
+  assert.equal(await read('d/notes/New-1-1.md'), 'mine')
+  assert.equal(await read('d/notes/New-1.md'), 'someone else')
+  assert.deepEqual(r.skippedMoves, ['n1'])
+  assert.deepEqual(spy.seen, [['n1']])
+})
+
+test('an edited, renamed note whose new name is taken is written under a number', async () => {
+  await put('d/notes/Old-1.md', 'before')
+  await put('d/notes/New-1.md', 'someone else')
+  const r = await executeSave(
+    req({ writeHub: true, ops: [write('n1', 'd/notes/Old-1.md', 'd/notes/New-1.md', 'after')] }),
+    deps()
+  )
+  assert.equal(await read('d/notes/New-1-1.md'), 'after')
+  assert.equal(await read('d/notes/New-1.md'), 'someone else')
+  assert.equal(has('d/notes/Old-1.md'), false)
+  assert.equal(r.notes.n1.path, 'd/notes/New-1-1.md')
+})
+
+// Where the file system ignores capitals (Windows, macOS) both names are one file.
+test('a change of capitals only moves the note and does not delete it', async () => {
+  await put('d/notes/api-1.md', 'body')
+  await executeSave(
+    req({ writeHub: true, ops: [move('n1', 'd/notes/api-1.md', 'd/notes/API-1.md')] }),
+    deps()
+  )
+  assert.deepEqual(await readdir(join(dir, 'd/notes')), ['API-1.md'])
+  assert.equal(await read('d/notes/API-1.md'), 'body')
+})
+
+test('an edited note whose label changed capitals only is not deleted either', async () => {
+  await put('d/notes/api-1.md', 'before')
+  const r = await executeSave(
+    req({ ops: [write('n1', 'd/notes/api-1.md', 'd/notes/API-1.md', 'after')] }),
+    deps()
+  )
+  assert.deepEqual(await readdir(join(dir, 'd/notes')), ['API-1.md'])
+  assert.equal(await read('d/notes/API-1.md'), 'after')
+  assert.equal(r.notes.n1.path, 'd/notes/API-1.md')
+})
+
+test('a note another diagram uses is copied to a number for a change of capitals', async () => {
+  await put('d/notes/api-1.md', 'shared')
+  await put('friend.chd', '{"notes": "d/notes/api-1.md"}')
+  const r = await executeSave(
+    req({ ops: [move('n1', 'd/notes/api-1.md', 'd/notes/API-1.md')] }),
+    deps()
+  )
+  assert.deepEqual((await readdir(join(dir, 'd/notes'))).sort(), ['API-1-1.md', 'api-1.md'])
+  assert.equal(r.notes.n1.path, 'd/notes/API-1-1.md')
 })

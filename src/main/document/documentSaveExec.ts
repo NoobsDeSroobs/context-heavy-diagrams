@@ -1,4 +1,14 @@
-import { copyFile, mkdir, readdir, readFile, rmdir, stat, unlink, writeFile } from 'fs/promises'
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rmdir,
+  stat,
+  unlink,
+  writeFile
+} from 'fs/promises'
 import { basename, dirname, join } from 'path'
 import type { AssetOp } from '../../shared/document/saveAsCopy'
 import type {
@@ -47,7 +57,8 @@ export interface ExecDeps {
   // note is NOT at its new path (a move with no source file, or an op held
   // back by a conflict) — the diagram must keep pointing at the old path (or at
   // nothing, for a brand-new note) instead of at a file that doesn't exist.
-  serializeHub: (revertNodeIds: string[]) => string
+  // `renamed` is where a renamed note went when that is not where it was planned.
+  serializeHub: (revertNodeIds: string[], renamed: Record<string, string>) => string
   // Whether a note of a removed element may be deleted: it is a note file, and the diagram being
   // saved no longer refers to it. Without it nothing is deleted.
   mayDelete?: (relativePath: string) => boolean
@@ -63,6 +74,10 @@ function changedOnDisk(expected: Stamp, current: Stamp): boolean {
 // note), as opposed to rewriting a note in place.
 function changesReference(op: NoteOp): boolean {
   return op.kind !== 'write' || op.from !== op.to
+}
+
+function changesCaseOnly(op: NoteOp): boolean {
+  return op.from !== null && op.from !== op.to && op.from.toLowerCase() === op.to.toLowerCase()
 }
 
 // The same file under two names (Save As in the same folder keeps the notes where they are).
@@ -92,7 +107,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
   // another keeps pointing at its notes), and a move or a delete in this diagram must not take it
   // from that one.
   let siblingTexts: string[] | null = null
-  const namedByAnotherDiagram = async (rel: string): Promise<boolean> => {
+  const neighbours = async (): Promise<string[]> => {
     if (siblingTexts === null) {
       siblingTexts = []
       try {
@@ -104,7 +119,66 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
         // A folder that cannot be listed has no neighbours to protect.
       }
     }
-    return siblingTexts.some((text) => text.includes(rel))
+    return siblingTexts
+  }
+  // Ignoring capitals: on Windows and macOS such names are one file.
+  const namedByAnotherDiagram = async (rel: string): Promise<boolean> =>
+    (await neighbours()).some((text) => text.toLowerCase().includes(rel.toLowerCase()))
+  const namedInOtherCapitals = async (rel: string): Promise<boolean> =>
+    (await neighbours()).some(
+      (text) => !text.includes(rel) && text.toLowerCase().includes(rel.toLowerCase())
+    )
+
+  // A note never replaces a file it was not read from: that may be a note this element lost its
+  // link to, or another diagram's (ADR 0040). A new note asks (step 1). A renamed one is still
+  // renamed, to the next free number, as two labels alike are.
+  const skippedMoves: string[] = []
+  const renamed: Record<string, string> = {}
+
+  // Whether the file at `rel` holds something other than what `own` is about to put there.
+  const holdsOtherText = async (rel: string, own: Buffer | null): Promise<boolean> => {
+    const path = inside(rel)
+    const there = path === null ? null : await readFile(path).catch(() => null)
+    return there !== null && (own === null || !there.equals(own))
+  }
+
+  // Whether a renamed note may not have the name `rel`. The same file under two names (a change
+  // of capitals, where the file system ignores them) is its own.
+  const isTaken = async (from: string, rel: string, own: Buffer | null): Promise<boolean> => {
+    if (await namedInOtherCapitals(rel)) return true
+    const path = inside(rel)
+    if (path === null || (await sameFile(from, path))) return false
+    return holdsOtherText(rel, own)
+  }
+
+  const ops: NoteOp[] = []
+  for (const op of req.ops) {
+    const from = op.kind === 'copy' || op.from === null ? null : inside(op.from)
+    // Not a rename, or a path outside the folder, which is never used in place of another.
+    if (op.kind === 'copy' || op.from === op.to || from === null || inside(op.to) === null) {
+      ops.push(op)
+      continue
+    }
+    const own =
+      op.kind === 'write'
+        ? Buffer.from(op.content, 'utf-8')
+        : await readFile(from).catch(() => null)
+    // A move with nothing to move is dealt with where moves are made.
+    if (own === null) {
+      ops.push(op)
+      continue
+    }
+    let to = op.to
+    for (let n = 1; to !== op.from && (await isTaken(from, to, own)); n += 1) {
+      to = op.to.replace(/(\.[^./]*)?$/, `-${n}$1`)
+    }
+    if (to === op.to) ops.push(op)
+    // It already has that number: there is nothing to move.
+    else if (op.kind === 'move' && to === op.from) skippedMoves.push(op.nodeId)
+    else {
+      renamed[op.nodeId] = to
+      ops.push({ ...op, to })
+    }
   }
 
   // 1. Find what conflicts — but don't stop: everything else still saves.
@@ -116,8 +190,15 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
       hubHeld = true
       conflicts.push({ kind: 'hub', path: req.diagramPath })
     }
-    for (const op of req.ops) {
-      if (op.kind !== 'write' || op.from === null) continue
+    for (const op of ops) {
+      if (op.kind !== 'write') continue
+      if (op.from === null) {
+        if (await holdsOtherText(op.to, Buffer.from(op.content, 'utf-8'))) {
+          conflicts.push({ kind: 'note', path: op.to, nodeId: op.nodeId, exists: true })
+          conflictedNodes.add(op.nodeId)
+        }
+        continue
+      }
       // An outside "old" path is never read or removed, so it cannot conflict.
       const from = inside(op.from)
       if (from !== null && changedOnDisk(op.expectedStamp, await deps.stamp(from))) {
@@ -129,14 +210,15 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
   // A conflicting note is held back. So is any create/rename while the diagram
   // itself is held back: the diagram can't be updated to point at it, and a
   // rename would delete the name the (unchanged) diagram still uses.
-  const runNow = req.ops.filter(
+  const runNow = ops.filter(
     (op) => !conflictedNodes.has(op.nodeId) && !(hubHeld && changesReference(op))
   )
-  const heldNodeIds = req.ops.filter((op) => !runNow.includes(op)).map((op) => op.nodeId)
+  const heldNodeIds = ops.filter((op) => !runNow.includes(op)).map((op) => op.nodeId)
 
   const notes: Record<string, SavedNote> = {}
-  const skippedMoves: string[] = []
   const warnings: string[] = []
+  // Renames that only change capitals and were made by renaming: there is no old file to remove.
+  const recased = new Set<string>()
   let hubWritten = false
   let hubStamp: Stamp = null
 
@@ -170,6 +252,17 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     for (const op of runNow) {
       const to = mustBeInside(op.to)
       await mkdir(dirname(to), { recursive: true })
+      // Where the file system ignores capitals, both names are one file: copying and then removing
+      // the old name would remove the note. Renaming it is right on every system.
+      let renamed = false
+      if (op.kind !== 'copy' && op.from !== null && changesCaseOnly(op)) {
+        const from = inside(op.from)
+        if (from !== null && (await deps.stamp(to)) !== null) {
+          await rename(from, to)
+          recased.add(op.nodeId)
+          renamed = true
+        }
+      }
       if (op.kind === 'write') {
         await writeFile(to, op.content, 'utf-8')
       } else if (op.kind === 'copy') {
@@ -190,7 +283,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
             )
           }
         }
-      } else {
+      } else if (!renamed) {
         // A move whose source is outside the folder is treated as having no
         // source: nothing is copied, and the node keeps its old path.
         const from = inside(op.from)
@@ -208,7 +301,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
     if (req.writeHub && !hubHeld) {
       await writeFile(
         req.diagramPath,
-        deps.serializeHub([...skippedMoves, ...heldNodeIds]),
+        deps.serializeHub([...skippedMoves, ...heldNodeIds], renamed),
         'utf-8'
       )
       hubWritten = true
@@ -230,6 +323,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
   for (const op of runNow) {
     if (op.kind === 'copy' || op.from === null || op.from === op.to || !(op.nodeId in notes))
       continue
+    if (recased.has(op.nodeId)) continue
     const from = inside(op.from)
     if (from === null || (await namedByAnotherDiagram(op.from))) continue
     try {
@@ -277,7 +371,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
   // What is still to do if the caller resolves the conflicts (a second request
   // with overwrite). The diagram must be rewritten if it was held, or if any
   // remaining op changes a path it references.
-  const pending = req.ops.filter((op) => !(op.nodeId in notes) && !skippedMoves.includes(op.nodeId))
+  const pending = ops.filter((op) => !(op.nodeId in notes) && !skippedMoves.includes(op.nodeId))
   return {
     status: 'saved',
     hubWritten,

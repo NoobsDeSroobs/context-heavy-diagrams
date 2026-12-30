@@ -135,7 +135,11 @@ export function registerDiagramHandlers(): void {
           // A note file, and one the diagram being saved no longer points at.
           mayDelete: (rel) =>
             isNoteFileName(rel) && !referencedDocuments(diagram.nodes).has(comparablePath(rel)),
-          serializeHub: (revertNodeIds) => {
+          serializeHub: (revertNodeIds, renamed) => {
+            for (const [id, path] of Object.entries(renamed)) {
+              const node = diagram.nodes.find((n) => n.id === id)
+              if (node?.data) node.data.notes = path
+            }
             // A note that did not reach its new path (no source to move, or held
             // back by a conflict) must not leave the diagram pointing at a file
             // that doesn't exist: it keeps the old path, or none for a new note.

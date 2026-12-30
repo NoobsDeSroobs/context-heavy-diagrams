@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Edge, Node } from '@xyflow/react'
 import {
-  adoptDisk,
+  loadedNoteShadow,
   HUB_KEY,
   markSaved,
   planSave,
@@ -302,10 +302,15 @@ export function useSave(
         })
       }
       const completed = new Set<string>()
+      // Where each note ended up: not always where it was sent (a name already taken is not used).
+      const landed: Record<string, string> = {}
       let hubWrittenEver = false
       const applySaved = (o: Extract<SaveOutcome, { status: 'saved' }>): void => {
         applyNoteResults(o.notes)
-        for (const id of Object.keys(o.notes)) completed.add(id)
+        for (const [id, r] of Object.entries(o.notes)) {
+          completed.add(id)
+          landed[id] = r.path
+        }
         // Remember the text of each deleted note under the element that owned it.
         for (const gone of o.deletedNotes) {
           for (const [id, path] of Object.entries(savedNotePathsRef.current)) {
@@ -374,7 +379,8 @@ export function useSave(
             : {
                 key: c.nodeId ?? '',
                 kind: 'note',
-                label: noteName(savedNodes.find((n) => n.id === c.nodeId))
+                label: noteName(savedNodes.find((n) => n.id === c.nodeId)),
+                existingPath: c.exists ? c.path : undefined
               }
         )
         const decisions = await askConflictResolution(items)
@@ -386,12 +392,19 @@ export function useSave(
           const resolution = resolveConflicts(pendingOps, decisions)
           for (const id of resolution.adoptDiskNodeIds) {
             delete sentContent[id] // my text is being discarded, never recorded as saved
-            const shadow = noteShadows[id]
-            if (!shadow || shadow.originalPath === null) continue
-            const disk = await window.api.readNotesWithStamp(path, shadow.originalPath)
+            // A new note takes the file that was already at its name; any other, its own file.
+            const op = pendingOps.find((p) => p.nodeId === id)
+            const found = op?.kind === 'write' && op.from === null
+            const source = found ? op.to : noteShadows[id]?.originalPath
+            if (!source) continue
+            const disk = await window.api.readNotesWithStamp(path, source)
             setNoteShadows((prev) =>
-              prev[id] ? { ...prev, [id]: adoptDisk(prev[id], disk.content, disk.stamp) } : prev
+              prev[id]
+                ? { ...prev, [id]: loadedNoteShadow(id, source, disk.stamp, disk.content) }
+                : prev
             )
+            // Its element keeps the path: nothing is left to write for it.
+            if (found) completed.add(id)
           }
           if (resolution.runOps.length > 0 || resolution.writeHub) {
             const second = await window.api.saveDocument({
@@ -427,7 +440,7 @@ export function useSave(
       const notDone: Record<string, string | null> = {}
       for (const op of plan.ops)
         if (!completed.has(op.nodeId)) notDone[op.nodeId] = fallbackPaths[op.nodeId]
-      savedNodes = withPaths(savedNodes, notDone)
+      savedNodes = withPaths(withPaths(savedNodes, notDone), landed)
 
       // Notes of elements that no longer exist have nothing left to save, unless they hold edits:
       // those stay, and Diagnostics lists them (ADR 0040).

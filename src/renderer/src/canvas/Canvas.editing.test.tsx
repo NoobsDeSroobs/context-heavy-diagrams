@@ -95,6 +95,24 @@ describe('saving', () => {
   })
 })
 
+describe('moving with the arrow keys', () => {
+  it('treats the move as a change to save', async () => {
+    const { api, container, requestClose } = renderCanvas(twoEntities())
+    await screen.findByText('Billing')
+    const node = container.querySelector('.react-flow__node') as HTMLElement
+    fireEvent.click(node)
+    await waitFor(() =>
+      expect(container.querySelectorAll('.react-flow__node.selected')).toHaveLength(1)
+    )
+
+    const before = node.style.transform
+    fireEvent.keyDown(node, { key: 'ArrowRight' })
+    await waitFor(() => expect(node.style.transform).not.toBe(before))
+    await requestClose()
+    expect(api.requestCloseDecision).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('search', () => {
   it('finds an element by label and selects it', async () => {
     const { container } = renderCanvas(twoEntities())
