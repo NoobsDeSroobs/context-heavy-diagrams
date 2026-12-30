@@ -7,6 +7,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Fixed
 
 - **One drag is one undo step again.** Dragging a bend point or a segment of an edge, a point of a line, a textbox's rotate handle or a behaviour's free label took a step for every mouse move, so one drag could push all 50 steps of history out. Pressing one of these without dragging no longer takes a step.
+- **The link in Help → About can be read in dark mode.** It has the same light blue as links in notes.
 
 ## 0.24.1 (2026-12-30)
 

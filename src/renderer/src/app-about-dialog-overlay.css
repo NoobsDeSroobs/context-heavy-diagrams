@@ -64,6 +64,10 @@
   margin: 0;
 }
 
+.about-dialog-body a {
+  color: var(--color-link);
+}
+
 .about-dialog-version {
   font-weight: 600;
 }
