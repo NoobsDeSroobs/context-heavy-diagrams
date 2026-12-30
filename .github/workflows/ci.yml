@@ -37,6 +37,8 @@ jobs:
       # `build` runs typecheck first, then the extension bundle and the Electron build.
       - run: npm run build
       - run: npm test
+      # The built app, started and driven. Linux needs a display for it.
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:e2e
 
   # The diagrams of the app as HTML pages, drawn by the command line built from this checkout, and
   # for each one the pull request changes, a page of what it changed.

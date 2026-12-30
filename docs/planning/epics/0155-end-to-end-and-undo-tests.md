@@ -8,7 +8,7 @@ Tests that catch a broken app or a wrong undo without a person clicking through 
 
 ## Tasks
 Spike first, then decide how to go on:
-- [ ] Three rows of [the undo list](../0247-undo-list.md) in the in-process setup (the real `Canvas` in jsdom), with one shared check: after the action the saved data differs, after undo it is identical to before, after redo identical to after
+- [x] Three rows of [the undo list](../0247-undo-list.md) in the in-process setup (the real `Canvas` in jsdom), with one shared check: after the action the saved data differs, after undo it is identical to before, after redo identical to after
 - [ ] One real drag and Ctrl+Z in the built app, run in CI on Linux and Windows
 - [ ] Choose the driver: the Chrome DevTools protocol (no new dependency, see `PROGRESS.md`) or Playwright's Electron mode (a dev dependency). Note how long a run takes
 
@@ -24,3 +24,10 @@ The built app:
 - The built-app tests cover what the unit and component tests ([0153](../completed-epics.md#0153-hook-and-component-tests)) cannot: the real main process, the preload bridge, the packaged files and true layout.
 - The rules of the store itself (merging, no change, the limit) are tested with the store, under 0247.
 - The app stays offline ([ADR 0113](../../decisions/0113-enforced-offline-behaviour.md)); check that the driver needs no download at run time.
+
+## Spike findings (2026-12-30)
+- **In-process rows work.** Three rows run in under 3 seconds. The shared check (`src/renderer/src/canvas/undoCheck.ts`) reads the diagram by saving, so it sees what the file would hold. A gap is marked `not undone yet`, which asserts that undo still misses it; Vitest's `it.fails` would pass on any failure.
+- **The real drag works on Windows** (`e2e/`), about a second a test once the app is built. The CI step is added but has not run, so Linux is unverified.
+- **Driver (proposed): the Chrome DevTools protocol.** No new dependency, and the app already skips its first-start questions under a debugging port; `--user-data-dir` keeps the person's data out of it. Playwright was not tried. It would give ready-made waiting and selectors for a development dependency.
+- **Waiting is the trap.** Save pressed straight after a drag wrote nothing; the test waits for the unsaved mark in the window title before and after saving.
+- Not tried in-process: controls that need layout (resize, bend points, menus placed by size).

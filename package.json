@@ -23,6 +23,7 @@
     "test": "npm run test:node && npm run test:renderer",
     "test:node": "node --test \"src/**/*.test.mjs\" \"extension/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
     "test:renderer": "vitest run",
+    "test:e2e": "node --test \"e2e/**/*.test.mjs\"",
     "sync-ai": "node scripts/sync-ai.mjs",
     "notices": "node scripts/generate-notices.mjs",
     "icons": "electron scripts/make-icons.mjs",
