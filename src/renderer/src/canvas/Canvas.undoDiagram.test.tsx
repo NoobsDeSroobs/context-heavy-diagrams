@@ -386,7 +386,7 @@ describe('changes from elsewhere', () => {
         menu('File', 'Reload')
         await screen.findByText('Invoicing')
       },
-      'saved at once, not undone yet'
+      'saved at once'
     )
   })
 

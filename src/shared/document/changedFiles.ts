@@ -60,7 +60,13 @@ export function changedFilesMessage(files: ChangedFile[]): string {
 
 // What Reload asks before it discards: null when nothing has unsaved edits.
 export function reloadWarning(files: ChangedFile[]): string | null {
-  const dirty = files.filter((f) => f.dirty).map((f) => f.label)
+  const dirty = files.filter((f) => f.dirty)
   if (dirty.length === 0) return null
-  return `Reload from disk? Your unsaved edits to ${dirty.join(', ')} will be lost.`
+  const notes = dirty.filter((f) => f.key !== HUB_FILE_KEY).map((f) => f.label)
+  const diagram = dirty.find((f) => f.key === HUB_FILE_KEY)
+  return [
+    'Reload from disk?',
+    ...(notes.length > 0 ? [`Your unsaved edits to ${notes.join(', ')} will be lost.`] : []),
+    ...(diagram ? [`Your unsaved changes to ${diagram.label} can be brought back with Undo.`] : [])
+  ].join(' ')
 }

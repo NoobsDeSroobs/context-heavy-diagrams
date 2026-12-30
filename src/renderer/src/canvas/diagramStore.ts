@@ -89,6 +89,9 @@ export interface DiagramStore {
   undo: () => void
   redo: () => void
   clearHistory: () => void
+  // Puts another reading of the file in place. With `step`, a reload, that is one step to undo,
+  // and the hooks follow it; without, another diagram was opened and the history starts empty.
+  replace: (writes: () => void, step?: StepHooks) => void
   // Changes the elements of every step, for what has happened outside the diagram and cannot be
   // undone.
   amend: (rewrite: (nodes: Node[]) => Node[]) => void
@@ -96,10 +99,17 @@ export interface DiagramStore {
   onEdit: (listener: () => void) => () => void
 }
 
+// What has to happen outside the store when a step is undone and redone.
+export interface StepHooks {
+  undone: () => void
+  redone: () => void
+}
+
 // One step: the state on the other side of it, and what it changed.
 interface Entry {
   state: DiagramState
   fields: DiagramField[]
+  hooks?: StepHooks
 }
 
 export function createDiagramStore(now: () => number = Date.now): DiagramStore {
@@ -181,7 +191,15 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     const entry = from[from.length - 1]
     const left = state
     state = restoreState(entry.state, state, entry.fields)
-    return [from.slice(0, -1), [...to, { state: left, fields: entry.fields }]]
+    return [from.slice(0, -1), [...to, { ...entry, state: left }]]
+  }
+  const forget = (): void => {
+    past = []
+    future = []
+    step = null
+    burst = null
+    gesture = null
+    taskStart = null
   }
 
   return {
@@ -259,6 +277,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     undo: () => {
       stop()
       if (past.length === 0) return
+      past[past.length - 1].hooks?.undone()
       ;[past, future] = move(past, future)
       edited()
       notify()
@@ -266,6 +285,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     redo: () => {
       stop()
       if (future.length === 0) return
+      future[future.length - 1].hooks?.redone()
       ;[future, past] = move(future, past)
       edited()
       notify()
@@ -280,12 +300,29 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       if (step) step = { ...step, before: amended(step.before) }
     },
     clearHistory: () => {
-      past = []
-      future = []
-      step = null
-      burst = null
-      gesture = null
-      taskStart = null
+      forget()
+      notify()
+    },
+    replace: (writes, hooks) => {
+      stop()
+      const before = state
+      quiet++
+      try {
+        writes()
+      } finally {
+        quiet--
+      }
+      if (!hooks) {
+        forget()
+      } else {
+        const fields = changedFields(before, state)
+        // Reading back the same diagram is nothing to undo, and keeps redo.
+        if (fields.length > 0) {
+          past = [...past, { state: before, fields, hooks }].slice(-MAX_HISTORY)
+          future = []
+        }
+        taskStart = null
+      }
       notify()
     },
     onEdit: (listener) => {

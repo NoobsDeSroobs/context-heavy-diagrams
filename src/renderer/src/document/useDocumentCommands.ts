@@ -128,7 +128,7 @@ export function useDocumentCommands({
     if (
       hubDirty &&
       !confirm(
-        'Reload from disk? Unsaved changes to the diagram itself will be lost (unsaved note edits are kept).'
+        'Reload from disk? Your unsaved changes to the diagram are replaced, and Undo brings them back. Unsaved note edits are kept.'
       )
     )
       return

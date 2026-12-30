@@ -2986,8 +2986,9 @@ function CanvasInner(): React.JSX.Element {
       stamp?: Stamp,
       opts?: { keepNoteShadows?: boolean }
     ) => {
-      // What a file holds is not an edit of it: no step, and the history starts empty.
-      store.quietly(() => {
+      // What was judged against the file before this load, to go back to if a reload is undone.
+      const earlier = { baseline: hubBaselineRef.current, notePaths: savedNotePathsRef.current }
+      const read = (): void => {
         // The hub's baseline: a fresh disk read supplies its stamp; a blank
         // diagram has none; loading recovered content over an already-read path
         // keeps the baseline of the file that is really on disk.
@@ -3139,8 +3140,37 @@ function CanvasInner(): React.JSX.Element {
         runSync(openedRequiredTags)
         // Surface missing referenced files in Diagnostics.
         void scanMissingFiles(openedNodes, openedLegend, path)
-      })
-      store.clearHistory()
+      }
+      // A reload of the same file is a step; anything else opens another diagram.
+      const reload = opts?.keepNoteShadows && stamp !== undefined && earlier.baseline.path === path
+      if (!reload) return store.replace(read)
+      // Undoing it brings back what was judged against the older file, so that the next save asks
+      // before writing over what was changed outside (and leaves notes made outside alone). A save
+      // in between has settled both.
+      let later = earlier
+      const swap =
+        (from: () => typeof earlier, to: () => typeof earlier): (() => void) =>
+        (): void => {
+          if (hubBaselineRef.current.stamp !== from().baseline.stamp) return
+          hubBaselineRef.current = to().baseline
+          savedNotePathsRef.current = to().notePaths
+        }
+      store.replace(
+        () => {
+          read()
+          later = { baseline: hubBaselineRef.current, notePaths: savedNotePathsRef.current }
+        },
+        {
+          undone: swap(
+            () => later,
+            () => earlier
+          ),
+          redone: swap(
+            () => earlier,
+            () => later
+          )
+        }
+      )
     },
     [
       store,
