@@ -24,6 +24,11 @@ Going back is dependable, and a version worth keeping stays reachable however mu
 
 ## Notes
 
+Proposed shape of the build (2026-12-30, not agreed):
+
+- One store holds everything that is saved, and records the history itself when it is written to. Call sites only mark where a gesture starts and ends. It is a plain store, outside React's state updaters, so the double run that sank automatic recording in [ADR 0018](../../decisions/0018-undo-redo-explicit-snapshots.md) does not apply. Replacing that ADR needs a new one.
+- Pull requests, in order: the store with today's behaviour; the whole diagram in it, and the history rewrites gone; when a step is made (no change, merging on the same element, arrow keys); selection restored, and Reselect; reload and linking a diagram as steps; notes, once decided.
+
 How it works today, read from the code on 2026-12-29:
 
 - Up to 50 snapshots of the elements and connections, in memory, one history per window, cleared when another diagram is opened ([ADR 0018](../../decisions/0018-undo-redo-explicit-snapshots.md)). Unchanged elements are shared between snapshots, not copied.

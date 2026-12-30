@@ -33,6 +33,10 @@ One or two sentences: what this epic delivers and why.
 
 Tasks are checklist items inside their epic's file, not separate files. If a task turns out to need its own extended notes or discussion, promote it: give it a `## Task: <name>` subsection in the epic file (or its own file if it's substantial enough), and note the promotion in the epic's `## Notes`.
 
+## Fixes
+
+[`fixes.md`](fixes.md), beside the epics folder, lists the standalone fixes and improvements that are too small for an epic. One that grows is promoted to an epic and leaves the list.
+
 ## Current status
 
 See [PROGRESS.md](../../PROGRESS.md) at the repo root for the current at-a-glance pointer (active epic/task). This folder is the full backlog; `PROGRESS.md` is just "where are we right now."

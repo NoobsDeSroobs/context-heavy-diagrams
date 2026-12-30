@@ -48,7 +48,7 @@ My answers to your calls. Argue back in **Your answer**.
 | D4 | The 5-second minimum | Yes for going on with the same things: move one box, adjust it twice more, one step. Not across different boxes: while trying layouts you often want only the last move back, and what Ctrl+Z does would depend on how fast you worked. To get back to before the whole experiment, lock a point; to reach further, raise the limit of 50 | We agree: limited to the same element. Only back to back (A, B, A is three steps), and a selection moved together counts as one thing |
 | D7 | Note checkpoints, an example | Move a box. Write in a note for twenty minutes and close it. Press Ctrl+Z to take back the move: the writing disappears first, with nothing to see on the canvas. Press again, the box moves. Make any change and Redo is gone, and the writing with it. The note editor's own undo ends when the note is closed or previewed | |
 | D7 | Two ways out | **A:** note text never enters the diagram's history; each note keeps its own while the diagram is open. **B:** it is a step, and undoing it opens the note and says what came back and how to redo. I lean to B | |
-| D8 | A list of fixes beside the epics | For it: one file, a few lines per fix, removed when done. A fix that needs a design talk or more than one pull request becomes an epic. The note that replaces a file would be on it | |
+| D8 | A list of fixes beside the epics | For it: one file, a few lines per fix, removed when done. A fix that needs a design talk or more than one pull request becomes an epic. The note that replaces a file would be on it | Yes: its own list, beside the epics folder ([fixes.md](fixes.md)) |
 
 ## Creating and removing
 
@@ -130,6 +130,7 @@ My answers to your calls. Argue back in **Your answer**.
 | Security matrix: threats, scales, adding an entity | No | One per action | |
 | Security matrix: remove a threat or an entity | No on purpose, and it rewrites the stored steps | One, with its assessments | |
 | Diagram settings: font, label background, connection point limit, gravity presets | No | One per change | |
+| Remove a missing file's reference from Diagnostics (waits for Save) | No, but it can be taken back there until saved | One | |
 
 ## Changes from elsewhere
 
