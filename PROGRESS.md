@@ -4,7 +4,7 @@ Where we are right now: a short pointer, not a log. The backlog is in [docs/plan
 
 ## Status
 
-MVP complete (2026-08-20). v0.2.1 was the first open-source release (2026-10-19). **v0.24.1 (2026-12-30) is the latest release.** v0.4.0 (2026-11-03) was the first release with a Windows installer, built by CI from the tag and published on the releases page (unsigned); see [CHANGELOG.md](CHANGELOG.md). v0.3.0 added the review of changes between versions, conformance checks, SVG export and a default font for a diagram. The repository is public; Linux and macOS builds are attached to each release and have been tried by users on real hardware (reported as working as intended).
+MVP complete (2026-08-20). v0.2.1 was the first open-source release (2026-10-19). **v0.24.1 (2026-12-30) is the latest release.** v0.4.0 (2026-11-03) was the first release with a Windows installer, built by CI from the tag and published on the releases page (unsigned); see [CHANGELOG.md](CHANGELOG.md). v0.3.0 added the review of changes between versions, conformance checks, SVG export and a default font for a diagram. The repository is public; Linux and macOS builds are attached to a release when their jobs succeed, and have been tried by users on real hardware (reported as working as intended); macOS is not guaranteed (GitHub's macOS runners).
 
 ## Now
 

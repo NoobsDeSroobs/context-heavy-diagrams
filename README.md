@@ -2,7 +2,7 @@
 
 **An offline desktop diagramming tool. Diagrams are plain-text files that diff cleanly in git, and every box can carry notes, tags, images and a link to a deeper diagram. The canvas stays readable while the context lives behind it.**
 
-> **Early open-source release (0.x).** Builds for Windows, Linux and macOS are on the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases) ([installation](#installation)). File compatibility is a priority, but expect rough edges. `1.0.0` is reserved for when the tool is feature-complete.
+> **Early open-source release (0.x).** Builds for Windows and Linux are on the [releases page](https://github.com/NoobsDeSroobs/context-heavy-diagrams/releases) ([installation](#installation)); [macOS builds are not guaranteed](#macos). File compatibility is a priority, but expect rough edges. `1.0.0` is reserved for when the tool is feature-complete.
 
 ![Context-Heavy Diagrams showing the Immich containers diagram in dark mode, with a highlight by language on, a legend, and the note of the immich-server container open](docs/images/hero.png)
 
@@ -152,6 +152,8 @@ The AppImage is for other distributions. It registers no file type and cannot ad
 
 ### macOS
 
+**From now on, we cannot guarantee that a release has a macOS build. GitHub's macOS build machines are a recurring problem. If the release you want has no DMG, you have to [build it yourself](#build-the-macos-app-yourself).**
+
 The `chd` command is not available on macOS. One DMG covers Apple Silicon and Intel.
 
 1. Download `context-heavy-diagrams-<version>.dmg` and `SHA256SUMS-macos`.
@@ -159,6 +161,16 @@ The `chd` command is not available on macOS. One DMG covers Apple Silicon and In
 3. Open the DMG and drag the app to Applications.
 4. Open the app. macOS says it cannot verify it: right-click the app and choose **Open**, or allow it under System Settings, Privacy & Security, **Open Anyway**.
 5. On its first start the app asks whether to show the AI menu, and whether to install the default icon pack.
+
+#### Build the macOS app yourself
+
+1. Install [Node.js](https://nodejs.org/) 24 and the Xcode command line tools (`xcode-select --install`), which include git.
+2. Get the source: `git clone https://github.com/NoobsDeSroobs/context-heavy-diagrams.git`, then `cd context-heavy-diagrams`.
+3. Pick the release: `git checkout v<version>`.
+4. Install the dependencies: `npm ci`.
+5. Build: `npm run build:mac`.
+6. Open `dist/context-heavy-diagrams-<version>.dmg` and drag the app to Applications.
+7. Start the app, and answer the questions on its first start.
 
 ### How far the builds have been tried
 

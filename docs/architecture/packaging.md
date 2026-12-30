@@ -124,7 +124,7 @@ Windows and Linux builds also carry a small `chd` launcher next to the app execu
 npm run build:mac
 ```
 
-Produces a universal (Apple Silicon and Intel), ad-hoc signed DMG at `dist/context-heavy-diagrams-<version>.dmg` (`electron-builder.yml`'s `dmg.artifactName`). CI builds it for each release. Building it needs a Mac.
+Produces a universal (Apple Silicon and Intel), ad-hoc signed DMG at `dist/context-heavy-diagrams-<version>.dmg` (`electron-builder.yml`'s `dmg.artifactName`). CI builds it for each release when GitHub's macOS runners allow it; a release may go without it. Building it needs a Mac.
 
 Worth knowing:
 
