@@ -109,13 +109,14 @@ describe('a new note whose name a file already has', () => {
 })
 
 describe('a renamed note whose new name is taken', () => {
-  it('stays the element note under its old name', async () => {
+  it('is remembered under the name it was given', async () => {
     const old = 'test/notes/Old-a.md'
+    const given = 'test/notes/Billing-a-1.md'
     const { api, container } = renderCanvas(diagram(old), {
       checkFiles,
       saveDocument: vi
         .fn()
-        .mockResolvedValueOnce(saved({ notes: { a: { path: old, stamp: '4:4' } } }))
+        .mockResolvedValueOnce(saved({ notes: { a: { path: given, stamp: '4:4' } } }))
         .mockResolvedValue(saved()),
       readNotesWithStamp: vi.fn(async () => ({ content: 'before', stamp: '3:3' }))
     })
@@ -133,6 +134,6 @@ describe('a renamed note whose new name is taken', () => {
     await waitFor(() => expect(container.querySelectorAll('.react-flow__node')).toHaveLength(0))
     save()
     await waitFor(() => expect(api.saveDocument).toHaveBeenCalledTimes(2))
-    expect(requestAt(api, 1).deleteNotes).toEqual([old])
+    expect(requestAt(api, 1).deleteNotes).toEqual([given])
   })
 })

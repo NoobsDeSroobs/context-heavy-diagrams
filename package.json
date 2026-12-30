@@ -1,6 +1,6 @@
 {
   "name": "context-heavy-diagrams",
-  "version": "0.25.0",
+  "version": "0.24.1",
   "description": "Offline desktop diagramming: git-friendly plain-text diagrams, drill-down linked diagrams, and per-node notes and tags. Early open-source release.",
   "main": "./out/main/index.js",
   "desktopName": "context-heavy-diagrams.desktop",

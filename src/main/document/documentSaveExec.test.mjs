@@ -690,10 +690,13 @@ test('the note of a removed element stays when another diagram in the folder nam
 
 const revertSpy = () => {
   const seen = []
+  const renamed = []
   return {
     seen,
-    serializeHub: (ids) => {
+    renamed,
+    serializeHub: (ids, to) => {
       seen.push(ids)
+      renamed.push(to)
       return 'HUB'
     }
   }
@@ -749,34 +752,48 @@ test('a taken name is asked about even while the diagram is held back', async ()
   )
 })
 
-test('a rename onto a taken name keeps the old name and both files', async () => {
+test('a rename onto a taken name takes the next free number', async () => {
   await put('d/notes/Old-1.md', 'mine')
   await put('d/notes/New-1.md', 'someone else')
+  await put('d/notes/New-1-1.md', 'someone else again')
   const spy = revertSpy()
   const r = await executeSave(
     req({ writeHub: true, ops: [move('n1', 'd/notes/Old-1.md', 'd/notes/New-1.md')] }),
     deps(spy)
   )
-  assert.equal(await read('d/notes/Old-1.md'), 'mine')
+  assert.equal(await read('d/notes/New-1.md'), 'someone else')
+  assert.equal(await read('d/notes/New-1-2.md'), 'mine')
+  assert.equal(has('d/notes/Old-1.md'), false)
+  assert.equal(r.notes.n1.path, 'd/notes/New-1-2.md')
+  assert.deepEqual(spy.renamed, [{ n1: 'd/notes/New-1-2.md' }])
+  assert.deepEqual(r.warnings, [])
+})
+
+test('a note that already has its number stays where it is', async () => {
+  await put('d/notes/New-1.md', 'someone else')
+  await put('d/notes/New-1-1.md', 'mine')
+  const spy = revertSpy()
+  const r = await executeSave(
+    req({ writeHub: true, ops: [move('n1', 'd/notes/New-1-1.md', 'd/notes/New-1.md')] }),
+    deps(spy)
+  )
+  assert.equal(await read('d/notes/New-1-1.md'), 'mine')
   assert.equal(await read('d/notes/New-1.md'), 'someone else')
   assert.deepEqual(r.skippedMoves, ['n1'])
   assert.deepEqual(spy.seen, [['n1']])
-  assert.equal(r.warnings.length, 1)
 })
 
-test('an edited, renamed note whose new name is taken is saved under the old one', async () => {
+test('an edited, renamed note whose new name is taken is written under a number', async () => {
   await put('d/notes/Old-1.md', 'before')
   await put('d/notes/New-1.md', 'someone else')
-  const spy = revertSpy()
   const r = await executeSave(
     req({ writeHub: true, ops: [write('n1', 'd/notes/Old-1.md', 'd/notes/New-1.md', 'after')] }),
-    deps(spy)
+    deps()
   )
-  assert.equal(await read('d/notes/Old-1.md'), 'after')
+  assert.equal(await read('d/notes/New-1-1.md'), 'after')
   assert.equal(await read('d/notes/New-1.md'), 'someone else')
-  assert.equal(r.notes.n1.path, 'd/notes/Old-1.md')
-  assert.deepEqual(spy.seen, [['n1']])
-  assert.deepEqual(r.remaining, { hub: false, nodeIds: [] })
+  assert.equal(has('d/notes/Old-1.md'), false)
+  assert.equal(r.notes.n1.path, 'd/notes/New-1-1.md')
 })
 
 // Where the file system ignores capitals (Windows, macOS) both names are one file.
@@ -801,13 +818,13 @@ test('an edited note whose label changed capitals only is not deleted either', a
   assert.equal(r.notes.n1.path, 'd/notes/API-1.md')
 })
 
-test('a note another diagram uses is not renamed for a change of capitals', async () => {
+test('a note another diagram uses is copied to a number for a change of capitals', async () => {
   await put('d/notes/api-1.md', 'shared')
   await put('friend.chd', '{"notes": "d/notes/api-1.md"}')
   const r = await executeSave(
     req({ ops: [move('n1', 'd/notes/api-1.md', 'd/notes/API-1.md')] }),
     deps()
   )
-  assert.deepEqual(await readdir(join(dir, 'd/notes')), ['api-1.md'])
-  assert.deepEqual(r.skippedMoves, ['n1'])
+  assert.deepEqual((await readdir(join(dir, 'd/notes'))).sort(), ['API-1-1.md', 'api-1.md'])
+  assert.equal(r.notes.n1.path, 'd/notes/API-1-1.md')
 })

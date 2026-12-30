@@ -2,14 +2,14 @@
 
 What changed for people using the tool, one entry per minor or major release. The reasons are in [docs/decisions/](docs/decisions/); the full history is in `git log`.
 
-## 0.25.0 (unreleased)
+## 0.24.1 (unreleased)
 
 ### Fixed
 
 - **Undo and redo now mark the diagram as unsaved.** After a save, an undo left the diagram marked as saved, so closing did not ask and the undo was lost.
 - **A move made with the arrow keys is now saved.** It did not mark the diagram as changed, so closing did not ask and Save did not write it.
 - **Changing only the capitals in a label no longer deletes the element's note on Windows and macOS.** Saving after renaming "api" to "API" removed the note file.
-- **Saving a note no longer replaces a file it did not come from.** If a file already has a new note's name, you choose between loading it and overwriting it. A renamed note keeps its old file name if the new one is taken.
+- **Saving a note no longer replaces a file it did not come from.** If a file already has a new note's name, you choose between loading it and overwriting it. A renamed note takes the next free number if its new name is taken.
 
 ## 0.24.0 (2026-12-29)
 
