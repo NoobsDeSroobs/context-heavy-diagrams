@@ -3,6 +3,7 @@ import type { Node } from '@xyflow/react'
 import type { AggregateMethod, CombineMethod, DiagramSecurity, RiskCell } from '@shared/diagram'
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { CanvasApi } from '../canvas/canvasApi'
+import { useDiagramField } from '../canvas/useDiagramField'
 import type { useHistory } from '../canvas/useHistory'
 import { useEventCallback } from '../canvas/useEventCallback'
 
@@ -26,7 +27,7 @@ type History = ReturnType<typeof useHistory>
 // The Security Matrix persona's data (ADR 0082). Which persona is showing stays with the canvas;
 // the crawl below refreshes when it becomes the matrix.
 export function useThreatMatrix(
-  { graphRef, setNodes, pushSnapshot, markDirty, currentPath }: CanvasApi,
+  { store, graphRef, setNodes, pushSnapshot, markDirty, currentPath }: CanvasApi,
   persona: 'diagram' | 'matrix',
   { setPast, setFuture }: Pick<History, 'setPast' | 'setFuture'>
 ): ThreatMatrixState {
@@ -35,7 +36,7 @@ export function useThreatMatrix(
   // arrays when the Security Matrix has never been used; serialization
   // drops it when empty. Per-element assessment cells live on
   // node.data.security, not here.
-  const [security, setSecurity] = useState<DiagramSecurity>({ threats: [], matrixEntityIds: [] })
+  const [security, setSecurity] = useDiagramField(store, 'security')
   // Matrix calculation modes are session-only, not persisted —
   // deliberately NOT reset on file open, so they behave as a property of
   // the active matrix view and flow uniformly down a linked-diagram tree.

@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import type { Edge } from '@xyflow/react'
 import type { EdgeDirectionSet, EdgeDirectionSetStyle } from '@shared/diagram'
 import type { CanvasApi } from '../canvas/canvasApi'
+import { useDiagramField } from '../canvas/useDiagramField'
 import type { useHistory } from '../canvas/useHistory'
 import {
   addDirectionSetFrom,
@@ -26,7 +27,7 @@ export interface EdgeDirectionSetsState {
 type History = ReturnType<typeof useHistory>
 
 export function useEdgeDirectionSets(
-  { graphRef, setEdges, markDirty }: CanvasApi,
+  { store, graphRef, setEdges, markDirty }: CanvasApi,
   { setPast, setFuture }: Pick<History, 'setPast' | 'setFuture'>
 ): EdgeDirectionSetsState {
   // Flippable edge direction sets — same file-scoped/reset-on-
@@ -35,9 +36,10 @@ export function useEdgeDirectionSets(
   // source/target/handles. When >= 2 sets exist, [0] is the "base" set the
   // edges are stored in on disk, and `activeEdgeDirectionSetId` picks which
   // reading the live edges currently show.
-  const [edgeDirectionSets, setEdgeDirectionSets] = useState<EdgeDirectionSet[]>([])
-  const [activeEdgeDirectionSetId, setActiveEdgeDirectionSetId] = useState<string | undefined>(
-    undefined
+  const [edgeDirectionSets, setEdgeDirectionSets] = useDiagramField(store, 'edgeDirectionSets')
+  const [activeEdgeDirectionSetId, setActiveEdgeDirectionSetId] = useDiagramField(
+    store,
+    'activeEdgeDirectionSetId'
   )
 
   // A switch re-orients the live edges AND every history snapshot's edges

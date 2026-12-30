@@ -38,9 +38,8 @@ import {
   SelectionMode,
   addEdge,
   applyEdgeChanges,
+  applyNodeChanges,
   reconnectEdge,
-  useNodesState,
-  useEdgesState,
   useReactFlow,
   useStoreApi,
   useUpdateNodeInternals,
@@ -50,6 +49,7 @@ import {
   type HandleType,
   type Node,
   type NodeChange,
+  type EdgeChange,
   type OnBeforeDelete,
   type OnConnectStartParams
 } from '@xyflow/react'
@@ -64,11 +64,8 @@ import {
   type EdgeLabelBackground,
   type EdgeStyle,
   type GravityPreset,
-  type VisibilitySet,
-  type Story,
   type IconRef,
   type IconSlot,
-  type JsonValue,
   type LinePoint,
   type MetadataEntry,
   type NodeStyle,
@@ -197,6 +194,8 @@ import type { TransformPatch } from '../properties/transformPatch'
 import { useTheme } from '../styling/theme'
 import { useEventCallback } from './useEventCallback'
 import { useHistory } from './useHistory'
+import { createDiagramStore } from './diagramStore'
+import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
 import type { CanvasApi } from './canvasApi'
 import { useSearch } from '../search/useSearch'
@@ -267,8 +266,17 @@ const MINIMAP_HEIGHT = 150
 
 function CanvasInner(): React.JSX.Element {
   const { theme, setTheme, resetTheme } = useTheme()
-  const [nodes, setNodes, onNodesChangeBase] = useNodesState<Node>([])
-  const [edges, setEdges, onEdgesChangeBase] = useEdgesState<Edge>([])
+  const [store] = useState(createDiagramStore)
+  const [nodes, setNodes] = useDiagramField(store, 'nodes')
+  const [edges, setEdges] = useDiagramField(store, 'edges')
+  const onNodesChangeBase = useCallback(
+    (changes: NodeChange[]) => setNodes((current) => applyNodeChanges(changes, current)),
+    [setNodes]
+  )
+  const onEdgesChangeBase = useCallback(
+    (changes: EdgeChange[]) => setEdges((current) => applyEdgeChanges(changes, current)),
+    [setEdges]
+  )
   const carryPoints = useCarryEdgePoints(nodes, edges, setEdges)
   const [currentPath, setCurrentPath] = useState<string | null>(null)
   // This window's crash-recovery identity before it's ever been saved —
@@ -303,30 +311,32 @@ function CanvasInner(): React.JSX.Element {
   // What the loaded file says about the installed icon packs it uses (ADR 0188): the text the
   // Diagnostics panel shows for a pack this machine lacks, and what a save keeps for it.
   const [iconPackNotes, setIconPackNotes] = useState<IconPackNote[]>([])
-  const [diagramMetadata, setDiagramMetadata] = useState<Record<string, JsonValue>>({})
-  const [requiredTags, setRequiredTags] = useState<RequiredTagDefinition[]>([])
+  const [diagramMetadata, setDiagramMetadata] = useDiagramField(store, 'metadata')
+  const [requiredTags, setRequiredTags] = useDiagramField(store, 'requiredTags')
   // Line bend preset catalog — same file-scoped,
   // persisted treatment as highlights/legend above. Raw/possibly-empty;
   // effectiveGravityPresets resolves "empty" to this app's own built-in
   // four wherever it's actually consumed (DiagramContext's own value below).
-  const [gravityPresets, setGravityPresets] = useState<GravityPreset[]>([])
+  const [gravityPresets, setGravityPresets] = useDiagramField(store, 'gravityPresets')
   // Diagram-level override for max connection points per side
   // (ADR 0052): undefined means "not overridden," same file-scoped/reset-
   // on-load treatment as gravityPresets above.
-  const [diagramMaxConnectionPointsPerSide, setDiagramMaxConnectionPointsPerSide] = useState<
-    number | undefined
-  >(undefined)
+  const [diagramMaxConnectionPointsPerSide, setDiagramMaxConnectionPointsPerSide] = useDiagramField(
+    store,
+    'maxConnectionPointsPerSide'
+  )
   // The diagram's own font, same file-scoped treatment as the override above.
-  const [diagramFontFamily, setDiagramFontFamily] = useState<string | undefined>(undefined)
-  const [diagramEdgeLabelBackground, setDiagramEdgeLabelBackground] = useState<
-    EdgeLabelBackground | undefined
-  >(undefined)
+  const [diagramFontFamily, setDiagramFontFamily] = useDiagramField(store, 'fontFamily')
+  const [diagramEdgeLabelBackground, setDiagramEdgeLabelBackground] = useDiagramField(
+    store,
+    'edgeLabelBackground'
+  )
   // The catalogue of visibility sets (ADR 0194): file-scoped and persisted like the legend, reset
   // on load. Which sets are shown is session state and is not kept here.
-  const [visibilitySets, setVisibilitySets] = useState<VisibilitySet[]>([])
+  const [visibilitySets, setVisibilitySets] = useDiagramField(store, 'visibilitySets')
   // The stories told over those sets (ADR 0194): file-scoped and persisted the same way. The step
   // being shown is session state and lives in the story hook.
-  const [stories, setStories] = useState<Story[]>([])
+  const [stories, setStories] = useDiagramField(store, 'stories')
   // Which sets are hidden right now: session state, never saved, empty when a diagram opens.
   const [hiddenSetIds, setHiddenSetIds] = useState<Set<string>>(() => new Set())
   // The rule of ADR 0194 for the current catalogue and choice: whether an element is visible.
@@ -470,6 +480,7 @@ function CanvasInner(): React.JSX.Element {
 
   const canvasApi: CanvasApi = {
     rfInstance,
+    store,
     graphRef,
     setNodes,
     setEdges,
