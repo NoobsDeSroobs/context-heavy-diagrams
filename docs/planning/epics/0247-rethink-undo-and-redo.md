@@ -15,7 +15,7 @@ Going back is dependable, and a version worth keeping stays reachable however mu
 - [ ] List what undo covers, item by item, and how it affects each (the maintainer leans towards most things): [working list](../0247-undo-list.md)
 - [ ] Decide what undo covers, and how a change gets into the history
 - [ ] A version view: lock in a version so that it is always available, whatever is changed later
-- [ ] Last: check which properties are covered by undo and which are not
+- [x] Last: check which properties are covered by undo and which are not: [the table](../0247-coverage.md)
 
 ## To discuss
 
