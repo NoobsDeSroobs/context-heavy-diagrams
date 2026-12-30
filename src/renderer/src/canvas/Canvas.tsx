@@ -473,7 +473,10 @@ function CanvasInner(): React.JSX.Element {
   // onReconnectEnd already owns, reset in onReconnectEnd when the gesture ends.
   const isReconnectingRef = useRef(false)
 
-  const { canUndo, canRedo, beginContinuousEdit, endContinuousEdit } = useHistory(store)
+  const { canUndo, canRedo, beginContinuousEdit, endContinuousEdit } = useHistory(
+    store,
+    preferences.undoSteps
+  )
   const hiddenChange = useHiddenChange(store, hiddenSetIds)
   const { undo, redo } = hiddenChange
   useEffect(() => store.onEdit(markDirty), [store, markDirty])

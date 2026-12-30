@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Edge, Node } from '@xyflow/react'
-import { BURST_MS, createDiagramStore, MAX_HISTORY, type DiagramStore } from './diagramStore'
+import { UNDO_STEPS } from '@shared/preferences/preferences'
+import { BURST_MS, createDiagramStore, type DiagramStore } from './diagramStore'
 
 const node = (id: string, x = 0, selected = false): Node => ({
   id,
@@ -107,10 +108,21 @@ describe('what makes a step', () => {
     expect(labels(store)).toEqual(['saved under a new name', 'b'])
   })
 
-  it(`keeps ${MAX_HISTORY} steps`, async () => {
+  it(`keeps ${UNDO_STEPS.default} steps until told another number`, async () => {
     const { store } = setup()
-    for (let i = 0; i < MAX_HISTORY + 3; i++) await act(() => rename(store, 'a', `${i}`))
-    expect(steps(store)).toBe(MAX_HISTORY)
+    for (let i = 0; i < UNDO_STEPS.default + 3; i++) {
+      await act(() => rename(store, 'a', `${i}`))
+    }
+    expect(steps(store)).toBe(UNDO_STEPS.default)
+  })
+
+  it('takes a lower number from the next step on, so that typing one drops nothing', async () => {
+    const { store } = setup()
+    for (let i = 0; i < 5; i++) await act(() => rename(store, 'a', `${i}`))
+    store.setLimit(2)
+    expect(steps(store)).toBe(5)
+    await act(() => rename(store, 'a', 'next'))
+    expect(steps(store)).toBe(2)
   })
 })
 

@@ -20,6 +20,7 @@ import {
   selectionKey,
   type DiagramField
 } from './savedState'
+import { UNDO_STEPS } from '@shared/preferences/preferences'
 
 // Everything of the open diagram that is saved in its file, held in one place outside React, so that
 // a write is applied at once and only once, and so that the store can keep the undo history itself:
@@ -62,7 +63,6 @@ export function emptyDiagramState(): DiagramState {
   }
 }
 
-export const MAX_HISTORY = 50
 // Adjusting the same elements again within this long goes on with the last step.
 export const BURST_MS = 5000
 
@@ -89,6 +89,9 @@ export interface DiagramStore {
   undo: () => void
   redo: () => void
   clearHistory: () => void
+  // How many steps are kept. A lower number applies from the next step, so that a number half
+  // typed in Preferences drops nothing.
+  setLimit: (steps: number) => void
   // Puts another reading of the file in place. With `step`, a reload, that is one step to undo,
   // and the hooks follow it; without, another diagram was opened and the history starts empty.
   replace: (writes: () => void, step?: StepHooks) => void
@@ -117,6 +120,7 @@ interface Entry {
 
 export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   let state = emptyDiagramState()
+  let limit = UNDO_STEPS.default
   let past: Entry[] = []
   let future: Entry[] = []
   // The step being written: what to go back to, and the redo to give back if it changes nothing.
@@ -170,7 +174,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       past = past.slice(0, -1)
       if (whole.length > 0) past = [...past, { state: first, fields: whole }]
     } else {
-      past = [...past, { state: before, fields }].slice(-MAX_HISTORY)
+      past = [...past, { state: before, fields }].slice(-limit)
     }
     burst = adjusted === null ? null : { adjusted, at: now(), selection: selectionKey(state) }
     notify()
@@ -317,6 +321,9 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       forget()
       notify()
     },
+    setLimit: (steps) => {
+      limit = steps
+    },
     replace: (writes, hooks) => {
       stop()
       const before = state
@@ -332,7 +339,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
         const fields = changedFields(before, state)
         // Reading back the same diagram is nothing to undo, and keeps redo.
         if (fields.length > 0) {
-          past = [...past, { state: before, fields, hooks }].slice(-MAX_HISTORY)
+          past = [...past, { state: before, fields, hooks }].slice(-limit)
           future = []
         }
         taskStart = null

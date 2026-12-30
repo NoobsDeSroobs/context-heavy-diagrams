@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import type { DiagramStore, HistoryState } from './diagramStore'
 
 export interface History extends HistoryState {
@@ -10,8 +10,9 @@ export interface History extends HistoryState {
 }
 
 // The canvas's view of the history the diagram store keeps.
-export function useHistory(store: DiagramStore): History {
+export function useHistory(store: DiagramStore, steps: number): History {
   const { canUndo, canRedo } = useSyncExternalStore(store.subscribe, store.history)
+  useEffect(() => store.setLimit(steps), [store, steps])
   return {
     canUndo,
     canRedo,

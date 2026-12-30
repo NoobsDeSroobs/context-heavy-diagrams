@@ -46,6 +46,26 @@ describe('the hover card size row', () => {
   })
 })
 
+describe('the undo steps row', () => {
+  it('writes the number held within its range', () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <PreferencesTab preferences={DEFAULT_PREFERENCES} onChange={onChange} onReset={vi.fn()} />
+    )
+    const row = [...container.querySelectorAll('.property-field')].find((r) =>
+      r.textContent?.startsWith('Undo steps')
+    )
+    const input = row?.querySelector('input') as HTMLInputElement
+    expect(input.value).toBe('100')
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '2' } })
+    expect(onChange).toHaveBeenLastCalledWith({ undoSteps: 10 })
+    fireEvent.change(input, { target: { value: '250' } })
+    expect(onChange).toHaveBeenLastCalledWith({ undoSteps: 250 })
+    expect(input.value).toBe('250')
+  })
+})
+
 describe('the beta features group', () => {
   const beta = [
     {

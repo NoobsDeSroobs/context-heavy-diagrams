@@ -13,6 +13,8 @@ export const KEPT_ON_RESET: Record<keyof AppPreferences, boolean> = {
   recentDiagrams: true,
   // A lower limit would drop entries from the recent list.
   recentDiagramsLimit: true,
+  // A lower limit would drop steps from the undo history.
+  undoSteps: true,
   metamodelsFolder: true,
   lastOpenedDirectory: true,
   windowState: true,
