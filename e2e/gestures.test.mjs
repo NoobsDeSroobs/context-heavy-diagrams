@@ -47,20 +47,15 @@ async function drag(page, from, to) {
 
 const by = (point, x, y) => ({ x: point.x + x, y: point.y + y })
 
-// The saved diagram goes back with undo and comes again with redo. `of` picks the part the gesture
-// changes; returns that part before and after. `gap` marks a gesture that records a step for every
-// mouse move, so that one undo does not take it back: remove the mark when it does.
-async function undoAndRedo(app, of, gesture, gap) {
+// The saved diagram goes back with one undo, however far the mouse went, and comes again with one
+// redo. `of` picks the part the gesture changes; returns that part before and after.
+async function undoAndRedo(app, of, gesture) {
   const before = of(await app.read())
   await gesture()
   const after = of(await app.save())
   assert.notDeepEqual(after, before, 'the gesture changed the diagram')
 
   await app.page.keyboard.press('ControlOrMeta+z')
-  if (gap) {
-    assert.notDeepEqual(of(await app.save()), before, 'one undo takes it back: remove the gap mark')
-    return { before, after }
-  }
   assert.deepEqual(of(await app.save()), before, 'undo')
 
   await app.page.keyboard.press('ControlOrMeta+Shift+Z')
@@ -110,12 +105,12 @@ test('rotating a textbox', { timeout: 60000 }, async (t) => {
       const handle = node(app.page, 'a').locator('.text-node-rotate-handle')
       const from = await centre(handle)
       await drag(app.page, from, by(from, 90, 90))
-    },
-    'a step per mouse move'
+    }
   )
 })
 
-test('dragging a bend point', { timeout: 60000 }, async (t) => {
+// The point is added from the menu, in the middle between the two elements.
+async function bendPoint(t) {
   const app = await open(t, twoEntities([link()]))
   const { page } = app
   const from = await centre(node(page, 'a'))
@@ -124,17 +119,24 @@ test('dragging a bend point', { timeout: 60000 }, async (t) => {
   await page.mouse.click(middle.x, middle.y, { button: 'right' })
   await page.getByRole('button', { name: 'Add point here' }).click()
   await app.save()
+  await page.mouse.move(middle.x, middle.y)
+  return { app, point: await centre(page.locator('.edge-bend-point')) }
+}
 
+test('dragging a bend point', { timeout: 60000 }, async (t) => {
+  const { app, point } = await bendPoint(t)
   await undoAndRedo(
     app,
     (d) => d.edges[0].points,
-    async () => {
-      await page.mouse.move(middle.x, middle.y)
-      const point = await centre(page.locator('.edge-bend-point'))
-      await drag(page, point, by(point, 0, 90))
-    },
-    'a step per mouse move'
+    () => drag(app.page, point, by(point, 0, 90))
   )
+})
+
+test('pressing a bend point without dragging it', { timeout: 60000 }, async (t) => {
+  const { app, point } = await bendPoint(t)
+  await app.page.mouse.click(point.x, point.y)
+  await app.page.waitForTimeout(500)
+  assert.equal((await app.page.title()).startsWith('•'), false, 'nothing to save')
 })
 
 test('dragging a segment of a stepped edge', { timeout: 60000 }, async (t) => {
@@ -152,8 +154,7 @@ test('dragging a segment of a stepped edge', { timeout: 60000 }, async (t) => {
       await page.mouse.click((from.x + to.x) / 2, (from.y + to.y) / 2)
       const handle = await centre(page.locator('.edge-segment-handle-v').first())
       await drag(page, handle, by(handle, 60, 0))
-    },
-    'a step per mouse move'
+    }
   )
 })
 
@@ -183,8 +184,35 @@ test('dragging a point of a line', { timeout: 60000 }, async (t) => {
       await page.mouse.click(a.x + 100 * zoom, b.y + 150 * zoom)
       const point = await centre(page.locator('.line-node-point').last())
       await drag(page, point, by(point, 0, 80))
-    },
-    'a step per mouse move'
+    }
+  )
+})
+
+test("dragging a behaviour's free label", { timeout: 60000 }, async (t) => {
+  const diagram = twoEntities()
+  diagram.nodes[0] = {
+    id: 'a',
+    type: 'stencil',
+    position: { x: 0, y: 0 },
+    size: { width: 60, height: 60 },
+    data: {
+      label: 'Begin',
+      kind: 'event-start',
+      labelPosition: 'free',
+      labelOffset: { x: 0, y: 60 }
+    }
+  }
+  const app = await open(t, diagram)
+  const { page } = app
+  await undoAndRedo(
+    app,
+    (d) => nodeA(d).data.labelOffset,
+    async () => {
+      // The label drags once its element is selected.
+      await node(page, 'a').click({ position: { x: 10, y: 10 } })
+      const from = await centre(node(page, 'a').getByText('Begin'))
+      await drag(page, from, by(from, 80, 40))
+    }
   )
 })
 

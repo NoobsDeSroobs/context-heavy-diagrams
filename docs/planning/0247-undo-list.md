@@ -13,7 +13,7 @@ They decide most rows below.
 |---|---|---|---|
 | R1 | What can be undone at all? | Everything saved in the diagram file | Ideally everything saved in the diagram, but with practical limitations if we hit major hurdles.|
 | R2 | What is one step? | One thing you did (a gesture, a committed field, a command), however much it changed | One complete change the user performed, for example 60 left arrow nudges is one complete change if it was done in one go. It also has to cover a meaningful amount of work, so restricting it to once every x seconds is defensible.|
-| R3 | If nothing changed, is there a step? | No. Today, clicking into a number or colour field, or pressing a bend point without moving it, takes a step: the next Ctrl+Z seems to do nothing, Redo is lost and the diagram counts as changed | No change, in which I also include no meaningful change, should not consume a step.|
+| R3 | If nothing changed, is there a step? | No. Today, clicking into a number or colour field takes a step: the next Ctrl+Z seems to do nothing, Redo is lost and the diagram counts as changed | No change, in which I also include no meaningful change, should not consume a step.|
 | R4 | When does typing or dragging become a step? | When you finish: Enter or leaving the field, releasing the mouse, closing the picker | Agreed. We have to go through each interaction to define and verify what closing the change means, but the examples mentioned are all correct.|
 | R5 | Should undo show you what it changed? | Yes: select it and bring it into view if it is off screen. Today nothing | Let me defer this one for later consideration.|
 | R6 | What if what it changes is hidden by a visibility set? | Undo it anyway and say so | This opens an interesting question. Should we make undo also undo hiding and showing visibility sets, toggling highlights, etc.? What about selecting elements? It is a pain to misclick once and lose all your selections, but is that a good enough reason? <br>In any case, an actual change should be undone even if hidden, and I think both telling and showing the hidden set are valid solutions.|
@@ -68,7 +68,7 @@ My answers to your calls. Argue back in **Your answer**.
 |---|---|---|---|
 | Drag an element, also into or out of a container | Yes | One per drag | |
 | Move with the arrow keys | **No**. It now counts as changed and is saved (fixed 2026-12-30) | One per burst (R12) |  |
-| Resize, rotate | Yes, but rotating takes a step per mouse move | One per gesture | |
+| Resize, rotate | Yes | One per gesture | |
 | Type a position, size or angle | Yes | One per field | |
 | Align, distribute, tidy | Yes, one step | As today | |
 | Attach contained elements, detach from container | Yes | As today | |
@@ -82,11 +82,11 @@ My answers to your calls. Argue back in **Your answer**.
 | Reconnect an end | Yes | One | |
 | Reverse direction | Yes | One, also for several edges | |
 | Attach automatically, attach here | Yes | One | |
-| Add, move, remove a bend point or segment; its curve weight | Yes, but dragging takes a step per mouse move | One per gesture | |
+| Add, move, remove a bend point or segment; its curve weight | Yes | One per gesture | |
 | Reset route | Yes, one step | As today | |
 | Slide a label along the edge | Yes | One per drag | |
 | Add, move, remove a gap (portal) | Yes | One per action | |
-| Points of a freeform line | Yes, but dragging takes a step per mouse move | One per gesture | |
+| Points of a freeform line | Yes | One per gesture | |
 
 ## Text
 

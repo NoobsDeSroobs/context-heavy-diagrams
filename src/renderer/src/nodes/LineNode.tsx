@@ -9,6 +9,7 @@ import { useReactFlow, type NodeProps, type ReactFlowInstance } from '@xyflow/re
 import type { LinePoint, LineStyleKind, NodeStyle } from '@shared/diagram'
 import LockBadge from '../tagging/LockBadge'
 import { useDiagramContext } from '../canvas/useDiagramContext'
+import { useDragStep } from '../canvas/useDragStep'
 import { withOpacity } from '../styling/colorOpacity'
 import { themeAdaptiveColor } from '../styling/themeAdaptiveColor'
 import { LINE_STYLE_DEFAULTS } from '@shared/styling/styleDefaults'
@@ -93,6 +94,7 @@ function LineNode({ id, data, selected }: NodeProps): React.JSX.Element {
     entityHighlightNodeId,
     selectAllOfType
   } = useDiagramContext()
+  const { write: writeDrag, end: endDrag } = useDragStep()
   const rf = useReactFlow()
   const { getNode, updateNodeData, screenToFlowPosition } = rf
 
@@ -116,41 +118,47 @@ function LineNode({ id, data, selected }: NodeProps): React.JSX.Element {
     (event: ReactPointerEvent<HTMLDivElement>, index: number) => {
       if (locked) return
       event.stopPropagation()
-      pushSnapshot()
       const node = getNode(id)
       if (!node) return
       const nodePosition = node.position
       const target = event.currentTarget
       target.setPointerCapture(event.pointerId)
+      let moved = false
 
       const onMove = (moveEvent: PointerEvent): void => {
+        moved = true
         const flowPoint = screenToFlowPosition({ x: moveEvent.clientX, y: moveEvent.clientY })
-        updateNodeData(id, {
-          points: points.map((p, i) =>
-            i === index
-              ? { ...p, x: flowPoint.x - nodePosition.x, y: flowPoint.y - nodePosition.y }
-              : p
-          )
-        })
+        writeDrag(() =>
+          updateNodeData(id, {
+            points: points.map((p, i) =>
+              i === index
+                ? { ...p, x: flowPoint.x - nodePosition.x, y: flowPoint.y - nodePosition.y }
+                : p
+            )
+          })
+        )
       }
       const onUp = (): void => {
         target.releasePointerCapture(event.pointerId)
         window.removeEventListener('pointermove', onMove)
         window.removeEventListener('pointerup', onUp)
         const latest = getNode(id)
-        if (latest) {
-          normalizeLineBounds(
-            rf,
-            id,
-            latest,
-            (latest.data?.points as LinePoint[] | undefined) ?? points
+        if (moved && latest) {
+          writeDrag(() =>
+            normalizeLineBounds(
+              rf,
+              id,
+              latest,
+              (latest.data?.points as LinePoint[] | undefined) ?? points
+            )
           )
         }
+        endDrag()
       }
       window.addEventListener('pointermove', onMove)
       window.addEventListener('pointerup', onUp)
     },
-    [locked, points, id, pushSnapshot, getNode, screenToFlowPosition, updateNodeData, rf]
+    [locked, points, id, writeDrag, endDrag, getNode, screenToFlowPosition, updateNodeData, rf]
   )
 
   const onPointContextMenu = useCallback(

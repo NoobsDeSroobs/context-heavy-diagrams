@@ -36,9 +36,9 @@ export function useHistory({
   const [future, setFuture] = useState<HistorySnapshot[]>([])
   // Mid-drag/resize/rotate: don't split one continuous gesture into many
   // undo steps. Only beginContinuousEdit/endContinuousEdit touch this —
-  // once from the onNodesChange wrapper in Canvas (position/dimension changes
-  // carry their own dragging/resizing flag), once from TextNode's rotation
-  // handler (no such flag there — it's just repeated updateNodeData calls).
+  // from the onNodesChange wrapper in Canvas (position/dimension changes
+  // carry their own dragging/resizing flag), from useDragStep (drags that
+  // write data) and from the fields of the panels.
   const interactionInProgressRef = useRef(false)
 
   const pushSnapshot = useCallback(() => {

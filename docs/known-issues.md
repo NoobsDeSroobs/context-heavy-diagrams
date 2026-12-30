@@ -1086,3 +1086,15 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 **Lesson:** inside an `<svg>` that has to survive the PNG capture, paint with attributes or inline styles, and hide what is only there for the pointer by attribute; a class and `filter` do not reach it. The same was found for the Following label.
 
 **References:** `src/renderer/src/edges/PortalMarks.tsx`, `src/renderer/src/export/exportPng.ts`
+
+## One drag took an undo step for every mouse move
+
+**Status:** Solved.
+
+**Symptom:** after dragging a bend point, an edge segment, a line point, a rotate handle or a behaviour's free label, Ctrl+Z moved it back only a little at a time, and a long drag had pushed every earlier step out of the history.
+
+**Root cause:** these drags write into an element's data, and React Flow reports each write back as a `replace` change, which takes a snapshot. Edges were skipped only while a continuous edit was open, which three of the drags never opened; elements were not skipped at all, so the rotate handle's continuous edit did nothing. The report also arrives after a render, so closing the step in the same event as the last write can let that report in.
+
+**Fix:** every such drag goes through `useDragStep`: the first write opens the step and each write is flushed. A `replace` of an element takes no snapshot while a step is open.
+
+**Lesson:** a new drag that writes data uses `useDragStep`. Only a real drag in the built app showed this; `e2e/gestures.test.mjs` has one per gesture.

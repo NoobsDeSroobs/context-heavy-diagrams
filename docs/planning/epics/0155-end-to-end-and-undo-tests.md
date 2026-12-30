@@ -30,7 +30,7 @@ The built app:
 - **Built app** (`e2e/`, under half a minute once built): a note through two renames, reopen and SVG export in both themes, and the gestures that need true layout.
 - **Rows with no test:** note text (design open), pulling tags up and pushing them down (need linked diagrams), switching the active direction set (design open), removing a missing file's reference from Diagnostics, repairs made while opening.
 - **Only partly:** drag-copy, dragging into or out of a container, "attach here", curve weight, moving or removing a gap or bend point, adding an icon (needs a pack).
-- **Found on the way:** two entries in [fixes](../fixes.md).
+- **Found on the way:** drags that took a step per mouse move (fixed), and a textbox framed out of view (in [fixes](../fixes.md)).
 
 ## Spike findings (2026-12-30)
 - **In-process rows work.** Three rows run in under 3 seconds. The shared check (`src/renderer/src/canvas/undoCheck.ts`) reads the diagram by saving, so it sees what the file would hold. A gap is marked `not undone yet`, which asserts that undo still misses it; Vitest's `it.fails` would pass on any failure.

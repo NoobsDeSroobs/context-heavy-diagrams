@@ -764,7 +764,12 @@ function CanvasInner(): React.JSX.Element {
     (changes: NodeChange[]) => {
       const { starting, ending, discrete } = classifyNodeChanges(changes)
       if (starting) beginContinuousEdit()
-      else if (discrete) pushSnapshot()
+      else if (discrete) {
+        // A drag that writes into an element's data holds its one snapshot already: what it writes
+        // comes back as a `replace`, which must not add another.
+        if (isContinuousEdit() && changes.every((c) => c.type === 'replace')) markDirty()
+        else pushSnapshot()
+      }
       if (ending) endContinuousEdit()
       // A move that has happened is a change to save (ADR 0040). The arrow keys report theirs the
       // way a drag letting go does, so no snapshot comes with them and nothing else would say so.
@@ -800,6 +805,7 @@ function CanvasInner(): React.JSX.Element {
       pushSnapshot,
       beginContinuousEdit,
       endContinuousEdit,
+      isContinuousEdit,
       markDirty,
       nodes,
       setNodes,
