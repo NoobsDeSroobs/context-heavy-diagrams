@@ -197,6 +197,28 @@ function adjustedData(
   return true
 }
 
+// The elements a step brought, took or altered: as they are after it, or were, for the ones gone.
+export function changedElements(before: DiagramState, after: DiagramState): (Node | Edge)[] {
+  const differing = <T extends Node | Edge>(
+    was: T[],
+    now: T[],
+    same: (a: T, b: T) => boolean
+  ): T[] => {
+    if (was === now) return []
+    const gone = new Map(was.map((el) => [el.id, el]))
+    const changed = now.filter((el) => {
+      const prior = gone.get(el.id)
+      gone.delete(el.id)
+      return !prior || (prior !== el && !same(prior, el))
+    })
+    return [...changed, ...gone.values()]
+  }
+  return [
+    ...differing(before.nodes, after.nodes, sameNode),
+    ...differing(before.edges, after.edges, sameEdge)
+  ]
+}
+
 // What a save rewrote in the elements (a note renamed with its element, references moved by Save
 // As), as a change that can be made to an older state too: whatever still holds the old value gets
 // the new one. The files have moved, whatever is undone afterwards.

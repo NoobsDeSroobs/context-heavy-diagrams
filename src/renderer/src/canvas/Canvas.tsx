@@ -196,6 +196,7 @@ import { useEventCallback } from './useEventCallback'
 import { useHistory } from './useHistory'
 import { useFocusSteps } from './useFocusSteps'
 import { useReselect } from './useReselect'
+import { useHiddenChange } from './useHiddenChange'
 import { createDiagramStore } from './diagramStore'
 import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
@@ -472,7 +473,9 @@ function CanvasInner(): React.JSX.Element {
   // onReconnectEnd already owns, reset in onReconnectEnd when the gesture ends.
   const isReconnectingRef = useRef(false)
 
-  const { canUndo, canRedo, beginContinuousEdit, endContinuousEdit, undo, redo } = useHistory(store)
+  const { canUndo, canRedo, beginContinuousEdit, endContinuousEdit } = useHistory(store)
+  const hiddenChange = useHiddenChange(store, hiddenSetIds)
+  const { undo, redo } = hiddenChange
   useEffect(() => store.onEdit(markDirty), [store, markDirty])
   useFocusSteps(store)
 
@@ -4146,6 +4149,14 @@ function CanvasInner(): React.JSX.Element {
                 Legend: click an edge to copy its line
                 <button type="button" onClick={abortLegendLinePick}>
                   Cancel (Esc)
+                </button>
+              </span>
+            )}
+            {hiddenChange.message && (
+              <span className="toolbar-style-brush" role="status">
+                {hiddenChange.message}
+                <button type="button" onClick={hiddenChange.dismiss}>
+                  Dismiss
                 </button>
               </span>
             )}
