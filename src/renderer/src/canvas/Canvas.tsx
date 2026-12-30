@@ -743,7 +743,11 @@ function CanvasInner(): React.JSX.Element {
     openNotesKey: [...noteWindows.openIds].join('\n'),
     reloadHubRef
   })
-  const { clear: clearOutsideChanges, reset: resetOutsideChanges } = outsideChanges
+  const {
+    clear: clearOutsideChanges,
+    reset: resetOutsideChanges,
+    recheck: recheckOutsideChanges
+  } = outsideChanges
 
   const {
     security,
@@ -3154,6 +3158,7 @@ function CanvasInner(): React.JSX.Element {
           if (hubBaselineRef.current.stamp !== from().baseline.stamp) return
           hubBaselineRef.current = to().baseline
           savedNotePathsRef.current = to().notePaths
+          recheckOutsideChanges()
         }
       store.replace(
         () => {
@@ -3209,6 +3214,7 @@ function CanvasInner(): React.JSX.Element {
       setReferenceWindows,
       hubBaselineRef,
       resetOutsideChanges,
+      recheckOutsideChanges,
       closeNoteWindows,
       setDiagramEdgeLabelBackground,
       setDiagramFontFamily,

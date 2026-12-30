@@ -75,6 +75,20 @@ describe('undo after a reload', () => {
     expect((await save(saveDocument)).expectedHubStamp).toBe('3:3')
   })
 
+  it('announces the outside change again, until redone', async () => {
+    await reload()
+    await screen.findByText('Invoicing')
+    // The file on disk is the changed one from now on.
+    vi.mocked(window.api.checkFiles).mockImplementation(async (_path, files) =>
+      files.map((f) => ({ changed: f.stamp !== '3:3', stamp: '3:3' }))
+    )
+    expect(screen.queryByText(/Changed outside the app/)).toBeNull()
+    press('z')
+    await screen.findByText(/Changed outside the app/)
+    press('z', { shiftKey: true })
+    await waitFor(() => expect(screen.queryByText(/Changed outside the app/)).toBeNull())
+  })
+
   it('is nothing to undo when the file had not changed', async () => {
     const saveDocument = await reload(twoEntities())
     await waitFor(() => expect(window.api.openDiagramAtPath).toHaveBeenCalledTimes(2))

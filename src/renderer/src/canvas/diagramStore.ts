@@ -92,6 +92,9 @@ export interface DiagramStore {
   // Puts another reading of the file in place. With `step`, a reload, that is one step to undo,
   // and the hooks follow it; without, another diagram was opened and the history starts empty.
   replace: (writes: () => void, step?: StepHooks) => void
+  // Writes as a step of its own, apart from whatever is being edited, and tells the hooks when it
+  // is undone and redone.
+  record: (writes: () => void, hooks: StepHooks) => void
   // Changes the elements of every step, for what has happened outside the diagram and cannot be
   // undone.
   amend: (rewrite: (nodes: Node[]) => Node[]) => void
@@ -289,6 +292,17 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       ;[future, past] = move(future, past)
       edited()
       notify()
+    },
+    record: (writes, hooks) => {
+      const during = gesture
+      stop()
+      taskStart = null
+      const before = state
+      writes()
+      close()
+      const last = past.at(-1)
+      if (last?.state === before) past = [...past.slice(0, -1), { ...last, hooks }]
+      gesture = during
     },
     amend: (rewrite) => {
       const amended = (of: DiagramState): DiagramState => {

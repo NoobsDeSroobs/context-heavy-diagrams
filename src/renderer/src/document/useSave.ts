@@ -444,11 +444,43 @@ export function useSave(
         // waiting for it.
         savedNotePathsRef.current = notePathsOf(savedNodes)
         for (const id of completed) delete deletedNotesRef.current[id]
-        // What the save wrote back (a note's final path, say) is not an edit to undo.
-        store.amend(rewrites(nodesToSave, savedNodes))
-        store.quietly(() => {
-          setNodes(savedNodes)
+        // What the save wrote back (a renamed note's path, say) is not an edit to undo. A note's
+        // first link is one: undoing it takes the link away and leaves the file.
+        const sent = new Map(nodesToSave.map((n) => [n.id, n.data]))
+        const linked = savedNodes.filter(
+          (n) => typeof n.data?.notes === 'string' && typeof sent.get(n.id)?.notes !== 'string'
+        )
+        const ids = new Set(linked.map((n) => n.id))
+        const unlinked = savedNodes.map((n) => {
+          if (!ids.has(n.id)) return n
+          const data = { ...n.data }
+          delete data.notes
+          return { ...n, data }
         })
+        store.amend(rewrites(nodesToSave, unlinked))
+        store.quietly(() => {
+          setNodes(unlinked)
+        })
+        if (ids.size > 0) {
+          // What this save knows of the notes of the new links, put aside while they are undone.
+          let aside: [string, string][] = []
+          store.record(() => setNodes(savedNodes), {
+            undone: () => {
+              aside = Object.entries(savedNotePathsRef.current).filter(([id]) => ids.has(id))
+              // No longer a note of the element: removing the element must not delete the file.
+              for (const id of ids) delete savedNotePathsRef.current[id]
+              // A copy with nothing unsaved goes too, or a later save would link it again.
+              setNoteShadows((prev) =>
+                Object.fromEntries(
+                  Object.entries(prev).filter(([id, shadow]) => !ids.has(id) || shadow.dirty)
+                )
+              )
+            },
+            redone: () => {
+              for (const [id, notePath] of aside) savedNotePathsRef.current[id] = notePath
+            }
+          })
+        }
         setHubDirty(false)
         clearOutsideChanges()
         if (saveAs) {

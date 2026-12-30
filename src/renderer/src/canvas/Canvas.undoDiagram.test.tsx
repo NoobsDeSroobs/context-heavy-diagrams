@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { DiagramFile } from '@shared/diagram'
+import type { SaveDocumentRequest } from '@shared/document/documentSave'
 import { checkUndo } from './undoCheck'
 import {
   choose,
@@ -390,21 +391,31 @@ describe('changes from elsewhere', () => {
     )
   })
 
+  // The link is made by the save that writes the note, so that is when there is something to undo.
   it('creating a note', async () => {
     const { api, container: root } = await open(twoEntities(), {
-      readNotesWithStamp: vi.fn().mockResolvedValue({ content: '', stamp: null })
+      readNotesWithStamp: vi.fn().mockResolvedValue({ content: '', stamp: null }),
+      saveDocument: vi.fn(async (request: SaveDocumentRequest) => ({
+        status: 'saved',
+        hubWritten: true,
+        hubStamp: '2:2',
+        notes: Object.fromEntries(
+          request.ops.map((op) => [op.nodeId, { path: op.to, stamp: '2:2' }])
+        ),
+        skippedMoves: [],
+        warnings: [],
+        conflicts: [],
+        remaining: { hub: false, nodeIds: [] },
+        deletedNotes: []
+      }))
     })
-    await checkUndo(
-      api,
-      async () => {
-        elementMenu(root, 'a', 'Open note')
-        await waitFor(() => expect(document.querySelector('.notes-panel-toolbar')).toBeTruthy())
-        const toolbar = document.querySelector('.notes-panel-toolbar') as HTMLElement
-        fireEvent.click(within(toolbar).getByRole('button', { name: 'Edit' }))
-        const text = document.querySelector('.notes-panel-textarea') as HTMLElement
-        fireEvent.change(text, { target: { value: 'Why this exists' } })
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      elementMenu(root, 'a', 'Open note')
+      await waitFor(() => expect(document.querySelector('.notes-panel-toolbar')).toBeTruthy())
+      const toolbar = document.querySelector('.notes-panel-toolbar') as HTMLElement
+      fireEvent.click(within(toolbar).getByRole('button', { name: 'Edit' }))
+      const text = document.querySelector('.notes-panel-textarea') as HTMLElement
+      fireEvent.change(text, { target: { value: 'Why this exists' } })
+    })
   })
 })

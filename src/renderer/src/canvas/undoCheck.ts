@@ -8,9 +8,6 @@ import type { SaveDocumentRequest } from '@shared/document/documentSave'
 
 type Api = Record<string, unknown>
 type Change = () => Promise<void> | void
-// Marks what undo does not do yet. The check then asserts that it still does not, so the mark has
-// to be removed the day it does.
-export type Gap = 'not undone yet' | 'saved at once, not undone yet'
 // For a change that leaves nothing to save: written to the file as it is made, or read from it.
 export type SavedAtOnce = 'saved at once'
 
@@ -83,24 +80,13 @@ export async function checkSteps(api: Api, changes: Change[], unsaved = true): P
   }
 }
 
-export async function checkUndo(api: Api, change: Change, gap?: Gap | SavedAtOnce): Promise<void> {
-  if (!gap) return checkSteps(api, [change])
-  if (gap === 'saved at once') return checkSteps(api, [change], false)
-  const before = await save(api)
-  await apply(api, change, before, gap === 'not undone yet')
-  press('z')
-  const undone = await save(api)
-  expect(undone.text, 'undo covers this now: remove the gap mark').not.toBe(before.text)
+export async function checkUndo(api: Api, change: Change, saved?: SavedAtOnce): Promise<void> {
+  return checkSteps(api, [change], saved === undefined)
 }
 
 // Something that leaves the file as it was takes no step: the undo after it takes back the change
 // made before it.
-export async function checkNoStep(
-  api: Api,
-  change: Change,
-  nothing: Change,
-  gap?: 'not undone yet'
-): Promise<void> {
+export async function checkNoStep(api: Api, change: Change, nothing: Change): Promise<void> {
   const before = await save(api)
   const after = await apply(api, change, before)
   await nothing()
@@ -109,7 +95,5 @@ export async function checkNoStep(
 
   press('z')
   const undone = await save(api)
-  expect(undone.text, gap ? 'no step is taken now: remove the gap mark' : 'no step was taken').toBe(
-    gap ? after.text : before.text
-  )
+  expect(undone.text, 'no step was taken').toBe(before.text)
 }
