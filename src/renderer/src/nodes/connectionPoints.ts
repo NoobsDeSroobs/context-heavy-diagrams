@@ -275,7 +275,7 @@ export function insertConnectionPointAt(
 }
 
 // Add-point context menu item + remove-point handler, sharing the same
-// pushSnapshot/updateNodeData logic regardless of which connectable node
+// updateNodeData logic regardless of which connectable node
 // type owns the point.
 export function useConnectionPointMenu(
   id: string,
@@ -284,7 +284,7 @@ export function useConnectionPointMenu(
   addConnectionPointItem: (rect: DOMRect, clientX: number, clientY: number) => ContextMenuItem
   onPointContextMenu: (event: MouseEvent<HTMLDivElement>, point: ConnectionPoint) => void
 } {
-  const { pushSnapshot, openContextMenu, maxConnectionPointsPerSide } = useDiagramContext()
+  const { openContextMenu, maxConnectionPointsPerSide } = useDiagramContext()
   const { updateNodeData, setEdges } = useReactFlow()
   const updateNodeInternals = useUpdateNodeInternals()
 
@@ -305,7 +305,6 @@ export function useConnectionPointMenu(
           )
           return
         }
-        pushSnapshot()
         updateNodeData(id, { connectionPoints: points })
         // React Flow caches each node's handle bounds for connection
         // validation at mount time — a handle added afterwards renders fine
@@ -315,14 +314,7 @@ export function useConnectionPointMenu(
         updateNodeInternals(id)
       }
     }),
-    [
-      id,
-      customPoints,
-      maxConnectionPointsPerSide,
-      pushSnapshot,
-      updateNodeData,
-      updateNodeInternals
-    ]
+    [id, customPoints, maxConnectionPointsPerSide, updateNodeData, updateNodeInternals]
   )
 
   // Right-click on any point, including one that is still only implicit (identity is resolved
@@ -343,7 +335,6 @@ export function useConnectionPointMenu(
               showAlert("Can't remove the last connection point on this side.")
               return
             }
-            pushSnapshot()
             updateNodeData(id, { connectionPoints: result.points })
             setEdges((eds) =>
               reassignConnectionPointHandles(
@@ -357,7 +348,7 @@ export function useConnectionPointMenu(
         }
       ])
     },
-    [id, customPoints, openContextMenu, updateNodeData, setEdges, pushSnapshot, updateNodeInternals]
+    [id, customPoints, openContextMenu, updateNodeData, setEdges, updateNodeInternals]
   )
 
   return { addConnectionPointItem, onPointContextMenu }

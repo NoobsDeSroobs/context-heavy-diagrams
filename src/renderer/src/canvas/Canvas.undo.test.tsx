@@ -199,15 +199,11 @@ describe('arranging', () => {
   // Takes no step today; it does count as unsaved.
   it('a move with the arrow keys', async () => {
     const { api, container: root } = await open()
-    await checkUndo(
-      api,
-      async () => {
-        await select(root, 'a')
-        const before = node(root, 'a').style.transform
-        fireEvent.keyDown(node(root, 'a'), { key: 'ArrowRight' })
-        await waitFor(() => expect(node(root, 'a').style.transform).not.toBe(before))
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await select(root, 'a')
+      const before = node(root, 'a').style.transform
+      fireEvent.keyDown(node(root, 'a'), { key: 'ArrowRight' })
+      await waitFor(() => expect(node(root, 'a').style.transform).not.toBe(before))
+    })
   })
 })

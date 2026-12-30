@@ -27,7 +27,6 @@ export function ContainerFields({
         label: CONTAINER_LABEL_SIDE_NAMES[s]
       }))}
       // The change takes its own undo snapshot.
-      pushSnapshot={() => undefined}
       onChange={onSetLabelSide}
     />
   )

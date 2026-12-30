@@ -86,14 +86,8 @@ const NO_POINTS: LinePoint[] = []
 // reusing/extending edges — see the ADR for why. Never connectable, never
 // rotated, never carries metadata (same treatment as text/anchor nodes).
 function LineNode({ id, data, selected }: NodeProps): React.JSX.Element {
-  const {
-    openContextMenu,
-    pushSnapshot,
-    theme,
-    gravityPresets,
-    entityHighlightNodeId,
-    selectAllOfType
-  } = useDiagramContext()
+  const { openContextMenu, theme, gravityPresets, entityHighlightNodeId, selectAllOfType } =
+    useDiagramContext()
   const { write: writeDrag, end: endDrag } = useDragStep()
   const rf = useReactFlow()
   const { getNode, updateNodeData, screenToFlowPosition } = rf
@@ -168,7 +162,6 @@ function LineNode({ id, data, selected }: NodeProps): React.JSX.Element {
       event.stopPropagation()
       const isEndpoint = index === 0 || index === points.length - 1
       const setGravity = (gravity: number): void => {
-        pushSnapshot()
         updateNodeData(id, { points: points.map((p, i) => (i === index ? { ...p, gravity } : p)) })
       }
       openContextMenu(event.clientX, event.clientY, [
@@ -185,7 +178,6 @@ function LineNode({ id, data, selected }: NodeProps): React.JSX.Element {
                 onSelect: () => {
                   const node = getNode(id)
                   if (!node) return
-                  pushSnapshot()
                   normalizeLineBounds(
                     rf,
                     id,
@@ -210,7 +202,6 @@ function LineNode({ id, data, selected }: NodeProps): React.JSX.Element {
       points,
       id,
       openContextMenu,
-      pushSnapshot,
       updateNodeData,
       getNode,
       rf,
@@ -234,10 +225,9 @@ function LineNode({ id, data, selected }: NodeProps): React.JSX.Element {
       // (0.5), same "absent means the standard value" convention as the
       // rest of this schema, rather than redundantly stamping it here.
       newPoints.splice(segmentIndex + 1, 0, { x: local.x, y: local.y })
-      pushSnapshot()
       normalizeLineBounds(rf, id, node, newPoints)
     },
-    [locked, points, id, getNode, screenToFlowPosition, pushSnapshot, rf]
+    [locked, points, id, getNode, screenToFlowPosition, rf]
   )
 
   return (

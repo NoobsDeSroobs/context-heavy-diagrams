@@ -25,12 +25,7 @@ export interface StyleBrushState {
 // selection — clicking a target changes the selection. Session-only.
 // Everything here reads the latest state through useEventCallback and the
 // React Flow instance, so none of it churns the DiagramContext value.
-export function useStyleBrush({
-  rfInstance,
-  setNodes,
-  setEdges,
-  pushSnapshot
-}: CanvasApi): StyleBrushState {
+export function useStyleBrush({ rfInstance, setNodes, setEdges }: CanvasApi): StyleBrushState {
   const [styleBrush, setStyleBrush] = useState<StyleBrush | null>(null)
 
   const toggleStyleBrush = useEventCallback(() => {
@@ -58,7 +53,6 @@ export function useStyleBrush({
     )
     const edgeTargets = new Set(styleBrush.kind === 'edge' ? edgeIds : [])
     if (nodeTargets.size + edgeTargets.size === 0) return
-    pushSnapshot()
     if (nodeTargets.size > 0) {
       setNodes((nds) =>
         nds.map((n) =>

@@ -47,7 +47,6 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
     openContextMenu,
     detachFromParent,
     handleLinkClick,
-    pushSnapshot,
     theme,
     entityHighlightNodeId,
     searchMatchIds,
@@ -130,7 +129,6 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
             {
               label: 'Remove link',
               onSelect: () => {
-                pushSnapshot()
                 updateNodeData(id, { linkedDiagram: undefined })
               }
             }
@@ -166,7 +164,6 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
       linkedPath,
       handleLinkClick,
       updateNodeData,
-      pushSnapshot,
       addConnectionPointItem,
       selectAllOfType
     ]
@@ -239,7 +236,6 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
       style={nodeLabelCss(style, theme)}
       value={String(data?.label ?? '')}
       onCommit={(value) => {
-        pushSnapshot()
         updateNodeData(id, { label: value })
       }}
     />

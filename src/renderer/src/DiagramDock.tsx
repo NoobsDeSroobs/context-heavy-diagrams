@@ -22,7 +22,7 @@ import type { TransformPatch } from './properties/transformPatch'
 // context menus, pan, edge hover) don't re-render the property panel —
 // Relies on every prop being referentially stable, which
 // Canvas.tsx now ensures (memoized selectedNodes/selectedEdges,
-// useCallback handlers, a stable pushSnapshot).
+// useCallback handlers).
 function DiagramDock({
   selectedNodes,
   selectedEdges,
@@ -48,7 +48,6 @@ function DiagramDock({
   requiredTags,
   beginContinuousEdit,
   endContinuousEdit,
-  pushSnapshot,
   onSetDefaultStyle,
   styleBrushActive,
   onToggleStyleBrush,
@@ -89,7 +88,6 @@ function DiagramDock({
   requiredTags: RequiredTagDefinition[]
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
-  pushSnapshot: () => void
   onSetDefaultStyle: (type: 'entity' | 'container' | 'text', style: NodeStyle) => void
   styleBrushActive: boolean
   onToggleStyleBrush: () => void
@@ -118,7 +116,6 @@ function DiagramDock({
           requiredTags={requiredTags}
           beginContinuousEdit={beginContinuousEdit}
           endContinuousEdit={endContinuousEdit}
-          pushSnapshot={pushSnapshot}
           onSetDefaultStyle={onSetDefaultStyle}
           styleBrushActive={styleBrushActive}
           onToggleStyleBrush={onToggleStyleBrush}

@@ -48,7 +48,7 @@ export interface VisibilitySetsState {
 // is drawn and who can be selected, so it is not an edit; making, renaming and deleting a set, and
 // joining or leaving one, are.
 export function useVisibilitySets(
-  { rfInstance, setNodes, setEdges, pushSnapshot, markDirty }: CanvasApi,
+  { rfInstance, setNodes, setEdges, markDirty }: CanvasApi,
   nodes: Node[],
   edges: Edge[],
   visibilitySets: VisibilitySet[],
@@ -174,7 +174,6 @@ export function useVisibilitySets(
         return
       }
       if (count > 0) {
-        pushSnapshot()
         const strip = <T extends Node | Edge>(el: T): T => {
           const ids = setIdsOf(el)
           if (!ids?.includes(id)) return el
@@ -196,16 +195,7 @@ export function useVisibilitySets(
       })
       markDirty()
     },
-    [
-      members,
-      visibilitySets,
-      pushSnapshot,
-      setNodes,
-      setEdges,
-      setVisibilitySets,
-      setHiddenSetIds,
-      markDirty
-    ]
+    [members, visibilitySets, setNodes, setEdges, setVisibilitySets, setHiddenSetIds, markDirty]
   )
 
   // Puts the selected nodes and edges into a set, or takes them out. If that leaves a selected
@@ -213,7 +203,6 @@ export function useVisibilitySets(
   const changeSelection = useCallback(
     (id: string, join: boolean) => {
       if (selectionCount === 0) return
-      pushSnapshot()
       const visible = visibleFilter(visibilitySets, hiddenSetIds)
       const change = <T extends Node | Edge>(el: T): T => {
         if (!el.selected) return el
@@ -226,7 +215,7 @@ export function useVisibilitySets(
       setNodes((nds) => nds.map(change))
       setEdges((eds) => eds.map(change))
     },
-    [selectionCount, pushSnapshot, visibilitySets, hiddenSetIds, setNodes, setEdges]
+    [selectionCount, visibilitySets, hiddenSetIds, setNodes, setEdges]
   )
   const addSelectionTo = useCallback((id: string) => changeSelection(id, true), [changeSelection])
   const removeSelectionFrom = useCallback(
@@ -236,7 +225,6 @@ export function useVisibilitySets(
 
   const removeMemberFrom = useCallback(
     (setId: string, member: SetMember) => {
-      pushSnapshot()
       const change = <T extends Node | Edge>(el: T): T => {
         if (el.id !== member.id) return el
         const ids = withoutSet(setIdsOf(el), setId)
@@ -248,7 +236,7 @@ export function useVisibilitySets(
       if (member.kind === 'node') setNodes((nds) => nds.map(change))
       else setEdges((eds) => eds.map(change))
     },
-    [pushSnapshot, setNodes, setEdges]
+    [setNodes, setEdges]
   )
 
   // The part of the canvas an element takes up, in flow coordinates; an edge takes up the two

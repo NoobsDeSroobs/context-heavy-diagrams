@@ -50,7 +50,6 @@ interface PropertyPanelProps {
   requiredTags: RequiredTagDefinition[]
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
-  pushSnapshot: () => void
   // Copy style / apply mode: the panel only offers the entry point
   // and the exit; the brush itself lives in Canvas.
   styleBrushActive: boolean
@@ -103,7 +102,6 @@ export default function PropertyPanel({
   requiredTags,
   beginContinuousEdit,
   endContinuousEdit,
-  pushSnapshot,
   onSetDefaultStyle,
   styleBrushActive,
   onToggleStyleBrush,
@@ -155,7 +153,6 @@ export default function PropertyPanel({
           updateStyle={(patch) => onUpdateNodeStyle(ids, patch)}
           beginContinuousEdit={beginContinuousEdit}
           endContinuousEdit={endContinuousEdit}
-          pushSnapshot={pushSnapshot}
         />
       )
     }
@@ -171,7 +168,6 @@ export default function PropertyPanel({
         updateTransform={(patch) => onUpdateTransform(ids, patch)}
         beginContinuousEdit={beginContinuousEdit}
         endContinuousEdit={endContinuousEdit}
-        pushSnapshot={pushSnapshot}
       />
     )
     if (type === 'container')
@@ -207,7 +203,6 @@ export default function PropertyPanel({
         updateStyle={(patch) => onUpdateEdgeStyle(ids, patch)}
         beginContinuousEdit={beginContinuousEdit}
         endContinuousEdit={endContinuousEdit}
-        pushSnapshot={pushSnapshot}
       />
     )
   }
@@ -269,7 +264,6 @@ export default function PropertyPanel({
             if (el) el.indeterminate = locked.mixed
           }}
           onChange={(e) => {
-            pushSnapshot()
             onUpdateLocked(
               selectedNodes.map((n) => n.id),
               e.target.checked
@@ -321,7 +315,6 @@ export default function PropertyPanel({
                 : onUpdateEdgeMetadata(metadataTarget.edge.id, metadata)
             }
             requiredTags={requiredTags}
-            pushSnapshot={pushSnapshot}
           />
         )}
       </div>

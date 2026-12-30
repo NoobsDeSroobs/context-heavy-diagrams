@@ -88,7 +88,7 @@ function entry(
 }
 
 // The Preferences tab (ADR 0052: per installation, every diagram): global, app-wide values, not
-// diagram content. Nothing here goes through pushSnapshot/undo, and a different diagram loading
+// diagram content. None of it is undone, and a different diagram loading
 // doesn't reset it.
 //
 // Reuses NumberField from the property panel's field primitives although nothing here is a style
@@ -211,7 +211,6 @@ export function usePreferenceEntries({
             }
           })
         }
-        pushSnapshot={() => {}}
       />
     ),
     entry(
@@ -243,7 +242,6 @@ export function usePreferenceEntries({
         mixed={false}
         options={ANIMATE_EDGES_OPTIONS}
         onChange={(v) => onChange({ animateEdges: v })}
-        pushSnapshot={() => {}}
       />
     ),
     entry(
@@ -258,7 +256,6 @@ export function usePreferenceEntries({
         mixed={false}
         options={PORTAL_MARK_OPTIONS}
         onChange={(v) => onChange({ portalMark: v === 'oval' ? 'oval' : 'tilde' })}
-        pushSnapshot={() => {}}
       />
     ),
     entry(
@@ -273,7 +270,6 @@ export function usePreferenceEntries({
         mixed={false}
         options={defaultFontOptions}
         onChange={(v) => onChange({ defaultFontFamily: v === '' ? undefined : v })}
-        pushSnapshot={() => {}}
       />,
       { overridable: true }
     ),

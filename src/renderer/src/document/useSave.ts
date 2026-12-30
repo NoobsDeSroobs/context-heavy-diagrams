@@ -107,7 +107,7 @@ export interface SaveState {
 
 // Saving the diagram and the notes it owns (ADR 0040).
 export function useSave(
-  { setNodes, currentPath }: CanvasApi,
+  { store, setNodes, currentPath }: CanvasApi,
   {
     nodes,
     edges,
@@ -461,8 +461,11 @@ export function useSave(
         // waiting for it.
         savedNotePathsRef.current = notePathsOf(savedNodes)
         for (const id of completed) delete deletedNotesRef.current[id]
-        setNodes(savedNodes)
-        if (legendToSave !== legend) setLegend(legendToSave)
+        // What the save wrote back (a note's final path, say) is not an edit to undo.
+        store.quietly(() => {
+          setNodes(savedNodes)
+          if (legendToSave !== legend) setLegend(legendToSave)
+        })
         if (stagedFileRemovals.length > 0) {
           const removedRefs = new Set(
             stagedFileRemovals
@@ -490,6 +493,7 @@ export function useSave(
     },
     [
       edges,
+      store,
       setNodes,
       setLegend,
       diagramMetadata,

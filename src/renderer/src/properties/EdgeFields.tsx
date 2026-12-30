@@ -62,14 +62,12 @@ export function EdgeFields({
   edges,
   updateStyle,
   beginContinuousEdit,
-  endContinuousEdit,
-  pushSnapshot
+  endContinuousEdit
 }: {
   edges: Edge[]
   updateStyle: (patch: Partial<EdgeStyle>) => void
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
-  pushSnapshot: () => void
 }): React.JSX.Element {
   const { theme, paletteColors, diagramFontFamily, portalNumbers, edgeLengths } =
     useDiagramContext()
@@ -146,7 +144,6 @@ export function EdgeFields({
           mixed={startMarker.mixed}
           options={MARKER_OPTIONS}
           onChange={(v) => updateStyle({ startMarker: v })}
-          pushSnapshot={pushSnapshot}
         />
       </CollapsibleSection>
       <CollapsibleSection title="Line">
@@ -156,7 +153,6 @@ export function EdgeFields({
           mixed={routingStyle.mixed}
           options={ROUTING_STYLE_OPTIONS}
           onChange={(v) => updateStyle({ routingStyle: v === '' ? undefined : v })}
-          pushSnapshot={pushSnapshot}
         />
         <ColorField
           label="Color"
@@ -194,7 +190,6 @@ export function EdgeFields({
             { value: 'dotted', label: 'Dotted' }
           ]}
           onChange={(v) => updateStyle({ lineStyle: v })}
-          pushSnapshot={pushSnapshot}
         />
         {dashed && (
           <>
@@ -243,7 +238,6 @@ export function EdgeFields({
                 : { animation: v }
             )
           }
-          pushSnapshot={pushSnapshot}
         />
         {animated && (
           <>
@@ -268,7 +262,6 @@ export function EdgeFields({
               mixed={animationDirection.mixed}
               options={ANIMATION_DIRECTION_OPTIONS}
               onChange={(v) => updateStyle({ animationDirection: v === '' ? undefined : v })}
-              pushSnapshot={pushSnapshot}
             />
             {pulsing && (
               <NumberField
@@ -295,7 +288,6 @@ export function EdgeFields({
           mixed={endMarker.mixed}
           options={MARKER_OPTIONS}
           onChange={(v) => updateStyle({ endMarker: v })}
-          pushSnapshot={pushSnapshot}
         />
       </CollapsibleSection>
       {single && (
@@ -341,7 +333,6 @@ export function EdgeFields({
                 className="property-set-default"
                 title="Draw the whole edge again"
                 onClick={() => {
-                  pushSnapshot()
                   updateStyle({
                     portalStart: undefined,
                     portalEnd: undefined,
@@ -364,7 +355,6 @@ export function EdgeFields({
               }
               onClick={() => {
                 if (!newPortal) return
-                pushSnapshot()
                 updateStyle({ portalStart: newPortal.start, portalEnd: newPortal.end })
               }}
             >
@@ -389,7 +379,6 @@ export function EdgeFields({
           mixed={labelMode.mixed}
           options={LABEL_MODE_OPTIONS}
           onChange={(v) => updateStyle({ labelMode: v === 'horizontal' ? undefined : v })}
-          pushSnapshot={pushSnapshot}
         />
         {anyFollowing && (
           <>
@@ -409,7 +398,6 @@ export function EdgeFields({
                 className="property-set-default"
                 title="Put the text on the line"
                 onClick={() => {
-                  pushSnapshot()
                   updateStyle({ labelOffset: 0 })
                 }}
               >
@@ -420,7 +408,6 @@ export function EdgeFields({
                 className="property-set-default"
                 title={`Raise the text clear of the line (${ABOVE_OFFSET} times the font size)`}
                 onClick={() => {
-                  pushSnapshot()
                   updateStyle({ labelOffset: undefined })
                 }}
               >
@@ -435,7 +422,6 @@ export function EdgeFields({
           mixed={fontFamily.mixed}
           options={fontFamilyOptions}
           onChange={(v) => updateStyle({ fontFamily: v === '' ? undefined : v })}
-          pushSnapshot={pushSnapshot}
         />
         <NumberField
           label="Size"
@@ -472,7 +458,6 @@ export function EdgeFields({
             { value: 'bold', label: 'Bold' }
           ]}
           onChange={(v) => updateStyle({ fontWeight: v })}
-          pushSnapshot={pushSnapshot}
         />
       </CollapsibleSection>
     </>

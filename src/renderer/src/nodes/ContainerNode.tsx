@@ -29,7 +29,6 @@ export const CONTAINER_MIN_HEIGHT = 120
 // this component does with pointer events or z-order.
 function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
   const {
-    pushSnapshot,
     openContextMenu,
     openReferencesFor,
     openNotesPanel,
@@ -139,7 +138,6 @@ function ContainerNode({ id, data, selected }: NodeProps): React.JSX.Element {
           style={nodeLabelCss(style, theme)}
           value={String(data?.label ?? '')}
           onCommit={(label) => {
-            pushSnapshot()
             updateNodeData(id, { label })
           }}
         />

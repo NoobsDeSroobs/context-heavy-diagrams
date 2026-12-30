@@ -3,7 +3,6 @@ import type { Edge } from '@xyflow/react'
 import type { EdgeDirectionSet, EdgeDirectionSetStyle } from '@shared/diagram'
 import type { CanvasApi } from '../canvas/canvasApi'
 import { useDiagramField } from '../canvas/useDiagramField'
-import type { useHistory } from '../canvas/useHistory'
 import {
   addDirectionSetFrom,
   DEFAULT_DIRECTION_SET_LEGEND_COLOR,
@@ -24,12 +23,12 @@ export interface EdgeDirectionSetsState {
   deleteEdgeDirectionSet: (id: string) => void
 }
 
-type History = ReturnType<typeof useHistory>
-
-export function useEdgeDirectionSets(
-  { store, graphRef, setEdges, markDirty }: CanvasApi,
-  { setPast, setFuture }: Pick<History, 'setPast' | 'setFuture'>
-): EdgeDirectionSetsState {
+export function useEdgeDirectionSets({
+  store,
+  graphRef,
+  setEdges,
+  markDirty
+}: CanvasApi): EdgeDirectionSetsState {
   // Flippable edge direction sets — same file-scoped/reset-on-
   // load treatment as gravityPresets. `[]` (or a single set) means
   // the feature is dormant: an edge's direction is just its own
@@ -42,18 +41,6 @@ export function useEdgeDirectionSets(
     'activeEdgeDirectionSetId'
   )
 
-  // A switch re-orients the live edges AND every history snapshot's edges
-  // (so a later undo doesn't restore a stale orientation); it is not itself
-  // an undo step. Set create/duplicate/delete/rename likewise just mutate
-  // state and mark the diagram dirty, no snapshot.
-  const rewriteHistoryEdges = useCallback(
-    (transform: (edges: Edge[]) => Edge[]) => {
-      setPast((p) => p.map((s) => ({ ...s, edges: transform(s.edges) })))
-      setFuture((f) => f.map((s) => ({ ...s, edges: transform(s.edges) })))
-    },
-    [setPast, setFuture]
-  )
-
   const switchEdgeDirectionSet = useCallback(
     (toId: string) => {
       const fromId = activeEdgeDirectionSetId ?? edgeDirectionSets[0]?.id
@@ -62,17 +49,21 @@ export function useEdgeDirectionSets(
       const nodesById = new Map(graphRef.current.nodes.map((n) => [n.id, n]))
       const transform = (eds: Edge[]): Edge[] =>
         switchActiveDirectionSet(eds, setIds, fromId, toId, nodesById)
-      setEdges(transform)
-      rewriteHistoryEdges(transform)
-      setActiveEdgeDirectionSetId(toId)
+      // Another way of looking at the diagram, not a change to it: no undo step. An undo shows the
+      // direction that is chosen now (see restoreState).
+      store.quietly(() => {
+        setEdges(transform)
+        setActiveEdgeDirectionSetId(toId)
+      })
       markDirty()
     },
     [
       activeEdgeDirectionSetId,
       edgeDirectionSets,
       graphRef,
+      store,
       setEdges,
-      rewriteHistoryEdges,
+      setActiveEdgeDirectionSetId,
       markDirty
     ]
   )
@@ -110,13 +101,19 @@ export function useEdgeDirectionSets(
         const transform = (eds: Edge[]): Edge[] =>
           addDirectionSetFrom(eds, setIds, newSet.id, fromId)
         setEdges(transform)
-        rewriteHistoryEdges(transform)
       }
       setEdgeDirectionSets(next)
       if (!activeEdgeDirectionSetId) setActiveEdgeDirectionSetId(next[0].id)
       markDirty()
     },
-    [edgeDirectionSets, activeEdgeDirectionSetId, setEdges, rewriteHistoryEdges, markDirty]
+    [
+      edgeDirectionSets,
+      activeEdgeDirectionSetId,
+      setEdges,
+      setEdgeDirectionSets,
+      setActiveEdgeDirectionSetId,
+      markDirty
+    ]
   )
 
   const renameEdgeDirectionSet = useCallback(
@@ -124,7 +121,7 @@ export function useEdgeDirectionSets(
       setEdgeDirectionSets((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)))
       markDirty()
     },
-    [markDirty]
+    [setEdgeDirectionSets, markDirty]
   )
 
   // The set's default edge style — seeds new edges drawn while
@@ -137,7 +134,7 @@ export function useEdgeDirectionSets(
       )
       markDirty()
     },
-    [markDirty]
+    [setEdgeDirectionSets, markDirty]
   )
 
   const deleteEdgeDirectionSet = useCallback(
@@ -163,7 +160,6 @@ export function useEdgeDirectionSets(
             : removeDirectionSetKey(reoriented, id)
         }
         setEdges(transform)
-        rewriteHistoryEdges(transform)
       }
       setEdgeDirectionSets(remaining)
       setActiveEdgeDirectionSetId(targetActive)
@@ -174,7 +170,8 @@ export function useEdgeDirectionSets(
       activeEdgeDirectionSetId,
       graphRef,
       setEdges,
-      rewriteHistoryEdges,
+      setEdgeDirectionSets,
+      setActiveEdgeDirectionSetId,
       markDirty
     ]
   )

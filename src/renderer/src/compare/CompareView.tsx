@@ -66,7 +66,6 @@ function useReadOnlyContext(
       handleLinkClick: noop,
       beginContinuousEdit: noop,
       endContinuousEdit: noop,
-      pushSnapshot: noop,
       attachContainedNodes: noop,
       detachFromParent: noop,
       groupResize: { start: noop, resize: noop, end: noop },

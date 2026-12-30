@@ -25,7 +25,6 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
     openNotesPanel,
     detachFromParent,
     handleLinkClick,
-    pushSnapshot,
     theme,
     entityHighlightNodeId,
     searchMatchIds,
@@ -55,7 +54,6 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
             {
               label: 'Remove link',
               onSelect: () => {
-                pushSnapshot()
                 updateNodeData(id, { linkedDiagram: undefined })
               }
             }
@@ -91,7 +89,6 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
       linkedPath,
       handleLinkClick,
       updateNodeData,
-      pushSnapshot,
       selectAllOfType
     ]
   )
@@ -161,7 +158,6 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
         style={nodeLabelCss(style, theme)}
         value={String(data?.label ?? '')}
         onCommit={(label) => {
-          pushSnapshot()
           updateNodeData(id, { label })
         }}
       />

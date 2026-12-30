@@ -21,8 +21,7 @@ export function NodeStyleFields({
   updateStyle,
   updateTransform,
   beginContinuousEdit,
-  endContinuousEdit,
-  pushSnapshot
+  endContinuousEdit
 }: {
   nodes: Node[]
   minWidth: number
@@ -32,7 +31,6 @@ export function NodeStyleFields({
   updateTransform: (patch: TransformPatch) => void
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
-  pushSnapshot: () => void
 }): React.JSX.Element {
   const { theme, paletteColors, diagramFontFamily } = useDiagramContext()
   const fontFamilyOptions = useFontOptions(
@@ -137,7 +135,6 @@ export function NodeStyleFields({
           mixed={fontFamily.mixed}
           options={fontFamilyOptions}
           onChange={(v) => updateStyle({ fontFamily: v === '' ? undefined : v })}
-          pushSnapshot={pushSnapshot}
         />
         <NumberField
           label="Size"
@@ -174,7 +171,6 @@ export function NodeStyleFields({
             { value: 'bold', label: 'Bold' }
           ]}
           onChange={(v) => updateStyle({ fontWeight: v })}
-          pushSnapshot={pushSnapshot}
         />
         <SelectField
           label="Align"
@@ -186,7 +182,6 @@ export function NodeStyleFields({
             { value: 'end', label: 'End' }
           ]}
           onChange={(v) => updateStyle({ textAlign: v })}
-          pushSnapshot={pushSnapshot}
         />
       </CollapsibleSection>
       <CollapsibleSection title="Transform" defaultOpen={false}>

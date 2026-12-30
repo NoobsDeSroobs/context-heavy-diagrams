@@ -10,9 +10,9 @@ type Api = Record<string, unknown>
 type Change = () => Promise<void> | void
 // Marks what undo does not do yet. The check then asserts that it still does not, so the mark has
 // to be removed the day it does.
-// `saved at once` is for a change that leaves nothing to save: written to the file as it is made,
-// or read from it.
 export type Gap = 'not undone yet' | 'saved at once, not undone yet'
+// For a change that leaves nothing to save: written to the file as it is made, or read from it.
+export type SavedAtOnce = 'saved at once'
 
 const SAVED = {
   status: 'saved',
@@ -63,9 +63,11 @@ async function apply(api: Api, change: Change, from: Saved, unsaved = true): Pro
 }
 
 // Each change in turn is one step: undo takes them back one at a time, and redo brings them again.
-export async function checkSteps(api: Api, changes: Change[]): Promise<void> {
+export async function checkSteps(api: Api, changes: Change[], unsaved = true): Promise<void> {
   const states = [await save(api)]
-  for (const change of changes) states.push(await apply(api, change, states[states.length - 1]))
+  for (const change of changes) {
+    states.push(await apply(api, change, states[states.length - 1], unsaved))
+  }
 
   for (let i = changes.length - 1; i >= 0; i -= 1) {
     press('z')
@@ -81,8 +83,9 @@ export async function checkSteps(api: Api, changes: Change[]): Promise<void> {
   }
 }
 
-export async function checkUndo(api: Api, change: Change, gap?: Gap): Promise<void> {
+export async function checkUndo(api: Api, change: Change, gap?: Gap | SavedAtOnce): Promise<void> {
   if (!gap) return checkSteps(api, [change])
+  if (gap === 'saved at once') return checkSteps(api, [change], false)
   const before = await save(api)
   await apply(api, change, before, gap === 'not undone yet')
   press('z')

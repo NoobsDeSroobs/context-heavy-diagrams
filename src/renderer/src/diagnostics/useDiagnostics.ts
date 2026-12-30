@@ -32,7 +32,6 @@ export interface DiagnosticsState {
 export function useDiagnostics({
   setNodes,
   setEdges,
-  pushSnapshot,
   markDirty,
   currentPath
 }: CanvasApi): DiagnosticsState {
@@ -58,10 +57,7 @@ export function useDiagnostics({
 
   // Reconciles every eligible node/edge's metadata against `tags` via syncElementMetadata (see its
   // comment for the rules). Runs on file open, in case of hand-edited drift, and whenever the
-  // requiredTags template is edited. Deliberately not wrapped in pushSnapshot: this is a
-  // diagram-level settings change, not a canvas gesture, and requiredTags isn't part of the {nodes,
-  // edges} snapshot, so undoing the metadata edits without the template change would leave the two
-  // out of sync.
+  // requiredTags template is edited; written with the template, the two are one undo step.
   const runSync = useCallback(
     (tags: RequiredTagDefinition[]) => {
       const notices: string[] = []
@@ -149,7 +145,6 @@ export function useDiagnostics({
         newIcon = await addMiscIcon()
       }
       if (!newPath && !newIcon) return
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => {
           if (n.id !== entry.ownerId) return n
@@ -166,7 +161,7 @@ export function useDiagnostics({
       )
       setMissingFiles((prev) => prev.filter((m) => m.key !== entry.key))
     },
-    [currentPath, pushSnapshot, setNodes]
+    [currentPath, setNodes]
   )
 
   // Missing-file rows still awaiting a decision (dismissed ones hidden).

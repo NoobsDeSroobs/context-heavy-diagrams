@@ -32,7 +32,7 @@ export function useLegend({ store, markDirty }: CanvasApi): LegendState {
       setLegend((prev) => [...prev, { ...entry, id: newNodeId('legend') }])
       markDirty()
     },
-    [markDirty]
+    [setLegend, markDirty]
   )
 
   const updateLegendEntry = useCallback(
@@ -40,7 +40,7 @@ export function useLegend({ store, markDirty }: CanvasApi): LegendState {
       setLegend((prev) => prev.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)))
       markDirty()
     },
-    [markDirty]
+    [setLegend, markDirty]
   )
 
   const removeLegendEntry = useCallback(
@@ -48,7 +48,7 @@ export function useLegend({ store, markDirty }: CanvasApi): LegendState {
       setLegend((prev) => prev.filter((entry) => entry.id !== id))
       markDirty()
     },
-    [markDirty]
+    [setLegend, markDirty]
   )
 
   const toggleLegendPanel = useCallback(() => {

@@ -4,7 +4,6 @@ import type { AggregateMethod, CombineMethod, DiagramSecurity, RiskCell } from '
 import type { SecurityCrawlResult } from '@shared/threat-matrix/threatMatrixMath'
 import type { CanvasApi } from '../canvas/canvasApi'
 import { useDiagramField } from '../canvas/useDiagramField'
-import type { useHistory } from '../canvas/useHistory'
 import { useEventCallback } from '../canvas/useEventCallback'
 
 export interface ThreatMatrixState {
@@ -22,14 +21,11 @@ export interface ThreatMatrixState {
   removeSecurityEntity: (nodeId: string) => void
 }
 
-type History = ReturnType<typeof useHistory>
-
 // The Security Matrix persona's data (ADR 0082). Which persona is showing stays with the canvas;
 // the crawl below refreshes when it becomes the matrix.
 export function useThreatMatrix(
-  { store, graphRef, setNodes, pushSnapshot, markDirty, currentPath }: CanvasApi,
-  persona: 'diagram' | 'matrix',
-  { setPast, setFuture }: Pick<History, 'setPast' | 'setFuture'>
+  { store, graphRef, setNodes, markDirty, currentPath }: CanvasApi,
+  persona: 'diagram' | 'matrix'
 ): ThreatMatrixState {
   // Threat/risk model (ADR 0082) — same file-scoped / reset-on-load
   // treatment as the catalogs above. Kept as a non-null object with empty
@@ -43,14 +39,13 @@ export function useThreatMatrix(
   const [securityCombineMethod, setSecurityCombineMethod] = useState<CombineMethod>('multiply')
   const [securityAggregateMethod, setSecurityAggregateMethod] = useState<AggregateMethod>('average')
 
-  // Diagram-level config: threat catalog, matrix membership, hide lists,
-  // scales, methods. Not part of undo history (like the other catalogs).
+  // Diagram-level config: threat catalog, matrix membership, hide lists, scales.
   const updateSecurity = useCallback(
     (next: DiagramSecurity) => {
       setSecurity(next)
       markDirty()
     },
-    [markDirty]
+    [setSecurity, markDirty]
   )
 
   // Recursive rollup. The crawl walks each linked matrix entity's
@@ -83,11 +78,9 @@ export function useThreatMatrix(
     if (persona === 'matrix') refreshSecurityCrawl()
   }, [persona, refreshSecurityCrawl])
 
-  // One assessment cell on an entity (`null` clears it). Routed through the
-  // node history — a cell edit is undoable.
+  // One assessment cell on an entity (`null` clears it).
   const updateNodeSecurityCell = useCallback(
     (nodeId: string, threatId: string, cell: RiskCell | null) => {
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => {
           if (n.id !== nodeId) return n
@@ -103,13 +96,10 @@ export function useThreatMatrix(
       )
       markDirty()
     },
-    [setNodes, pushSnapshot, markDirty]
+    [setNodes, markDirty]
   )
 
-  // Removing a threat / an entity from the matrix is destructive and deliberately NOT an undo step;
-  // it also
-  // strips the affected cells from every history snapshot so an unrelated
-  // undo can't resurrect orphan `data.security` entries.
+  // Removing a threat or an entity takes its assessments with it, in the one step.
   const removeSecurityThreat = useCallback(
     (threatId: string) => {
       const strip = (nds: Node[]): Node[] =>
@@ -124,8 +114,6 @@ export function useThreatMatrix(
           return { ...n, data }
         })
       setNodes(strip)
-      setPast((p) => p.map((s) => ({ ...s, nodes: strip(s.nodes) })))
-      setFuture((f) => f.map((s) => ({ ...s, nodes: strip(s.nodes) })))
       setSecurity((cur) => ({
         ...cur,
         threats: cur.threats.filter((t) => t.id !== threatId),
@@ -133,7 +121,7 @@ export function useThreatMatrix(
       }))
       markDirty()
     },
-    [setNodes, markDirty, setPast, setFuture]
+    [setNodes, setSecurity, markDirty]
   )
 
   const removeSecurityEntity = useCallback(
@@ -146,8 +134,6 @@ export function useThreatMatrix(
           return { ...n, data }
         })
       setNodes(strip)
-      setPast((p) => p.map((s) => ({ ...s, nodes: strip(s.nodes) })))
-      setFuture((f) => f.map((s) => ({ ...s, nodes: strip(s.nodes) })))
       setSecurity((cur) => ({
         ...cur,
         matrixEntityIds: cur.matrixEntityIds.filter((id) => id !== nodeId),
@@ -155,7 +141,7 @@ export function useThreatMatrix(
       }))
       markDirty()
     },
-    [setNodes, markDirty, setPast, setFuture]
+    [setNodes, setSecurity, markDirty]
   )
 
   return {

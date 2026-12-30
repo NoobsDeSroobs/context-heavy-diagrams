@@ -190,14 +190,16 @@ export function useHighlights(
       if (!unchanged) resynced = candidate
     }
     if (resynced === highlights) return
-    const nextIds = new Set(resynced.map(highlightId))
     store.quietly(() => setHighlights(resynced))
-    setEnabledHighlightIds((prev) => {
-      const filtered = new Set([...prev].filter((id) => nextIds.has(id)))
-      return filtered.size === prev.size ? prev : filtered
-    })
     markDirty()
   }, [highlights, requiredTags, usedTags, store, setHighlights, markDirty])
+
+  // A highlight that is gone, however it went, is not switched on any more.
+  if (enabledHighlightIds.size > 0) {
+    const known = new Set(highlights.map(highlightId))
+    const kept = [...enabledHighlightIds].filter((id) => known.has(id))
+    if (kept.length < enabledHighlightIds.size) setEnabledHighlightIds(new Set(kept))
+  }
 
   const matchHighlights = useCallback(
     (metadata: Record<string, MetadataEntry> | undefined) =>

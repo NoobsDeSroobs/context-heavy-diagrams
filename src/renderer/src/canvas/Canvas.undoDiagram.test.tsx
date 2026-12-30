@@ -16,8 +16,7 @@ import {
   twoEntities
 } from './undoFixtures'
 
-// The rows that change the diagram as a whole, not one element. Undo covers elements and edges
-// only, so most of them are marked as gaps.
+// The rows that change the diagram as a whole, not one element.
 
 beforeAll(measureElements)
 
@@ -45,39 +44,27 @@ const tagged = (rest: Partial<DiagramFile> = {}): DiagramFile =>
 describe('diagram settings', () => {
   it('a choice', async () => {
     const { api } = await open(twoEntities())
-    await checkUndo(
-      api,
-      async () => {
-        await settings()
-        choose('Horizontal label background', 'Shrinkwrap')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await settings()
+      choose('Horizontal label background', 'Shrinkwrap')
+    })
   })
 
   it('a required tag', async () => {
     const { api } = await open(tagged())
-    await checkUndo(
-      api,
-      async () => {
-        await settings()
-        click('Add required tag')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await settings()
+      click('Add required tag')
+    })
   })
 
   it('adding an edge direction set', async () => {
     const { api } = await open(twoEntities())
-    await checkUndo(
-      api,
-      async () => {
-        await settings()
-        openSection('Edge direction sets')
-        click('Add direction set')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await settings()
+      openSection('Edge direction sets')
+      click('Add direction set')
+    })
   })
 })
 
@@ -92,39 +79,27 @@ describe('highlights', () => {
 
   it('adding a highlight', async () => {
     const { api } = await open(tagged())
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        click('Add highlight')
-        click('owner = Sam')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      click('Add highlight')
+      click('owner = Sam')
+    })
   })
 
   it('its colour', async () => {
     const { api } = await open(highlighted())
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        fireEvent.change(screen.getByTitle('Color'), { target: { value: '#00ff00' } })
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      fireEvent.change(screen.getByTitle('Color'), { target: { value: '#00ff00' } })
+    })
   })
 
   it('removing it', async () => {
     const { api } = await open(highlighted())
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        click('Remove')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      click('Remove')
+    })
   })
 })
 
@@ -139,26 +114,18 @@ describe('the legend', () => {
 
   it('the colour of an entry', async () => {
     const { api } = await open(described())
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        fireEvent.change(screen.getByLabelText('Change color'), { target: { value: '#00ff00' } })
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      fireEvent.change(screen.getByLabelText('Change color'), { target: { value: '#00ff00' } })
+    })
   })
 
   it('removing an entry', async () => {
     const { api } = await open(described())
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        click('Remove')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      click('Remove')
+    })
   })
 
   it('the line new edges are drawn with', async () => {
@@ -167,14 +134,10 @@ describe('the legend', () => {
         legend: [{ id: 'data', kind: 'line', label: 'Data flow', lineStyle: 'dashed' }]
       })
     )
-    await checkUndo(
-      api,
-      async () => {
-        click('Default style for newly drawn edges')
-        fireEvent.click(await screen.findByRole('button', { name: 'Data flow' }))
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      click('Default style for newly drawn edges')
+      fireEvent.click(await screen.findByRole('button', { name: 'Data flow' }))
+    })
   })
 })
 
@@ -191,15 +154,11 @@ describe('visibility sets', () => {
 
   it('adding a set', async () => {
     const { api } = await open(twoEntities())
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        type('New set name', 'Proposed')
-        click('Add set')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      type('New set name', 'Proposed')
+      click('Add set')
+    })
   })
 
   it('putting an element in a set', async () => {
@@ -224,14 +183,10 @@ describe('visibility sets', () => {
   it('deleting a set', async () => {
     vi.stubGlobal('confirm', () => true)
     const { api } = await open(withSet(true))
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        click('Delete Today')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      click('Delete Today')
+    })
   })
 })
 
@@ -243,15 +198,11 @@ describe('stories', () => {
 
   it('adding a story', async () => {
     const { api } = await open(twoEntities({ visibilitySets: [{ id: 's1', name: 'Today' }] }))
-    await checkUndo(
-      api,
-      async () => {
-        await show()
-        type('New story name', 'Integration')
-        click('Add story')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await show()
+      type('New story name', 'Integration')
+      click('Add story')
+    })
   })
 })
 
@@ -286,39 +237,27 @@ describe('the security matrix', () => {
 
   it('renaming a threat', async () => {
     const { api } = await open(assessed())
-    await checkUndo(
-      api,
-      async () => {
-        await manage()
-        fill(screen.getByDisplayValue('Theft'), 'Fire')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await manage()
+      fill(screen.getByDisplayValue('Theft'), 'Fire')
+    })
   })
 
   it('adding an entity to the matrix', async () => {
     const { api } = await open(assessed())
-    await checkUndo(
-      api,
-      async () => {
-        await manage()
-        click(/Add all 1 entity/)
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await manage()
+      click(/Add all 1 entity/)
+    })
   })
 
   it('removing a threat', async () => {
     const { api } = await open(assessed())
-    await checkUndo(
-      api,
-      async () => {
-        await manage()
-        click('Remove "Theft"')
-        click('Delete')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await manage()
+      click('Remove "Theft"')
+      click('Delete')
+    })
   })
 })
 
@@ -327,14 +266,10 @@ describe('renaming and deleting in the lists', () => {
 
   it('renaming a set', async () => {
     const { api } = await open(withSet())
-    await checkUndo(
-      api,
-      async () => {
-        click('Show visibility sets')
-        fill(await screen.findByRole('textbox', { name: 'Set name' }), 'Now')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      click('Show visibility sets')
+      fill(await screen.findByRole('textbox', { name: 'Set name' }), 'Now')
+    })
   })
 
   const storied = (): DiagramFile => ({
@@ -349,27 +284,19 @@ describe('renaming and deleting in the lists', () => {
 
   it('adding a step to a story', async () => {
     const { api } = await open(storied())
-    await checkUndo(
-      api,
-      async () => {
-        await stories()
-        click('+ Step')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await stories()
+      click('+ Step')
+    })
   })
 
   it('deleting a story', async () => {
     vi.stubGlobal('confirm', () => true)
     const { api } = await open(storied())
-    await checkUndo(
-      api,
-      async () => {
-        await stories()
-        click('Delete Integration')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await stories()
+      click('Delete Integration')
+    })
   })
 
   const directed = (): DiagramFile =>
@@ -385,27 +312,19 @@ describe('renaming and deleting in the lists', () => {
 
   it('renaming an edge direction set', async () => {
     const { api } = await open(directed())
-    await checkUndo(
-      api,
-      async () => {
-        await directions()
-        fill(screen.getByDisplayValue('Data flow'), 'Calls')
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await directions()
+      fill(screen.getByDisplayValue('Data flow'), 'Calls')
+    })
   })
 
   it('deleting an edge direction set', async () => {
     vi.stubGlobal('confirm', () => true)
     const { api } = await open(directed())
-    await checkUndo(
-      api,
-      async () => {
-        await directions()
-        fireEvent.click(screen.getByTitle(/^Delete this reading/))
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      await directions()
+      fireEvent.click(screen.getByTitle(/^Delete this reading/))
+    })
   })
 
   it('removing a highlight group', async () => {
@@ -425,14 +344,10 @@ describe('renaming and deleting in the lists', () => {
         }
       )
     )
-    await checkUndo(
-      api,
-      async () => {
-        click('Show highlights')
-        fireEvent.click(await screen.findByRole('button', { name: 'Remove group owner' }))
-      },
-      'not undone yet'
-    )
+    await checkUndo(api, async () => {
+      click('Show highlights')
+      fireEvent.click(await screen.findByRole('button', { name: 'Remove group owner' }))
+    })
   })
 })
 

@@ -107,8 +107,7 @@ describe('the properties panel', () => {
         const width = within(openSection('Border')).getByLabelText('Width')
         fireEvent.focus(width)
         fireEvent.blur(width)
-      },
-      'not undone yet'
+      }
     )
   })
 })
@@ -258,7 +257,7 @@ describe('links and notes', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Link to existing diagram…' }))
         await waitFor(() => expect(api.saveDocument).toHaveBeenCalled())
       },
-      'saved at once, not undone yet'
+      'saved at once'
     )
   })
 })
