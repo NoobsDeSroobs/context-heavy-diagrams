@@ -3232,7 +3232,13 @@ function CanvasInner(): React.JSX.Element {
     updatePreferences
   })
 
-  const { handleLinkClick } = useLinks({ nodes, currentPath, persistDiagram, openContextMenu })
+  const { handleLinkClick } = useLinks({
+    nodes,
+    setNodes,
+    currentPath,
+    persistDiagram,
+    openContextMenu
+  })
 
   const {
     styleBrush,

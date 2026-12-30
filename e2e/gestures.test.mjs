@@ -281,17 +281,16 @@ test('dragging a connection onto empty canvas', { timeout: 60000 }, async (t) =>
   )
 })
 
-// Undo does not take back an arrow nudge yet: it takes no step, so there is nothing to undo. Turn
-// this into the same check as the others when it does.
 test('nudging with the arrow keys', { timeout: 60000 }, async (t) => {
   const app = await open(t, twoEntities())
-  const { page } = app
-  await node(page, 'a').click()
-  await page.keyboard.press('ArrowRight')
-  const nudged = nodeA(await app.save()).position
-  assert.ok(nudged.x > 0, 'the arrow key moved the element')
-
-  await page.keyboard.press('ControlOrMeta+z')
-  await page.waitForTimeout(500)
-  assert.equal((await page.title()).startsWith('•'), false, 'undo changed nothing')
+  await node(app.page, 'a').click()
+  // Several presses in a row are one step.
+  const { before, after } = await undoAndRedo(
+    app,
+    (d) => nodeA(d).position,
+    async () => {
+      for (let i = 0; i < 4; i++) await app.page.keyboard.press('ArrowRight')
+    }
+  )
+  assert.ok(after.x > before.x)
 })
