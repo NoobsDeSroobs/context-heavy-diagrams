@@ -11,7 +11,8 @@ Going back is dependable, and a version worth keeping stays reachable however mu
 ## Tasks
 
 - [ ] Discuss the maintainer's ideas and settle the design before any code
-- [ ] Undo and redo mark the diagram as changed
+- [x] Undo and redo mark the diagram as changed
+- [ ] List what undo covers, item by item, and how it affects each (the maintainer leans towards most things)
 - [ ] Decide what undo covers, and how a change gets into the history
 - [ ] A version view: lock in a version so that it is always available, whatever is changed later
 
@@ -33,7 +34,7 @@ How it works today, read from the code on 2026-12-29:
 
 What is wrong or missing (read from the code, not tried in the app):
 
-- **Undo and redo do not mark the diagram as changed.** After a save, undo leaves it marked as saved: closing does not ask, and no recovery copy is written ([ADR 0040](../../decisions/0040-unsaved-work-and-outside-changes-are-never-lost-or-silently-overwritten.md)).
+- Fixed: undo and redo did not mark the diagram as changed, so after a save an undo was lost on closing without a question.
 - **Not undoable at all:** the legend, highlights, visibility sets, stories, required tags, edge direction sets, the security catalogues, and the diagram's own settings.
 - **Half undone:** undoing the deletion of a visibility set brings back which elements were in it, but not the set, so nothing shows.
 - **Out of step:** changing required tags rewrites elements without a snapshot, so a later undo can bring back elements that do not follow the template.

@@ -80,7 +80,9 @@ export function useHistory({
     setPast((prev) => prev.slice(0, -1))
     setNodes(previous.nodes)
     setEdges(previous.edges)
-  }, [past, graphRef, setNodes, setEdges])
+    // Going back is a change too: the file on disk may hold what was just undone (ADR 0040).
+    markDirty()
+  }, [past, graphRef, setNodes, setEdges, markDirty])
 
   const redo = useCallback(() => {
     if (future.length === 0) return
@@ -89,7 +91,8 @@ export function useHistory({
     setFuture((prev) => prev.slice(0, -1))
     setNodes(next.nodes)
     setEdges(next.edges)
-  }, [future, graphRef, setNodes, setEdges])
+    markDirty()
+  }, [future, graphRef, setNodes, setEdges, markDirty])
 
   return {
     past,

@@ -4,6 +4,10 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ## 0.25.0 (unreleased)
 
+### Fixed
+
+- **Undo and redo now mark the diagram as unsaved.** After a save, an undo left the diagram marked as saved, so closing did not ask and the undo was lost.
+
 ## 0.24.0 (2026-12-29)
 
 ### Added
