@@ -30,7 +30,6 @@ Complete field-by-field reference. Read the relevant section rather than the who
 ```json
 {
   "version": 1,
-  "viewport": { "x": 0, "y": 0, "zoom": 1 },
   "metadata": { "owner": "platform-team" },
   "requiredTags": [ { "key": "environment", "allowedValues": ["dev", "staging", "prod"], "defaultValue": "dev", "lock": "lockedEditable" } ],
   "highlights": [ { "key": "environment", "value": "prod", "color": "#e6194b" } ],
@@ -49,7 +48,6 @@ Complete field-by-field reference. Read the relevant section rather than the who
 |---|---|---|
 | `version` | `1` | Format version. Currently always `1`. |
 | `savedWith` | string | Version of the Context-Heavy Diagrams application that last wrote the file (e.g. `"0.2.1"`), written right after `version`; the app warns when it opens a file marked newer than itself. **Leave an existing value exactly as it is, and never add one** — only the application sets it. Absent means unknown, which is normal for files an assistant created. |
-| `viewport` | object | Camera position when last saved: `x`, `y` (pan offset) and `zoom` (scale, `1` = 100%). Purely cosmetic. |
 | `metadata` | object | Diagram-level free-form key/value bag (plain JSON values, no locking at this level — that's `requiredTags`). Absent means none set. Same `JsonValue` shape as a metadata entry's `value`, just not wrapped in `{value, lock}`. |
 | `requiredTags` | array of RequiredTagDefinition | Template for what every Entity/Container/Edge must carry — see [Required tags](#required-tags). Absent means none. |
 | `highlights` | array of HighlightDefinition | Catalog of tag-based visual highlights — see [Highlights](#highlights). Absent means none. Enabled/disabled state is never stored here. |

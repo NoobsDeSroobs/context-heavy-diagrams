@@ -33,7 +33,7 @@ Missing targets are meant to be recoverable, not fatal — the app shows "not fo
 
 ## Reading a file: mental model
 
-- Top-level object has `version`, optional `savedWith` (the app version that last saved the file: **leave it untouched, never invent one**), `viewport` (cosmetic camera position, ignore for meaning), optional `metadata`/`requiredTags`/`highlights`/`legend`/`gravityPresets`/`edgeDirectionSets`/`security`, and the two arrays that matter: `nodes` and `edges`.
+- Top-level object has `version`, optional `savedWith` (the app version that last saved the file: **leave it untouched, never invent one**), optional `metadata`/`requiredTags`/`highlights`/`legend`/`gravityPresets`/`edgeDirectionSets`/`security`, and the two arrays that matter: `nodes` and `edges`.
 - **Coordinate systems differ by context** — get this wrong and every position calculation is wrong:
   - A top-level node's `position` is absolute canvas coordinates.
   - A node with `parentId` set has `position` relative to *its parent's own top-left corner*, not the canvas.
@@ -86,7 +86,6 @@ A two-node, one-edge diagram, correctly formatted:
 ```json
 {
   "version": 1,
-  "viewport": { "x": 0, "y": 0, "zoom": 1 },
   "nodes": [
     {
       "id": "entity-1",
