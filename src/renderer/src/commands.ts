@@ -105,7 +105,7 @@ export const COMMANDS = [
     id: 'edit.duplicate',
     title: 'Duplicate selection',
     category: 'Edit',
-    binding: { key: 'd', mod: true },
+    binding: { key: 'd', mod: true, shift: false },
     deferToTextField: true
   },
   {
@@ -135,6 +135,13 @@ export const COMMANDS = [
     title: 'Select everything',
     category: 'Selection',
     binding: { key: 'a', mod: true, shift: false },
+    deferToTextField: true
+  },
+  {
+    id: 'selection.reselect',
+    title: 'Select again what was selected before',
+    category: 'Selection',
+    binding: { key: 'd', mod: true, shift: true },
     deferToTextField: true
   },
   {

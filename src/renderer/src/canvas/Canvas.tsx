@@ -195,6 +195,7 @@ import { useTheme } from '../styling/theme'
 import { useEventCallback } from './useEventCallback'
 import { useHistory } from './useHistory'
 import { useFocusSteps } from './useFocusSteps'
+import { useReselect } from './useReselect'
 import { createDiagramStore } from './diagramStore'
 import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
@@ -2354,6 +2355,13 @@ function CanvasInner(): React.JSX.Element {
     )
   }, [setNodes, setEdges, isVisibleElement])
 
+  // A hidden element is never selected (ADR 0194).
+  const canSelect = useCallback(
+    (item: Node | Edge) => isVisibleElement(setIdsOf(item)),
+    [isVisibleElement]
+  )
+  const { canReselect, reselect } = useReselect(store, canSelect)
+
   const deselectAll = useCallback(() => {
     setNodes((nds) => nds.map((n) => (n.selected ? { ...n, selected: false } : n)))
     setEdges((eds) => eds.map((e) => (e.selected ? { ...e, selected: false } : e)))
@@ -3287,6 +3295,7 @@ function CanvasInner(): React.JSX.Element {
       'view.changesSinceLastSave': toggleChangesPanel,
       'view.toggleEdgeAnimation': toggleEdgeAnimation,
       'selection.selectAll': selectAll,
+      'selection.reselect': reselect,
       'selection.tidyUp': () => tidySelected(),
       'edit.duplicate': duplicateSelected,
       // Ctrl+C defers to a live text selection (window.getSelection()) even
@@ -3400,6 +3409,7 @@ function CanvasInner(): React.JSX.Element {
     handleNew,
     handleClose,
     selectAll,
+    reselect,
     tidySelected,
     duplicateSelected,
     copySelection,
@@ -3900,6 +3910,8 @@ function CanvasInner(): React.JSX.Element {
     pasteFromClipboard,
     duplicateSelected,
     selectAll,
+    canReselect,
+    reselect,
     reverseEdges,
     toggleStyleBrush,
     pasteStyleToSelection,
