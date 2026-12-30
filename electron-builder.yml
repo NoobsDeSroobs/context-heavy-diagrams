@@ -2,14 +2,16 @@ appId: com.contextheavydiagrams.app
 productName: Context-Heavy Diagrams
 directories:
   buildResources: build
+# What goes into the app is what is listed here: anything else in the project folder stays out,
+# git-ignored files included, which electron-builder would otherwise pack. It adds the runtime
+# dependencies from node_modules itself.
 files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - resources/**
+  - package.json
   - '!**/.vscode/*'
-  - '!src/*'
-  - '!e2e/*'
-  - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md}'
-  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
-  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 asarUnpack:
   - resources/**
 # The licence and the third-party notices go where a person can read them, not only inside
