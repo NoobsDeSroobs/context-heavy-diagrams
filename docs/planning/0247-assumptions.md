@@ -26,13 +26,13 @@ Working note for [epic 0247](epics/0247-rethink-undo-and-redo.md). Made while bu
 - Undoing a saved rename gives the note its old file name back at the next save.
 - Linking a diagram: if the save is cancelled, the link stays as an unsaved change.
 
-## Agreed but not built
+## Hidden changes (R6)
 
-- **Saying that an undone change was in a hidden set** (R6, D2).
+- Undo and redo show a notice naming the hidden visibility sets; it goes when they are shown, or on Dismiss. It does not show the sets for you.
+- What undo brings back into a hidden set is not selected, so that Delete cannot reach it.
+
+## Not built
+
 - **Note text** stays out of the diagram's history, since D7 is undecided.
 - Showing what undo changed (R5, deferred) and locked versions (parked).
-
-## Still to do
-
-- A new ADR to replace ADR 0018, later.
-- Epic, undo list, `PROGRESS.md`, changelog, and the check of the two architecture diagrams before a pull request.
+- A new ADR to replace ADR 0018.

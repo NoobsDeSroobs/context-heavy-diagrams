@@ -4,8 +4,22 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ## 0.25.0 (unreleased)
 
+### Added
+
+- **Undo covers everything saved in the diagram**, not only elements and connections: the legend, highlights, visibility sets, stories, required tags, edge direction sets, the security matrix and the diagram's settings. So do reloading after an outside change, linking a diagram and the link to a new note. What is only a way of looking at the diagram, such as which sets are shown, is not undone.
+- **Reselect** (Edit menu, Ctrl+Shift+D) selects again what was selected before.
+- **Undo and redo say so when they change something hidden** by a visibility set.
+
+### Changed
+
+- **Steps are what you did.** A field is one step from entering it to leaving it, a change that changes nothing takes no step, and moving or resizing the same things again within five seconds joins the last step. Undo selects again what the change was made to.
+- **Removing a missing file's reference in Diagnostics acts at once**, and Undo takes it back. The list of removals staged until the next save is gone.
+- **Ctrl+Shift+D no longer duplicates**; Ctrl+D still does.
+
 ### Fixed
 
+- **Undoing after a save no longer points an element at a note file that has been renamed.**
+- **Deleting a visibility set can be undone as a whole**, the set and not only which elements were in it.
 - **One drag is one undo step again.** Dragging a bend point or a segment of an edge, a point of a line, a textbox's rotate handle or a behaviour's free label took a step for every mouse move, so one drag could push all 50 steps of history out. Pressing one of these without dragging no longer takes a step.
 
 ## 0.24.1 (2026-12-30)
