@@ -34,7 +34,9 @@ describe('undo across a save that renamed a note', () => {
       .mockResolvedValueOnce(saved({ a: { path: 'test/notes/Invoicing-a.md', stamp: '2:2' } }))
       .mockResolvedValue(saved({}))
     await open(
-      diagramOf([entity('a', 'Billing', 0, { data: { notes: 'test/notes/Billing-a.md' } })]),
+      diagramOf([
+        entity('a', 'Billing', 0, { data: { label: 'Billing', notes: 'test/notes/Billing-a.md' } })
+      ]),
       {
         saveDocument,
         checkFiles: vi.fn(async (_path: string, files: unknown[]) =>
