@@ -315,3 +315,23 @@ test('orphaned edits: only an edited note whose element is gone is listed', () =
     { nodeId: 'never-saved', path: null, content: 'draft' }
   ])
 })
+
+test('loading the file a new note ran into links it, so the diagram is written', () => {
+  const op = {
+    kind: 'write',
+    nodeId: 'n',
+    from: null,
+    to: 'd/notes/A-1.md',
+    content: 'typed',
+    expectedStamp: null
+  }
+  const r = resolveConflicts([op], { n: 'disk' })
+  assert.deepEqual(r, {
+    runOps: [],
+    adoptDiskNodeIds: ['n'],
+    writeHub: true,
+    reloadHub: false
+  })
+  // With the diagram reloaded there is nothing to link to: the typed text stays unsaved.
+  assert.deepEqual(resolveConflicts([op], { n: 'disk', hub: 'disk' }).adoptDiskNodeIds, [])
+})

@@ -61,6 +61,8 @@ export default function ConflictDialog(): React.JSX.Element | null {
   if (!pending) return null
   const { items } = pending
   const allChosen = items.every((item) => choices[item.key] !== undefined)
+  const onlyExisting = items.every((item) => item.existingPath !== undefined)
+  const anyExisting = items.some((item) => item.existingPath !== undefined)
   const setAll = (decision: Decision): void =>
     setChoices(Object.fromEntries(items.map((item) => [item.key, decision])))
 
@@ -68,14 +70,20 @@ export default function ConflictDialog(): React.JSX.Element | null {
     <div className="about-dialog-overlay">
       <div className="about-dialog conflict-dialog" role="alertdialog" aria-modal="true">
         <div className="about-dialog-toolbar">
-          <span className="about-dialog-title">Changed outside the app</span>
+          <span className="about-dialog-title">
+            {onlyExisting ? 'A note file is already there' : 'Changed outside the app'}
+          </span>
         </div>
         <div className="about-dialog-body">
-          <p>
-            Everything else was saved. {items.length === 1 ? 'This file has' : 'These files have'}{' '}
-            unsaved changes here AND {items.length === 1 ? 'was' : 'were'} changed outside the app.
-            Choose what to keep for each:
-          </p>
+          {anyExisting ? (
+            <p>Everything else was saved. Choose what to keep for each:</p>
+          ) : (
+            <p>
+              Everything else was saved. {items.length === 1 ? 'This file has' : 'These files have'}{' '}
+              unsaved changes here AND {items.length === 1 ? 'was' : 'were'} changed outside the
+              app. Choose what to keep for each:
+            </p>
+          )}
           <ul className="conflict-dialog-list">
             {items.map((item) => {
               const choice = choices[item.key]
@@ -89,7 +97,7 @@ export default function ConflictDialog(): React.JSX.Element | null {
                       aria-pressed={choice === 'mine'}
                       onClick={() => setChoices((c) => ({ ...c, [item.key]: 'mine' }))}
                     >
-                      Keep mine
+                      {item.existingPath === undefined ? 'Keep mine' : 'Overwrite'}
                     </button>
                     <button
                       type="button"
@@ -97,9 +105,15 @@ export default function ConflictDialog(): React.JSX.Element | null {
                       aria-pressed={choice === 'disk'}
                       onClick={() => setChoices((c) => ({ ...c, [item.key]: 'disk' }))}
                     >
-                      Take disk
+                      {item.existingPath === undefined ? 'Take disk' : 'Load it'}
                     </button>
                   </span>
+                  {item.existingPath !== undefined && (
+                    <span className="conflict-dialog-hint">
+                      {item.existingPath} exists with other text. Load it uses that text and drops
+                      what you typed.
+                    </span>
+                  )}
                   {item.key === HUB_KEY && choice === 'disk' && (
                     <span className="conflict-dialog-hint">
                       Reloads the diagram from disk — your unsaved changes to the diagram itself are
