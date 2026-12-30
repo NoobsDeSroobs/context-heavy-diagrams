@@ -35,4 +35,3 @@ Working note for [epic 0247](epics/0247-rethink-undo-and-redo.md). Made while bu
 
 - **Note text** stays out of the diagram's history, since D7 is undecided.
 - Showing what undo changed (R5, deferred) and locked versions (parked).
-- A new ADR to replace ADR 0018.

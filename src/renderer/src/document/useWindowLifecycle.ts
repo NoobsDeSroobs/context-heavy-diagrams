@@ -88,8 +88,7 @@ export function useWindowLifecycle(
   // A window opened with an initial diagram (File -> Open, or either link-navigation flow) gets it
   // via a ?path= query string, read here rather than in main so it reuses the tested load path (ADR
   // 0023). Ref-guarded, not an empty deps array, so it survives StrictMode's dev double-invoke and
-  // doesn't re-fire if loadDiagramIntoCanvas's identity changes (ADR 0018 covers why this file is
-  // careful about effect double-runs).
+  // doesn't re-fire if loadDiagramIntoCanvas's identity changes.
   const initialLoadDone = useRef(false)
   useEffect(() => {
     if (initialLoadDone.current) return

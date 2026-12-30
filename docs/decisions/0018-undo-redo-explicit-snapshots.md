@@ -2,6 +2,7 @@
 
 ## Status
 Accepted
+Superseded by: [0202](0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)
 
 ## Context
 Undo/redo needed a single mechanism that reliably captures a snapshot of `{nodes, edges}` before every real mutation, regardless of which code path performed it. That's harder than it sounds: most real edits (`updateNodeData`, used throughout `ShapeNode`/`TextNode`/`ContainerNode` for label/icon/link/connection-point edits, plus direct `setNodes` calls for add/duplicate/save) bypass React Flow's `onNodesChange`/`onEdgesChange` entirely — `updateNodeData` writes straight to React Flow's own internal store, not through the app's change handlers. A mechanism keyed only off `onNodesChange`/`onEdgesChange` would silently miss most of the app's actual mutations.
