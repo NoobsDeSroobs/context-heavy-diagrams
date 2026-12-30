@@ -15,7 +15,7 @@ Going back is dependable, and a version worth keeping stays reachable however mu
 - [x] List what undo covers, item by item, and how it affects each: [working list](../0247-undo-list.md)
 - [x] One store for everything saved, which records the history itself
 - [ ] Review what was assumed while building it: [assumptions](../0247-assumptions.md)
-- [ ] Try it in the app on Windows and Linux
+- [x] Try it in the app on Windows and Linux
 - [x] A new ADR in place of 0018: [0202](../../decisions/0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)
 - [ ] Decide whether note text enters the history (D7)
 - [ ] A version view: lock in a version so that it is always available, whatever is changed later (parked)
