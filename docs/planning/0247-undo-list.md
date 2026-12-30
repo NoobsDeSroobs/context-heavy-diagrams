@@ -68,7 +68,7 @@ My answers to your calls. Argue back in **Your answer**.
 |---|---|---|---|
 | Drag an element, also into or out of a container | Yes | One per drag | |
 | Move with the arrow keys | **No**. It now counts as changed and is saved (fixed 2026-12-30) | One per burst (R12) |  |
-| Resize, rotate | Yes | One per gesture | |
+| Resize, rotate | Yes, but rotating takes a step per mouse move | One per gesture | |
 | Type a position, size or angle | Yes | One per field | |
 | Align, distribute, tidy | Yes, one step | As today | |
 | Attach contained elements, detach from container | Yes | As today | |
@@ -82,11 +82,11 @@ My answers to your calls. Argue back in **Your answer**.
 | Reconnect an end | Yes | One | |
 | Reverse direction | Yes | One, also for several edges | |
 | Attach automatically, attach here | Yes | One | |
-| Add, move, remove a bend point or segment; its curve weight | Yes | One per gesture | |
+| Add, move, remove a bend point or segment; its curve weight | Yes, but dragging takes a step per mouse move | One per gesture | |
 | Reset route | Yes, one step | As today | |
 | Slide a label along the edge | Yes | One per drag | |
 | Add, move, remove a gap (portal) | Yes | One per action | |
-| Points of a freeform line | Yes | One per gesture | |
+| Points of a freeform line | Yes, but dragging takes a step per mouse move | One per gesture | |
 
 ## Text
 

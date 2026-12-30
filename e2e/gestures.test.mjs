@@ -1,0 +1,269 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { entity, launch } from './app.mjs'
+
+// One test per kind of gesture, each with undo. These need true layout, which only the built app
+// has.
+
+const twoEntities = (edges = []) => ({
+  version: 1,
+  nodes: [entity('a', 'Billing', 0), entity('b', 'Ticketing', 300)],
+  edges
+})
+
+const link = () => ({
+  id: 'e1',
+  type: 'labeled',
+  source: 'a',
+  target: 'b',
+  sourceHandle: 'right',
+  targetHandle: 'left'
+})
+
+async function open(t, diagram) {
+  const app = await launch(diagram)
+  t.after(() => app.close())
+  await app.page.locator('.react-flow__node').first().waitFor()
+  // Frame the diagram again once the window has settled: it may still be growing when the diagram
+  // is first framed, and a textbox can then be left outside the view.
+  await app.page.waitForTimeout(1000)
+  await app.page.locator('.react-flow__controls-fitview').click()
+  return app
+}
+
+const node = (page, id) => page.locator(`.react-flow__node[data-id="${id}"]`)
+
+async function centre(locator) {
+  const box = await locator.boundingBox()
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+async function drag(page, from, to) {
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(to.x, to.y, { steps: 10 })
+  await page.mouse.up()
+}
+
+const by = (point, x, y) => ({ x: point.x + x, y: point.y + y })
+
+// The saved diagram goes back with undo and comes again with redo. `of` picks the part the gesture
+// changes; returns that part before and after. `gap` marks a gesture that records a step for every
+// mouse move, so that one undo does not take it back: remove the mark when it does.
+async function undoAndRedo(app, of, gesture, gap) {
+  const before = of(await app.read())
+  await gesture()
+  const after = of(await app.save())
+  assert.notDeepEqual(after, before, 'the gesture changed the diagram')
+
+  await app.page.keyboard.press('ControlOrMeta+z')
+  if (gap) {
+    assert.notDeepEqual(of(await app.save()), before, 'one undo takes it back: remove the gap mark')
+    return { before, after }
+  }
+  assert.deepEqual(of(await app.save()), before, 'undo')
+
+  await app.page.keyboard.press('ControlOrMeta+Shift+Z')
+  assert.deepEqual(of(await app.save()), after, 'redo')
+  return { before, after }
+}
+
+const nodeA = (diagram) => diagram.nodes.find((n) => n.id === 'a')
+
+test('moving an element', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities())
+  const { before, after } = await undoAndRedo(
+    app,
+    (d) => nodeA(d).position,
+    async () => {
+      const from = await centre(node(app.page, 'a'))
+      await drag(app.page, from, by(from, 120, 80))
+    }
+  )
+  assert.ok(after.x > before.x && after.y > before.y)
+})
+
+test('resizing an element', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities())
+  const { before, after } = await undoAndRedo(
+    app,
+    (d) => nodeA(d).size,
+    async () => {
+      await node(app.page, 'a').click()
+      const corner = node(app.page, 'a').locator('.react-flow__resize-control.handle.bottom.right')
+      const from = await centre(corner)
+      await drag(app.page, from, by(from, 80, 60))
+    }
+  )
+  assert.ok(after.width > before.width && after.height > before.height)
+})
+
+test('rotating a textbox', { timeout: 60000 }, async (t) => {
+  const diagram = twoEntities()
+  diagram.nodes[0] = { ...entity('a', 'A textbox', 0), type: 'text' }
+  const app = await open(t, diagram)
+  await undoAndRedo(
+    app,
+    (d) => nodeA(d).rotation ?? 0,
+    async () => {
+      await node(app.page, 'a').click()
+      const handle = node(app.page, 'a').locator('.text-node-rotate-handle')
+      const from = await centre(handle)
+      await drag(app.page, from, by(from, 90, 90))
+    },
+    'a step per mouse move'
+  )
+})
+
+test('dragging a bend point', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities([link()]))
+  const { page } = app
+  const from = await centre(node(page, 'a'))
+  const to = await centre(node(page, 'b'))
+  const middle = { x: (from.x + to.x) / 2, y: from.y }
+  await page.mouse.click(middle.x, middle.y, { button: 'right' })
+  await page.getByRole('button', { name: 'Add point here' }).click()
+  await app.save()
+
+  await undoAndRedo(
+    app,
+    (d) => d.edges[0].points,
+    async () => {
+      await page.mouse.move(middle.x, middle.y)
+      const point = await centre(page.locator('.edge-bend-point'))
+      await drag(page, point, by(point, 0, 90))
+    },
+    'a step per mouse move'
+  )
+})
+
+test('dragging a segment of a stepped edge', { timeout: 60000 }, async (t) => {
+  const diagram = twoEntities([{ ...link(), style: { routingStyle: 'step' } }])
+  diagram.nodes[1].position.y = 200
+  const app = await open(t, diagram)
+  const { page } = app
+  await undoAndRedo(
+    app,
+    (d) => d.edges[0].points ?? [],
+    async () => {
+      const from = await centre(node(page, 'a'))
+      const to = await centre(node(page, 'b'))
+      // The handles show on a hovered or selected edge.
+      await page.mouse.click((from.x + to.x) / 2, (from.y + to.y) / 2)
+      const handle = await centre(page.locator('.edge-segment-handle-v').first())
+      await drag(page, handle, by(handle, 60, 0))
+    },
+    'a step per mouse move'
+  )
+})
+
+test('dragging a point of a line', { timeout: 60000 }, async (t) => {
+  const diagram = twoEntities()
+  diagram.nodes.push({
+    id: 'l',
+    type: 'line',
+    position: { x: 0, y: 150 },
+    size: { width: 200, height: 20 },
+    data: {
+      points: [
+        { x: 0, y: 0 },
+        { x: 200, y: 0 }
+      ]
+    }
+  })
+  const app = await open(t, diagram)
+  const { page } = app
+  await undoAndRedo(
+    app,
+    (d) => d.nodes.find((n) => n.id === 'l').data.points,
+    async () => {
+      // The points show on a selected line: click half way along it.
+      const [a, b] = [await node(page, 'a').boundingBox(), await node(page, 'b').boundingBox()]
+      const zoom = a.width / 140
+      await page.mouse.click(a.x + 100 * zoom, b.y + 150 * zoom)
+      const point = await centre(page.locator('.line-node-point').last())
+      await drag(page, point, by(point, 0, 80))
+    },
+    'a step per mouse move'
+  )
+})
+
+test('sliding a label along its edge', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities([{ ...link(), label: 'calls' }]))
+  const { page } = app
+  await undoAndRedo(
+    app,
+    (d) => d.edges[0].style?.labelPosition ?? 0.5,
+    async () => {
+      const from = await centre(page.locator('.edge-label-text'))
+      await page.keyboard.down('Alt')
+      await drag(page, from, by(from, 60, 0))
+      await page.keyboard.up('Alt')
+    }
+  )
+})
+
+test('connecting two elements', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities())
+  const { page } = app
+  await undoAndRedo(
+    app,
+    (d) => d.edges.map((e) => [e.source, e.target]),
+    async () => {
+      await node(page, 'a').hover()
+      const from = await centre(node(page, 'a').locator('[data-handleid="right"]').first())
+      const to = await centre(node(page, 'b').locator('[data-handleid="left"]').first())
+      await drag(page, from, to)
+    }
+  )
+})
+
+test('moving an end of an edge to another element', { timeout: 60000 }, async (t) => {
+  const diagram = twoEntities([link()])
+  diagram.nodes.push(entity('c', 'Payments', 150))
+  diagram.nodes[2].position.y = 200
+  const app = await open(t, diagram)
+  const { page } = app
+  await undoAndRedo(
+    app,
+    (d) => d.edges.map((e) => [e.source, e.target]),
+    async () => {
+      const from = await centre(page.locator('.react-flow__edgeupdater-target'))
+      await node(page, 'c').hover()
+      const to = await centre(node(page, 'c').locator('[data-handleid="top"]').first())
+      await drag(page, from, to)
+    }
+  )
+})
+
+test('dragging a connection onto empty canvas', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities())
+  const { page } = app
+  await undoAndRedo(
+    app,
+    (d) => [d.nodes.length, d.edges.length],
+    async () => {
+      await node(page, 'a').hover()
+      const from = await centre(node(page, 'a').locator('[data-handleid="bottom"]').first())
+      await drag(page, from, by(from, 0, 200))
+      // The new element opens with its name field: leave it, so that Ctrl+Z reaches the diagram.
+      await page.waitForFunction(() => document.activeElement?.tagName === 'TEXTAREA')
+      await page.keyboard.press('Escape')
+    }
+  )
+})
+
+// Undo does not take back an arrow nudge yet: it takes no step, so there is nothing to undo. Turn
+// this into the same check as the others when it does.
+test('nudging with the arrow keys', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities())
+  const { page } = app
+  await node(page, 'a').click()
+  await page.keyboard.press('ArrowRight')
+  const nudged = nodeA(await app.save()).position
+  assert.ok(nudged.x > 0, 'the arrow key moved the element')
+
+  await page.keyboard.press('ControlOrMeta+z')
+  await page.waitForTimeout(500)
+  assert.equal((await page.title()).startsWith('•'), false, 'undo changed nothing')
+})

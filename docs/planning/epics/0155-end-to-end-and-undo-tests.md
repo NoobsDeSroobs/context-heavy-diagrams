@@ -1,7 +1,7 @@
 # 0155: End-to-end and undo tests
 
 ## Status
-In Progress (spike). Comes before the store of [0247](0247-rethink-undo-and-redo.md) is built. Follows [0154](../completed-epics.md#0154-canvas-feature-hooks).
+In Progress. The tests are written; they have not run in CI. Comes before the store of [0247](0247-rethink-undo-and-redo.md) is built. Follows [0154](../completed-epics.md#0154-canvas-feature-hooks).
 
 ## Goal
 Tests that catch a broken app or a wrong undo without a person clicking through it: one that launches the built app, and one for each change undo covers.
@@ -13,17 +13,24 @@ Spike first, then decide how to go on:
 - [x] Choose the driver: the Chrome DevTools protocol (no new dependency, see `PROGRESS.md`) or Playwright's Electron mode (a dev dependency). Note how long a run takes
 
 Undo behaviour:
-- [ ] One test per row of the list: do, undo, redo, and whether the result counts as changed and gets saved. Today's gaps are expected failures, switched on as the store closes them
+- [x] One test per row of the list: do, undo, redo, and whether the result counts as changed and gets saved. Today's gaps are expected failures, switched on as the store closes them
 
 The built app:
-- [ ] Launch, open a diagram, edit a label, rename an element that has a note (capitals only as well), save, reopen, export SVG, in both themes
-- [ ] One test per kind of gesture, each with undo: move, resize, bend point, rotate, arrow nudge
+- [x] Launch, open a diagram, edit a label, rename an element that has a note (capitals only as well), save, reopen, export SVG, in both themes
+- [x] One test per kind of gesture, each with undo: move, resize, bend point, rotate, arrow nudge
 - [ ] Run it in CI on Linux and Windows
 
 ## Notes
 - The built-app tests cover what the unit and component tests ([0153](../completed-epics.md#0153-hook-and-component-tests)) cannot: the real main process, the preload bridge, the packaged files and true layout.
 - The rules of the store itself (merging, no change, the limit) are tested with the store, under 0247.
 - The app stays offline ([ADR 0113](../../decisions/0113-enforced-offline-behaviour.md)); check that the driver needs no download at run time.
+
+## What the tests cover
+- **Undo** (`src/renderer/src/canvas/Canvas.undo*.test.tsx`, a few seconds): what undo does not do yet is marked `not undone yet` and turns into a failure the day it works.
+- **Built app** (`e2e/`, under half a minute once built): a note through two renames, reopen and SVG export in both themes, and the gestures that need true layout.
+- **Rows with no test:** note text (design open), pulling tags up and pushing them down (need linked diagrams), switching the active direction set (design open), removing a missing file's reference from Diagnostics, repairs made while opening.
+- **Only partly:** drag-copy, dragging into or out of a container, "attach here", curve weight, moving or removing a gap or bend point, adding an icon (needs a pack).
+- **Found on the way:** two entries in [fixes](../fixes.md).
 
 ## Spike findings (2026-12-30)
 - **In-process rows work.** Three rows run in under 3 seconds. The shared check (`src/renderer/src/canvas/undoCheck.ts`) reads the diagram by saving, so it sees what the file would hold. A gap is marked `not undone yet`, which asserts that undo still misses it; Vitest's `it.fails` would pass on any failure.
