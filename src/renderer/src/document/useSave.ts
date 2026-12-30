@@ -41,8 +41,6 @@ import type { IconPackNote } from '@shared/icons/schema'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
 import { rewrites } from '../canvas/savedState'
-import { applyMissingFileRemoval } from '../diagnostics/resourceRefs'
-import type { MissingFileEntry } from '../diagnostics/DiagnosticsPanel'
 import { noteName } from '../notes/notesLabels'
 import type { ReferenceWindowEntry } from '../references/useReferences'
 import { askConflictResolution, type ConflictItem } from './conflictPrompt'
@@ -57,7 +55,6 @@ export interface SaveInputs {
   requiredTags: RequiredTagDefinition[]
   highlights: HighlightDefinition[]
   legend: LegendEntry[]
-  setLegend: React.Dispatch<React.SetStateAction<LegendEntry[]>>
   gravityPresets: GravityPreset[]
   diagramMaxConnectionPointsPerSide: number | undefined
   diagramFontFamily: string | undefined
@@ -67,8 +64,6 @@ export interface SaveInputs {
   edgeDirectionSets: EdgeDirectionSet[]
   activeEdgeDirectionSetId: string | undefined
   security: DiagramSecurity
-  stagedFileRemovals: MissingFileEntry[]
-  setStagedFileRemovals: React.Dispatch<React.SetStateAction<MissingFileEntry[]>>
   hubDirty: boolean
   setHubDirty: React.Dispatch<React.SetStateAction<boolean>>
   noteShadows: Record<string, NoteShadow>
@@ -116,7 +111,6 @@ export function useSave(
     requiredTags,
     highlights,
     legend,
-    setLegend,
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
@@ -126,8 +120,6 @@ export function useSave(
     edgeDirectionSets,
     activeEdgeDirectionSetId,
     security,
-    stagedFileRemovals,
-    setStagedFileRemovals,
     hubDirty,
     setHubDirty,
     noteShadows,
@@ -168,16 +160,7 @@ export function useSave(
       nodesToSave: Node[],
       opts?: { forceHub?: boolean; saveAs?: { options: SaveAsOptions; plan: SaveAsPlan } }
     ): Promise<Node[]> => {
-      // Apply any staged missing-file removals — this is the one
-      // point they reach disk. Also drop them from `legend` and close any
-      // now-orphaned reference windows.
       let savedNodes = nodesToSave
-      let legendToSave = legend
-      for (const entry of stagedFileRemovals) {
-        const r = applyMissingFileRemoval(savedNodes, legendToSave, entry)
-        savedNodes = r.nodes
-        legendToSave = r.legend
-      }
 
       // Save As: the references go where the plan puts them, and notes that were not
       // ticked are left out entirely, unsaved edits to them included.
@@ -222,7 +205,7 @@ export function useSave(
         ? []
         : notesOfRemovedElements(savedNotePathsRef.current, savedNodes)
       const plan = planSave({
-        hubDirty: hubDirty || !!opts?.forceHub || newLocation || stagedFileRemovals.length > 0,
+        hubDirty: hubDirty || !!opts?.forceHub || newLocation,
         newLocation,
         notes
       })
@@ -255,7 +238,7 @@ export function useSave(
           diagramMetadata,
           requiredTags,
           highlights,
-          legendToSave,
+          legend,
           gravityPresets,
           diagramMaxConnectionPointsPerSide,
           edgeDirectionSets,
@@ -455,8 +438,7 @@ export function useSave(
       )
 
       // The diagram's own state is only finalised if it was actually written (or
-      // there was nothing to write). If it was held back it stays dirty and
-      // staged removals stay staged, so the next save retries them.
+      // there was nothing to write). If it was held back it stays dirty.
       if (hubWrittenEver || !plan.writeHub) {
         // The next removal is judged against what is on disk now; a note written back is no longer
         // waiting for it.
@@ -466,21 +448,7 @@ export function useSave(
         store.amend(rewrites(nodesToSave, savedNodes))
         store.quietly(() => {
           setNodes(savedNodes)
-          if (legendToSave !== legend) setLegend(legendToSave)
         })
-        if (stagedFileRemovals.length > 0) {
-          const removedRefs = new Set(
-            stagedFileRemovals
-              .filter((e) => e.resourceKind === 'reference')
-              .map((e) => `${e.ownerId}::${e.relativePath}`)
-          )
-          if (removedRefs.size > 0) {
-            setReferenceWindows((prev) =>
-              prev.filter((w) => !removedRefs.has(`${w.nodeId}::${w.path}`))
-            )
-          }
-          setStagedFileRemovals([])
-        }
         setHubDirty(false)
         clearOutsideChanges()
         if (saveAs) {
@@ -497,12 +465,10 @@ export function useSave(
       edges,
       store,
       setNodes,
-      setLegend,
       diagramMetadata,
       requiredTags,
       highlights,
       legend,
-      stagedFileRemovals,
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
@@ -514,7 +480,6 @@ export function useSave(
       security,
       hubDirty,
       noteShadows,
-      setStagedFileRemovals,
       setHubDirty,
       setNoteShadows,
       setReferenceWindows,

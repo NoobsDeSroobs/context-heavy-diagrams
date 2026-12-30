@@ -586,13 +586,10 @@ function CanvasInner(): React.JSX.Element {
     diagnostics,
     hierarchyLoadNotes,
     setHierarchyLoadNotes,
-    stagedFileRemovals,
-    setStagedFileRemovals,
     visibleMissingFiles,
     runSync,
     scanMissingFiles,
-    stageMissingFileRemoval,
-    unstageMissingFileRemoval,
+    removeMissingFile,
     dismissMissingFile,
     relinkMissingFile
   } = useDiagnostics(canvasApi)
@@ -2909,7 +2906,6 @@ function CanvasInner(): React.JSX.Element {
       requiredTags,
       highlights,
       legend,
-      setLegend,
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
@@ -2919,8 +2915,6 @@ function CanvasInner(): React.JSX.Element {
       edgeDirectionSets,
       activeEdgeDirectionSetId,
       security,
-      stagedFileRemovals,
-      setStagedFileRemovals,
       hubDirty,
       setHubDirty,
       noteShadows,
@@ -3859,12 +3853,11 @@ function CanvasInner(): React.JSX.Element {
   // Installed icons this machine cannot draw: a pack that is not installed, an icon not in one.
   const iconPackProblems = useIconPackProblems(nodes, legend, iconPackNotes)
   // Count on the View-menu "Diagnostics (N)" label — undecided missing
-  // files + staged removals (a nudge to save) + orphaned note edits + icon pack problems, never
+  // files + orphaned note edits + icon pack problems, never
   // dismissed ones.
   const diagnosticsCount =
     displayedDiagnostics.length +
     visibleMissingFiles.length +
-    stagedFileRemovals.length +
     orphanedEdits.length +
     iconPackProblemCount(iconPackProblems)
 
@@ -4707,7 +4700,6 @@ function CanvasInner(): React.JSX.Element {
               drawnWhole={!culling}
               entries={displayedDiagnostics}
               missingFiles={visibleMissingFiles}
-              stagedRemovals={stagedFileRemovals}
               onRecheck={() => {
                 runSync(requiredTags)
                 void scanMissingFiles(graphRef.current.nodes, legend, currentPath)
@@ -4715,8 +4707,13 @@ function CanvasInner(): React.JSX.Element {
               onRevealNode={revealNode}
               onRelink={relinkMissingFile}
               onDismiss={dismissMissingFile}
-              onStageRemoval={stageMissingFileRemoval}
-              onUnstageRemoval={unstageMissingFileRemoval}
+              onRemove={(entry) => {
+                removeMissingFile(entry)
+                if (entry.resourceKind !== 'reference') return
+                setReferenceWindows((prev) =>
+                  prev.filter((w) => w.nodeId !== entry.ownerId || w.path !== entry.relativePath)
+                )
+              }}
               conformance={conformance}
               conformanceResult={conformanceResult}
               layoutEntries={layoutEntries}
