@@ -31,9 +31,9 @@ describe('classifyNodeChanges', () => {
     expect(classifyNodeChanges([{ type: 'replace', id: 'a', item: node }]).discrete).toBe(true)
   })
 
-  it('counts a position change without a dragging flag (arrow-key nudge) as discrete', () => {
-    const nudge: NodeChange = { type: 'position', id: 'a', position: { x: 1, y: 0 } }
-    expect(classifyNodeChanges([nudge]).discrete).toBe(true)
+  it('counts a position change without a dragging flag as discrete', () => {
+    const moved: NodeChange = { type: 'position', id: 'a', position: { x: 1, y: 0 } }
+    expect(classifyNodeChanges([moved]).discrete).toBe(true)
   })
 
   it('treats a drag as one gesture', () => {

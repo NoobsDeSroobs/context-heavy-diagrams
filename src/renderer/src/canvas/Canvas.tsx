@@ -756,18 +756,19 @@ function CanvasInner(): React.JSX.Element {
   } = useThreatMatrix(canvasApi, persona, { setPast, setFuture })
 
   // Wraps the raw onNodesChange from useNodesState to snapshot at the right
-  // granularity: once per discrete change (remove/add/replace, or a
-  // position/dimension change with no dragging/resizing flag at all — e.g.
-  // React Flow's own keyboard-triggered arrow-key nudge), once at the
-  // *start* of a continuous drag/resize (via beginContinuousEdit, which
-  // itself no-ops on subsequent mid-drag calls), never on pure selection
-  // changes.
+  // granularity: once per discrete change (remove/add/replace, or a position change with no
+  // dragging flag at all), once at the *start* of a continuous drag/resize (via
+  // beginContinuousEdit, which itself no-ops on subsequent mid-drag calls), never on pure
+  // selection changes.
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
       const { starting, ending, discrete } = classifyNodeChanges(changes)
       if (starting) beginContinuousEdit()
       else if (discrete) pushSnapshot()
       if (ending) endContinuousEdit()
+      // A move that has happened is a change to save (ADR 0040). The arrow keys report theirs the
+      // way a drag letting go does, so no snapshot comes with them and nothing else would say so.
+      if (changes.some((c) => c.type === 'position' && c.dragging === false)) markDirty()
       // Deleting a container promotes its children instead of removing them (ADR 0012), handled
       // apart from React Flow's default remove-change application. RF cascades a delete to every
       // descendant, but onBeforeDelete (resolveDeletion) has already cut that down to
@@ -799,6 +800,7 @@ function CanvasInner(): React.JSX.Element {
       pushSnapshot,
       beginContinuousEdit,
       endContinuousEdit,
+      markDirty,
       nodes,
       setNodes,
       setEdges

@@ -7,6 +7,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Fixed
 
 - **Undo and redo now mark the diagram as unsaved.** After a save, an undo left the diagram marked as saved, so closing did not ask and the undo was lost.
+- **A move made with the arrow keys is now saved.** It did not mark the diagram as changed, so closing did not ask and Save did not write it.
 
 ## 0.24.0 (2026-12-29)
 
