@@ -2,6 +2,8 @@
 
 What changed for people using the tool, one entry per minor or major release. The reasons are in [docs/decisions/](docs/decisions/); the full history is in `git log`.
 
+## 0.25.0 (unreleased)
+
 ## 0.24.1 (2026-12-30)
 
 Fixes for notes and changes that could be lost. Update if you use notes.

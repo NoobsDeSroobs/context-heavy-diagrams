@@ -1,7 +1,7 @@
 # 0155: End-to-end and undo tests
 
 ## Status
-Not Started. Comes before the store of [0247](0247-rethink-undo-and-redo.md) is built. Follows [0154](../completed-epics.md#0154-canvas-feature-hooks).
+In Progress (spike). Comes before the store of [0247](0247-rethink-undo-and-redo.md) is built. Follows [0154](../completed-epics.md#0154-canvas-feature-hooks).
 
 ## Goal
 Tests that catch a broken app or a wrong undo without a person clicking through it: one that launches the built app, and one for each change undo covers.
