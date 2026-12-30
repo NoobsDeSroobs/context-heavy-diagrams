@@ -4,6 +4,7 @@ import type { NodeStyle } from '@shared/diagram'
 import EditableLabel from '../ui/EditableLabel'
 import LockBadge from '../tagging/LockBadge'
 import { useDiagramContext } from '../canvas/useDiagramContext'
+import { useDragStep } from '../canvas/useDragStep'
 import { isolateStyle } from '../search/search'
 import { nodeContainerCss, nodeLabelCss } from '../styling/nodeStyleCss'
 import { useOpenOnClick } from './useOpenOnClick'
@@ -24,8 +25,6 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
     openNotesPanel,
     detachFromParent,
     handleLinkClick,
-    beginContinuousEdit,
-    endContinuousEdit,
     pushSnapshot,
     theme,
     entityHighlightNodeId,
@@ -36,6 +35,7 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
     groupResize,
     noteLinkItems
   } = useDiagramContext()
+  const { write: writeDrag, end: endDrag } = useDragStep()
   const rotation = typeof data?.rotation === 'number' ? (data.rotation as number) : 0
   const locked = data?.locked === true
   const nodeRef = useRef<HTMLDivElement>(null)
@@ -104,12 +104,6 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
       const nodeEl = nodeRef.current
       if (!nodeEl) return
       setRotating(true)
-      // Rotation has no dragging/resizing flag the way position/dimension
-      // changes do (it's just repeated updateNodeData calls in the
-      // mousemove loop below), so the undo history (ADR 0018) needs an
-      // explicit start/end marker to group the whole drag into one step
-      // instead of one step per mousemove tick.
-      beginContinuousEdit()
 
       const rect = nodeEl.getBoundingClientRect()
       const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
@@ -118,18 +112,18 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
         const angle =
           (Math.atan2(moveEvent.clientY - center.y, moveEvent.clientX - center.x) * 180) / Math.PI +
           90
-        updateNodeData(id, { rotation: Math.round(angle) })
+        writeDrag(() => updateNodeData(id, { rotation: Math.round(angle) }))
       }
       const onMouseUp = (): void => {
         setRotating(false)
-        endContinuousEdit()
+        endDrag()
         window.removeEventListener('mousemove', onMouseMove)
         window.removeEventListener('mouseup', onMouseUp)
       }
       window.addEventListener('mousemove', onMouseMove)
       window.addEventListener('mouseup', onMouseUp)
     },
-    [id, updateNodeData, beginContinuousEdit, endContinuousEdit]
+    [id, updateNodeData, writeDrag, endDrag]
   )
 
   return (

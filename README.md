@@ -178,7 +178,7 @@ npm run dev
 
 Then open a file from [`examples/`](examples/README.md) with **File → Open**, or drop it onto the window. (Double-clicking a `.chd` in your file manager only works with an installed build: the Windows installer offers to associate the file type, and the Linux deb and the macOS app register it. A dev run from source never registers it.) `hello-world/hello-world.chd` is the smallest example, the [tutorial](examples/tutorial/tutorial.chd) is a guide you follow while you draw, and the [getting-started guide](docs/getting-started.md) walks through drawing your first diagram. The Immich diagrams are a C4 drill-down from context to components, and `examples/synthetic-cases/` has a customer journey, a motivation view and a Power BI star schema.
 
-Other scripts: `npm test`, `npm run typecheck`, `npm run lint`. To build an installer for your own machine run `npm run build:win`, `build:mac` or `build:linux` (see [packaging](docs/architecture/packaging.md)). In VS Code, the **Debug All** launch configuration attaches to both the main and renderer processes.
+Other scripts: `npm test`, `npm run typecheck`, `npm run lint`, and `npm run test:e2e`, which starts the built app and drives it (run `npm run build` first). To build an installer for your own machine run `npm run build:win`, `build:mac` or `build:linux` (see [packaging](docs/architecture/packaging.md)). In VS Code, the **Debug All** launch configuration attaches to both the main and renderer processes.
 
 ## Working with AI assistants
 

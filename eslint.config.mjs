@@ -97,7 +97,8 @@ export default defineConfig(
       'src/shared/edit/testNames.mjs',
       'resources/cli/**/*.mjs',
       'extension/**/*.mjs',
-      'scripts/**/*.mjs'
+      'scripts/**/*.mjs',
+      'e2e/**/*.mjs'
     ],
     rules: { '@typescript-eslint/explicit-function-return-type': 'off' }
   },

@@ -30,6 +30,7 @@ import { NODE_STYLE_DEFAULTS } from '@shared/styling/styleDefaults'
 import EditableLabel from '../ui/EditableLabel'
 import LockBadge from '../tagging/LockBadge'
 import { useDiagramContext } from '../canvas/useDiagramContext'
+import { useDragStep } from '../canvas/useDragStep'
 import { isolateStyle } from '../search/search'
 import { withOpacity } from '../styling/colorOpacity'
 import { nodeContainerCss, nodeLabelCss } from '../styling/nodeStyleCss'
@@ -58,6 +59,7 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
     clearPendingLabelEdit,
     noteLinkItems
   } = useDiagramContext()
+  const { write: writeDrag, end: endDrag } = useDragStep()
   const { updateNodeData, getNode, getZoom } = useReactFlow()
   const rootRef = useRef<HTMLDivElement>(null)
   const labelBoxRef = useRef<HTMLDivElement>(null)
@@ -210,16 +212,16 @@ function StencilNode({ id, data, selected }: NodeProps): React.JSX.Element {
       const zoom = getZoom() || 1
       const dx = (e.clientX - startX) / zoom
       const dy = (e.clientY - startY) / zoom
-      if (!moved) {
-        if (Math.hypot(dx, dy) * zoom < 3) return
-        moved = true
-        pushSnapshot()
-      }
-      updateNodeData(id, {
-        labelOffset: { x: Math.round(from.x + dx), y: Math.round(from.y + dy) }
-      })
+      if (!moved && Math.hypot(dx, dy) * zoom < 3) return
+      moved = true
+      writeDrag(() =>
+        updateNodeData(id, {
+          labelOffset: { x: Math.round(from.x + dx), y: Math.round(from.y + dy) }
+        })
+      )
     }
     const up = (): void => {
+      endDrag()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
     }

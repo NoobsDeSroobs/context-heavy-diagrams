@@ -42,6 +42,7 @@ import { layoutFollowingOnRoute } from '@shared/edges/segmentedLabel'
 import { layoutHorizontalLabel, resolveLabelBackground } from '@shared/edges/labelBackground'
 import HighlightChips from '../tagging/HighlightChips'
 import { useDiagramContext } from '../canvas/useDiagramContext'
+import { useDragStep } from '../canvas/useDragStep'
 import { useEdgeGates } from './useEdgeGates'
 import { HIGHLIGHT_BORDER_WIDTH } from '@shared/tagging/highlights'
 import { EDGE_STYLE_DEFAULTS } from '@shared/styling/styleDefaults'
@@ -140,8 +141,6 @@ function LabeledEdge({
     edgeStraightSegmentLength,
     theme,
     pushSnapshot,
-    beginContinuousEdit,
-    endContinuousEdit,
     openContextMenu,
     gravityPresets,
     searchMatchIds,
@@ -348,10 +347,12 @@ function LabeledEdge({
   const flat = flatEditing || pendingLabelEditId === id
   const svgShown = svgLayout !== undefined && !flat
 
+  // Every drag below is one undo step, and a press that drags nothing takes none.
+  const { write: writeDrag, end: endDrag } = useDragStep()
+
   // Alt+drag on the label slides it along the path. A native capture-phase listener, as
   // for the duplicate drag, so the press never reaches the label editor or React Flow's pane pan.
-  // The point grabbed stays under the pointer, and the undo step opens on the first real change,
-  // so an Alt+click leaves none.
+  // The point grabbed stays under the pointer.
   const labelRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = labelRef.current
@@ -365,7 +366,6 @@ function LabeledEdge({
       const start = pointAtRatio(edgePath, labelRatio ?? 0.5)
       const offset = { x: grab.x - start.x, y: grab.y - start.y }
       let last = labelRatio ?? 0.5
-      let snapshotted = false
       const onMove = (move: MouseEvent): void => {
         const pointer = screenToFlowPosition({ x: move.clientX, y: move.clientY })
         const ratio =
@@ -374,14 +374,10 @@ function LabeledEdge({
           ) / 1000
         if (ratio === last) return
         last = ratio
-        if (!snapshotted) {
-          beginContinuousEdit()
-          snapshotted = true
-        }
-        updateEdgeData(id, { style: { ...edgeStyle, labelPosition: ratio } })
+        writeDrag(() => updateEdgeData(id, { style: { ...edgeStyle, labelPosition: ratio } }))
       }
       const onUp = (): void => {
-        if (snapshotted) endContinuousEdit()
+        endDrag()
         window.removeEventListener('mousemove', onMove)
         window.removeEventListener('mouseup', onUp)
       }
@@ -396,8 +392,8 @@ function LabeledEdge({
     labelRatio,
     edgeStyle,
     id,
-    beginContinuousEdit,
-    endContinuousEdit,
+    writeDrag,
+    endDrag,
     screenToFlowPosition,
     updateEdgeData
   ])
@@ -528,7 +524,6 @@ function LabeledEdge({
       const other = which === 'start' ? split.exit : split.entry
       let current = portal
       let moved = false
-      let snapshotted = false
       const onMove = (move: PointerEvent): void => {
         if (!moved && Math.hypot(move.clientX - origin.x, move.clientY - origin.y) < 3) return
         moved = true
@@ -537,16 +532,14 @@ function LabeledEdge({
         const next = movePortalEnd(current, which, ratioNearest(edgePath, pointer), length)
         if (next.start === current.start && next.end === current.end) return
         current = next
-        if (!snapshotted) {
-          beginContinuousEdit()
-          snapshotted = true
-        }
-        updateEdgeData(id, {
-          style: { ...edgeStyle, portalStart: next.start, portalEnd: next.end }
-        })
+        writeDrag(() =>
+          updateEdgeData(id, {
+            style: { ...edgeStyle, portalStart: next.start, portalEnd: next.end }
+          })
+        )
       }
       const onUp = (): void => {
-        if (snapshotted) endContinuousEdit()
+        endDrag()
         try {
           el.releasePointerCapture(event.pointerId)
         } catch {
@@ -567,8 +560,8 @@ function LabeledEdge({
       id,
       screenToFlowPosition,
       updateEdgeData,
-      beginContinuousEdit,
-      endContinuousEdit,
+      writeDrag,
+      endDrag,
       setCenter,
       getZoom
     ]
@@ -592,19 +585,21 @@ function LabeledEdge({
   const onBendPointPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>, index: number) => {
       event.stopPropagation()
-      pushSnapshot()
       setDraggingPointIndex(index)
       const target = event.currentTarget
       target.setPointerCapture(event.pointerId)
       const onMove = (moveEvent: PointerEvent): void => {
         const flowPoint = screenToFlowPosition({ x: moveEvent.clientX, y: moveEvent.clientY })
-        updateEdgeData(id, {
-          points: bendPoints.map((p, i) =>
-            i === index ? { ...p, x: flowPoint.x, y: flowPoint.y } : p
-          )
-        })
+        writeDrag(() =>
+          updateEdgeData(id, {
+            points: bendPoints.map((p, i) =>
+              i === index ? { ...p, x: flowPoint.x, y: flowPoint.y } : p
+            )
+          })
+        )
       }
       const onUp = (): void => {
+        endDrag()
         target.releasePointerCapture(event.pointerId)
         window.removeEventListener('pointermove', onMove)
         window.removeEventListener('pointerup', onUp)
@@ -613,7 +608,7 @@ function LabeledEdge({
       window.addEventListener('pointermove', onMove)
       window.addEventListener('pointerup', onUp)
     },
-    [pushSnapshot, screenToFlowPosition, updateEdgeData, id, bendPoints]
+    [writeDrag, endDrag, screenToFlowPosition, updateEdgeData, id, bendPoints]
   )
 
   const onBendPointContextMenu = useCallback(
@@ -666,30 +661,36 @@ function LabeledEdge({
       event.stopPropagation()
       if (!orthoVertices) return
       const frozen = orthoVertices
-      pushSnapshot()
+      let moved = false
       setDraggingSegmentIndex(segment.index)
       const el = event.currentTarget
       el.setPointerCapture(event.pointerId)
       const apply = (moveEvent: PointerEvent, simplifyResult: boolean): void => {
         const flowPoint = screenToFlowPosition({ x: moveEvent.clientX, y: moveEvent.clientY })
         const value = segment.axis === 'h' ? flowPoint.y : flowPoint.x
-        updateEdgeData(id, {
-          points: moveOrthogonalSegment(
-            frozen,
-            segment.index,
-            segment.axis,
-            value,
-            simplifyResult,
-            {
-              sourceSide: sourcePosition,
-              targetSide: targetPosition
-            }
-          )
-        })
+        writeDrag(() =>
+          updateEdgeData(id, {
+            points: moveOrthogonalSegment(
+              frozen,
+              segment.index,
+              segment.axis,
+              value,
+              simplifyResult,
+              {
+                sourceSide: sourcePosition,
+                targetSide: targetPosition
+              }
+            )
+          })
+        )
       }
-      const onMove = (moveEvent: PointerEvent): void => apply(moveEvent, false)
+      const onMove = (moveEvent: PointerEvent): void => {
+        moved = true
+        apply(moveEvent, false)
+      }
       const onUp = (upEvent: PointerEvent): void => {
-        apply(upEvent, true)
+        if (moved) apply(upEvent, true)
+        endDrag()
         // The handle under the pointer may have gone while the segment moved; the window listeners
         // carry the drag, so a lost capture is harmless.
         try {
@@ -708,7 +709,8 @@ function LabeledEdge({
       orthoVertices,
       sourcePosition,
       targetPosition,
-      pushSnapshot,
+      writeDrag,
+      endDrag,
       screenToFlowPosition,
       updateEdgeData,
       id

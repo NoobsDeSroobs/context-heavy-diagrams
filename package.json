@@ -1,6 +1,6 @@
 {
   "name": "context-heavy-diagrams",
-  "version": "0.24.1",
+  "version": "0.25.0",
   "description": "Offline desktop diagramming: git-friendly plain-text diagrams, drill-down linked diagrams, and per-node notes and tags. Early open-source release.",
   "main": "./out/main/index.js",
   "desktopName": "context-heavy-diagrams.desktop",
@@ -23,6 +23,7 @@
     "test": "npm run test:node && npm run test:renderer",
     "test:node": "node --test \"src/**/*.test.mjs\" \"extension/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
     "test:renderer": "vitest run",
+    "test:e2e": "node --test \"e2e/**/*.test.mjs\"",
     "sync-ai": "node scripts/sync-ai.mjs",
     "notices": "node scripts/generate-notices.mjs",
     "icons": "electron scripts/make-icons.mjs",
@@ -73,6 +74,7 @@
     "eslint-plugin-react-refresh": "^0.4.24",
     "ignore": "^7.0.14",
     "jsdom": "^30.1.3",
+    "playwright-core": "^1.66.1",
     "prettier": "^3.7.4",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
