@@ -196,3 +196,36 @@ function adjustedData(
   }
   return true
 }
+
+// What a save rewrote in the elements (a note renamed with its element, references moved by Save
+// As), as a change that can be made to an older state too: whatever still holds the old value gets
+// the new one. The files have moved, whatever is undone afterwards.
+export function rewrites(before: Node[], after: Node[]): (nodes: Node[]) => Node[] {
+  const old = new Map(before.map((n) => [n.id, n]))
+  const changes = new Map<string, [string, unknown, unknown][]>()
+  for (const node of after) {
+    const was = old.get(node.id)
+    if (!was || was === node) continue
+    const keys = new Set([...Object.keys(was.data), ...Object.keys(node.data)])
+    const changed = [...keys].filter((key) => !sameValue(was.data[key], node.data[key]))
+    if (changed.length > 0) {
+      changes.set(
+        node.id,
+        changed.map((key) => [key, was.data[key], node.data[key]])
+      )
+    }
+  }
+  return (nodes) =>
+    changes.size === 0
+      ? nodes
+      : nodes.map((node) => {
+          const due = changes.get(node.id)?.filter(([key, from]) => sameValue(node.data[key], from))
+          if (!due || due.length === 0) return node
+          const data = { ...node.data }
+          for (const [key, , to] of due) {
+            if (to === undefined) delete data[key]
+            else data[key] = to
+          }
+          return { ...node, data }
+        })
+}

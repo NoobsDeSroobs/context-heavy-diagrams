@@ -89,6 +89,9 @@ export interface DiagramStore {
   undo: () => void
   redo: () => void
   clearHistory: () => void
+  // Changes the elements of every step, for what has happened outside the diagram and cannot be
+  // undone.
+  amend: (rewrite: (nodes: Node[]) => Node[]) => void
   // Called when the diagram is changed by a step, an undo or a redo.
   onEdit: (listener: () => void) => () => void
 }
@@ -265,6 +268,15 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       ;[future, past] = move(future, past)
       edited()
       notify()
+    },
+    amend: (rewrite) => {
+      const amended = (of: DiagramState): DiagramState => {
+        const nodes = rewrite(of.nodes)
+        return nodes === of.nodes ? of : { ...of, nodes }
+      }
+      past = past.map((entry) => ({ ...entry, state: amended(entry.state) }))
+      future = future.map((entry) => ({ ...entry, state: amended(entry.state) }))
+      if (step) step = { ...step, before: amended(step.before) }
     },
     clearHistory: () => {
       past = []

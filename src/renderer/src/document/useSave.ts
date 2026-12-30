@@ -40,6 +40,7 @@ import type {
 import type { IconPackNote } from '@shared/icons/schema'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
+import { rewrites } from '../canvas/savedState'
 import { applyMissingFileRemoval } from '../diagnostics/resourceRefs'
 import type { MissingFileEntry } from '../diagnostics/DiagnosticsPanel'
 import { noteName } from '../notes/notesLabels'
@@ -462,6 +463,7 @@ export function useSave(
         savedNotePathsRef.current = notePathsOf(savedNodes)
         for (const id of completed) delete deletedNotesRef.current[id]
         // What the save wrote back (a note's final path, say) is not an edit to undo.
+        store.amend(rewrites(nodesToSave, savedNodes))
         store.quietly(() => {
           setNodes(savedNodes)
           if (legendToSave !== legend) setLegend(legendToSave)
