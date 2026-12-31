@@ -40,6 +40,7 @@ Design comes first and local readability second. Inside a sound structure, a sma
 - Each pass starts in a fresh session, which reads this file. It changes no code.
 - Findings go in one ranked list, `docs/planning/0249-findings.md`, at most fifteen, each with what it costs and what it gains.
 - A finding names a concrete cost: a change it makes hard, or a way it can fail.
+- Missing and outdated documents are a matter of tidiness: they go in their own list in the same file, outside the fifteen. Where one leaves it unclear which way is right, the reviewer does not choose: it notes it and brings it to the maintainer to discuss.
 - The maintainer picks. Each chosen change is a small pull request that leaves behaviour as it is; bugs go to [fixes](../fixes.md).
 
 ## Tasks
