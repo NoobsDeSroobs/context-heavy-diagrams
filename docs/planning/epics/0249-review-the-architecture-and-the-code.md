@@ -2,23 +2,48 @@
 
 ## Status
 
-Not Started
+Not Started. What to look for agreed 2026-12-31.
 
 ## Goal
 
-The code is easier to understand and to change: a more robust architecture, with less duplication.
+The code is easier to understand and to change: a design that makes sense, with components that each do one thing and nothing reinvented in several places.
+
+## What to look for
+
+Design comes first and local readability second. Inside a sound structure, a small piece with a clear purpose, a clear boundary and its own tests may be written densely, robustness first.
+
+**Architecture pass, first:**
+
+- What each component is responsible for.
+- How the domain is broken into subdomains, and how the components build up into logical structures.
+- Which later features and changes the structure makes easy, and which it blocks.
+- The same thing done in more than one place, and whether that is defensible.
+- Rules that hold only because whoever writes the next change remembers them, with nothing to catch the miss.
+
+**Code pass, second, one area at a time:**
+
+- Readability, duplication and oversized files.
+- Paths that can lose work, things that outlive their owner (timers, listeners, windows), and test gaps around what is to be changed. The architecture pass notes these too when it meets them.
+
+**Left out:** ownership (one maintainer, one application). Security is the [adversarial review](0250-adversarial-review-of-the-application.md).
+
+## How it runs
+
+- Each pass starts in a fresh session, which reads this file. It changes no code.
+- Findings go in one ranked list, `docs/planning/0249-findings.md`, at most fifteen, each with what it costs and what it gains.
+- A finding names a concrete cost: a change it makes hard, or a way it can fail.
+- The maintainer picks. Each chosen change is a small pull request that leaves behaviour as it is; bugs go to [fixes](../fixes.md).
 
 ## Tasks
 
 - [ ] Agree what the review looks for and what counts as done
-- [ ] Architecture review: the boundaries, the flow of data, and where robustness rests on someone remembering to do something
-- [ ] Code review: readability, duplication, oversized files
-- [ ] One ranked list of findings, each with what it costs and what it gains; the maintainer picks
-- [ ] Make the chosen changes in small pull requests that leave behaviour as it is
+- [ ] Architecture pass
+- [ ] Code pass
+- [ ] One ranked list of findings; the maintainer picks
+- [ ] Make the chosen changes
 
 ## Notes
 
 - A starting point, counted on 2026-12-29 without tests: `renderer/src/canvas/Canvas.tsx` is about 5,000 lines. The next largest are `renderDiagram.ts` (1,200), `operations.ts` (1,100) and `LabeledEdge.tsx` (950).
-- Undo snapshots are taken by hand in more than 20 files ([0247](0247-rethink-undo-and-redo.md)).
 - The layout to review against: [ADR 0125](../../decisions/0125-code-packaged-by-feature-inside-the-process-folders.md) and [ADR 0126](../../decisions/0126-code-is-organised-by-feature-and-what-features-share-is-explicit.md).
-- The next epic after 0247, followed by the [adversarial review](0250-adversarial-review-of-the-application.md). Both come before 1.0.0, so that the app is robust and keeps what it promises (agreed 2026-12-31).
+- Follows [0247](0247-rethink-undo-and-redo.md). The adversarial review follows this one, and both come before 1.0.0 (agreed 2026-12-31).
