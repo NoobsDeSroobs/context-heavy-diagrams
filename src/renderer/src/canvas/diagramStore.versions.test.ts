@@ -42,7 +42,8 @@ describe('the versions of a diagram', () => {
     store.undo()
     expect(listed(store)).toEqual(['a', 'b', 'c'])
     expect(store.versions().current).toBe(1)
-    expect(store.versions().list.map((v) => v.fields)).toEqual([null, ['nodes'], ['nodes']])
+    const fields = store.versions().list.map((v) => v.made?.fields ?? null)
+    expect(fields).toEqual([null, ['nodes'], ['nodes']])
   })
 
   it('answers with the same object until something changes', async () => {
@@ -76,103 +77,116 @@ describe('the versions of a diagram', () => {
   })
 })
 
-describe('a locked version', () => {
-  it('stays when its step is dropped from the history', async () => {
+const pin = (store: DiagramStore, index: number): void =>
+  store.pin(store.versions().list[index].point, true)
+
+describe('a pinned version', () => {
+  it('is not dropped as too old, and does not count towards the limit', async () => {
     const { store } = setup()
     store.setLimit(2)
     await renamed(store, 'b')
-    store.lock(1)
-    await renamed(store, 'c', 'd', 'e')
-    expect(listed(store)).toEqual(['c', 'd', 'e'])
-    const [kept] = store.versions().locked
-    expect(kept.name).toBe('Version 1')
-    store.restore(kept.id)
-    expect(label(store)).toBe('b')
+    pin(store, 1)
+    await renamed(store, 'c', 'd', 'e', 'f')
+    expect(listed(store)).toEqual(['b', 'd', 'e', 'f'])
+    expect(store.versions().list.map((v) => v.pinned)).toEqual([true, false, false, false])
   })
 
-  it('stays when a change after an undo drops the steps ahead', async () => {
+  it('is what undo comes to after the oldest step above the dropped ones', async () => {
     const { store } = setup()
+    store.setLimit(2)
     await renamed(store, 'b')
-    store.lock(1)
+    pin(store, 1)
+    await renamed(store, 'c', 'd', 'e', 'f')
     store.undo()
-    await renamed(store, 'x')
-    expect(listed(store)).toEqual(['a', 'x'])
-    store.restore(store.versions().locked[0].id)
+    store.undo()
+    expect(label(store)).toBe('d')
+    store.undo()
     expect(label(store)).toBe('b')
-  })
-
-  it('comes back as one step of its own, which undo takes back', async () => {
-    const { store } = setup()
-    await renamed(store, 'b')
-    store.lock(1)
-    await renamed(store, 'c')
-    const edited = vi.fn()
-    store.onEdit(edited)
-    const hooks = { undone: vi.fn(), redone: vi.fn() }
-
-    store.restore(store.versions().locked[0].id, hooks)
-    expect(edited).toHaveBeenCalledTimes(1)
-    expect(listed(store)).toEqual(['a', 'b', 'c', 'b'])
-    expect(store.versions().list[3].point).toBe(store.versions().locked[0].point)
-
-    store.undo()
-    expect(label(store)).toBe('c')
-    expect(hooks.undone).toHaveBeenCalledTimes(1)
     store.redo()
-    expect(label(store)).toBe('b')
-    expect(hooks.redone).toHaveBeenCalledTimes(1)
+    expect(label(store)).toBe('d')
   })
 
-  it('takes no step when the diagram is that version already, and keeps redo', async () => {
+  it('takes back everything the dropped steps changed, and tells each of them', async () => {
     const { store } = setup()
+    store.setLimit(1)
     await renamed(store, 'b')
-    store.lock(0)
-    store.undo()
-    store.restore(store.versions().locked[0].id)
-    expect(store.history()).toEqual({ canUndo: false, canRedo: true })
+    pin(store, 1)
+    const said: string[] = []
+    const hooks = (of: string): { undone: () => void; redone: () => void } => ({
+      undone: () => said.push(`${of} undone`),
+      redone: () => said.push(`${of} redone`)
+    })
+    store.record(() => rename(store, 'c'), hooks('first'))
+    store.record(() => store.set('fontFamily', 'serif'), hooks('second'))
+    await renamed(store, 'd', 'e')
+    expect(listed(store)).toEqual(['b', 'd', 'e'])
+
+    store.goTo(0)
+    expect(label(store)).toBe('b')
+    expect(store.get().fontFamily).toBeUndefined()
+    store.goTo(1)
+    expect(label(store)).toBe('d')
+    expect(store.get().fontFamily).toBe('serif')
+    expect(said).toEqual(['second undone', 'first undone', 'first redone', 'second redone'])
+  })
+
+  it('keeps how it was made when the version before it is dropped', async () => {
+    const { store } = setup()
+    store.setLimit(1)
+    await renamed(store, 'b')
+    pin(store, 1)
+    await renamed(store, 'c', 'd')
+    const [kept] = store.versions().list
+    expect(listed(store)).toEqual(['b', 'c', 'd'])
+    expect(kept.made?.from.nodes[0].data.label).toBe('a')
+  })
+
+  it('goes with the steps ahead when a change is made before it', async () => {
+    const { store } = setup()
+    await renamed(store, 'b', 'c')
+    pin(store, 2)
+    store.goTo(1)
+    await renamed(store, 'x')
+    expect(listed(store)).toEqual(['a', 'b', 'x'])
+    expect(store.versions().list.some((v) => v.pinned)).toBe(false)
   })
 
   it('stays a step of its own when the same element is adjusted again at once', async () => {
     const { store } = setup()
     await act(() => move(store, 1))
-    store.lock(1)
+    pin(store, 1)
     await act(() => move(store, 2))
     expect(store.versions().list.map((v) => v.state.nodes[0].position.x)).toEqual([0, 1, 2])
   })
 
-  it('is not locked twice, takes a name, and can be let go', async () => {
+  it('ages out like any other once the pin is taken off', async () => {
     const { store } = setup()
+    store.setLimit(2)
     await renamed(store, 'b')
-    store.lock(1)
-    store.lock(1)
-    expect(store.versions().locked).toHaveLength(1)
-    const { id } = store.versions().locked[0]
-    store.rename(id, '  Before the split  ')
-    store.rename(id, '   ')
-    expect(store.versions().locked[0].name).toBe('Before the split')
-    store.unlock(id)
-    expect(store.versions().locked).toEqual([])
+    pin(store, 1)
+    await renamed(store, 'c', 'd', 'e')
+    store.pin(store.versions().list[0].point, false)
+    await renamed(store, 'f')
+    expect(listed(store)).toEqual(['d', 'e', 'f'])
   })
 
-  it('follows what a save rewrote, as the steps do', async () => {
+  it('follows what a save rewrote, also in what it was made from', async () => {
     const { store } = setup()
-    await renamed(store, 'b')
-    store.lock(1)
+    await renamed(store, 'b', 'c')
+    pin(store, 1)
     store.amend((nodes) => nodes.map((n) => ({ ...n, data: { ...n.data, notes: 'new.md' } })))
-    expect(store.versions().locked[0].state.nodes[0].data.notes).toBe('new.md')
+    const [, kept] = store.versions().list
+    expect(kept.state.nodes[0].data.notes).toBe('new.md')
+    expect(kept.made?.from.nodes[0].data.notes).toBe('new.md')
   })
 
-  it('is kept through a reload and dropped when another diagram is opened', async () => {
+  it('is forgotten when another diagram is opened', async () => {
     const { store } = setup()
-    store.lock(0)
+    store.pin(store.versions().list[0].point, true)
     const hooks = { undone: vi.fn(), redone: vi.fn() }
     store.replace(() => store.set('nodes', [node('a', 'from disk')]), hooks)
-    expect(store.versions().locked).toHaveLength(1)
-    expect(listed(store)).toEqual(['a', 'from disk'])
+    expect(store.versions().list.map((v) => v.pinned)).toEqual([true, false])
     store.replace(() => store.set('nodes', [node('z')]))
-    expect(store.versions().locked).toEqual([])
-    expect(listed(store)).toEqual(['z'])
-    store.lock(0)
-    expect(store.versions().locked[0].name).toBe('Version 1')
+    expect(store.versions().list.map((v) => v.pinned)).toEqual([false])
   })
 })

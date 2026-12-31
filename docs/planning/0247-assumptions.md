@@ -31,22 +31,21 @@ Working note for [epic 0247](epics/0247-rethink-undo-and-redo.md). Made while bu
 - Undo and redo show a notice naming the hidden visibility sets; it goes when they are shown, or on Dismiss. It does not show the sets for you.
 - What undo brings back into a hidden set is not selected, so that Delete cannot reach it.
 
-## Locked versions and the History panel
+## The History panel and pins
 
-Built on the second unattended round. Agreed beforehand: a window to the history where a version can be locked, kept in working memory and lost when the diagram or app is closed.
+A copy set aside to restore later was built first and replaced by the pin (decided 2026-12-31).
 
-- **Where:** a docked panel, Edit > History…, with no keyboard shortcut. It lists the steps newest first, not only the locked ones, and clicking a step goes there by undoing or redoing.
-- **Restore is a new step.** Nothing in the history is lost, and Undo returns to where you were.
-- **What a version holds** is what undo covers. Note text, linked diagrams and images are not copied.
-- **A new note** made after the locked version: restoring takes the link away and leaves the file, as undoing the link does.
-- **A reload** keeps locked versions. Opening another diagram in the window, also by following a link, drops them without asking.
-- **Names** are "Version 1", "Version 2" and can be edited. There is no limit on how many.
-- **Remove** asks a second time only when the version is no longer among the steps, so that it would be gone for good.
+- **Where:** a docked panel, Edit > History…, with no keyboard shortcut. It lists the steps newest first, and clicking one goes there by undoing or redoing.
+- **A pin** only stops a step from being dropped as too old. Pinned steps do not count towards the limit.
+- **A change made from an earlier step** removes the steps ahead, pinned or not.
+- **Where steps in between were dropped** there is no mark, and Ctrl+Z goes from the step above straight to the pinned one. Each row keeps the words of the step that made it.
+- **Pins last** as long as the history: a reload keeps them, opening another diagram drops them.
 - **Step wording** ("Moved “Billing”") is worked out from the two versions, not named by each action, so some will read as "Changed …".
 - Not a beta feature: it is on for everyone.
 
 ## Not built
 
 - **Note text** stays out of the diagram's history, since D7 is undecided.
+- Comparing two history steps: waits for D7.
 - Showing what undo changed (R5, deferred).
 - Marking saved versions in the list (R11, left for later).

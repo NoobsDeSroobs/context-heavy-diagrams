@@ -219,7 +219,6 @@ import { usePresenterActivity } from '../stories/usePresenterActivity'
 import { stepNameOf, storyStrayAdvisory } from '@shared/visibility/story'
 import StoriesPanel from '../stories/StoriesPanel'
 import HistoryPanel from '../history/HistoryPanel'
-import { noteUnlinkHooks } from '../document/noteUnlinkHooks'
 import PresenterBar from '../stories/PresenterBar'
 import { useDiagnostics } from '../diagnostics/useDiagnostics'
 import { useIconPackProblems } from '../diagnostics/useIconPackProblems'
@@ -488,32 +487,6 @@ function CanvasInner(): React.JSX.Element {
       hiddenChange.step(back ? 'Undo' : 'Redo', () => store.goTo(index))
     },
     [store, hiddenChange]
-  )
-  const restoreVersion = useCallback(
-    (id: number) => {
-      const kept = store.versions().locked.find((version) => version.id === id)
-      if (!kept) return
-      // Elements that stay but lose their note link, as when a new note's link is undone.
-      const linked = new Set(
-        kept.state.nodes.filter((n) => typeof n.data?.notes === 'string').map((n) => n.id)
-      )
-      const there = new Set(kept.state.nodes.map((n) => n.id))
-      const lost = new Set(
-        store
-          .get()
-          .nodes.filter(
-            (n) => typeof n.data?.notes === 'string' && there.has(n.id) && !linked.has(n.id)
-          )
-          .map((n) => n.id)
-      )
-      hiddenChange.step('Restoring', () => {
-        if (lost.size === 0) return store.restore(id)
-        const links = noteUnlinkHooks(lost, savedNotePathsRef, setNoteShadows)
-        links.undone()
-        store.restore(id, { undone: links.redone, redone: links.undone })
-      })
-    },
-    [store, hiddenChange, setNoteShadows]
   )
   useFocusSteps(store)
 
@@ -4864,7 +4837,6 @@ function CanvasInner(): React.JSX.Element {
             <HistoryPanel
               store={store}
               onGoTo={goToVersion}
-              onRestore={restoreVersion}
               onClose={() => setHistoryPanelOpen(false)}
             />
           )}

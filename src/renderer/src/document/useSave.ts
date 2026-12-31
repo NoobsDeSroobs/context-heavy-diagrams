@@ -47,7 +47,6 @@ import { askConflictResolution, type ConflictItem } from './conflictPrompt'
 import { toDiagramFile } from './diagramConversion'
 import { SaveAbortedError, isSaveAborted } from './saveAborted'
 import { askSaveAs } from './saveAsPrompt'
-import { noteUnlinkHooks } from './noteUnlinkHooks'
 
 export interface SaveInputs {
   nodes: Node[]
@@ -463,10 +462,24 @@ export function useSave(
           setNodes(unlinked)
         })
         if (ids.size > 0) {
-          store.record(
-            () => setNodes(savedNodes),
-            noteUnlinkHooks(ids, savedNotePathsRef, setNoteShadows)
-          )
+          // What this save knows of the notes of the new links, put aside while they are undone.
+          let aside: [string, string][] = []
+          store.record(() => setNodes(savedNodes), {
+            undone: () => {
+              aside = Object.entries(savedNotePathsRef.current).filter(([id]) => ids.has(id))
+              // No longer a note of the element: removing the element must not delete the file.
+              for (const id of ids) delete savedNotePathsRef.current[id]
+              // A copy with nothing unsaved goes too, or a later save would link it again.
+              setNoteShadows((prev) =>
+                Object.fromEntries(
+                  Object.entries(prev).filter(([id, shadow]) => !ids.has(id) || shadow.dirty)
+                )
+              )
+            },
+            redone: () => {
+              for (const [id, notePath] of aside) savedNotePathsRef.current[id] = notePath
+            }
+          })
         }
         setHubDirty(false)
         clearOutsideChanges()

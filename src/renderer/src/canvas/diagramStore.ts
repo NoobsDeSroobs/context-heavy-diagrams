@@ -103,36 +103,29 @@ export interface DiagramStore {
   amend: (rewrite: (nodes: Node[]) => Node[]) => void
   // Called when the diagram is changed by a step, an undo or a redo.
   onEdit: (listener: () => void) => () => void
-  // Every version that can be gone to, and the locked ones. The same object until something changes.
+  // Every version that can be gone to. The same object until something changes.
   versions: () => Versions
   // Undoes or redoes until the version at `index` of the list is the diagram.
   goTo: (index: number) => void
-  // Keeps the version at `index` of the list, however much is changed or dropped afterwards, until
-  // another diagram is opened. It lives in memory only.
-  lock: (index: number) => void
-  unlock: (id: number) => void
-  rename: (id: number, name: string) => void
-  // Makes a locked version the diagram again, as a new step: nothing in the history is lost.
-  restore: (id: number, hooks?: StepHooks) => void
+  // Keeps a version from being dropped as too old, and nothing else: a change made after an undo
+  // still removes what was ahead, pinned or not.
+  pin: (point: number, pinned: boolean) => void
+}
+
+// What tells a version apart and how it was made. It stays with the version as the history is walked.
+interface Mark {
+  // Tells versions apart, also after the history has dropped some.
+  point: number
+  at: number
+  // The version the step that made it started from, and what that step changed (nothing yet while
+  // the step is being made). Null where the history starts.
+  made: { from: DiagramState; fields: DiagramField[] } | null
 }
 
 // One version of the diagram in the history.
-export interface Version {
-  // Tells versions apart, also after the diagram has been taken back to one.
-  point: number
-  at: number
+export interface Version extends Mark {
   state: DiagramState
-  // What the step that made it changed: null for the oldest one, empty while a step is being made.
-  fields: DiagramField[] | null
-}
-
-export interface LockedVersion {
-  id: number
-  name: string
-  point: number
-  // When the version was made, not when it was locked.
-  at: number
-  state: DiagramState
+  pinned: boolean
 }
 
 export interface Versions {
@@ -140,7 +133,6 @@ export interface Versions {
   list: Version[]
   // The place of the diagram as it is now.
   current: number
-  locked: LockedVersion[]
 }
 
 // What has to happen outside the store when a step is undone and redone.
@@ -150,12 +142,25 @@ export interface StepHooks {
 }
 
 // One step: the version on the other side of it, and what it changed.
-interface Entry {
+interface Entry extends Mark {
   state: DiagramState
-  point: number
-  at: number
   fields: DiagramField[]
   hooks?: StepHooks
+}
+
+// The hooks of two steps that have become one, the older one first.
+const both = (older?: StepHooks, newer?: StepHooks): StepHooks | undefined => {
+  if (!older || !newer) return older ?? newer
+  return {
+    undone: () => {
+      newer.undone()
+      older.undone()
+    },
+    redone: () => {
+      older.redone()
+      newer.redone()
+    }
+  }
 }
 
 export function createDiagramStore(now: () => number = Date.now): DiagramStore {
@@ -177,10 +182,8 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   let flags: HistoryState = { canUndo: false, canRedo: false }
   // The version the diagram is now.
   let points = 0
-  let point = 0
-  let at = now()
-  let locked: LockedVersion[] = []
-  let names = 0
+  let mark: Mark = { point: 0, at: now(), made: null }
+  const pins = new Set<number>()
   let view: Versions | null = null
   const listeners = new Set<() => void>()
   const editListeners = new Set<() => void>()
@@ -197,14 +200,34 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   }
   // The version left behind, as the step to or from it.
   const leaving = (of: DiagramState, fields: DiagramField[]): Entry => ({
+    ...mark,
     state: of,
-    point,
-    at,
     fields
   })
-  const arrive = (next: number, when: number): void => {
-    point = next
-    at = when
+  const arrive = ({ point, at, made }: Mark): void => {
+    mark = { point, at, made }
+  }
+  // Drops the oldest steps over the limit. A pinned version stays, and takes over what the step
+  // dropped after it did, so that one undo still goes all the way back to it.
+  const trim = (entries: Entry[]): Entry[] => {
+    let over = entries.filter((entry) => !pins.has(entry.point)).length - limit
+    if (over <= 0) return entries
+    const kept: Entry[] = []
+    for (const entry of entries) {
+      if (over <= 0 || pins.has(entry.point)) {
+        kept.push(entry)
+        continue
+      }
+      over--
+      const older = kept.pop()
+      if (!older) continue
+      kept.push({
+        ...older,
+        fields: [...new Set([...older.fields, ...entry.fields])],
+        hooks: both(older.hooks, entry.hooks)
+      })
+    }
+    return kept
   }
 
   // Settles the step being written: nothing changed (and redo comes back), more of the last one, or
@@ -219,11 +242,10 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     const fields = changedFields(before, state)
     if (fields.length === 0) {
       future = redo
-      arrive(opened.point, opened.at)
+      arrive(opened)
       notify()
       return
     }
-    at = now()
     const adjusted = adjustment(before, state)
     const joins =
       burst !== null &&
@@ -234,10 +256,13 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       const first = past[past.length - 1]
       const whole = changedFields(first.state, state)
       past = past.slice(0, -1)
-      if (whole.length > 0) past = [...past, { ...first, fields: whole }]
-      else arrive(first.point, first.at)
+      if (whole.length > 0) {
+        past = [...past, { ...first, fields: whole }]
+        mark = { point: mark.point, at: now(), made: { from: first.state, fields: whole } }
+      } else arrive(first)
     } else {
-      past = [...past, { ...opened, fields }].slice(-limit)
+      mark = { point: mark.point, at: now(), made: { from: before, fields } }
+      past = trim([...past, { ...opened, fields }])
     }
     burst = adjusted === null ? null : { adjusted, at: now(), selection: selectionKey(state) }
     notify()
@@ -261,7 +286,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     const entry = from[from.length - 1]
     const left = { ...entry, ...leaving(state, entry.fields) }
     state = restoreState(entry.state, state, entry.fields)
-    arrive(entry.point, entry.at)
+    arrive(entry)
     return [from.slice(0, -1), [...to, left]]
   }
   const forget = (): void => {
@@ -271,9 +296,8 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     burst = null
     gesture = null
     taskStart = null
-    locked = []
-    names = 0
-    arrive(++points, now())
+    pins.clear()
+    mark = { point: ++points, at: now(), made: null }
   }
   const undo = (): void => {
     stop()
@@ -292,22 +316,12 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     notify()
   }
 
-  // The fields of an entry are those of the step between its version and the next one towards now.
-  const build = (): Versions => {
-    const made = (i: number): DiagramField[] | null => (i === 0 ? null : past[i - 1].fields)
-    const list: Version[] = past.map((entry, i) => ({
-      point: entry.point,
-      at: entry.at,
-      state: entry.state,
-      fields: made(i)
-    }))
-    list.push({ point, at, state, fields: made(past.length) })
-    for (let i = future.length - 1; i >= 0; i--) {
-      const { point: next, at: when, state: of, fields } = future[i]
-      list.push({ point: next, at: when, state: of, fields })
-    }
-    return { list, current: past.length, locked }
-  }
+  const build = (): Versions => ({
+    list: [...past, { ...mark, state }, ...[...future].reverse()].map(
+      ({ point, at, made, state }) => ({ point, at, made, state, pinned: pins.has(point) })
+    ),
+    current: past.length
+  })
 
   return {
     get: () => state,
@@ -340,7 +354,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
           step = { before: taskStart, redo: future }
           // Listed at once, so that Undo is offered while the gesture is still going.
           past = [...past, leaving(taskStart, [])]
-          point = ++points
+          mark = { point: ++points, at: mark.at, made: { from: taskStart, fields: [] } }
           future = []
         }
         edited()
@@ -400,9 +414,12 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
         const nodes = rewrite(of.nodes)
         return nodes === of.nodes ? of : { ...of, nodes }
       }
-      past = past.map((entry) => ({ ...entry, state: amended(entry.state) }))
-      future = future.map((entry) => ({ ...entry, state: amended(entry.state) }))
-      locked = locked.map((kept) => ({ ...kept, state: amended(kept.state) }))
+      // What a version was made from is rewritten too, so that the rewrite is not told as its step.
+      const followed = <T extends Mark>(of: T): T =>
+        of.made ? { ...of, made: { ...of.made, from: amended(of.made.from) } } : of
+      past = past.map((entry) => ({ ...followed(entry), state: amended(entry.state) }))
+      future = future.map((entry) => ({ ...followed(entry), state: amended(entry.state) }))
+      mark = followed(mark)
       if (step) step = { ...step, before: amended(step.before) }
       view = null
     },
@@ -428,9 +445,9 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
         const fields = changedFields(before, state)
         // Reading back the same diagram is nothing to undo, and keeps redo.
         if (fields.length > 0) {
-          past = [...past, { ...leaving(before, fields), hooks }].slice(-limit)
+          past = trim([...past, { ...leaving(before, fields), hooks }])
           future = []
-          arrive(++points, now())
+          mark = { point: ++points, at: now(), made: { from: before, fields } }
         }
         taskStart = null
       }
@@ -446,40 +463,11 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       while (past.length > index && past.length > 0) undo()
       while (past.length < index && future.length > 0) redo()
     },
-    lock: (index) => {
-      // A lock ends the burst, so that the version stays one of the steps.
+    pin: (point, pinned) => {
+      // Ends the burst, so that the version pinned stays one of the steps.
       stop()
-      const version = build().list[index]
-      if (!version || locked.some((kept) => kept.point === version.point)) return
-      const { point: of, at: when, state: kept } = version
-      locked = [
-        ...locked,
-        { id: ++names, name: `Version ${names}`, point: of, at: when, state: kept }
-      ]
-      notify()
-    },
-    unlock: (id) => {
-      locked = locked.filter((kept) => kept.id !== id)
-      notify()
-    },
-    rename: (id, name) => {
-      const wanted = name.trim()
-      if (!wanted) return
-      locked = locked.map((kept) => (kept.id === id ? { ...kept, name: wanted } : kept))
-      notify()
-    },
-    restore: (id, hooks) => {
-      stop()
-      const kept = locked.find((version) => version.id === id)
-      if (!kept) return
-      const fields = changedFields(state, kept.state)
-      if (fields.length === 0) return
-      past = [...past, { ...leaving(state, fields), hooks }].slice(-limit)
-      future = []
-      state = restoreState(kept.state, state, fields)
-      // The same version again, so the list shows where the diagram is.
-      arrive(kept.point, now())
-      edited()
+      if (pinned) pins.add(point)
+      else pins.delete(point)
       notify()
     }
   }

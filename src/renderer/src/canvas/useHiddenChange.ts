@@ -16,18 +16,17 @@ export interface HiddenChange {
   undo: () => void
   redo: () => void
   // Any other way through the history, `did` being what the notice calls it.
-  step: (did: string, take: () => void) => void
+  step: (did: 'Undo' | 'Redo', take: () => void) => void
   message: string | null
   dismiss: () => void
 }
 
 // Undo, redo and the history panel reach elements that a visibility set hides too, and say so when
-// they do. What they
-// bring back hidden is not selected: a hidden element cannot be reached (ADR 0194).
+// they do. What they bring back hidden is not selected: a hidden element cannot be reached (ADR 0194).
 export function useHiddenChange(store: DiagramStore, hidden: ReadonlySet<string>): HiddenChange {
   const [told, setTold] = useState<Told | null>(null)
 
-  const step = useEventCallback((did: string, take: () => void): void => {
+  const step = useEventCallback((did: 'Undo' | 'Redo', take: () => void): void => {
     const before = store.get()
     take()
     const after = store.get()

@@ -140,9 +140,9 @@ My answers to your calls. Argue back in **Your answer**.
 | Reload after another program changed the file | Clears the history | One step (R9)? | |
 | Repairs made while opening a file | No step, counts as changed | As today | |
 
-## Locked versions (parked until the list is done)
+## Pinned steps
 
-A possible feature: in a new undo history window, lock a point so it stays however many changes follow. Working memory only, lost when the diagram or app is closed.
+Built: a step in Edit > History can be pinned so that it is not dropped as too old. See [the epic](epics/0247-rethink-undo-and-redo.md).
 
 ## Anything missing?
 

@@ -85,7 +85,7 @@ export function usePanels(
   // The stories panel (ADR 0194): the right-hand dock, one of the family.
   const [storiesPanelOpen, setStoriesPanelOpen] = useState(false)
   const [changesDiff, setChangesDiff] = useState<ChangesSinceSave | null>(null)
-  // The undo history and its locked versions: stays open across the personas, which share it.
+  // The undo history: stays open across the personas, which share it.
   const [historyPanelOpen, setHistoryPanelOpen] = useState(false)
   // Persona switch (see ADR 0055) — akin to FreeCAD's workbench
   // switcher/Affinity's persona tabs: swaps the entire main view, not a
