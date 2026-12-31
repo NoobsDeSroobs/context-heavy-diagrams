@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started. What to look for agreed 2026-12-31.
+Not Started. What to look for and what counts as done agreed 2026-12-31.
 
 ## Goal
 
@@ -19,7 +19,7 @@ The [purpose and design principles](../../architecture/overview.md), the [decisi
 
 Design comes first and local readability second. Inside a sound structure, a small piece with a clear purpose, a clear boundary and its own tests may be written densely, robustness first.
 
-**Architecture pass, first:**
+**Architecture pass, first.** It delivers an overview of the application's architectural subdomains, a logical breakdown of the whole. It is the common model to discuss against, each subdomain is later checked off against it, and a problem with the model may itself show a weak architecture. It looks for:
 
 - What each component is responsible for.
 - How the domain is broken into subdomains, and how the components build up into logical structures.
@@ -27,7 +27,7 @@ Design comes first and local readability second. Inside a sound structure, a sma
 - The same thing done in more than one place, and whether that is defensible.
 - Rules that hold only because whoever writes the next change remembers them, with nothing to catch the miss (both passes).
 
-**Code pass, second, one area at a time:**
+**Code pass, second, one area at a time.** It gets an overview of its own, to be agreed when we get there. It looks for:
 
 - Readability, duplication and oversized files.
 - Rules that rest on memory, in the small: what a function or file expects of its callers that nothing checks.
@@ -38,18 +38,25 @@ Design comes first and local readability second. Inside a sound structure, a sma
 ## How it runs
 
 - Each pass starts in a fresh session, which reads this file. It changes no code.
-- Findings go in one ranked list, `docs/planning/0249-findings.md`, at most fifteen, each with what it costs and what it gains.
+- Findings go in one ranked list, `docs/planning/0249-findings.md`, at most fifteen for each pass, each with what it costs and what it gains.
+- The architecture changes the maintainer picks are made before the code pass, so that it does not review code that is about to move.
 - A finding names a concrete cost: a change it makes hard, or a way it can fail.
 - Missing and outdated documents are a matter of tidiness: they go in their own list in the same file, outside the fifteen. Where one leaves it unclear which way is right, the reviewer does not choose: it notes it and brings it to the maintainer to discuss.
 - The maintainer picks. Each chosen change is a small pull request that leaves behaviour as it is; bugs go to [fixes](../fixes.md).
 
+## Done
+
+- **Architecture pass:** the subdomain overview is written and each subdomain has a conclusion (a finding, a decision or nothing to change); everything under "What to look for" has been looked at; findings and document gaps are written down and the unclear points brought to the maintainer, who has marked each finding do, later or drop. No code changes.
+- **Code pass:** the same, for every feature folder.
+- **The epic:** both passes are done, every picked change is merged with behaviour unchanged and checks passing, what was marked later is logged and the unclear documents are settled.
+
 ## Tasks
 
-- [ ] Agree what the review looks for and what counts as done
-- [ ] Architecture pass
+- [x] Agree what the review looks for and what counts as done
+- [ ] Architecture pass: the subdomain overview, then the findings
+- [ ] Make the chosen architecture changes
 - [ ] Code pass
-- [ ] One ranked list of findings; the maintainer picks
-- [ ] Make the chosen changes
+- [ ] Make the chosen code changes
 
 ## Notes
 
