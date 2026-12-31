@@ -218,6 +218,8 @@ import { useStoryFocus } from '../stories/useStoryFocus'
 import { usePresenterActivity } from '../stories/usePresenterActivity'
 import { stepNameOf, storyStrayAdvisory } from '@shared/visibility/story'
 import StoriesPanel from '../stories/StoriesPanel'
+import HistoryPanel from '../history/HistoryPanel'
+import { noteUnlinkHooks } from '../document/noteUnlinkHooks'
 import PresenterBar from '../stories/PresenterBar'
 import { useDiagnostics } from '../diagnostics/useDiagnostics'
 import { useIconPackProblems } from '../diagnostics/useIconPackProblems'
@@ -480,6 +482,39 @@ function CanvasInner(): React.JSX.Element {
   const hiddenChange = useHiddenChange(store, hiddenSetIds)
   const { undo, redo } = hiddenChange
   useEffect(() => store.onEdit(markDirty), [store, markDirty])
+  const goToVersion = useCallback(
+    (index: number) => {
+      const back = index < store.versions().current
+      hiddenChange.step(back ? 'Undo' : 'Redo', () => store.goTo(index))
+    },
+    [store, hiddenChange]
+  )
+  const restoreVersion = useCallback(
+    (id: number) => {
+      const kept = store.versions().locked.find((version) => version.id === id)
+      if (!kept) return
+      // Elements that stay but lose their note link, as when a new note's link is undone.
+      const linked = new Set(
+        kept.state.nodes.filter((n) => typeof n.data?.notes === 'string').map((n) => n.id)
+      )
+      const there = new Set(kept.state.nodes.map((n) => n.id))
+      const lost = new Set(
+        store
+          .get()
+          .nodes.filter(
+            (n) => typeof n.data?.notes === 'string' && there.has(n.id) && !linked.has(n.id)
+          )
+          .map((n) => n.id)
+      )
+      hiddenChange.step('Restoring', () => {
+        if (lost.size === 0) return store.restore(id)
+        const links = noteUnlinkHooks(lost, savedNotePathsRef, setNoteShadows)
+        links.undone()
+        store.restore(id, { undone: links.redone, redone: links.undone })
+      })
+    },
+    [store, hiddenChange, setNoteShadows]
+  )
   useFocusSteps(store)
 
   const canvasApi: CanvasApi = {
@@ -638,6 +673,8 @@ function CanvasInner(): React.JSX.Element {
     setChangesPanelOpen,
     changesDiff,
     setChangesDiff,
+    historyPanelOpen,
+    setHistoryPanelOpen,
     persona,
     openNotesPanel,
     toggleDiagnosticsPanel,
@@ -650,6 +687,7 @@ function CanvasInner(): React.JSX.Element {
     showDiagramSettingsPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
+    toggleHistoryPanel,
     toggleChangesPanelWith,
     handlePersonaChange
   } = usePanels(canvasApi, { setNoteShadows, setDefaultEdgeStylePicker })
@@ -3400,6 +3438,8 @@ function CanvasInner(): React.JSX.Element {
           setReferencesPanelOpen(false)
         } else if (changesPanelOpen) {
           setChangesPanelOpen(false)
+        } else if (historyPanelOpen) {
+          setHistoryPanelOpen(false)
         } else if (windowCount > 0) {
           closeFrontWindow()
         } else if (iconPicker) {
@@ -3501,6 +3541,8 @@ function CanvasInner(): React.JSX.Element {
     referencesPanelOpen,
     changesPanelOpen,
     toggleChangesPanel,
+    historyPanelOpen,
+    setHistoryPanelOpen,
     toggleEdgeAnimation,
     windowCount,
     closeFrontWindow,
@@ -3967,6 +4009,7 @@ function CanvasInner(): React.JSX.Element {
     toggleLayerPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
+    toggleHistoryPanel,
     presentStory,
     hasStoryToPresent: (storiesUi.story?.steps.length ?? 0) > 0,
     toggleStylePalettePanel,
@@ -4815,6 +4858,14 @@ function CanvasInner(): React.JSX.Element {
                 setEntityHighlightNodeId(null)
                 setLayerPanelOpen(false)
               }}
+            />
+          )}
+          {historyPanelOpen && (
+            <HistoryPanel
+              store={store}
+              onGoTo={goToVersion}
+              onRestore={restoreVersion}
+              onClose={() => setHistoryPanelOpen(false)}
             />
           )}
           {storiesPanelOpen && (

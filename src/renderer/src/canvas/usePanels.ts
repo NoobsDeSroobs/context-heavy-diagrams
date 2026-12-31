@@ -27,6 +27,8 @@ export interface PanelsState {
   setStoriesPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
   changesPanelOpen: boolean
   setChangesPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
+  historyPanelOpen: boolean
+  setHistoryPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
   changesDiff: ChangesSinceSave | null
   setChangesDiff: React.Dispatch<React.SetStateAction<ChangesSinceSave | null>>
   persona: 'diagram' | 'matrix'
@@ -42,6 +44,7 @@ export interface PanelsState {
   showDiagramSettingsPanel: () => void
   toggleReferencesPanel: () => void
   toggleStoriesPanel: () => void
+  toggleHistoryPanel: () => void
   toggleChangesPanelWith: (computeChangesDiff: () => void) => void
   handlePersonaChange: (next: 'diagram' | 'matrix') => void
 }
@@ -82,6 +85,8 @@ export function usePanels(
   // The stories panel (ADR 0194): the right-hand dock, one of the family.
   const [storiesPanelOpen, setStoriesPanelOpen] = useState(false)
   const [changesDiff, setChangesDiff] = useState<ChangesSinceSave | null>(null)
+  // The undo history and its locked versions: stays open across the personas, which share it.
+  const [historyPanelOpen, setHistoryPanelOpen] = useState(false)
   // Persona switch (see ADR 0055) — akin to FreeCAD's workbench
   // switcher/Affinity's persona tabs: swaps the entire main view, not a
   // split or overlay. Render-only prototype for now (ThreatMatrixView),
@@ -100,6 +105,7 @@ export function usePanels(
   // by opening the other one.
   const openNotesPanel = useCallback(
     (nodeId: string) => {
+      setHistoryPanelOpen(false)
       setDiagnosticsPanelOpen(false)
       setPreferencesPanelOpen(false)
       setLayerPanelOpen(false)
@@ -130,6 +136,7 @@ export function usePanels(
 
   const toggleDiagnosticsPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setPreferencesPanelOpen(false)
     setLayerPanelOpen(false)
@@ -143,6 +150,7 @@ export function usePanels(
 
   const togglePreferencesPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setLayerPanelOpen(false)
@@ -157,6 +165,7 @@ export function usePanels(
   // Opens the panel (never closes it), for a menu item that points at a place in it.
   const showPreferencesPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setLayerPanelOpen(false)
@@ -170,6 +179,7 @@ export function usePanels(
 
   const toggleStylePalettePanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
@@ -183,6 +193,7 @@ export function usePanels(
 
   const toggleAlignDistributePanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
@@ -196,6 +207,7 @@ export function usePanels(
 
   const toggleLayerPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
@@ -210,6 +222,7 @@ export function usePanels(
 
   const toggleDiagramSettingsPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
@@ -223,6 +236,7 @@ export function usePanels(
 
   const showDiagramSettingsPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
@@ -236,6 +250,7 @@ export function usePanels(
 
   const toggleReferencesPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
@@ -249,6 +264,7 @@ export function usePanels(
 
   const toggleStoriesPanel = useCallback(() => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
     setLayerPanelOpen(false)
@@ -260,8 +276,23 @@ export function usePanels(
     setStoriesPanelOpen((open) => !open)
   }, [])
 
+  const toggleHistoryPanel = useCallback(() => {
+    setNotesPanelNodeId(null)
+    setStoriesPanelOpen(false)
+    setDiagnosticsPanelOpen(false)
+    setPreferencesPanelOpen(false)
+    setLayerPanelOpen(false)
+    setStylePalettePanelOpen(false)
+    setAlignDistributePanelOpen(false)
+    setDiagramSettingsPanelOpen(false)
+    setReferencesPanelOpen(false)
+    setChangesPanelOpen(false)
+    setHistoryPanelOpen((open) => !open)
+  }, [])
+
   const toggleChangesPanelWith = useCallback((computeChangesDiff: () => void) => {
     setNotesPanelNodeId(null)
+    setHistoryPanelOpen(false)
     setStoriesPanelOpen(false)
     setDiagnosticsPanelOpen(false)
     setPreferencesPanelOpen(false)
@@ -326,6 +357,8 @@ export function usePanels(
     setStoriesPanelOpen,
     changesPanelOpen,
     setChangesPanelOpen,
+    historyPanelOpen,
+    setHistoryPanelOpen,
     changesDiff,
     setChangesDiff,
     persona,
@@ -340,6 +373,7 @@ export function usePanels(
     showDiagramSettingsPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
+    toggleHistoryPanel,
     toggleChangesPanelWith,
     handlePersonaChange
   }

@@ -63,6 +63,7 @@ export interface MenuInputs {
   toggleLayerPanel: () => void
   toggleReferencesPanel: () => void
   toggleStoriesPanel: () => void
+  toggleHistoryPanel: () => void
   presentStory: () => void
   // Whether a story with at least one step can be presented now (ADR 0194).
   hasStoryToPresent: boolean
@@ -151,6 +152,7 @@ export function useMenus(inputs: MenuInputs): {
     toggleLayerPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
+    toggleHistoryPanel,
     presentStory,
     hasStoryToPresent,
     toggleStylePalettePanel,
@@ -302,6 +304,7 @@ export function useMenus(inputs: MenuInputs): {
         disabled: !canRedo,
         onSelect: redo
       },
+      { label: 'History…', onSelect: toggleHistoryPanel },
       {
         label: 'Cut',
         separatorBefore: true,
