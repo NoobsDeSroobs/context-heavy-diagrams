@@ -52,14 +52,17 @@ function fileFor(key: string): string {
   return join(recoveryDir(), `${key}.json`)
 }
 
-export async function writeRecoverySnapshot(
+// Snapshots are written one at a time, as a save and the timer can ask at once, and Windows refuses
+// a rename onto a file that another rename is putting in place.
+let writing: Promise<unknown> = Promise.resolve()
+
+export function writeRecoverySnapshot(
   path: string | null,
   sessionId: string,
   diagram: DiagramFile,
   noteDrafts: Record<string, string>,
   noteBaselines?: Record<string, NoteBaseline>
 ): Promise<void> {
-  await ensureRecoveryDir()
   const envelope: RecoveryEnvelope = {
     originalPath: path,
     savedAt: Date.now(),
@@ -67,10 +70,16 @@ export async function writeRecoverySnapshot(
     noteDrafts,
     noteBaselines
   }
-  // Written beside, flushed to disk and only then renamed into place, so that a crash or a power
-  // cut leaves the old snapshot or the new one, never a half-written one. A name of its own for each
-  // write, as a save and the timer can ask at once.
   const file = fileFor(keyFor(path, sessionId))
+  const next = writing.then(() => writeWhole(file, envelope))
+  writing = next.catch(() => {})
+  return next
+}
+
+// Written beside, flushed to disk and only then renamed into place, so that a crash or a power cut
+// leaves the old snapshot or the new one, never a half-written one.
+async function writeWhole(file: string, envelope: RecoveryEnvelope): Promise<void> {
+  await ensureRecoveryDir()
   const draft = `${file}.${randomUUID()}.tmp`
   try {
     await writeFile(draft, JSON.stringify(envelope), { encoding: 'utf-8', flush: true })
