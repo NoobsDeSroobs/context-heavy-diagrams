@@ -116,8 +116,9 @@ export default function ConflictDialog(): React.JSX.Element | null {
                   )}
                   {item.key === HUB_KEY && choice === 'disk' && (
                     <span className="conflict-dialog-hint">
-                      Reloads the diagram from disk — your unsaved changes to the diagram itself are
-                      lost (unsaved notes are kept) — and stops this save; save again after.
+                      Reloads the diagram from disk — your unsaved changes to the diagram are
+                      replaced, and Undo brings them back (unsaved notes are kept) — and stops this
+                      save; save again after.
                     </span>
                   )}
                 </li>
