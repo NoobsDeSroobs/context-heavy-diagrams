@@ -12,10 +12,12 @@ const GLOW = `${SHADOW} ${SHADOW} ${SHADOW}`
 // same zoom, and the elements it changed are flashed.
 export function showStep(flow: ReactFlowInstance, { flash, seen, now }: StepShow): void {
   const moved = now.length > 0 && bringIntoView(flow, seen, now)
-  if (flash.length === 0) return
+  // Taken now: the canvas may be gone, and with it the document (in a test), when the timer fires.
+  const pane = document.querySelector('.react-flow')
+  if (flash.length === 0 || !pane) return
   // An element off screen may not be in the page until the view has moved, and a connection brought
   // back is drawn only once its elements have been measured.
-  setTimeout(() => pulse(flash), moved ? PAN_MS + 50 : 50)
+  setTimeout(() => pulse(pane, flash), moved ? PAN_MS + 50 : 50)
 }
 
 // The same for one element, for a change that was not a step taken: a note read from its file.
@@ -58,9 +60,9 @@ function bringIntoView(flow: ReactFlowInstance, seen: Box[], now: Box[]): boolea
   return true
 }
 
-function pulse(ids: string[]): void {
+function pulse(pane: Element, ids: string[]): void {
   const wanted = new Set(ids)
-  document
+  pane
     .querySelectorAll<HTMLElement | SVGElement>('.react-flow__node, .react-flow__edge')
     .forEach((element) => {
       if (!wanted.has(element.dataset.id ?? '')) return
