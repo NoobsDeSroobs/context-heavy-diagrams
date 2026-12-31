@@ -1,9 +1,17 @@
+import type { Edge, Node } from '@xyflow/react'
 import type { DiagramFile } from '@shared/diagram'
 import type { NotesContent } from '@shared/compare/classify'
 import type { CompareSession } from '@shared/compare/session'
 import { previewTextChange, sameText } from '@shared/compare/textPreview'
-import type { Between, DiagramState, NoteStep, Versions } from '../canvas/diagramStore'
+import {
+  emptyDiagramState,
+  type Between,
+  type DiagramState,
+  type NoteStep,
+  type Versions
+} from '../canvas/diagramStore'
 import { toDiagramFile } from '../document/diagramConversion'
+import { absolutePosition } from '../nodes/nodePosition'
 import { wordsFor } from './versionWords'
 
 // Two steps of the history, shown in the compare window.
@@ -82,8 +90,60 @@ function noteChanges(
   return found
 }
 
+// The last version that held each element and connection which `base` has and `next` has not.
+function lastHeld({ base, next, path }: Between): Map<string, DiagramState> {
+  const ids = (state: DiagramState): string[] => [...state.nodes, ...state.edges].map((i) => i.id)
+  const kept = new Set(ids(next))
+  const gone = new Set(ids(base).filter((id) => !kept.has(id)))
+  const held = new Map<string, DiagramState>()
+  for (let at = path.length - 1; at >= 0 && held.size < gone.size; at--) {
+    for (const id of ids(path[at])) if (gone.has(id) && !held.has(id)) held.set(id, path[at])
+  }
+  return held
+}
+
+// What it takes to put one element or connection back as that version had it: the connections it
+// had, the elements at their other ends and the containers around them all.
+function around(state: DiagramState, id: string): DiagramState {
+  const edges = state.edges.filter((e) => e.id === id || e.source === id || e.target === id)
+  const wanted = new Set([id, ...edges.flatMap((e) => [e.source, e.target])])
+  const byId = new Map(state.nodes.map((n) => [n.id, n]))
+  // A set takes what is added to it while it is walked, so this climbs to the outermost.
+  for (const nodeId of wanted) {
+    const parent = byId.get(nodeId)?.parentId
+    if (parent !== undefined) wanted.add(parent)
+  }
+  return {
+    ...state,
+    nodes: state.nodes.filter((n) => wanted.has(n.id)),
+    edges,
+    security: emptyDiagramState().security
+  }
+}
+
+// The base with what was removed drawn where it was removed from. One that had changed container
+// by then stands on its own at the same place, as that container may not be in the base.
+function asLastSeen(base: DiagramState, held: Map<string, DiagramState>): DiagramState {
+  const node = (was: Node): Node => {
+    const state = held.get(was.id)
+    const last = state?.nodes.find((n) => n.id === was.id)
+    if (!state || !last) return was
+    if (last.parentId === was.parentId) return last
+    const byId = new Map(state.nodes.map((n) => [n.id, n]))
+    const moved: Node = { ...last, position: absolutePosition(last, byId) }
+    delete moved.parentId
+    return moved
+  }
+  const edge = (was: Edge): Edge => {
+    const last = held.get(was.id)?.edges.find((e) => e.id === was.id)
+    return last ? { ...was, data: last.data } : was
+  }
+  return { ...base, nodes: base.nodes.map(node), edges: base.edges.map(edge) }
+}
+
 export function compareStepsSession(between: Between, diagramPath: string | null): CompareSession {
-  const base = fileOf(between.base)
+  const held = lastHeld(between)
+  const base = fileOf(asLastSeen(between.base, held))
   const next = fileOf(between.next)
   const name = diagramPath?.split(/[/\\]/).pop() ?? 'unsaved diagram'
   return {
@@ -91,6 +151,7 @@ export function compareStepsSession(between: Between, diagramPath: string | null
     next,
     diagramPath,
     title: `Compare history steps: ${name} (earlier step → later step)`,
-    notesContent: noteChanges(base, next, between.notes)
+    notesContent: noteChanges(base, next, between.notes),
+    restoreFrom: Object.fromEntries([...held].map(([id, state]) => [id, fileOf(around(state, id))]))
   }
 }

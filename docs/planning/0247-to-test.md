@@ -22,6 +22,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [x] The compare window marks what changed. The base is the step that comes first in the history, in whatever order the two are ticked.
 - [x] A note typed in between is listed on its element, with a few lines of what changed.
 - [ ] Revert a change there: the element goes back as the base has it, the History panel gets a new row, and Ctrl+Z undoes it.
+- [ ] Move a connected element about, remove it, compare with an early step, Restore: it comes back where it was removed from, with its connections.
 - [x] The compare window opens with the whole diagram in view, a big one too, also through Review changes and a git revision.
 
 ## Note text in the history

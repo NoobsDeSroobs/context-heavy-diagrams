@@ -2,7 +2,17 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { RevertRequest } from '@shared/compare/revert'
 import type { CompareSession } from '@shared/compare/session'
-import { diagramOf, elementMenu, entity, measureElements, menu, open } from './undoFixtures'
+import {
+  diagramOf,
+  elementMenu,
+  entity,
+  measureElements,
+  menu,
+  node,
+  open,
+  select,
+  tap
+} from './undoFixtures'
 
 // Comparing two steps of the history.
 
@@ -93,6 +103,43 @@ describe('comparing history steps', () => {
     expect(answerCompareRevert).toHaveBeenCalledWith('r', { ok: true })
     menu('Edit', 'History…')
     await waitFor(() => expect(document.querySelectorAll('.history-row')).toHaveLength(3))
+  })
+
+  it('brings a removed element back to where it was removed from', async () => {
+    const openCompareWindow = vi.fn<(session: CompareSession) => Promise<void>>(async () => {})
+    let revert: (request: RevertRequest) => void = () => {}
+    const { container } = await open(diagramOf([entity('a', 'Billing', 0)]), {
+      openCompareWindow,
+      answerCompareRevert: vi.fn(async () => {}),
+      onCompareRevertRequest: (callback: (request: RevertRequest) => void) => {
+        revert = callback
+        return () => {}
+      }
+    })
+    const at = (): string => node(container, 'a').style.transform
+    const start = at()
+    await select(container, 'a')
+    fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' })
+    fireEvent.keyUp(node(container, 'a'), { key: 'ArrowRight' })
+    await waitFor(() => expect(at()).not.toBe(start))
+    const moved = at()
+    tap('Delete')
+    await waitFor(() => expect(container.querySelector('.react-flow__node')).toBeNull())
+
+    menu('View', 'Changes', 'Compare history steps…')
+    const rows = boxes()
+    fireEvent.click(rows[0])
+    fireEvent.click(rows[rows.length - 1])
+    fireEvent.click(compare())
+    await waitFor(() => expect(openCompareWindow).toHaveBeenCalledOnce())
+
+    const [session] = openCompareWindow.mock.calls[0]
+    const held = session.restoreFrom!.a
+    // Drawn there in the comparison too.
+    expect(session.base.nodes[0].position).toEqual(held.nodes[0].position)
+    expect(session.base.nodes[0].position.x).toBeGreaterThan(0)
+    act(() => revert({ requestId: 'r', base: held, kind: 'node', id: 'a', change: 'removed' }))
+    await waitFor(() => expect(at()).toBe(moved))
   })
 
   it('closes on Escape without comparing', async () => {

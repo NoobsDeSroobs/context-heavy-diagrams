@@ -136,6 +136,8 @@ export interface NoteStep {
 export interface Between {
   base: DiagramState
   next: DiagramState
+  // Every version from `base` to `next`, both included.
+  path: DiagramState[]
   // Oldest first.
   notes: NoteStep[]
 }
@@ -552,6 +554,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       return {
         base: list[from].state,
         next: list[to].state,
+        path: list.slice(from, to + 1).map((version) => version.state),
         notes: steps.slice(from, to).flatMap((entry) => entry.notes ?? [])
       }
     },
