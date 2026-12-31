@@ -77,8 +77,11 @@ export function recoveredNoteShadow(
 // The one edit site. Comparing just the edited note keeps the flag exact
 // (typing something back to the original text is clean again) at the cost of a
 // single string compare per keystroke.
+// A text field gives LF line endings whatever the file has. A file with CRLF keeps them, so that
+// text typed back to what it was is the same again.
 export function editNote(shadow: NoteShadow, content: string): NoteShadow {
-  return { ...shadow, content, dirty: content !== shadow.baselineContent }
+  const kept = shadow.baselineContent.includes('\r\n') ? content.replace(/\r?\n/g, '\r\n') : content
+  return { ...shadow, content: kept, dirty: kept !== shadow.baselineContent }
 }
 
 // Take the disk's version: baseline and content both become it, edits dropped.

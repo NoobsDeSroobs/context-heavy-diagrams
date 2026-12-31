@@ -51,7 +51,7 @@ async function reopen(root: HTMLElement, content: string): Promise<void> {
   await waitFor(() => expect(panel()).not.toBeNull())
   const edit = within(panel()).queryByRole('button', { name: 'Edit' })
   if (edit) fireEvent.click(edit)
-  await waitFor(() => expect(editor().value).toBe(content))
+  await waitFor(() => expect(editor().value).toBe(content.replace(/\r\n/g, '\n')))
 }
 
 describe('undo of note text', () => {
@@ -78,6 +78,16 @@ describe('undo of note text', () => {
     await act(async () => {})
     menu('Edit', 'History…')
     expect(words()).toEqual(['Start of history'])
+  })
+
+  it('is no step either in a note with Windows line endings', async () => {
+    await openNote({ content: 'one\r\ntwo', stamp: '3:3' })
+    type('one\ntwo!')
+    type('one\ntwo')
+    await act(async () => {})
+    menu('Edit', 'History…')
+    expect(words()).toEqual(['Start of history'])
+    expect(within(panel()).queryByText('Unsaved')).toBeNull()
   })
 
   it('starts a new step once the editor has been left', async () => {

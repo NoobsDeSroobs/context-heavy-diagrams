@@ -71,8 +71,9 @@ export function useNoteHistory(
 
   const edit = useEventCallback((nodeId: string, content: string): void => {
     const copy = noteShadows[nodeId] ?? newNoteShadow(nodeId)
-    if (content === copy.content) return
-    known.current[nodeId] = editNote(copy, content)
+    const typed = editNote(copy, content)
+    if (typed.content === copy.content) return
+    known.current[nodeId] = typed
     setNoteShadows((prev) => ({
       ...prev,
       [nodeId]: editNote(prev[nodeId] ?? newNoteShadow(nodeId), content)
@@ -80,15 +81,20 @@ export function useNoteHistory(
     // Anything else done since the last keystroke ends the session too.
     const open = session.current
     if (open && open.note.nodeId === nodeId && open.point === currentPoint()) {
-      open.note.after = content
+      open.note.after = typed.content
       // Back where it started: there is nothing to undo.
-      if (content === open.note.before) {
+      if (typed.content === open.note.before) {
         open.drop()
         session.current = null
       }
       return
     }
-    const note: NoteStep = { nodeId, reloaded: false, before: copy.content, after: content }
+    const note: NoteStep = {
+      nodeId,
+      reloaded: false,
+      before: copy.content,
+      after: typed.content
+    }
     const drop = store.aside(note, {
       undone: () => put(nodeId, (held) => editNote(held, note.before), false),
       redone: () => put(nodeId, (held) => editNote(held, note.after), false)
