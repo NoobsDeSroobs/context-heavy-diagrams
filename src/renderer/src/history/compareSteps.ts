@@ -91,7 +91,6 @@ export function compareStepsSession(between: Between, diagramPath: string | null
     next,
     diagramPath,
     title: `Compare history steps: ${name} (earlier step → later step)`,
-    notesContent: noteChanges(base, next, between.notes),
-    noRevert: true
+    notesContent: noteChanges(base, next, between.notes)
   }
 }

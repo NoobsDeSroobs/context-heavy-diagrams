@@ -79,8 +79,7 @@ function readSession(raw: unknown): CompareSession {
     next: asDiagram(value.next),
     diagramPath: value.diagramPath,
     title: value.title,
-    notesContent: readNotesContent(value.notesContent),
-    noRevert: value.noRevert === true
+    notesContent: readNotesContent(value.notesContent)
   }
 }
 
@@ -150,9 +149,6 @@ export function registerCompareHandlers(): void {
         !REVERT_CHANGES.includes(change)
       ) {
         return Promise.resolve({ ok: false, message: 'This comparison is no longer available.' })
-      }
-      if (session.noRevert) {
-        return Promise.resolve({ ok: false, message: 'Nothing can be put back from here.' })
       }
       if (session.diagramPath === null) {
         return Promise.resolve({ ok: false, message: 'This diagram has never been saved.' })

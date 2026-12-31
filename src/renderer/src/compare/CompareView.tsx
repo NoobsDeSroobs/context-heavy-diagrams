@@ -313,7 +313,7 @@ function CompareCanvas({
               items={items}
               currentKey={currentKey}
               reviewed={reviewed}
-              canRevert={session.diagramPath !== null && !session.noRevert}
+              canRevert={session.diagramPath !== null}
               revertStates={revertStates}
               onSelect={focusItem}
               onToggleReviewed={toggleReviewed}

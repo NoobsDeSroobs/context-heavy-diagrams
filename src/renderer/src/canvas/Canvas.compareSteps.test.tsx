@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import type { RevertRequest } from '@shared/compare/revert'
 import type { CompareSession } from '@shared/compare/session'
 import { diagramOf, elementMenu, entity, measureElements, menu, open } from './undoFixtures'
 
@@ -56,9 +57,42 @@ describe('comparing history steps', () => {
     expect(session.notesContent).toEqual({
       a: { state: 'changed', preview: ['− old', '+ new'] }
     })
-    expect(session.noRevert).toBe(true)
     expect(session.base.nodes.map((n) => n.id)).toEqual(['a'])
     expect(screen.queryByRole('dialog', { name: 'Compare history steps' })).toBeNull()
+  })
+
+  it('puts a reverted change back as a step of its own', async () => {
+    const openCompareWindow = vi.fn<(session: CompareSession) => Promise<void>>(async () => {})
+    let revert: (request: RevertRequest) => void = () => {}
+    const answerCompareRevert = vi.fn(async () => {})
+    const { container } = await open(
+      diagramOf([
+        entity('a', 'Billing', 0, { data: { label: 'Billing', linkedDiagram: 'other.chd' } })
+      ]),
+      {
+        openCompareWindow,
+        answerCompareRevert,
+        onCompareRevertRequest: (callback: (request: RevertRequest) => void) => {
+          revert = callback
+          return () => {}
+        }
+      }
+    )
+    elementMenu(container, 'a', 'Remove link')
+    await Promise.resolve()
+    menu('View', 'Changes', 'Compare history steps…')
+    fireEvent.click(boxes()[0])
+    fireEvent.click(boxes()[1])
+    fireEvent.click(compare())
+    await waitFor(() => expect(openCompareWindow).toHaveBeenCalledOnce())
+
+    const [session] = openCompareWindow.mock.calls[0]
+    act(() =>
+      revert({ requestId: 'r', base: session.base, kind: 'node', id: 'a', change: 'modified' })
+    )
+    expect(answerCompareRevert).toHaveBeenCalledWith('r', { ok: true })
+    menu('Edit', 'History…')
+    await waitFor(() => expect(document.querySelectorAll('.history-row')).toHaveLength(3))
   })
 
   it('closes on Escape without comparing', async () => {

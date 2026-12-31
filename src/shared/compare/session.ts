@@ -17,8 +17,6 @@ export interface CompareSession {
   // Notes whose content differs between the two versions, by node id. Only a baseline
   // that has the old text (a git revision, the history) has this.
   notesContent?: Record<string, NotesContent>
-  // Nothing can be put back from this comparison.
-  noRevert?: boolean
 }
 
 // The note changes of a session as another window sends them: whatever is not one is left out.
