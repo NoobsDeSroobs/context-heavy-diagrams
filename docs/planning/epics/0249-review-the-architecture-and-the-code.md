@@ -8,6 +8,13 @@ Not Started. What to look for agreed 2026-12-31.
 
 The code is easier to understand and to change: a design that makes sense, with components that each do one thing and nothing reinvented in several places.
 
+## What it is judged against
+
+The [purpose and design principles](../../architecture/overview.md), the [decisions](../../decisions/) and the other documents that say what the tool is and promises. Any good design grounded in them passes; it need not be one particular design.
+
+- Something built that no document grounds is a mistake in the code, or a document that is missing or out of date. The finding says which; an ADR is written only with the maintainer's yes.
+- The other way round counts too: a decision or promise the code does not keep.
+
 ## What to look for
 
 Design comes first and local readability second. Inside a sound structure, a small piece with a clear purpose, a clear boundary and its own tests may be written densely, robustness first.
@@ -18,11 +25,12 @@ Design comes first and local readability second. Inside a sound structure, a sma
 - How the domain is broken into subdomains, and how the components build up into logical structures.
 - Which later features and changes the structure makes easy, and which it blocks.
 - The same thing done in more than one place, and whether that is defensible.
-- Rules that hold only because whoever writes the next change remembers them, with nothing to catch the miss.
+- Rules that hold only because whoever writes the next change remembers them, with nothing to catch the miss (both passes).
 
 **Code pass, second, one area at a time:**
 
 - Readability, duplication and oversized files.
+- Rules that rest on memory, in the small: what a function or file expects of its callers that nothing checks.
 - Paths that can lose work, things that outlive their owner (timers, listeners, windows), and test gaps around what is to be changed. The architecture pass notes these too when it meets them.
 
 **Left out:** ownership (one maintainer, one application). Security is the [adversarial review](0250-adversarial-review-of-the-application.md).
