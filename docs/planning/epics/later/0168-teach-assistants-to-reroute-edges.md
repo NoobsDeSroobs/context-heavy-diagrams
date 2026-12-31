@@ -3,6 +3,8 @@
 ## Status
 In Progress. The `route_edges` operation is built ([ADR 0138](../../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)) and chooses the connection points it routes from ([ADR 0138](../../../decisions/0138-assistants-build-diagrams-like-a-person-through-one-implementation-behind-the-cli-and-the-mcp-server.md)); what is left is the second trial with assistants and the guidance. Released in 0.10.0 as it is.
 
+Parked without a place in the order (2026-12-31): the need has since looked smaller than it first did.
+
 ## Goal
 An assistant that draws a diagram can see that an edge crosses an entity and fix it, the way a person does: by adding bend points to the edge and changing its routing style. When many edges have to cross the same crowded area, it routes them together through a corridor (a "routing highway") instead of letting each one cut through the entities.
 
