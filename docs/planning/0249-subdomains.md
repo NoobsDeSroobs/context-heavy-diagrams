@@ -11,7 +11,7 @@ The names are the maintainer's. The question is how the review checks each one.
 | | Subdomain | Was called | The question it answers | Grounded in |
 |---|---|---|---|---|
 | **What a diagram says** | | | | |
-| 1 | Describing a system | The diagram | What is a diagram made of, and what does its file mean, now and in other versions? | 0005, 0008, 0012, 0017, 0029, 0080, 0086, 0118, [file format](../file-format.md) |
+| 1 | Enabling dense diagrams through a small set of clearly defined, carefully chosen foundations | The diagram | Which parts, rules and limits is a diagram made of, are they few and clear, and what does its file mean, now and in other versions? | 0005, 0008, 0012, 0017, 0029, 0080, 0086, 0118, [file format](../file-format.md) |
 | 2 | Giving depth on demand | Context behind an element | What more is there to know about this element, and how easily do I get to it? | 0005, 0017, 0022, 0055, 0082 |
 | 3 | Keeping linked diagrams consistent | Tags pushed and pulled between diagrams | How do a diagram and the ones it links to come to require the same tags? | 0022, 0115, 0118, [glossary](../architecture/glossary.md) (Required tags) |
 | 4 | Getting it across to an audience | Views, Presentation | What does this audience need to see now, to understand it, with or without its author there? | 0025, 0033, 0194, [README](../../README.md), [glossary](../architecture/glossary.md) (Edge direction set) |
@@ -19,7 +19,7 @@ The names are the maintainer's. The question is how the review checks each one.
 | 5 | Making dense information easy to process | Drawing | How much can the picture say and still be easy to take in? | 0031, 0124, 0188, 0201 |
 | 6 | Showing diagrams wherever they're needed | Exports | Can it be seen where it is needed, a wiki or a pipeline included, without the app? | 0124, 0201, [exports](../architecture/export.md) |
 | **How it changes** | | | | |
-| 7 | Same action, same result | The rules of a change | Does adding, connecting, nesting, removing or laying out do the same to a diagram, whoever asks? | 0012, 0019, 0022, 0138, 0175 |
+| 7 | Making sure the same action gives the same result | The rules of a change | Does adding, connecting, nesting, removing or laying out do the same to a diagram, whoever asks? | 0012, 0019, 0022, 0138, 0175 |
 | 8 | Giving the author control over what the layout means | The editor | Can a person place and shape things to carry a meaning no automatic layout knows, and take it back? | 0016, 0017, 0019, 0054, 0202 |
 | 9 | Giving assistants the right tools to work well and safely | The assistant's way in | Do the tools make it easy for an assistant to do it right, and hard to do harm? | 0103, 0106, 0109, 0110, 0138, 0169, 0175 |
 | **How it is judged** | | | | |
