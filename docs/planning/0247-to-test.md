@@ -66,7 +66,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 
 ## Save As
 
-- [ ] Edit a note, close it, save, Save As to another folder, undo, save: see whether it asks before writing over the note. It may.
+- [x] Edit a note, close it, save, Save As to another folder, undo, save: see whether it asks before writing over the note. It may.
 
 ## Crash recovery
 
