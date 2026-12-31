@@ -148,8 +148,7 @@ export default function NotesPanel({
             ref={textareaRef}
             className="notes-panel-textarea"
             dir="auto"
-            // As the field holds it, or it is set again at every keystroke.
-            value={content.replace(/\r\n/g, '\n')}
+            value={content}
             onChange={(event) => onChange(event.target.value)}
             placeholder="Notes about this node — purpose, integration type, inputs/outputs, anything worth writing down."
           />

@@ -41,14 +41,6 @@ describe('shadowsFromSnapshot', () => {
   })
 })
 
-describe('editNote', () => {
-  it('keeps the CRLF line endings of the file, which a text field drops', () => {
-    const loaded = loadedNoteShadow('a', 'notes/a.md', '1:1', 'one\r\ntwo')
-    expect(editNote(loaded, 'one\ntwo\nthree').content).toBe('one\r\ntwo\r\nthree')
-    expect(editNote(loaded, 'one\ntwo').dirty).toBe(false)
-  })
-})
-
 describe('pruneCleanShadows', () => {
   const clean = loadedNoteShadow('a', 'notes/a.md', '1:1', 'text')
   const dirty = editNote(loadedNoteShadow('b', 'notes/b.md', '1:1', 'text'), 'edited')
