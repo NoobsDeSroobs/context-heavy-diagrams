@@ -123,8 +123,8 @@
         "y": 45
       },
       "size": {
-        "width": 351,
-        "height": 170
+        "width": 325,
+        "height": 320
       },
       "zIndex": 50,
       "parentId": "container-014ddcf6-8842-4449-9b30-0752d3d5d173",
@@ -282,7 +282,7 @@
       "type": "entity",
       "position": {
         "x": 25,
-        "y": 305
+        "y": 395
       },
       "size": {
         "width": 160,
@@ -361,7 +361,7 @@
       "type": "entity",
       "position": {
         "x": -60,
-        "y": 365
+        "y": 455
       },
       "size": {
         "width": 160,
@@ -412,6 +412,21 @@
           "id": "cp-1",
           "side": "right",
           "offset": 0.6666666666666666
+        },
+        {
+          "id": "cp-3",
+          "side": "bottom",
+          "offset": 0.75
+        },
+        {
+          "id": "bottom",
+          "side": "bottom",
+          "offset": 0.5
+        },
+        {
+          "id": "cp-2",
+          "side": "bottom",
+          "offset": 0.25
         }
       ],
       "parentId": "container-643f73fc-0698-4829-8fb0-948806f021f7",
@@ -478,7 +493,7 @@
       "type": "entity",
       "position": {
         "x": 45,
-        "y": 305
+        "y": 395
       },
       "size": {
         "width": 160,
@@ -925,7 +940,7 @@
       "id": "entity-26b3d0fe-3129-49ff-a734-6e6fe0828f94",
       "type": "entity",
       "position": {
-        "x": 326,
+        "x": 300,
         "y": 95
       },
       "size": {
@@ -971,6 +986,28 @@
       "data": {
         "label": "Sandbox bridge\n(fixed calls only)",
         "notes": "CHD-data-flow/notes/Sandbox bridge-828f94.md"
+      }
+    },
+    {
+      "id": "entity-e4b5a334-3c30-4f11-9a92-b91f3882a15c",
+      "type": "entity",
+      "position": {
+        "x": 20,
+        "y": 220
+      },
+      "size": {
+        "width": 160,
+        "height": 80
+      },
+      "parentId": "container-643f73fc-0698-4829-8fb0-948806f021f7",
+      "metadata": {
+        "role": {
+          "value": "data-store"
+        }
+      },
+      "data": {
+        "label": "Open diagram and undo history\n(in memory)",
+        "notes": "CHD-data-flow/notes/Open diagram and undo history-82a15c.md"
       }
     }
   ],
@@ -1118,11 +1155,12 @@
       "type": "labeled",
       "source": "entity-12c8a49e-5687-4412-b5fb-06a90187fbe3",
       "target": "container-05c0df55-e6a7-4970-a754-0818f1ef133f",
-      "sourceHandle": "bottom",
+      "sourceHandle": "cp-3",
       "targetHandle": "top",
       "label": "export, check, compare",
       "style": {
-        "routingStyle": "step"
+        "routingStyle": "step",
+        "labelPosition": 0.44
       }
     },
     {
@@ -1233,7 +1271,7 @@
       "source": "entity-0933eca0-6a96-494d-bd24-72d77f3a53c3",
       "target": "container-05c0df55-e6a7-4970-a754-0818f1ef133f",
       "sourceHandle": "right",
-      "targetHandle": "cp-5",
+      "targetHandle": "cp-1",
       "label": "operations"
     },
     {
@@ -1241,7 +1279,7 @@
       "type": "labeled",
       "source": "container-05c0df55-e6a7-4970-a754-0818f1ef133f",
       "target": "entity-0933eca0-6a96-494d-bd24-72d77f3a53c3",
-      "sourceHandle": "cp-1",
+      "sourceHandle": "left",
       "targetHandle": "cp-2",
       "label": "results"
     },
@@ -1288,6 +1326,20 @@
           "y": 705
         }
       ]
+    },
+    {
+      "id": "edge-bff9e3a9-4cc7-4ead-8f5d-99e73b649093",
+      "type": "labeled",
+      "source": "entity-12c8a49e-5687-4412-b5fb-06a90187fbe3",
+      "target": "entity-e4b5a334-3c30-4f11-9a92-b91f3882a15c",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "read, edit",
+      "style": {
+        "startMarker": "arrowClosed",
+        "endMarker": "arrowClosed",
+        "labelPosition": 0.4
+      }
     }
   ]
 }
