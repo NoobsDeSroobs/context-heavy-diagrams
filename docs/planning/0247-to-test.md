@@ -29,7 +29,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [x] Type in a docked note: one row, "Edited the note of …", however much you type.
 - [x] Click out to the canvas and type again: a second row.
 - [x] The same ends a row: Preview, closing the note, Ctrl+S.
-- [ ] Type something and erase it again: no row stays.
+- [x] Type something and erase it again: no row stays.
 - [x] Ctrl+Z while the cursor is in the note undoes typing as before, not a diagram step.
 - [x] Ctrl+Z on the canvas brings the old text back, and the element flashes. Ctrl+Shift+Z redoes it, with a flash.
 - [x] With the element scrolled far off screen, undo moves the view to it. With it on screen, the view stays.
