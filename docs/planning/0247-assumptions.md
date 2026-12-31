@@ -45,7 +45,7 @@ A copy set aside to restore later was built first and replaced by the pin (decid
 
 ## Not built
 
-- **Note text** stays out of the diagram's history, since D7 is undecided.
-- Comparing two history steps: waits for D7.
+- **Note text** in the diagram's history: decided (D7), see [the epic](epics/0247-rethink-undo-and-redo.md#note-text).
+- Comparing two history steps: follows it.
 - Showing what undo changed (R5, deferred).
 - Marking saved versions in the list (R11, left for later).
