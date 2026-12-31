@@ -58,7 +58,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 
 ## Changed outside the app
 
-- [ ] Edit an open note's file in another editor, come back, Reload: a row "Reloaded the note of …".
+- [x] Edit an open note's file in another editor, come back, Reload: a row "Reloaded the note of …".
 - [ ] Undo it: the old text, and the changed-on-disk ribbon returns. Save asks before writing over the file.
 - [ ] Redo it: their text, and nothing to save.
 - [x] Type in a note, change its file outside, Reload: the question says Undo brings your text back, and it does.
