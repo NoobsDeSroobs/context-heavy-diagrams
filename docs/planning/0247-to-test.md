@@ -21,6 +21,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [ ] Ticking a third row unticks the one ticked first. Compare needs two.
 - [ ] The compare window marks what changed, the earlier step as the base, whichever was ticked first.
 - [ ] A note typed in between is listed on its element, with a few lines of what changed. There are no revert buttons.
+- [ ] The compare window opens with the whole diagram in view, a big one too, also through Review changes and a git revision.
 
 ## Note text in the history
 
