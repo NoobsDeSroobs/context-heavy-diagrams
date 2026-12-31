@@ -30,14 +30,18 @@ function PinIcon(): React.JSX.Element {
 // The steps that can be undone and redone. A pin keeps one from being dropped as too old.
 export default function HistoryPanel({
   store,
+  limit,
   onGoTo,
   onClose
 }: {
   store: DiagramStore
+  limit: number
   onGoTo: (index: number) => void
   onClose: () => void
 }): React.JSX.Element {
   const { list, current } = useSyncExternalStore(store.subscribe, store.versions)
+  // As the limit counts them: once this has reached it, the next change drops a step.
+  const used = Math.min(limit, Math.max(0, list.filter((version) => !version.pinned).length - 1))
 
   return (
     <div className="history-panel">
@@ -48,7 +52,15 @@ export default function HistoryPanel({
         </button>
       </div>
       <div className="history-panel-body">
-        <span className="history-heading">Steps, newest first</span>
+        <div className="history-heading">
+          <span>Steps, newest first</span>
+          <span
+            className="history-count"
+            title="Steps used, of the number set in Preferences. Pinned steps are not counted."
+          >
+            {used} / {limit}
+          </span>
+        </div>
         <ul className="history-list" aria-label="Steps">
           {list
             .map((version, index) => {

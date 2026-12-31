@@ -53,8 +53,13 @@ describe('the history panel', () => {
     const pin = (): HTMLElement =>
       within(panel()).getByRole('button', { name: 'Pin: Renamed “Billing” to “Invoicing”' })
 
+    const count = (): string | null | undefined =>
+      panel().querySelector('.history-count')?.textContent
+
+    expect(count()).toBe('1 / 100')
     fireEvent.click(pin())
     expect(pin().getAttribute('aria-pressed')).toBe('true')
+    expect(count()).toBe('0 / 100')
 
     click(/^Start of history/)
     await act(async () => {})

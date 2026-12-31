@@ -7,7 +7,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Added
 
 - **Undo covers everything saved in the diagram**, not only elements and connections: the legend, highlights, visibility sets, stories, required tags, edge direction sets, the security matrix and the diagram's settings. So do reloading after an outside change, linking a diagram and the link to a new note. What is only a way of looking at the diagram, such as which sets are shown, is not undone ([ADR 0202](docs/decisions/0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)).
-- **History** (Edit menu) lists the steps that Undo and Redo go through, and goes to the one you click. **Pin** a step to keep it from being dropped as newer ones come; a change made from an earlier step still removes what was ahead. Pins are not saved in the file.
+- **History** (Edit menu) lists the steps that Undo and Redo go through, and goes to the one you click. A counter shows how many of the steps kept are used. **Pin** a step to keep it from being dropped as newer ones come; a change made from an earlier step still removes what was ahead. Pins are not saved in the file.
 - **Reselect** (Edit menu, Ctrl+Shift+D) selects again what was selected before.
 - **Undo and redo say so when they change something hidden** by a visibility set.
 - **Choose how many steps Undo keeps** (Preferences, Canvas, Undo steps): 100 by default, up from 50, and from 10 to 1000.

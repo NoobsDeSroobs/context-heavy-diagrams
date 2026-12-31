@@ -4836,6 +4836,7 @@ function CanvasInner(): React.JSX.Element {
           {historyPanelOpen && (
             <HistoryPanel
               store={store}
+              limit={preferences.undoSteps}
               onGoTo={goToVersion}
               onClose={() => setHistoryPanelOpen(false)}
             />
