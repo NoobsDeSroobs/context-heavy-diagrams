@@ -23,11 +23,17 @@ export interface HiddenChange {
 
 // Undo, redo and the history panel reach elements that a visibility set hides too, and say so when
 // they do. What they bring back hidden is not selected: a hidden element cannot be reached (ADR 0194).
-export function useHiddenChange(store: DiagramStore, hidden: ReadonlySet<string>): HiddenChange {
+export function useHiddenChange(
+  store: DiagramStore,
+  hidden: ReadonlySet<string>,
+  // The elements whose note steps have changed since it was last asked.
+  takeNoted: () => string[]
+): HiddenChange {
   const [told, setTold] = useState<Told | null>(null)
 
   const step = useEventCallback((did: 'Undo' | 'Redo', take: () => void): void => {
     const before = store.get()
+    takeNoted()
     take()
     const after = store.get()
     const visible = visibleFilter(after.visibilitySets, hidden)
@@ -41,7 +47,10 @@ export function useHiddenChange(store: DiagramStore, hidden: ReadonlySet<string>
       store.set('edges', deselect)
     })
 
-    const changed = changedElements(before, after).filter(unseen)
+    const noted = new Set(takeNoted())
+    const notes = after.nodes.filter((n) => noted.has(n.id))
+    const touched = [...changedElements(before, after), ...notes]
+    const changed = [...new Map(touched.map((el) => [el.id, el])).values()].filter(unseen)
     if (changed.length === 0) return setTold(null)
     const sets = [...new Set(changed.flatMap((el) => setIdsOf(el) ?? []))].filter((id) =>
       hidden.has(id)

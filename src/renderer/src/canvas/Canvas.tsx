@@ -15,9 +15,7 @@ import { hiddenLabels } from '@shared/layout/labelClearance'
 import { useConformance } from '../conformance/useConformance'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  editNote,
   loadedNoteShadow,
-  newNoteShadow,
   orphanedNoteEdits,
   recoveredNoteShadow,
   type DeletedNote,
@@ -197,6 +195,8 @@ import { useHistory } from './useHistory'
 import { useFocusSteps } from './useFocusSteps'
 import { useReselect } from './useReselect'
 import { useHiddenChange } from './useHiddenChange'
+import { useNoteHistory } from '../notes/useNoteHistory'
+import { showElement } from '../notes/showElement'
 import { createDiagramStore } from './diagramStore'
 import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
@@ -478,7 +478,25 @@ function CanvasInner(): React.JSX.Element {
     store,
     preferences.undoSteps
   )
-  const hiddenChange = useHiddenChange(store, hiddenSetIds)
+  // The note steps: which elements the step being taken changed the note of, and a way to have
+  // the files looked at again.
+  const notedRef = useRef<string[]>([])
+  const recheckRef = useRef<() => void>(() => {})
+  const noteChanged = useCallback(
+    (nodeId: string, reloaded: boolean) => {
+      notedRef.current.push(nodeId)
+      showElement(rfInstance, nodeId)
+      if (reloaded) recheckRef.current()
+    },
+    [rfInstance]
+  )
+  const {
+    edit: editNoteText,
+    end: endNoteSession,
+    forget: forgetNotes
+  } = useNoteHistory(store, noteShadows, setNoteShadows, noteChanged)
+  const takeNoted = useCallback(() => notedRef.current.splice(0), [])
+  const hiddenChange = useHiddenChange(store, hiddenSetIds, takeNoted)
   const { undo, redo } = hiddenChange
   useEffect(() => store.onEdit(markDirty), [store, markDirty])
   const goToVersion = useCallback(
@@ -765,6 +783,9 @@ function CanvasInner(): React.JSX.Element {
     reset: resetOutsideChanges,
     recheck: recheckOutsideChanges
   } = outsideChanges
+  useEffect(() => {
+    recheckRef.current = recheckOutsideChanges
+  }, [recheckOutsideChanges])
 
   const {
     security,
@@ -1410,17 +1431,6 @@ function CanvasInner(): React.JSX.Element {
       })
     }
   }, [openNoteIds, noteShadows, nodes, currentPath, setNoteShadows])
-
-  const editNoteText = useCallback(
-    (nodeId: string, content: string) => {
-      // The one edit site: the note's own dirty flag, not the diagram's.
-      setNoteShadows((prev) => ({
-        ...prev,
-        [nodeId]: editNote(prev[nodeId] ?? newNoteShadow(nodeId), content)
-      }))
-    },
-    [setNoteShadows]
-  )
 
   // Style seeded onto a brand-new edge: the global
   // default-edge-style preference, overlaid with the active edge direction
@@ -2957,6 +2967,7 @@ function CanvasInner(): React.JSX.Element {
       hubBaselineRef,
       savedNotePathsRef,
       deletedNotesRef,
+      endNoteSession,
       clearOutsideChanges
     }
   )
@@ -3137,6 +3148,7 @@ function CanvasInner(): React.JSX.Element {
             )
           }
         } else {
+          forgetNotes()
           setNoteShadows({})
           closeNoteWindows()
         }
@@ -3233,6 +3245,7 @@ function CanvasInner(): React.JSX.Element {
       resetOutsideChanges,
       recheckOutsideChanges,
       closeNoteWindows,
+      forgetNotes,
       setDiagramEdgeLabelBackground,
       setDiagramFontFamily,
       setDiagramMaxConnectionPointsPerSide,
@@ -4763,6 +4776,7 @@ function CanvasInner(): React.JSX.Element {
                   content={noteShadows[notesPanelNodeId]?.content ?? ''}
                   saveState={noteSaveState(noteShadows[notesPanelNodeId])}
                   onChange={(content) => editNoteText(notesPanelNodeId, content)}
+                  onEditEnd={endNoteSession}
                   mode={noteWindows.dockMode}
                   onModeChange={noteWindows.setDockMode}
                   onUndock={noteWindows.undock}
@@ -4986,6 +5000,7 @@ function CanvasInner(): React.JSX.Element {
                 content={noteShadows[w.nodeId]?.content ?? ''}
                 saveState={noteSaveState(noteShadows[w.nodeId])}
                 onChange={(content) => editNoteText(w.nodeId, content)}
+                onEditEnd={endNoteSession}
                 mode={w.mode}
                 onModeChange={(mode) => noteWindows.setMode(w.nodeId, mode)}
                 onDock={() => noteWindows.dock(w.nodeId)}

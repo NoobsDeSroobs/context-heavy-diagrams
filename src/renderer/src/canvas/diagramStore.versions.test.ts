@@ -190,3 +190,77 @@ describe('a pinned version', () => {
     expect(store.versions().list.map((v) => v.pinned)).toEqual([false])
   })
 })
+
+describe('the step of a note', () => {
+  const hooks = (): { undone: () => void; redone: () => void } => ({
+    undone: vi.fn(),
+    redone: vi.fn()
+  })
+
+  it('changes nothing in the diagram, and calls its hooks both ways', () => {
+    const { store } = setup()
+    const edited = vi.fn()
+    store.onEdit(edited)
+    const own = hooks()
+    store.aside({ nodeId: 'a', reloaded: false }, own)
+    expect(store.versions().list[1].made?.note).toEqual({ nodeId: 'a', reloaded: false })
+    const before = store.get()
+    store.undo()
+    store.redo()
+    expect(store.get()).toEqual(before)
+    expect(own.undone).toHaveBeenCalledOnce()
+    expect(own.redone).toHaveBeenCalledOnce()
+    expect(edited).not.toHaveBeenCalled()
+  })
+
+  it('removes what was ahead, as any change does', async () => {
+    const { store } = setup()
+    await renamed(store, 'b')
+    store.undo()
+    store.aside({ nodeId: 'a', reloaded: false }, hooks())
+    expect(store.history()).toEqual({ canUndo: true, canRedo: false })
+  })
+
+  it('can be taken back, which gives redo back', async () => {
+    const { store } = setup()
+    await renamed(store, 'b')
+    store.undo()
+    const drop = store.aside({ nodeId: 'a', reloaded: false }, hooks())
+    drop()
+    expect(store.history()).toEqual({ canUndo: false, canRedo: true })
+  })
+
+  it('stays when the history has moved on', async () => {
+    const { store } = setup()
+    const drop = store.aside({ nodeId: 'a', reloaded: false }, hooks())
+    await renamed(store, 'b')
+    drop()
+    expect(store.versions().list).toHaveLength(3)
+  })
+
+  it('keeps its own hooks when a recorded write changes nothing after it', () => {
+    const { store } = setup()
+    const own = hooks()
+    const other = hooks()
+    store.aside({ nodeId: 'a', reloaded: false }, own)
+    store.record(() => {}, other)
+    store.undo()
+    expect(own.undone).toHaveBeenCalledOnce()
+    expect(other.undone).not.toHaveBeenCalled()
+  })
+
+  it('is still undone once the step is dropped under a pinned one', () => {
+    const { store } = setup()
+    store.setLimit(1)
+    const [first, second, third] = [hooks(), hooks(), hooks()]
+    pin(store, 0)
+    store.aside({ nodeId: 'a', reloaded: false }, first)
+    store.aside({ nodeId: 'a', reloaded: false }, second)
+    store.aside({ nodeId: 'a', reloaded: false }, third)
+    store.undo()
+    store.undo()
+    expect(third.undone).toHaveBeenCalledOnce()
+    expect(second.undone).toHaveBeenCalledOnce()
+    expect(first.undone).toHaveBeenCalledOnce()
+  })
+})

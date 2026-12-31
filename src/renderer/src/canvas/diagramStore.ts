@@ -98,6 +98,10 @@ export interface DiagramStore {
   // Writes as a step of its own, apart from whatever is being edited, and tells the hooks when it
   // is undone and redone.
   record: (writes: () => void, hooks: StepHooks) => void
+  // A step for a note's text, which is kept beside the diagram: nothing in the diagram changes,
+  // and the hooks do the work. Answers with a way to take the step back, for text that ends where it
+  // started: redo comes back with it, and nothing happens once the history has moved on.
+  aside: (note: NoteStep, hooks: StepHooks) => () => void
   // Changes the elements of every step, for what has happened outside the diagram and cannot be
   // undone.
   amend: (rewrite: (nodes: Node[]) => Node[]) => void
@@ -112,6 +116,12 @@ export interface DiagramStore {
   pin: (point: number, pinned: boolean) => void
 }
 
+// The note a step changed, and whether its text came from the file.
+export interface NoteStep {
+  nodeId: string
+  reloaded: boolean
+}
+
 // What tells a version apart and how it was made. It stays with the version as the history is walked.
 interface Mark {
   // Tells versions apart, also after the history has dropped some.
@@ -119,7 +129,7 @@ interface Mark {
   at: number
   // The version the step that made it started from, and what that step changed (nothing yet while
   // the step is being made). Null where the history starts.
-  made: { from: DiagramState; fields: DiagramField[] } | null
+  made: { from: DiagramState; fields: DiagramField[]; note?: NoteStep } | null
 }
 
 // One version of the diagram in the history.
@@ -302,17 +312,20 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   const undo = (): void => {
     stop()
     if (past.length === 0) return
-    past[past.length - 1].hooks?.undone()
+    const { hooks, fields } = past[past.length - 1]
+    hooks?.undone()
     ;[past, future] = move(past, future)
-    edited()
+    // A note's text is not the diagram: its own unsaved mark covers it.
+    if (fields.length > 0) edited()
     notify()
   }
   const redo = (): void => {
     stop()
     if (future.length === 0) return
-    future[future.length - 1].hooks?.redone()
+    const { hooks, fields } = future[future.length - 1]
+    hooks?.redone()
     ;[future, past] = move(future, past)
-    edited()
+    if (fields.length > 0) edited()
     notify()
   }
 
@@ -406,8 +419,29 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       writes()
       close()
       const last = past.at(-1)
-      if (last?.state === before) past = [...past.slice(0, -1), { ...last, hooks }]
+      // Not the step of a note, which changes no field and has hooks of its own.
+      if (last?.state === before && last.fields.length > 0) {
+        past = [...past.slice(0, -1), { ...last, hooks }]
+      }
       gesture = during
+    },
+    aside: (note, hooks) => {
+      const during = gesture
+      stop()
+      const was = { past, future, mark }
+      const added = trim([...past, { ...leaving(state, []), hooks }])
+      past = added
+      future = []
+      mark = { point: ++points, at: now(), made: { from: state, fields: [], note } }
+      gesture = during
+      notify()
+      return () => {
+        if (past !== added) return
+        past = was.past
+        future = was.future
+        mark = was.mark
+        notify()
+      }
     },
     amend: (rewrite) => {
       const amended = (of: DiagramState): DiagramState => {

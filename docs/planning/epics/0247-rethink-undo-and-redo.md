@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress: the store is merged and the History panel with pins is built. Note text in the history is decided (D7) and not built; comparing two steps follows it.
+In Progress: the store is merged; the History panel with pins and note text in the history are built. [To test by hand](../0247-to-test.md). Comparing two steps is next, to be discussed first.
 
 ## Goal
 
@@ -19,7 +19,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] The number of steps as a preference: 100 by default, 10 to 1000
 - [x] A new ADR in place of 0018: [0202](../../decisions/0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)
 - [x] Decide whether note text enters the history (D7): it does (2026-12-31)
-- [ ] Note text in the history, as under [Note text](#note-text)
+- [x] Note text in the history, as under [Note text](#note-text)
 - [x] A History panel (Edit > History) that goes to any step, and pins one so that it is not dropped as too old
 - [ ] After note text: comparing two history steps. Proposed: View > Changes > Compare history steps…, pick two rows, the earlier one is the base, shown in the compare window without revert
 - [x] Last: check which properties are covered by undo and which are not: [the table](../0247-coverage.md)
@@ -32,9 +32,9 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 
 ## Note text
 
-Agreed 2026-12-31, not built.
+Agreed and built 2026-12-31.
 
-- One step per editing session: closing, previewing, saving or clicking out of the note.
+- One step per editing session: closing, previewing, saving or clicking out of the note. The step is recorded at the first keystroke and typing goes on in it; text that ends where it started is no step (agreed 2026-12-31).
 - Undo and redo of it flash the element, and move the view only when the element is off screen.
 - Undo restores the text only, never what is remembered about the file, so that Save still catches a change made outside.
 - Reloading a note changed outside is a step. Undoing it makes Save ask before writing over the file, as for the diagram.

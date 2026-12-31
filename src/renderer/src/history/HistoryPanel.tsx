@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import type { DiagramState, DiagramStore, Version } from '../canvas/diagramStore'
-import { describeVersion } from './describeVersion'
+import { describeNote, describeVersion } from './describeVersion'
 
 // Read once for a pair of versions: the list is drawn again at every change, a drag included.
 const told = new WeakMap<DiagramState, { from: DiagramState; words: string }>()
 
 function wordsFor({ state, made }: Version): string {
   if (!made) return 'Start of history'
+  if (made.note) return describeNote(state, made.note)
   if (made.fields.length === 0) return 'Changing…'
   const known = told.get(state)
   if (known && known.from === made.from) return known.words

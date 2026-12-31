@@ -1,5 +1,5 @@
 import type { Edge, Node } from '@xyflow/react'
-import type { DiagramState } from '../canvas/diagramStore'
+import type { DiagramState, NoteStep } from '../canvas/diagramStore'
 import { sameValue, type DiagramField } from '../canvas/savedState'
 
 // A few words for what a step did, read from the two versions on either side of it, so that no
@@ -166,6 +166,12 @@ function describeItems({ added, removed, changed }: Difference): string | null {
   }
   const verb = verbs.size === 1 ? [...verbs][0] : 'Changed'
   return `${verb} ${subject(changed.map(([, now]) => now))}`
+}
+
+export function describeNote(state: DiagramState, { nodeId, reloaded }: NoteStep): string {
+  const node = state.nodes.find((n) => n.id === nodeId)
+  const of = node ? nameOf(node) : 'a removed element'
+  return `${reloaded ? 'Reloaded' : 'Edited'} the note of ${of}`
 }
 
 export function describeVersion(

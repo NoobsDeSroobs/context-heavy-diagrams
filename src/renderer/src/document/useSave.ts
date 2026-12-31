@@ -87,6 +87,7 @@ export interface SaveInputs {
   deletedNotesRef: React.MutableRefObject<Record<string, DeletedNote>>
   // The diagram was written: the outside-change notice no longer applies to it.
   clearOutsideChanges: () => void
+  endNoteSession: () => void
 }
 
 export interface SaveState {
@@ -133,7 +134,8 @@ export function useSave(
     hubBaselineRef,
     savedNotePathsRef,
     deletedNotesRef,
-    clearOutsideChanges
+    clearOutsideChanges,
+    endNoteSession
   }: SaveInputs
 ): SaveState {
   // Brief post-save confirmation next to the toolbar's Save button — see
@@ -160,6 +162,8 @@ export function useSave(
       nodesToSave: Node[],
       opts?: { forceHub?: boolean; saveAs?: { options: SaveAsOptions; plan: SaveAsPlan } }
     ): Promise<Node[]> => {
+      // What was typed up to here is a step of its own, before the save adds any.
+      endNoteSession()
       let savedNodes = nodesToSave
 
       // Save As: the references go where the plan puts them, and notes that were not
@@ -519,6 +523,7 @@ export function useSave(
       savedNotePathsRef,
       deletedNotesRef,
       clearOutsideChanges,
+      endNoteSession,
       sessionIdRef,
       loadedSavedWithRef,
       iconPackNotes,

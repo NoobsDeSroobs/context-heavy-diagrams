@@ -93,7 +93,7 @@ My answers to your calls. Argue back in **Your answer**.
 | Change | Today | Proposed step | Your call |
 |---|---|---|---|
 | Label of an element or edge | Yes, when committed and different | As today | |
-| Note text | Only the editor's own undo, while you type in it | Stays with the editor, not the diagram's history | This relates to the answer I gave above, but if the note editor has its own text undo, then that is fine. We save a step to the diagram undo history when the note is checkpointed through closing, saving, or losing focus.|
+| Note text | A step for each sitting at the note; the editor's own undo while you type | As built | This relates to the answer I gave above, but if the note editor has its own text undo, then that is fine. We save a step to the diagram undo history when the note is checkpointed through closing, saving, or losing focus.|
 | Creating a note | No | Undo unlinks it; the file stays | Agreed, but this leads to a potential bug we might have to fix. What happens if a user creates a note, then unlinks or undoes the link, then create the same note again? The file already exists, so the editor should warn the user to either load the existing one, or overwrite it.|
 
 ## Looks and element data

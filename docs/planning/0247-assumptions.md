@@ -6,7 +6,7 @@ Working note for [epic 0247](epics/0247-rethink-undo-and-redo.md). Made while bu
 
 1. **Diagnostics, missing files:** *Remove* takes the reference away at once, as one step. The "Staged for removal on save" list is gone, Undo replaces it.
 2. **Reselect** is Edit > Reselect, Ctrl/Cmd+Shift+D. Duplicate no longer answers to the shifted key. Used twice, it goes back and forth between the last two selections.
-3. **Reload** keeps its confirmation popup, reworded: unsaved diagram changes can be brought back with Undo, unsaved note edits cannot. Undoing a reload brings the changed-on-disk ribbon back, and the next save asks before writing over the outside change.
+3. **Reload** keeps its confirmation popup, reworded: unsaved changes, note text included, can be brought back with Undo. Undoing a reload brings the changed-on-disk ribbon back, and the next save asks before writing over the outside change.
 
 ## Steps
 
@@ -43,9 +43,16 @@ A copy set aside to restore later was built first and replaced by the pin (decid
 - **Step wording** ("Moved “Billing”") is worked out from the two versions, not named by each action, so some will read as "Changed …".
 - Not a beta feature: it is on for everyone.
 
+## Note text
+
+- **Any other step ends the sitting**, so typing after a reload or an undo starts a new step.
+- **The view moves** only when no part of the element is on screen, at the same zoom. An element hidden by a set is not gone to; the notice about hidden elements tells of it.
+- **A reload step** is any text read from a file that differs from what the app had of it, also a note changed while it was closed and opened again. A reload of diagram and notes together is one step for each.
+- **A note whose link has been undone** loses its unsaved copy when its text is undone or redone, so that a save does not link it again.
+- **After Save As**, undoing an older edit of a closed note may make the next save ask before writing over the copied file (not tried).
+
 ## Not built
 
-- **Note text** in the diagram's history: decided (D7), see [the epic](epics/0247-rethink-undo-and-redo.md#note-text).
 - Comparing two history steps: follows it.
 - Showing what undo changed (R5, deferred).
 - Marking saved versions in the list (R11, left for later).
