@@ -11,7 +11,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Note text is in the history too.** One sitting at a note is one step, and so is a note read again after being changed outside the app. Undo does not open the note. Ctrl+Z inside the note editor works as before. Reload no longer loses unsaved note text: Undo brings it back.
 - **Compare two history steps** (View → Changes → Compare history steps…): pick two and the compare window shows what changed between them, note text included. The one that comes first in the history is the base. A change can be reverted from there as from the other comparisons, which is a step of its own.
 - **Reselect** (Edit menu, Ctrl+Shift+D) selects again what was selected before.
-- **Undo and redo show what they did.** An element or connection whose change you cannot see (its note, link or tags, or a colour under a highlight) flashes, a setting such as the legend is named, and the view moves there if it is off screen.
+- **Undo and redo show what they did.** Every element and connection that changes or comes back flashes, a setting such as the legend is named, and the view moves there if it is off screen.
 - **Undo and redo say so when they change something hidden** by a visibility set.
 - **Choose how many steps Undo keeps** (Preferences, Canvas, Undo steps): 100 by default, up from 50, and from 10 to 1000.
 

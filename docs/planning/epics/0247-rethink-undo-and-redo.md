@@ -35,7 +35,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 
 ## Showing a step
 
-Agreed 2026-12-31: every undo and redo changes something visible or makes it flash. A note, link or tag changing flashes; additions, deletions and colours do not. A colour or width that a highlight or the selection paints over cannot be seen, so it flashes too.
+Agreed 2026-12-31: undo and redo flash every element and connection they changed or brought back, whatever changed. What is gone cannot flash, and a large step lights up much of the diagram, which is expected.
 
 ## Note text
 

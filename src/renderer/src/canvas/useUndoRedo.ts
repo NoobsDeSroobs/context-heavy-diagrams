@@ -32,8 +32,8 @@ export interface UndoRedo {
   dismiss: () => void
 }
 
-// Undo, redo and the history panel, showing what they did: the view goes to it, what looks the
-// same is flashed, and a setting of the diagram is named. They reach elements that a visibility set
+// Undo, redo and the history panel, showing what they did: the view goes to it, the elements are
+// flashed, and a setting of the diagram is named. They reach elements that a visibility set
 // hides too, and say so; what they bring back hidden is not selected, as a hidden element cannot be
 // reached (ADR 0194).
 export function useUndoRedo(
@@ -41,8 +41,7 @@ export function useUndoRedo(
   hidden: ReadonlySet<string>,
   // The elements whose note steps have changed since it was last asked.
   takeNoted: () => string[],
-  show: (what: StepShow) => void,
-  painted: (item: Node | Edge) => readonly string[]
+  show: (what: StepShow) => void
 ): UndoRedo {
   const [told, setTold] = useState<Told | null>(null)
 
@@ -63,7 +62,7 @@ export function useUndoRedo(
     })
 
     const noted = new Set(takeNoted())
-    show(stepShow(before, after, noted, unseen, painted))
+    show(stepShow(before, after, noted, unseen))
     const notes = after.nodes.filter((n) => noted.has(n.id))
     const touched = [...changedElements(before, after), ...notes]
     const changed = [...new Map(touched.map((el) => [el.id, el])).values()].filter(unseen)

@@ -12,15 +12,7 @@ describe('undo of a setting of the diagram', () => {
     store.set('legend', [{ id: 'l', kind: 'entity', label: 'ours', color: '#f00' }])
     await Promise.resolve()
     const show = vi.fn()
-    const { result } = renderHook(() =>
-      useUndoRedo(
-        store,
-        new Set(),
-        () => [],
-        show,
-        () => []
-      )
-    )
+    const { result } = renderHook(() => useUndoRedo(store, new Set(), () => [], show))
 
     act(() => result.current.undo())
     expect(result.current.message).toBe('Undo changed the legend.')
@@ -32,15 +24,7 @@ describe('undo of a setting of the diagram', () => {
     const store = createDiagramStore()
     store.set('fontFamily', 'serif')
     await Promise.resolve()
-    const { result } = renderHook(() =>
-      useUndoRedo(
-        store,
-        new Set(),
-        () => [],
-        vi.fn(),
-        () => []
-      )
-    )
+    const { result } = renderHook(() => useUndoRedo(store, new Set(), () => [], vi.fn()))
 
     act(() => result.current.undo())
     expect(result.current.message).toBeNull()

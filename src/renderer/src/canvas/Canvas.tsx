@@ -195,7 +195,7 @@ import { useHistory } from './useHistory'
 import { useFocusSteps } from './useFocusSteps'
 import { useReselect } from './useReselect'
 import { useUndoRedo } from './useUndoRedo'
-import { paintedOver, type StepShow } from './stepShow'
+import type { StepShow } from './stepShow'
 import { useNoteHistory } from '../notes/useNoteHistory'
 import { showElement, showStep } from './showStep'
 import { createDiagramStore } from './diagramStore'
@@ -501,7 +501,18 @@ function CanvasInner(): React.JSX.Element {
     end: endNoteSession,
     forget: forgetNotes
   } = useNoteHistory(store, noteShadows, setNoteShadows, noteChanged)
+  const takeNoted = useCallback(() => notedRef.current.splice(0), [])
+  const showTaken = useCallback((what: StepShow) => showStep(rfInstance, what), [rfInstance])
+  const steps = useUndoRedo(store, hiddenSetIds, takeNoted, showTaken)
+  const { undo, redo } = steps
   useEffect(() => store.onEdit(markDirty), [store, markDirty])
+  const goToVersion = useCallback(
+    (index: number) => {
+      const back = index < store.versions().current
+      steps.step(back ? 'Undo' : 'Redo', () => store.goTo(index))
+    },
+    [store, steps]
+  )
   useFocusSteps(store)
 
   const canvasApi: CanvasApi = {
@@ -610,25 +621,6 @@ function CanvasInner(): React.JSX.Element {
     addOrResyncHighlightGroup,
     matchHighlights
   } = useHighlights(canvasApi, nodes, edges, requiredTags)
-
-  const takeNoted = useCallback(() => notedRef.current.splice(0), [])
-  const showTaken = useCallback((what: StepShow) => showStep(rfInstance, what), [rfInstance])
-  const painted = useCallback(
-    (item: Node | Edge) => {
-      const metadata = item.data?.metadata as Record<string, MetadataEntry> | undefined
-      return paintedOver(item, matchHighlights(metadata).length)
-    },
-    [matchHighlights]
-  )
-  const steps = useUndoRedo(store, hiddenSetIds, takeNoted, showTaken, painted)
-  const { undo, redo } = steps
-  const goToVersion = useCallback(
-    (index: number) => {
-      const back = index < store.versions().current
-      steps.step(back ? 'Undo' : 'Redo', () => store.goTo(index))
-    },
-    [store, steps]
-  )
 
   const {
     diagnostics,

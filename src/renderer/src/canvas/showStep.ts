@@ -9,12 +9,13 @@ const SHADOW = `drop-shadow(0 0 3px ${COLOR})`
 const GLOW = `${SHADOW} ${SHADOW} ${SHADOW}`
 
 // Draws the eye to what a step did: the view moves only when nothing of it is on screen, at the
-// same zoom, and the elements that changed without looking any different are flashed.
+// same zoom, and the elements it changed are flashed.
 export function showStep(flow: ReactFlowInstance, { flash, seen, now }: StepShow): void {
   const moved = now.length > 0 && bringIntoView(flow, seen, now)
   if (flash.length === 0) return
-  // An element off screen may not be in the page until the view has moved.
-  setTimeout(() => flash.forEach(pulse), moved ? PAN_MS + 50 : 0)
+  // An element off screen may not be in the page until the view has moved, and a connection brought
+  // back is drawn only once its elements have been measured.
+  setTimeout(() => pulse(flash), moved ? PAN_MS + 50 : 50)
 }
 
 // The same for one element, for a change that was not a step taken: a note read from its file.
@@ -57,14 +58,20 @@ function bringIntoView(flow: ReactFlowInstance, seen: Box[], now: Box[]): boolea
   return true
 }
 
-function pulse(id: string): void {
-  const element = [
-    ...document.querySelectorAll<HTMLElement | SVGElement>('.react-flow__node, .react-flow__edge')
-  ].find((el) => el.dataset.id === id)
-  if (!element) return
-  const edge = element.classList.contains('react-flow__edge')
-  // An edge has no box to ring: it glows along its line. A thicker line would swell its arrowheads.
-  const lit = edge ? { filter: GLOW } : { boxShadow: RING }
-  const out = edge ? { filter: 'none' } : { boxShadow: 'none' }
-  element.animate?.([lit, { ...lit, offset: 0.4 }, out], { duration: FLASH_MS, easing: 'ease-out' })
+function pulse(ids: string[]): void {
+  const wanted = new Set(ids)
+  document
+    .querySelectorAll<HTMLElement | SVGElement>('.react-flow__node, .react-flow__edge')
+    .forEach((element) => {
+      if (!wanted.has(element.dataset.id ?? '')) return
+      const edge = element.classList.contains('react-flow__edge')
+      // An edge has no box to ring: it glows along its line. A thicker line would swell its
+      // arrowheads.
+      const lit = edge ? { filter: GLOW } : { boxShadow: RING }
+      const out = edge ? { filter: 'none' } : { boxShadow: 'none' }
+      element.animate?.([lit, { ...lit, offset: 0.4 }, out], {
+        duration: FLASH_MS,
+        easing: 'ease-out'
+      })
+    })
 }

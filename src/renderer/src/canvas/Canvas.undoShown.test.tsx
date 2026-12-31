@@ -9,7 +9,8 @@ import {
   menu,
   node,
   open,
-  select
+  select,
+  tap
 } from './undoFixtures'
 
 // Undo shows what it did, and the history says which versions were saved.
@@ -45,7 +46,7 @@ const rows = (): string[] =>
   )
 
 describe('undo and redo show what they did', () => {
-  it('flashes an element whose change cannot be seen', async () => {
+  it('flashes an element that changed, on undo and on redo', async () => {
     const { container } = await open(linked())
     elementMenu(container, 'a', 'Remove link')
     await Promise.resolve()
@@ -57,7 +58,7 @@ describe('undo and redo show what they did', () => {
     await waitFor(() => expect(flashed).toHaveBeenCalledWith('a'))
   })
 
-  it('does not flash what can be seen to move', async () => {
+  it('flashes what moved too', async () => {
     const { container } = await open(linked())
     const at = node(container, 'a').style.transform
     await select(container, 'a')
@@ -65,8 +66,16 @@ describe('undo and redo show what they did', () => {
     await waitFor(() => expect(node(container, 'a').style.transform).not.toBe(at))
     chord('z')
     await waitFor(() => expect(node(container, 'a').style.transform).toBe(at))
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(flashed).not.toHaveBeenCalled()
+    await waitFor(() => expect(flashed).toHaveBeenCalledWith('a'))
+  })
+
+  it('flashes an element brought back', async () => {
+    const { container } = await open(linked())
+    await select(container, 'a')
+    tap('Delete')
+    await waitFor(() => expect(container.querySelector('.react-flow__node')).toBeNull())
+    chord('z')
+    await waitFor(() => expect(flashed).toHaveBeenCalledWith('a'))
   })
 })
 
