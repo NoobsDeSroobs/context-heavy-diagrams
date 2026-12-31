@@ -134,3 +134,50 @@
   fill: currentColor;
   opacity: 1;
 }
+
+/* The dialog that picks two steps to compare: the rows of the panel, with a box to tick. */
+.compare-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compare-steps-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border: 1px solid var(--ev-c-gray-2);
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.compare-steps-row .history-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.compare-steps-row.is-current {
+  border-color: var(--ev-c-text-2);
+}
+
+.compare-steps-row.is-undone .history-words {
+  opacity: 0.55;
+}
+
+.compare-steps-pin svg {
+  display: block;
+  opacity: 1;
+  fill: currentColor;
+}
+
+.compare-steps-dialog .alert-dialog-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

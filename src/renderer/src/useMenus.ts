@@ -60,6 +60,7 @@ export interface MenuInputs {
   toggleChangesPanel: () => void
   reviewDiskChanges: () => void
   openRevisionDialog: () => void
+  compareHistorySteps: () => void
   toggleLayerPanel: () => void
   toggleReferencesPanel: () => void
   toggleStoriesPanel: () => void
@@ -149,6 +150,7 @@ export function useMenus(inputs: MenuInputs): {
     toggleChangesPanel,
     reviewDiskChanges,
     openRevisionDialog,
+    compareHistorySteps,
     toggleLayerPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
@@ -421,6 +423,12 @@ export function useMenus(inputs: MenuInputs): {
                 label: 'Compare with git revision…',
                 disabled: currentPath === null,
                 onSelect: openRevisionDialog
+              },
+              {
+                label: 'Compare history steps…',
+                // With nothing to undo or redo there is only the one version.
+                disabled: !canUndo && !canRedo,
+                onSelect: compareHistorySteps
               }
             ]
           },

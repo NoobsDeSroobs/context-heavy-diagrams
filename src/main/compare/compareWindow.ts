@@ -4,7 +4,7 @@ import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../../resources/icon.png?asset'
 import { parseDiagram, type DiagramFile } from '@shared/diagram'
-import type { CompareSession } from '@shared/compare/session'
+import { readNotesContent, type CompareSession } from '@shared/compare/session'
 import { applyIdMatches } from '@shared/compare/match'
 import {
   REVERT_CHANGES,
@@ -78,7 +78,9 @@ function readSession(raw: unknown): CompareSession {
     base: asDiagram(value.base),
     next: asDiagram(value.next),
     diagramPath: value.diagramPath,
-    title: value.title
+    title: value.title,
+    notesContent: readNotesContent(value.notesContent),
+    noRevert: value.noRevert === true
   }
 }
 
@@ -148,6 +150,9 @@ export function registerCompareHandlers(): void {
         !REVERT_CHANGES.includes(change)
       ) {
         return Promise.resolve({ ok: false, message: 'This comparison is no longer available.' })
+      }
+      if (session.noRevert) {
+        return Promise.resolve({ ok: false, message: 'Nothing can be put back from here.' })
       }
       if (session.diagramPath === null) {
         return Promise.resolve({ ok: false, message: 'This diagram has never been saved.' })

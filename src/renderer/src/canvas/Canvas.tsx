@@ -219,6 +219,8 @@ import { usePresenterActivity } from '../stories/usePresenterActivity'
 import { stepNameOf, storyStrayAdvisory } from '@shared/visibility/story'
 import StoriesPanel from '../stories/StoriesPanel'
 import HistoryPanel from '../history/HistoryPanel'
+import CompareStepsDialog from '../history/CompareStepsDialog'
+import { compareStepsSession, stepChoices, type StepChoices } from '../history/compareSteps'
 import PresenterBar from '../stories/PresenterBar'
 import { useDiagnostics } from '../diagnostics/useDiagnostics'
 import { useIconPackProblems } from '../diagnostics/useIconPackProblems'
@@ -366,6 +368,8 @@ function CanvasInner(): React.JSX.Element {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   // Which git revision to compare with (ADR 0132): the dialog that asks.
   const [revisionDialogOpen, setRevisionDialogOpen] = useState(false)
+  // The history steps to pick two of, as they were when the dialog was opened.
+  const [stepsToCompare, setStepsToCompare] = useState<StepChoices | null>(null)
   // Right-click on the ItemPalette Entity/Container button.
   const [bulkCreateType, setBulkCreateType] = useState<'entity' | 'container' | null>(null)
   // Toolbar's own "current pen style" swatch — reuses
@@ -1270,6 +1274,18 @@ function CanvasInner(): React.JSX.Element {
       if (!result.ok) showAlert(result.message ?? 'The comparison could not be made.')
     },
     [currentPath]
+  )
+
+  const compareHistorySteps = useCallback(
+    async (one: number, other: number) => {
+      const between = store.between(one, other)
+      if (!between) {
+        showAlert('One of those steps is no longer in the history.')
+        return
+      }
+      await window.api.openCompareWindow(compareStepsSession(between, currentPath))
+    },
+    [store, currentPath]
   )
 
   // "Review changes" on the changed-on-disk banner: opens the compare window with this window's
@@ -3992,6 +4008,7 @@ function CanvasInner(): React.JSX.Element {
     toggleChangesPanel,
     reviewDiskChanges,
     openRevisionDialog: () => setRevisionDialogOpen(true),
+    compareHistorySteps: () => setStepsToCompare(stepChoices(store.versions())),
     toggleLayerPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
@@ -5039,6 +5056,16 @@ function CanvasInner(): React.JSX.Element {
           />
         )}
         <AlertDialog />
+        {stepsToCompare && (
+          <CompareStepsDialog
+            steps={stepsToCompare}
+            onClose={() => setStepsToCompare(null)}
+            onCompare={(one, other) => {
+              setStepsToCompare(null)
+              void compareHistorySteps(one, other)
+            }}
+          />
+        )}
         <ConflictDialog />
         <SaveAsDialog />
         {bulkCreateType && (

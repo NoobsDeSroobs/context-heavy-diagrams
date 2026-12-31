@@ -51,8 +51,14 @@ A copy set aside to restore later was built first and replaced by the pin (decid
 - **A note whose link has been undone** loses its unsaved copy when its text is undone or redone, so that a save does not link it again.
 - **After Save As**, undoing an older edit of a closed note may make the next save ask before writing over the copied file (not tried).
 
+## Comparing two history steps
+
+- **A third tick** replaces the row ticked first, so nothing has to be unticked.
+- **The menu item** is greyed out while there is nothing to undo or redo.
+- **The picker shows the history as it was when opened.** A step that has since gone is answered with a message.
+- **A note linked or unlinked between the two** is listed as that change only, not also as changed text.
+
 ## Not built
 
-- Comparing two history steps: follows it.
 - Showing what undo changed (R5, deferred).
 - Marking saved versions in the list (R11, left for later).

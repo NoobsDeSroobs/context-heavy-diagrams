@@ -1,7 +1,7 @@
 The three kinds of window a person sees.
 
 - **Editor**: draws and edits a diagram: elements, connections, tags, highlights, legend, [notes](#entity-fc5c5445-5d7f-4d54-9561-0e436f6094b1), linked diagrams, security assessments, visibility sets and stories; search, [check](#entity-f159fc89-5dd4-4425-b9c5-3593af55a91d) and [export](#entity-f8716f18-dd4d-44b3-8401-18d62918c9de). A note is read in the side panel, or undocked into a window inside the editor; a link in it leads to what it names.
-- **Compare**: shows what changed between two versions and can revert a change.
+- **Compare**: shows what changed between two versions (the file, a git revision or two history steps) and can revert a change. Nothing is reverted from two history steps.
 - **Icon pack manager**: installs and removes icon packs.
 
 ## Shared and not shared

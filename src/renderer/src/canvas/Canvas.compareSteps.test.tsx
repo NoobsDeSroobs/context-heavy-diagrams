@@ -1,0 +1,70 @@
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import type { CompareSession } from '@shared/compare/session'
+import { diagramOf, elementMenu, entity, measureElements, menu, open } from './undoFixtures'
+
+// Comparing two steps of the history.
+
+beforeAll(measureElements)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+const editor = (): HTMLTextAreaElement =>
+  document.querySelector('.notes-panel-textarea') as HTMLTextAreaElement
+
+// One element with a note, the note typed into, and the picker open.
+async function typedAndPicking(): Promise<
+  ReturnType<typeof vi.fn<(session: CompareSession) => Promise<void>>>
+> {
+  const openCompareWindow = vi.fn<(session: CompareSession) => Promise<void>>(async () => {})
+  const { container } = await open(
+    diagramOf([entity('a', 'Billing', 0, { data: { label: 'Billing', notes: 'notes/a.md' } })]),
+    { openCompareWindow, readNotesWithStamp: vi.fn(async () => ({ content: 'old', stamp: '1:1' })) }
+  )
+  elementMenu(container, 'a', 'Open note')
+  const panel = await waitFor(() => document.querySelector('.notes-panel') as HTMLElement)
+  fireEvent.click(await within(panel).findByRole('button', { name: 'Edit' }))
+  await waitFor(() => expect(editor().value).toBe('old'))
+  fireEvent.change(editor(), { target: { value: 'new' } })
+  await act(async () => {})
+  menu('View', 'Changes', 'Compare history steps…')
+  return openCompareWindow
+}
+
+const picker = (): HTMLElement => screen.getByRole('dialog', { name: 'Compare history steps' })
+const boxes = (): HTMLElement[] => within(picker()).getAllByRole('checkbox')
+const compare = (): HTMLButtonElement =>
+  within(picker()).getByRole('button', { name: 'Compare' }) as HTMLButtonElement
+
+describe('comparing history steps', () => {
+  it('opens the two picked versions, the earlier first, with what changed in a note', async () => {
+    const openCompareWindow = await typedAndPicking()
+    const rows = within(picker())
+      .getAllByRole('listitem')
+      .map((row) => row.querySelector('.history-words')?.textContent)
+    expect(rows).toEqual(['Edited the note of “Billing”', 'Start of history'])
+    expect(compare().disabled).toBe(true)
+
+    // Picked newest first: the earlier one is the base all the same.
+    fireEvent.click(boxes()[0])
+    fireEvent.click(boxes()[1])
+    fireEvent.click(compare())
+    await waitFor(() => expect(openCompareWindow).toHaveBeenCalledOnce())
+    const [session] = openCompareWindow.mock.calls[0]
+    expect(session.notesContent).toEqual({
+      a: { state: 'changed', preview: ['− old', '+ new'] }
+    })
+    expect(session.noRevert).toBe(true)
+    expect(session.base.nodes.map((n) => n.id)).toEqual(['a'])
+    expect(screen.queryByRole('dialog', { name: 'Compare history steps' })).toBeNull()
+  })
+
+  it('closes on Escape without comparing', async () => {
+    const openCompareWindow = await typedAndPicking()
+    fireEvent.keyDown(boxes()[0], { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Compare history steps' })).toBeNull()
+    expect(openCompareWindow).not.toHaveBeenCalled()
+  })
+})

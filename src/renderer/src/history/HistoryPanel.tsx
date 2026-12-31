@@ -1,32 +1,7 @@
 import { useSyncExternalStore } from 'react'
-import type { DiagramState, DiagramStore, Version } from '../canvas/diagramStore'
-import { describeNote, describeVersion } from './describeVersion'
-
-// Read once for a pair of versions: the list is drawn again at every change, a drag included.
-const told = new WeakMap<DiagramState, { from: DiagramState; words: string }>()
-
-function wordsFor({ state, made }: Version): string {
-  if (!made) return 'Start of history'
-  if (made.note) return describeNote(state, made.note)
-  if (made.fields.length === 0) return 'Changing…'
-  const known = told.get(state)
-  if (known && known.from === made.from) return known.words
-  const words = describeVersion(made.from, state, made.fields)
-  told.set(state, { from: made.from, words })
-  return words
-}
-
-const timeOf = (at: number): string =>
-  new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-
-function PinIcon(): React.JSX.Element {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-      <path d="M5 2h6l-1 1v4l2 2v1H4V9l2-2V3z" />
-      <path d="M8 10v5" />
-    </svg>
-  )
-}
+import type { DiagramStore } from '../canvas/diagramStore'
+import PinIcon from './PinIcon'
+import { timeOf, wordsFor } from './versionWords'
 
 // The steps that can be undone and redone. A pin keeps one from being dropped as too old.
 export default function HistoryPanel({

@@ -21,7 +21,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] Decide whether note text enters the history (D7): it does (2026-12-31)
 - [x] Note text in the history, as under [Note text](#note-text)
 - [x] A History panel (Edit > History) that goes to any step, and pins one so that it is not dropped as too old
-- [ ] Comparing two history steps, as under [Comparing steps](#comparing-steps)
+- [x] Comparing two history steps, as under [Comparing steps](#comparing-steps)
 - [x] Last: check which properties are covered by undo and which are not: [the table](../0247-coverage.md)
 
 ## Notes
@@ -43,11 +43,11 @@ Agreed and built 2026-12-31.
 
 ## Comparing steps
 
-Agreed 2026-12-31, not built.
+Agreed and built 2026-12-31.
 
 - View > Changes > Compare history steps…, opening a view of its own. The History panel gets no selection mode.
 - The view first gets only an id and a name for each step. The two picked ids go back to the store, which answers with those two versions in full, note text included.
 - Pick two steps; the earlier is the base, whichever was picked first. The rows read as in the History panel, pins included.
 - Shown in the compare window, without revert at first.
 - Note changes show as in the other compares: the element is marked, nothing is drawn on the canvas.
-- The snapshots hold no note text. A note step has to carry the text before and after it where compare can read it, also when the step is dropped as too old beside a pinned one.
+- The snapshots hold no note text. A note step carries the text before and after it, which compare reads, also when the step is dropped as too old beside a pinned one.

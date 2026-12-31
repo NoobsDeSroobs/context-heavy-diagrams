@@ -202,8 +202,13 @@ describe('the step of a note', () => {
     const edited = vi.fn()
     store.onEdit(edited)
     const own = hooks()
-    store.aside({ nodeId: 'a', reloaded: false }, own)
-    expect(store.versions().list[1].made?.note).toEqual({ nodeId: 'a', reloaded: false })
+    store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, own)
+    expect(store.versions().list[1].made?.note).toEqual({
+      nodeId: 'a',
+      reloaded: false,
+      before: '',
+      after: 'x'
+    })
     const before = store.get()
     store.undo()
     store.redo()
@@ -217,7 +222,7 @@ describe('the step of a note', () => {
     const { store } = setup()
     await renamed(store, 'b')
     store.undo()
-    store.aside({ nodeId: 'a', reloaded: false }, hooks())
+    store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, hooks())
     expect(store.history()).toEqual({ canUndo: true, canRedo: false })
   })
 
@@ -225,14 +230,14 @@ describe('the step of a note', () => {
     const { store } = setup()
     await renamed(store, 'b')
     store.undo()
-    const drop = store.aside({ nodeId: 'a', reloaded: false }, hooks())
+    const drop = store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, hooks())
     drop()
     expect(store.history()).toEqual({ canUndo: false, canRedo: true })
   })
 
   it('stays when the history has moved on', async () => {
     const { store } = setup()
-    const drop = store.aside({ nodeId: 'a', reloaded: false }, hooks())
+    const drop = store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, hooks())
     await renamed(store, 'b')
     drop()
     expect(store.versions().list).toHaveLength(3)
@@ -242,7 +247,7 @@ describe('the step of a note', () => {
     const { store } = setup()
     const own = hooks()
     const other = hooks()
-    store.aside({ nodeId: 'a', reloaded: false }, own)
+    store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, own)
     store.record(() => {}, other)
     store.undo()
     expect(own.undone).toHaveBeenCalledOnce()
@@ -254,13 +259,64 @@ describe('the step of a note', () => {
     store.setLimit(1)
     const [first, second, third] = [hooks(), hooks(), hooks()]
     pin(store, 0)
-    store.aside({ nodeId: 'a', reloaded: false }, first)
-    store.aside({ nodeId: 'a', reloaded: false }, second)
-    store.aside({ nodeId: 'a', reloaded: false }, third)
+    store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, first)
+    store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, second)
+    store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, third)
     store.undo()
     store.undo()
     expect(third.undone).toHaveBeenCalledOnce()
     expect(second.undone).toHaveBeenCalledOnce()
     expect(first.undone).toHaveBeenCalledOnce()
+  })
+})
+
+describe('two versions to compare', () => {
+  const step = (nodeId: string): Parameters<DiagramStore['aside']>[0] => ({
+    nodeId,
+    reloaded: false,
+    before: '',
+    after: nodeId
+  })
+  const none = { undone: () => {}, redone: () => {} }
+  const point = (store: DiagramStore, index: number): number => store.versions().list[index].point
+
+  it('answers with both in full, the earlier as the base, whichever is asked for first', async () => {
+    const { store } = setup()
+    await renamed(store, 'b', 'c')
+    store.undo()
+    const [first, last] = [point(store, 0), point(store, 2)]
+    const found = store.between(last, first)
+    expect([found?.base, found?.next].map((s) => s?.nodes[0].data.label)).toEqual(['a', 'c'])
+    expect(store.between(first, last)).toEqual(found)
+    // Nothing is walked to get them.
+    expect(label(store)).toBe('b')
+  })
+
+  it('has the note steps in between, ahead of the present too, oldest first', async () => {
+    const { store } = setup()
+    store.aside(step('one'), none)
+    await renamed(store, 'b')
+    store.aside(step('two'), none)
+    store.aside(step('three'), none)
+    store.undo()
+    const notes = store.between(point(store, 1), point(store, 4))?.notes
+    expect(notes?.map((n) => n.nodeId)).toEqual(['two', 'three'])
+  })
+
+  it('keeps the note steps dropped beside a pinned version', () => {
+    const { store } = setup()
+    store.setLimit(1)
+    pin(store, 0)
+    store.aside(step('one'), none)
+    store.aside(step('two'), none)
+    store.aside(step('three'), none)
+    const notes = store.between(point(store, 0), point(store, 1))?.notes
+    expect(notes?.map((n) => n.nodeId)).toEqual(['one', 'two'])
+  })
+
+  it('answers nothing for a version that is gone', async () => {
+    const { store } = setup()
+    await renamed(store, 'b')
+    expect(store.between(point(store, 0), 99)).toBeNull()
   })
 })

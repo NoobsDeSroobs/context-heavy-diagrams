@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { editNote, newNoteShadow, type NoteShadow } from '@shared/document/documentSave'
-import type { DiagramStore } from '../canvas/diagramStore'
+import type { DiagramStore, NoteStep } from '../canvas/diagramStore'
 import { useEventCallback } from '../canvas/useEventCallback'
 
 export interface NoteHistory {
@@ -13,12 +13,11 @@ export interface NoteHistory {
 
 type Shadows = Record<string, NoteShadow>
 
-// The step being typed into: it is in the history from the first keystroke, and `after` follows.
+// The step being typed into: it is in the history from the first keystroke, and the text it ends
+// on follows.
 interface Session {
-  nodeId: string
+  note: NoteStep
   point: number
-  before: string
-  after: string
   drop: () => void
 }
 
@@ -79,26 +78,21 @@ export function useNoteHistory(
     }))
     // Anything else done since the last keystroke ends the session too.
     const open = session.current
-    if (open && open.nodeId === nodeId && open.point === currentPoint()) {
-      open.after = content
+    if (open && open.note.nodeId === nodeId && open.point === currentPoint()) {
+      open.note.after = content
       // Back where it started: there is nothing to undo.
-      if (content === open.before) {
+      if (content === open.note.before) {
         open.drop()
         session.current = null
       }
       return
     }
-    const before = copy.content
-    const step: Session = { nodeId, point: 0, before, after: content, drop: () => {} }
-    step.drop = store.aside(
-      { nodeId, reloaded: false },
-      {
-        undone: () => put(nodeId, (held) => editNote(held, before), false),
-        redone: () => put(nodeId, (held) => editNote(held, step.after), false)
-      }
-    )
-    step.point = currentPoint()
-    session.current = step
+    const note: NoteStep = { nodeId, reloaded: false, before: copy.content, after: content }
+    const drop = store.aside(note, {
+      undone: () => put(nodeId, (held) => editNote(held, note.before), false),
+      redone: () => put(nodeId, (held) => editNote(held, note.after), false)
+    })
+    session.current = { note, point: currentPoint(), drop }
   })
 
   const forget = useEventCallback((): void => {
@@ -124,7 +118,7 @@ export function useNoteHistory(
           true
         )
       store.aside(
-        { nodeId, reloaded: true },
+        { nodeId, reloaded: true, before: was.content, after: now.content },
         { undone: swap(now, older), redone: swap(older, now) }
       )
       changed(nodeId, true)

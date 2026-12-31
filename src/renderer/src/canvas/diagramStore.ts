@@ -111,15 +111,28 @@ export interface DiagramStore {
   versions: () => Versions
   // Undoes or redoes until the version at `index` of the list is the diagram.
   goTo: (index: number) => void
+  // Two versions in full, by their points, the earlier one as `base`, with what was done to note
+  // text between them. Null when the history no longer has one of them.
+  between: (one: number, other: number) => Between | null
   // Keeps a version from being dropped as too old, and nothing else: a change made after an undo
   // still removes what was ahead, pinned or not.
   pin: (point: number, pinned: boolean) => void
 }
 
-// The note a step changed, and whether its text came from the file.
+// The note a step changed, whether its text came from the file, and the text on either side.
+// `after` follows the typing while the step is being written.
 export interface NoteStep {
   nodeId: string
   reloaded: boolean
+  before: string
+  after: string
+}
+
+export interface Between {
+  base: DiagramState
+  next: DiagramState
+  // Oldest first.
+  notes: NoteStep[]
 }
 
 // What tells a version apart and how it was made. It stays with the version as the history is walked.
@@ -156,6 +169,8 @@ interface Entry extends Mark {
   state: DiagramState
   fields: DiagramField[]
   hooks?: StepHooks
+  // The note text the step changed. More than one once a dropped step has joined it.
+  notes?: NoteStep[]
 }
 
 // The hooks of two steps that have become one, the older one first.
@@ -234,7 +249,8 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       kept.push({
         ...older,
         fields: [...new Set([...older.fields, ...entry.fields])],
-        hooks: both(older.hooks, entry.hooks)
+        hooks: both(older.hooks, entry.hooks),
+        notes: [...(older.notes ?? []), ...(entry.notes ?? [])]
       })
     }
     return kept
@@ -429,7 +445,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       const during = gesture
       stop()
       const was = { past, future, mark }
-      const added = trim([...past, { ...leaving(state, []), hooks }])
+      const added = trim([...past, { ...leaving(state, []), hooks, notes: [note] }])
       past = added
       future = []
       mark = { point: ++points, at: now(), made: { from: state, fields: [], note } }
@@ -496,6 +512,21 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       stop()
       while (past.length > index && past.length > 0) undo()
       while (past.length < index && future.length > 0) redo()
+    },
+    between: (one, other) => {
+      const { list } = (view ??= build())
+      const [from, to] = [one, other]
+        .map((point) => list.findIndex((version) => version.point === point))
+        .sort((a, b) => a - b)
+      if (from < 0) return null
+      // The step from each version to the next: behind the present held with the version it
+      // starts from, ahead of it with the version it leads to.
+      const steps = [...past, ...[...future].reverse()]
+      return {
+        base: list[from].state,
+        next: list[to].state,
+        notes: steps.slice(from, to).flatMap((entry) => entry.notes ?? [])
+      }
     },
     pin: (point, pinned) => {
       // Ends the burst, so that the version pinned stays one of the steps.

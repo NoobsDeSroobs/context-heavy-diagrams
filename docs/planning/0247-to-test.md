@@ -14,6 +14,14 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [ ] Go back to an earlier step and change something: the steps ahead go, pinned ones too.
 - [ ] The panel and the pin look right in the light and the dark theme.
 
+## Comparing history steps
+
+- [ ] View > Changes > Compare history steps… is greyed out until something has been changed.
+- [ ] The rows read like the History panel, newest first, with pins and the present step marked. Checked in the light and the dark theme.
+- [ ] Ticking a third row unticks the one ticked first. Compare needs two.
+- [ ] The compare window marks what changed, the earlier step as the base, whichever was ticked first.
+- [ ] A note typed in between is listed on its element, with a few lines of what changed. There are no revert buttons.
+
 ## Note text in the history
 
 - [ ] Type in a docked note: one row, "Edited the note of …", however much you type.
