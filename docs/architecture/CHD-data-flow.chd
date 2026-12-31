@@ -1006,8 +1006,8 @@
         }
       },
       "data": {
-        "label": "Open diagram and undo history\n(in memory)",
-        "notes": "CHD-data-flow/notes/Open diagram and undo history-82a15c.md"
+        "label": "Diagram store\n(in memory)",
+        "notes": "CHD-data-flow/notes/Diagram store-82a15c.md"
       }
     }
   ],
