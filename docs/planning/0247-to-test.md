@@ -38,7 +38,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [x] Move an element, edit a note, rename another element: undo goes back through them in that order.
 - [x] With the note undocked and History open, click a row straight after typing: it goes there at the first click.
 - [x] A new note on an element without one: type, undo (empty), redo, save.
-- [ ] Undo and redo the Bold and Bullet buttons' changes.
+- [x] Undo and redo the Bold and Bullet buttons' changes.
 - [x] Hide the element with a visibility set, then undo its note edit: the notice says so.
 
 ## Showing what undo did
