@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress: the store is merged; pins, note text in the history, comparing with a step, showing what undo did and marking the saved version are built. [To test by hand](../0247-to-test.md).
+In Progress: the store is merged; pins, note text in the history, comparing with a step, showing what undo did and marking the saved version are built. [Tested by hand](../0247-to-test.md) on Windows; the Linux check is open.
 
 ## Goal
 
