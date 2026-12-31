@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Edge, Node } from '@xyflow/react'
 import { emptyDiagramState, type DiagramState } from '../canvas/diagramStore'
-import { compareStepsSession } from './compareSteps'
+import { compareStepSession } from './compareStep'
 
 const node = (id: string, x: number, parentId?: string): Node => ({
   id,
@@ -33,8 +33,19 @@ describe('what a removed element is brought back from', () => {
     [edge('e', 'a', 'b')]
   )
   const next = state([node('box', 1000), node('b', 300)])
-  const session = compareStepsSession(
-    { base, next, path: [base, before, next], notes: [] },
+  const session = compareStepSession(
+    { base, path: [base, before, next], notes: [] },
+    // Only the ids of the diagram as it is now are read here.
+    {
+      version: 1,
+      nodes: next.nodes.map((n) => ({
+        id: n.id,
+        type: 'entity',
+        position: n.position,
+        data: { label: n.id }
+      })),
+      edges: []
+    },
     'd.chd'
   )
 

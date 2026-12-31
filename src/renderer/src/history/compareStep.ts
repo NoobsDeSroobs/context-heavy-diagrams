@@ -5,16 +5,16 @@ import type { CompareSession } from '@shared/compare/session'
 import { previewTextChange, sameText } from '@shared/compare/textPreview'
 import {
   emptyDiagramState,
-  type Between,
   type DiagramState,
   type NoteStep,
+  type ToPresent,
   type Versions
 } from '../canvas/diagramStore'
 import { toDiagramFile } from '../document/diagramConversion'
 import { absolutePosition } from '../nodes/nodePosition'
 import { wordsFor } from './versionWords'
 
-// Two steps of the history, shown in the compare window.
+// A step of the history against the diagram as it is now, shown in the compare window.
 
 // What the picker lists for a step: enough to recognise it, and the number to ask for it by.
 export interface StepChoice {
@@ -65,7 +65,7 @@ const fileOf = (state: DiagramState): DiagramFile =>
   )
 
 // The notes whose text differs between the two versions: what the first step in between started
-// from, against what the last one left. `notes` is oldest first.
+// from, against what the last one left. `notes` runs from `base` to `next`.
 function noteChanges(
   base: DiagramFile,
   next: DiagramFile,
@@ -90,9 +90,11 @@ function noteChanges(
   return found
 }
 
-// The last version that held each element and connection which `base` has and `next` has not.
-function lastHeld({ base, next, path }: Between): Map<string, DiagramState> {
-  const ids = (state: DiagramState): string[] => [...state.nodes, ...state.edges].map((i) => i.id)
+// The version nearest the present that held each element and connection which `base` has and `next`
+// has not. `path` runs from `base` to the present.
+function lastHeld({ base, path }: ToPresent, next: DiagramFile): Map<string, DiagramState> {
+  const ids = (of: { nodes: { id: string }[]; edges: { id: string }[] }): string[] =>
+    [...of.nodes, ...of.edges].map((i) => i.id)
   const kept = new Set(ids(next))
   const gone = new Set(ids(base).filter((id) => !kept.has(id)))
   const held = new Map<string, DiagramState>()
@@ -141,17 +143,21 @@ function asLastSeen(base: DiagramState, held: Map<string, DiagramState>): Diagra
   return { ...base, nodes: base.nodes.map(node), edges: base.edges.map(edge) }
 }
 
-export function compareStepsSession(between: Between, diagramPath: string | null): CompareSession {
-  const held = lastHeld(between)
-  const base = fileOf(asLastSeen(between.base, held))
-  const next = fileOf(between.next)
+export function compareStepSession(
+  way: ToPresent,
+  // The diagram as it is now.
+  next: DiagramFile,
+  diagramPath: string | null
+): CompareSession {
+  const held = lastHeld(way, next)
+  const base = fileOf(asLastSeen(way.base, held))
   const name = diagramPath?.split(/[/\\]/).pop() ?? 'unsaved diagram'
   return {
     base,
     next,
     diagramPath,
-    title: `Compare history steps: ${name} (earlier step → later step)`,
-    notesContent: noteChanges(base, next, between.notes),
+    title: `Compare with a history step: ${name} (the step → now)`,
+    notesContent: noteChanges(base, next, way.notes),
     restoreFrom: Object.fromEntries([...held].map(([id, state]) => [id, fileOf(around(state, id))]))
   }
 }

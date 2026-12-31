@@ -111,9 +111,9 @@ export interface DiagramStore {
   versions: () => Versions
   // Undoes or redoes until the version at `index` of the list is the diagram.
   goTo: (index: number) => void
-  // Two versions in full, by their points, the earlier one as `base`, with what was done to note
-  // text between them. Null when the history no longer has one of them.
-  between: (one: number, other: number) => Between | null
+  // A version in full, by its point, with the way from it to the present one and what was done to
+  // note text on that way. Null when the history no longer has it.
+  toPresent: (point: number) => ToPresent | null
   // Keeps a version from being dropped as too old, and nothing else: a change made after an undo
   // still removes what was ahead, pinned or not.
   pin: (point: number, pinned: boolean) => void
@@ -133,12 +133,13 @@ export interface NoteStep {
   after: string
 }
 
-export interface Between {
+// The way from a version of the history to the present one.
+export interface ToPresent {
+  // The version asked for.
   base: DiagramState
-  next: DiagramState
-  // Every version from `base` to `next`, both included.
+  // Every version from `base` to the present one, both included.
   path: DiagramState[]
-  // Oldest first.
+  // In that order too: `before` is on the side of `base`, also where the way there is a redo.
   notes: NoteStep[]
 }
 
@@ -542,20 +543,22 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       while (past.length > index && past.length > 0) undo()
       while (past.length < index && future.length > 0) redo()
     },
-    between: (one, other) => {
-      const { list } = (view ??= build())
-      const [from, to] = [one, other]
-        .map((point) => list.findIndex((version) => version.point === point))
-        .sort((a, b) => a - b)
-      if (from < 0) return null
+    toPresent: (point) => {
+      const { list, current } = (view ??= build())
+      const asked = list.findIndex((version) => version.point === point)
+      if (asked < 0) return null
+      const [from, to] = [Math.min(asked, current), Math.max(asked, current)]
       // The step from each version to the next: behind the present held with the version it
       // starts from, ahead of it with the version it leads to.
       const steps = [...past, ...[...future].reverse()]
+      const base = list[asked].state
+      const path = list.slice(from, to + 1).map((version) => version.state)
+      const notes = steps.slice(from, to).flatMap((entry) => entry.notes ?? [])
+      if (asked <= current) return { base, path, notes }
       return {
-        base: list[from].state,
-        next: list[to].state,
-        path: list.slice(from, to + 1).map((version) => version.state),
-        notes: steps.slice(from, to).flatMap((entry) => entry.notes ?? [])
+        base,
+        path: path.reverse(),
+        notes: notes.reverse().map((note) => ({ ...note, before: note.after, after: note.before }))
       }
     },
     pin: (point, pinned) => {

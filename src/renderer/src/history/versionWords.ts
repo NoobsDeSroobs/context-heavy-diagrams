@@ -1,7 +1,7 @@
 import type { DiagramState, Version } from '../canvas/diagramStore'
 import { describeNote, describeVersion } from './describeVersion'
 
-// How a step is listed: in the History panel, and where two of them are picked to compare.
+// How a step is listed: in the History panel, and where one is picked to compare with.
 
 // Read once for a pair of versions: the list is drawn again at every change, a drag included.
 const told = new WeakMap<DiagramState, { from: DiagramState; words: string }>()

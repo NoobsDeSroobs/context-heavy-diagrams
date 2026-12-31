@@ -14,7 +14,7 @@ import {
   tap
 } from './undoFixtures'
 
-// Comparing two steps of the history.
+// Comparing the diagram with a step of the history.
 
 beforeAll(measureElements)
 afterEach(() => {
@@ -40,17 +40,20 @@ async function typedAndPicking(): Promise<
   await waitFor(() => expect(editor().value).toBe('old'))
   fireEvent.change(editor(), { target: { value: 'new' } })
   await act(async () => {})
-  menu('View', 'Changes', 'Compare history steps…')
+  menu('View', 'Changes', 'Compare with a history step…')
   return openCompareWindow
 }
 
-const picker = (): HTMLElement => screen.getByRole('dialog', { name: 'Compare history steps' })
-const boxes = (): HTMLElement[] => within(picker()).getAllByRole('checkbox')
+const picker = (): HTMLElement =>
+  screen.getByRole('dialog', { name: 'Compare with a history step' })
+const choices = (): HTMLInputElement[] => within(picker()).getAllByRole('radio')
+// The oldest step, the start of the history.
+const start = (): HTMLInputElement => choices()[choices().length - 1]
 const compare = (): HTMLButtonElement =>
   within(picker()).getByRole('button', { name: 'Compare' }) as HTMLButtonElement
 
-describe('comparing history steps', () => {
-  it('opens the two picked versions, the earlier first, with what changed in a note', async () => {
+describe('comparing with a history step', () => {
+  it('opens the picked step against the canvas, with what changed in a note', async () => {
     const openCompareWindow = await typedAndPicking()
     const rows = within(picker())
       .getAllByRole('listitem')
@@ -58,9 +61,9 @@ describe('comparing history steps', () => {
     expect(rows).toEqual(['Edited the note of “Billing”', 'Start of history'])
     expect(compare().disabled).toBe(true)
 
-    // Picked newest first: the earlier one is the base all the same.
-    fireEvent.click(boxes()[0])
-    fireEvent.click(boxes()[1])
+    // The step the diagram is on cannot be picked.
+    expect(choices().map((choice) => choice.disabled)).toEqual([true, false])
+    fireEvent.click(start())
     fireEvent.click(compare())
     await waitFor(() => expect(openCompareWindow).toHaveBeenCalledOnce())
     const [session] = openCompareWindow.mock.calls[0]
@@ -68,7 +71,7 @@ describe('comparing history steps', () => {
       a: { state: 'changed', preview: ['− old', '+ new'] }
     })
     expect(session.base.nodes.map((n) => n.id)).toEqual(['a'])
-    expect(screen.queryByRole('dialog', { name: 'Compare history steps' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Compare with a history step' })).toBeNull()
   })
 
   it('puts a reverted change back as a step of its own', async () => {
@@ -91,15 +94,14 @@ describe('comparing history steps', () => {
     elementMenu(container, 'a', 'Remove link')
     await Promise.resolve()
     const at = (): string => node(container, 'a').style.transform
-    const start = at()
+    const first = at()
     await select(container, 'a')
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' })
     fireEvent.keyUp(node(container, 'a'), { key: 'ArrowRight' })
-    await waitFor(() => expect(at()).not.toBe(start))
+    await waitFor(() => expect(at()).not.toBe(first))
     const moved = at()
-    menu('View', 'Changes', 'Compare history steps…')
-    fireEvent.click(boxes()[0])
-    fireEvent.click(boxes()[boxes().length - 1])
+    menu('View', 'Changes', 'Compare with a history step…')
+    fireEvent.click(start())
     fireEvent.click(compare())
     await waitFor(() => expect(openCompareWindow).toHaveBeenCalledOnce())
 
@@ -126,19 +128,17 @@ describe('comparing history steps', () => {
       }
     })
     const at = (): string => node(container, 'a').style.transform
-    const start = at()
+    const first = at()
     await select(container, 'a')
     fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' })
     fireEvent.keyUp(node(container, 'a'), { key: 'ArrowRight' })
-    await waitFor(() => expect(at()).not.toBe(start))
+    await waitFor(() => expect(at()).not.toBe(first))
     const moved = at()
     tap('Delete')
     await waitFor(() => expect(container.querySelector('.react-flow__node')).toBeNull())
 
-    menu('View', 'Changes', 'Compare history steps…')
-    const rows = boxes()
-    fireEvent.click(rows[0])
-    fireEvent.click(rows[rows.length - 1])
+    menu('View', 'Changes', 'Compare with a history step…')
+    fireEvent.click(start())
     fireEvent.click(compare())
     await waitFor(() => expect(openCompareWindow).toHaveBeenCalledOnce())
 
@@ -153,8 +153,8 @@ describe('comparing history steps', () => {
 
   it('closes on Escape without comparing', async () => {
     const openCompareWindow = await typedAndPicking()
-    fireEvent.keyDown(boxes()[0], { key: 'Escape' })
-    expect(screen.queryByRole('dialog', { name: 'Compare history steps' })).toBeNull()
+    fireEvent.keyDown(start(), { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Compare with a history step' })).toBeNull()
     expect(openCompareWindow).not.toHaveBeenCalled()
   })
 })

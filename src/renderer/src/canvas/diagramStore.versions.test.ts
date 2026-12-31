@@ -270,7 +270,7 @@ describe('the step of a note', () => {
   })
 })
 
-describe('two versions to compare', () => {
+describe('the way from a version to the present', () => {
   const step = (nodeId: string): Parameters<DiagramStore['aside']>[0] => ({
     nodeId,
     reloaded: false,
@@ -280,26 +280,34 @@ describe('two versions to compare', () => {
   const none = { undone: () => {}, redone: () => {} }
   const point = (store: DiagramStore, index: number): number => store.versions().list[index].point
 
-  it('answers with both in full, the earlier as the base, whichever is asked for first', async () => {
+  it('starts at the version asked for, with every version up to the present', async () => {
     const { store } = setup()
     await renamed(store, 'b', 'c')
-    store.undo()
-    const [first, last] = [point(store, 0), point(store, 2)]
-    const found = store.between(last, first)
-    expect([found?.base, found?.next].map((s) => s?.nodes[0].data.label)).toEqual(['a', 'c'])
-    expect(store.between(first, last)).toEqual(found)
-    // Nothing is walked to get them.
-    expect(label(store)).toBe('b')
+    const found = store.toPresent(point(store, 0))
+    expect(found?.path.map((s) => s.nodes[0].data.label)).toEqual(['a', 'b', 'c'])
+    expect(found?.base).toBe(found?.path[0])
+    // Nothing is walked to get it.
+    expect(label(store)).toBe('c')
   })
 
-  it('has the note steps in between, ahead of the present too, oldest first', async () => {
+  it('goes the other way to a version ahead of the present, note text included', async () => {
+    const { store } = setup()
+    await renamed(store, 'b', 'c')
+    store.aside(step('one'), none)
+    store.undo()
+    store.undo()
+    const found = store.toPresent(point(store, 3))
+    expect(found?.path.map((s) => s.nodes[0].data.label)).toEqual(['c', 'c', 'b'])
+    expect(found?.notes).toEqual([{ ...step('one'), before: 'one', after: '' }])
+  })
+
+  it('has the note steps in between, oldest first', async () => {
     const { store } = setup()
     store.aside(step('one'), none)
     await renamed(store, 'b')
     store.aside(step('two'), none)
     store.aside(step('three'), none)
-    store.undo()
-    const notes = store.between(point(store, 1), point(store, 4))?.notes
+    const notes = store.toPresent(point(store, 1))?.notes
     expect(notes?.map((n) => n.nodeId)).toEqual(['two', 'three'])
   })
 
@@ -310,14 +318,14 @@ describe('two versions to compare', () => {
     store.aside(step('one'), none)
     store.aside(step('two'), none)
     store.aside(step('three'), none)
-    const notes = store.between(point(store, 0), point(store, 1))?.notes
-    expect(notes?.map((n) => n.nodeId)).toEqual(['one', 'two'])
+    const notes = store.toPresent(point(store, 0))?.notes
+    expect(notes?.map((n) => n.nodeId)).toEqual(['one', 'two', 'three'])
   })
 
   it('answers nothing for a version that is gone', async () => {
     const { store } = setup()
     await renamed(store, 'b')
-    expect(store.between(point(store, 0), 99)).toBeNull()
+    expect(store.toPresent(99)).toBeNull()
   })
 })
 

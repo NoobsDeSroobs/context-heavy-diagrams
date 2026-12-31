@@ -60,7 +60,7 @@ export interface MenuInputs {
   toggleChangesPanel: () => void
   reviewDiskChanges: () => void
   openRevisionDialog: () => void
-  compareHistorySteps: () => void
+  compareWithHistoryStep: () => void
   toggleLayerPanel: () => void
   toggleReferencesPanel: () => void
   toggleStoriesPanel: () => void
@@ -150,7 +150,7 @@ export function useMenus(inputs: MenuInputs): {
     toggleChangesPanel,
     reviewDiskChanges,
     openRevisionDialog,
-    compareHistorySteps,
+    compareWithHistoryStep,
     toggleLayerPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
@@ -425,10 +425,10 @@ export function useMenus(inputs: MenuInputs): {
                 onSelect: openRevisionDialog
               },
               {
-                label: 'Compare history steps…',
+                label: 'Compare with a history step…',
                 // With nothing to undo or redo there is only the one version.
                 disabled: !canUndo && !canRedo,
-                onSelect: compareHistorySteps
+                onSelect: compareWithHistoryStep
               }
             ]
           },

@@ -14,12 +14,11 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [x] Go back to an earlier step and change something: the steps ahead go, pinned ones too.
 - [x] The panel and the pin look right in the light and the dark theme.
 
-## Comparing history steps
+## Comparing with a history step
 
-- [x] View > Changes > Compare history steps… is greyed out until something has been changed.
-- [x] The rows read like the History panel, newest first, with pins and the present step marked. Checked in the light and the dark theme.
-- [x] Ticking a third row unticks the one ticked first. Compare needs two.
-- [x] The compare window marks what changed. The base is the step that comes first in the history, in whatever order the two are ticked.
+- [x] View > Changes > Compare with a history step… is greyed out until something has been changed.
+- [ ] The rows read like the History panel, newest first, with pins. The present step is marked and cannot be picked.
+- [ ] Pick a step: the compare window marks how the diagram differs from it now. Also for a step you have undone past.
 - [x] A note typed in between is listed on its element, with a few lines of what changed.
 - [ ] Rename an element and move it, revert the rename there: the old name, where it is now. The History panel gets a new row, and Ctrl+Z undoes it.
 - [x] Move a connected element about, remove it, compare with an early step, Restore: it comes back where it was removed from, with its connections.

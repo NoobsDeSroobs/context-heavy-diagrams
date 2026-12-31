@@ -1,26 +1,21 @@
 import { useState } from 'react'
-import type { StepChoices } from './compareSteps'
+import type { StepChoices } from './compareStep'
 import PinIcon from './PinIcon'
 import { timeOf } from './versionWords'
 
-// Picks two steps of the history to compare. A third pick replaces the one picked longest ago.
+// Picks the step of the history to compare the diagram with.
 // Escape cancels; like the other dialogs, a stray click outside does not close it.
-export default function CompareStepsDialog({
+export default function CompareStepDialog({
   steps,
   onCompare,
   onClose
 }: {
   // As the history was when the dialog was opened.
   steps: StepChoices
-  onCompare: (one: number, other: number) => void
+  onCompare: (point: number) => void
   onClose: () => void
 }): React.JSX.Element {
-  const [picked, setPicked] = useState<number[]>([])
-
-  const toggle = (point: number): void =>
-    setPicked((held) =>
-      held.includes(point) ? held.filter((p) => p !== point) : [...held, point].slice(-2)
-    )
+  const [picked, setPicked] = useState<number | null>(null)
 
   return (
     <div
@@ -30,33 +25,36 @@ export default function CompareStepsDialog({
       }}
     >
       <div
-        className="about-dialog alert-dialog compare-steps-dialog"
+        className="about-dialog alert-dialog compare-step-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="Compare history steps"
+        aria-label="Compare with a history step"
       >
         <div className="about-dialog-toolbar">
-          <span className="about-dialog-title">Compare history steps</span>
+          <span className="about-dialog-title">Compare with a history step</span>
         </div>
         <div className="about-dialog-body">
-          <p>Pick two steps. The later one is compared against the earlier one.</p>
-          <ul className="compare-steps-list" aria-label="Steps">
+          <p>Pick a step. The diagram as it is now is compared against it.</p>
+          <ul className="compare-step-list" aria-label="Steps">
             {steps.list.map((step, index) => (
               <li key={step.point}>
                 <label
-                  className={`compare-steps-row${index === steps.current ? ' is-current' : ''}${
+                  className={`compare-step-row${index === steps.current ? ' is-current' : ''}${
                     index < steps.current ? ' is-undone' : ''
                   }`}
                 >
                   <input
-                    type="checkbox"
-                    autoFocus={index === 0}
-                    checked={picked.includes(step.point)}
-                    onChange={() => toggle(step.point)}
+                    type="radio"
+                    name="compare-step"
+                    // The step the diagram is on has nothing to compare.
+                    disabled={index === steps.current}
+                    autoFocus={index === (steps.current === 0 ? 1 : 0)}
+                    checked={picked === step.point}
+                    onChange={() => setPicked(step.point)}
                   />
                   <span className="history-words">{step.words}</span>
                   {step.pinned && (
-                    <span className="compare-steps-pin history-pin" title="Pinned">
+                    <span className="compare-step-pin history-pin" title="Pinned">
                       <PinIcon />
                     </span>
                   )}
@@ -71,8 +69,8 @@ export default function CompareStepsDialog({
             </button>
             <button
               type="button"
-              disabled={picked.length !== 2}
-              onClick={() => onCompare(picked[0], picked[1])}
+              disabled={picked === null}
+              onClick={() => picked !== null && onCompare(picked)}
             >
               Compare
             </button>

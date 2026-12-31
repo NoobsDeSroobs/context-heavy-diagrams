@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress: the store is merged; pins, note text in the history, comparing two steps, showing what undo did and marking saved versions are built. [To test by hand](../0247-to-test.md).
+In Progress: the store is merged; pins, note text in the history, comparing with a step, showing what undo did and marking saved versions are built. [To test by hand](../0247-to-test.md).
 
 ## Goal
 
@@ -25,7 +25,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] Decide whether note text enters the history (D7): it does (2026-12-31)
 - [x] Note text in the history, as under [Note text](#note-text)
 - [x] A History panel (Edit > History) that goes to any step, and pins one so that it is not dropped as too old
-- [x] Comparing two history steps, as under [Comparing steps](#comparing-steps)
+- [x] Comparing with a history step, as under [Comparing steps](#comparing-steps)
 - [x] Last: check which properties are covered by undo and which are not: [the table](../0247-coverage.md)
 
 ## Notes
@@ -53,9 +53,9 @@ Agreed and built 2026-12-31.
 
 Agreed and built 2026-12-31.
 
-- View > Changes > Compare history steps…, opening a view of its own. The History panel gets no selection mode.
-- The view first gets only an id and a name for each step. The two picked ids go back to the store, which answers with those two versions in full, note text included.
-- Pick two steps. The base is the one that comes first in the history, in whatever order they were picked. The rows read as in the History panel, pins included.
+- View > Changes > Compare with a history step…, opening a view of its own. The History panel gets no selection mode.
+- One step is picked, and the diagram as it is now is compared against it: the step is always the base. So a revert makes something like the step and cannot undo a later change that is not shown. To compare two older steps, go to the later one in the History panel first. (This replaces picking two steps, the first shape of it.)
+- The view first gets only an id and a name for each step. The picked id goes back to the store, which answers with that version in full, the versions between it and now, and what was done to note text on the way. The rows read as in the History panel, pins included.
 - Shown in the compare window, with the same revert as the other compares (agreed 2026-12-31): a changed element gets back what the comparison lists as changed, as a step of its own; where it is, its size and its font stay, as the list does not show them (2026-12-31, for every revert in the compare window). A removed one comes back, with its connections, as it was just before removal, since the removal is what is being undone and not what was done before it; the comparison draws it there. Note text is not restored.
 - Note changes show as in the other compares: the element is marked, nothing is drawn on the canvas.
 - The snapshots hold no note text. A note step carries the text before and after it, which compare reads, also when the step is dropped as too old beside a pinned one.
