@@ -151,7 +151,8 @@ function describeItems({ added, removed, changed }: Difference): string | null {
     const [was, now] = changed[0]
     const from = labelOf(was)
     const to = labelOf(now)
-    if (from !== to && verbsOf(was, now).length === 0) {
+    // A box that grows with its new name was still only renamed.
+    if (from !== to && verbsOf(was, now).every((verb) => verb === 'Resized')) {
       return from && to ? `Renamed “${from}” to “${to}”` : `Relabelled ${nameOf(to ? now : was)}`
     }
   }

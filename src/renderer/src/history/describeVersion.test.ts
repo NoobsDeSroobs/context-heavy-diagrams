@@ -46,6 +46,9 @@ describe('the words for a step', () => {
 
   it('tells a rename by both names', () => {
     expect(told({ nodes: [node('a', 'Invoicing'), b] })).toBe('Renamed “Billing” to “Invoicing”')
+    expect(told({ nodes: [{ ...node('a', 'Invoicing'), width: 200 }, b] })).toBe(
+      'Renamed “Billing” to “Invoicing”'
+    )
     expect(told({ edges: [edge('e1', { data: { label: 'calls' } })] })).toBe('Relabelled “calls”')
   })
 

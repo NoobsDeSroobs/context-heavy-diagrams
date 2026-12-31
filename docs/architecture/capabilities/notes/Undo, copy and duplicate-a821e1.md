@@ -1,1 +1,1 @@
-Undo and redo of everything saved in the diagram, Reselect, cut, copy and paste across windows, Ctrl+D and Alt+drag. Preferences sets how many undo steps are kept (100 by default, 10 to 1000).
+Undo and redo of everything saved in the diagram, a History panel that goes to any step and locks versions to restore later (kept until the diagram is closed), Reselect, cut, copy and paste across windows, Ctrl+D and Alt+drag. Preferences sets how many undo steps are kept (100 by default, 10 to 1000).
