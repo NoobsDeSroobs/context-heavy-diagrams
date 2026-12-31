@@ -45,7 +45,8 @@ Agreed and built 2026-12-31.
 
 Agreed 2026-12-31, not built.
 
-- View > Changes > Compare history steps…, opening a view of its own on a read-only copy of the history, taken when it opens and thrown away after. The History panel gets no selection mode.
+- View > Changes > Compare history steps…, opening a view of its own. The History panel gets no selection mode.
+- The view first gets only an id and a name for each step. The two picked ids go back to the store, which answers with those two versions in full, note text included.
 - Pick two steps; the earlier is the base, whichever was picked first. The rows read as in the History panel, pins included.
 - Shown in the compare window, without revert at first.
 - Note changes show as in the other compares: the element is marked, nothing is drawn on the canvas.
