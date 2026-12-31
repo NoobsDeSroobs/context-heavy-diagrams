@@ -66,7 +66,7 @@ Noted only: what each costs, and whether it matters, is for the findings.
 4. **What makes a diagram valid is kept with the assistant's material.** The validator is a script in the skill. The app does not run it.
 5. **Some disk code is shared, but has no shared place.** `containedPath` and the git reader are in `main/`, and the command line and the extension import them from there. `shared/` may not hold them (0125: no Node), and the documents describe `main/` as the Electron process.
 6. **The common words stop short of the model.** The glossary has no entry for behaviour, visibility set, story, reference image or security matrix.
-7. **Views differ in whether the file remembers what is shown.** Highlights and visibility sets do not save it, by decision (0025, 0194). The edge direction set shown and the rows and columns hidden in the security matrix are saved (the second by 0082). No document gives a rule for all views.
+7. **The edge direction set shown is saved in the file** (`activeEdgeDirectionSetId`), against the rule for views settled below, and switching it marks the diagram as changed (0040). Highlights and visibility sets follow the rule (0025, 0194). The exports and the command line take the set to draw from that field, and `chd export` has no option to name one. The rows and columns hidden in the security matrix are saved too, by 0082; whether the rule covers them is not settled.
 
 Features such as portals, reference images, search and creating from a table are grounded in the README, the capability map or the file format and not in an ADR. That is as the [ADR rules](../decisions/README.md) want it, and none of them looks out of place against the purpose.
 
@@ -77,3 +77,5 @@ Features such as portals, reference images, search and creating from a table are
 3. **Is there one set of rules for a change** (7), with a person and an assistant as two ways in (8, 9)? Settled 2026-12-31: yes, as a base principle. An assistant uses the same code as a person does by hand, so that a rule is written once and a test of it covers both. Where that is not possible a difference is accepted, and kept as small as it can be.
 4. **Is the security matrix context** (2), with the matrix as a view of it? Settled 2026-12-31: yes, for now. A later security view may be something else, and the model changes then.
 5. **Are edge direction sets part of what the diagram says** (1), or a view (4)? Settled 2026-12-31: a view. A person picks one to see how data flows through an architecture, or who invokes what. A metamodel names the view its rules are read in (0131).
+
+   **The rule for views,** settled the same day for highlights, visibility sets and edge direction sets: each has two parts. What defines the view (the tag and how its highlight looks, the set and what is in it, the direction of each edge) is saved in the file. Which one is shown now belongs to the session and is not saved.
