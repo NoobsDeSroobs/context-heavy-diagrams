@@ -12,7 +12,7 @@ Built from the [purpose and principles](../architecture/overview.md) and the [de
 | 1 | The diagram | What is a diagram made of, and what does its file mean, now and in other versions? | 0005, 0008, 0012, 0017, 0029, 0080, 0086, 0118, [file format](../file-format.md) |
 | 2 | Context behind an element | What is known about this element that the picture does not show, the diagram it links to included? | 0005, 0017, 0022, 0055, 0082 |
 | 3 | Tags pushed and pulled between diagrams | How do a diagram and the ones it links to come to require the same tags? | 0022, 0115, 0118, [glossary](../architecture/glossary.md) (Required tags) |
-| 4 | Views | How can one diagram be read in several ways, and without its author? | 0025, 0033, 0194, [glossary](../architecture/glossary.md) (Edge direction set) |
+| 4 | Presentation | What does this audience need to see now, to understand it, with or without its author there? | 0025, 0033, 0194, [README](../../README.md), [glossary](../architecture/glossary.md) (Edge direction set) |
 | **How it looks** | | | |
 | 5 | Drawing | Where is everything, and what does it look like? | 0031, 0124, 0188, 0201 |
 | 6 | Exports | How does the drawing leave the app? | 0124, 0201, [exports](../architecture/export.md) |
@@ -41,7 +41,7 @@ Folder names are the feature names used in `shared/`, `renderer/src/` and `main/
 | 1 | The diagram | `shared/diagram`, every `schema.ts`, `shared/stencils` (kinds), `shared/nodes`, `shared/appVersion.ts`; hierarchy repair in `renderer/canvas/hierarchy.ts`; to and from the file in `renderer/document/diagramConversion.ts` |
 | 2 | Context | `notes`, `references`, `links`, `threat-matrix` (the scores summed through links included); `tagging` (metadata, required tags) |
 | 3 | Tags between diagrams | `main/tagging/requiredTags.ts`, `shared/tagging/cascade.ts`, `renderer/tagging/useTagCascade.ts` |
-| 4 | Views | `legend`, `visibility`, `stories`, `search` (through links included); `tagging` (highlights); edge direction sets in `renderer/edges`; the matrix in `threat-matrix` |
+| 4 | Presentation | `legend`, `visibility`, `stories`, `search` (through links included); `tagging` (highlights); edge direction sets in `renderer/edges`; the matrix in `threat-matrix` |
 | 5 | Drawing | `shared/geometry`, `styling`, `icons`, `portals`, `crossings`; `shared/edges` (labels); in `shared/export`: `model`, `appearance`, `textLayout`, `color`, `markerShapes`; the components in `renderer/nodes` and `renderer/edges` |
 | 6 | Exports | the rest of `export`; `src/cli/pngRender.ts` |
 | 7 | Rules of a change | `shared/edit`, `shared/layout` (layered and nested), `shared/edges/carryPoints.ts`, `shared/bulk-create`; for the person, `containerRemoval`, `hierarchy`, `clipboard`, `nodeFields` and `resetElement` in `renderer/canvas`, and parts of `Canvas.tsx` |
@@ -72,10 +72,10 @@ Features such as portals, reference images, search and creating from a table are
 
 ## To agree
 
-1. **Are these the right fifteen,** with the right names? Almost; the maintainer comes back to it.
+1. **Are these the right fifteen,** with the right names? The fourth was called Views; the maintainer named it Presentation 2026-12-31, for its purpose: giving an audience what it needs to understand the diagram. A story that shows an architecture evolve does that and is not a view. The name is for this model only, and the code keeps "view". The rest of the list is still open.
 2. **Is the tree of linked diagrams a subdomain,** or a part of context (2)? Settled 2026-12-31: the tree is context, and pushing and pulling tags is a subdomain of its own (3), since it is what changes diagrams other than the open one. In the code only the push does: a pull reads the linked diagrams and changes the open one, creating a linked diagram and Save As write new files, and security scores and search only read.
 3. **Is there one set of rules for a change** (7), with a person and an assistant as two ways in (8, 9)? Settled 2026-12-31: yes, as a base principle. An assistant uses the same code as a person does by hand, so that a rule is written once and a test of it covers both. Where that is not possible a difference is accepted, and kept as small as it can be.
 4. **Is the security matrix context** (2), with the matrix as a view of it? Settled 2026-12-31: yes, for now. A later security view may be something else, and the model changes then.
-5. **Are edge direction sets part of what the diagram says** (1), or a view (4)? Settled 2026-12-31: a view. A person picks one to see how data flows through an architecture, or who invokes what. A metamodel names the view its rules are read in (0131).
+5. **Are edge direction sets part of what the diagram says** (1), or a view, so presentation (4)? Settled 2026-12-31: a view. A person picks one to see how data flows through an architecture, or who invokes what. A metamodel names the view its rules are read in (0131).
 
    **The rule for views,** settled the same day for highlights, visibility sets and edge direction sets: each has two parts. What defines the view (the tag and how its highlight looks, the set and what is in it, the direction of each edge) is saved in the file. Which one is shown now belongs to the session and is not saved. A diagram opens in the default: no highlight on and no visibility set hidden. Edges always have to be shown in some direction, so for direction sets the author chooses the default, and that choice is saved.
