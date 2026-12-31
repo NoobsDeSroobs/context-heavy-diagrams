@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress: the store is merged; the History panel with pins and note text in the history are built. [To test by hand](../0247-to-test.md). Comparing two steps is next, to be discussed first.
+In Progress: the store is merged; pins, note text in the history, comparing two steps, showing what undo did and marking saved versions are built. [To test by hand](../0247-to-test.md).
 
 ## Goal
 
@@ -14,7 +14,10 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] Undo and redo mark the diagram as changed
 - [x] List what undo covers, item by item, and how it affects each: [working list](../0247-undo-list.md)
 - [x] One store for everything saved, which records the history itself
-- [ ] Review what was assumed while building it: [assumptions](../0247-assumptions.md)
+- [x] Review what was assumed while building it (2026-12-31)
+- [ ] Review what was assumed since: [assumptions](../0247-assumptions.md)
+- [x] Undo and redo show what they did, as under [Showing a step](#showing-a-step)
+- [x] Mark saved versions in the History panel
 - [x] Try it in the app on Windows and Linux
 - [x] The number of steps as a preference: 100 by default, 10 to 1000
 - [x] A new ADR in place of 0018: [0202](../../decisions/0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)
@@ -30,12 +33,16 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - A pin only stops a step from ageing out: a change made from an earlier step still removes the steps ahead, pinned or not (decided 2026-12-31). Pins are in memory only.
 - What is written without being an edit (loading, what a save writes back, switching edge direction set) is written quietly, and what a save rewrites is applied to the whole history.
 
+## Showing a step
+
+Agreed 2026-12-31: every undo and redo changes something visible or makes it flash. A note, link or tag changing flashes; additions, deletions and colours do not.
+
 ## Note text
 
 Agreed and built 2026-12-31.
 
 - One step per editing session: closing, previewing, saving or clicking out of the note. The step is recorded at the first keystroke and typing goes on in it; text that ends where it started is no step (agreed 2026-12-31).
-- Undo and redo of it flash the element, and move the view only when the element is off screen.
+- Undo and redo of it are shown as any step is.
 - Undo restores the text only, never what is remembered about the file, so that Save still catches a change made outside.
 - Reloading a note changed outside is a step. Undoing it makes Save ask before writing over the file, as for the diagram.
 - Ctrl+Z inside the editor stays the editor's own.

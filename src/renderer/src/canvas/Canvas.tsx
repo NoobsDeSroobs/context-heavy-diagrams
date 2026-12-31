@@ -194,9 +194,10 @@ import { useEventCallback } from './useEventCallback'
 import { useHistory } from './useHistory'
 import { useFocusSteps } from './useFocusSteps'
 import { useReselect } from './useReselect'
-import { useHiddenChange } from './useHiddenChange'
+import { useUndoRedo } from './useUndoRedo'
+import type { StepShow } from './stepShow'
 import { useNoteHistory } from '../notes/useNoteHistory'
-import { showElement } from '../notes/showElement'
+import { showElement, showStep } from './showStep'
 import { createDiagramStore } from './diagramStore'
 import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
@@ -487,9 +488,10 @@ function CanvasInner(): React.JSX.Element {
   const notedRef = useRef<string[]>([])
   const recheckRef = useRef<() => void>(() => {})
   const noteChanged = useCallback(
-    (nodeId: string, reloaded: boolean) => {
-      notedRef.current.push(nodeId)
-      showElement(rfInstance, nodeId)
+    (nodeId: string, reloaded: boolean, byStep: boolean) => {
+      // Undo and redo show all they did together.
+      if (byStep) notedRef.current.push(nodeId)
+      else showElement(rfInstance, nodeId)
       if (reloaded) recheckRef.current()
     },
     [rfInstance]
@@ -500,15 +502,16 @@ function CanvasInner(): React.JSX.Element {
     forget: forgetNotes
   } = useNoteHistory(store, noteShadows, setNoteShadows, noteChanged)
   const takeNoted = useCallback(() => notedRef.current.splice(0), [])
-  const hiddenChange = useHiddenChange(store, hiddenSetIds, takeNoted)
-  const { undo, redo } = hiddenChange
+  const showTaken = useCallback((what: StepShow) => showStep(rfInstance, what), [rfInstance])
+  const steps = useUndoRedo(store, hiddenSetIds, takeNoted, showTaken)
+  const { undo, redo } = steps
   useEffect(() => store.onEdit(markDirty), [store, markDirty])
   const goToVersion = useCallback(
     (index: number) => {
       const back = index < store.versions().current
-      hiddenChange.step(back ? 'Undo' : 'Redo', () => store.goTo(index))
+      steps.step(back ? 'Undo' : 'Redo', () => store.goTo(index))
     },
-    [store, hiddenChange]
+    [store, steps]
   )
   useFocusSteps(store)
 
@@ -3192,7 +3195,12 @@ function CanvasInner(): React.JSX.Element {
       }
       // A reload of the same file is a step; anything else opens another diagram.
       const reload = opts?.keepNoteShadows && stamp !== undefined && earlier.baseline.path === path
-      if (!reload) return store.replace(read)
+      // Only what was read from a file has a stamp, and is what that file holds.
+      if (!reload) {
+        store.replace(read)
+        if (stamp !== undefined) store.saved()
+        return
+      }
       // Undoing it brings back what was judged against the older file, so that the next save asks
       // before writing over what was changed outside (and leaves notes made outside alone). A save
       // in between has settled both.
@@ -3221,6 +3229,7 @@ function CanvasInner(): React.JSX.Element {
           )
         }
       )
+      store.saved()
     },
     [
       store,
@@ -4201,10 +4210,10 @@ function CanvasInner(): React.JSX.Element {
                 </button>
               </span>
             )}
-            {hiddenChange.message && (
+            {steps.message && (
               <span className="toolbar-style-brush" role="status">
-                {hiddenChange.message}
-                <button type="button" onClick={hiddenChange.dismiss}>
+                {steps.message}
+                <button type="button" onClick={steps.dismiss}>
                   Dismiss
                 </button>
               </span>

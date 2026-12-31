@@ -168,6 +168,13 @@ function describeItems({ added, removed, changed }: Difference): string | null {
   return `${verb} ${subject(changed.map(([, now]) => now))}`
 }
 
+// The settings of the diagram that changed, as they are named.
+export function fieldWords(fields: readonly DiagramField[]): string {
+  const others = fields.filter((key) => key !== 'nodes' && key !== 'edges')
+  const words = FIELD_WORDS[others[0]]
+  return others.length === 1 ? words : `${words} and more`
+}
+
 export function describeNote(state: DiagramState, { nodeId, reloaded }: NoteStep): string {
   const node = state.nodes.find((n) => n.id === nodeId)
   const of = node ? nameOf(node) : 'a removed element'
@@ -184,8 +191,8 @@ export function describeVersion(
   if (fields.includes('edges')) difference(before.edges, after.edges, found)
   const items = describeItems(found)
   if (items) return items
-  const others = fields.filter((key) => key !== 'nodes' && key !== 'edges')
-  if (others.length === 0) return fields.includes('nodes') ? 'Reordered elements' : 'Changed'
-  const words = FIELD_WORDS[others[0]]
-  return others.length === 1 ? `Changed ${words}` : `Changed ${words} and more`
+  if (fields.every((key) => key === 'nodes' || key === 'edges')) {
+    return fields.includes('nodes') ? 'Reordered elements' : 'Changed'
+  }
+  return `Changed ${fieldWords(fields)}`
 }

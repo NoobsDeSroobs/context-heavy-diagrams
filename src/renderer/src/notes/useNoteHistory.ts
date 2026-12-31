@@ -28,8 +28,9 @@ export function useNoteHistory(
   store: DiagramStore,
   noteShadows: Shadows,
   setNoteShadows: React.Dispatch<React.SetStateAction<Shadows>>,
-  // A step or a reload changed a note: show which element it belongs to.
-  changed: (nodeId: string, reloaded: boolean) => void
+  // A step or a reload changed a note: show which element it belongs to. `byStep` tells undo and
+  // redo from text that has just been read.
+  changed: (nodeId: string, reloaded: boolean, byStep: boolean) => void
 ): NoteHistory {
   // The last copy of each note, kept after a clean one is let go: a step needs it to act on.
   const known = useRef<Shadows>({})
@@ -55,7 +56,7 @@ export function useNoteHistory(
       const next = to(linked && copy.originalPath !== null ? { ...copy, originalPath: path } : copy)
       known.current[nodeId] = next
       setNoteShadows((prev) => ({ ...prev, [nodeId]: next }))
-      changed(nodeId, reloaded)
+      changed(nodeId, reloaded, true)
     }
   )
 
@@ -121,7 +122,7 @@ export function useNoteHistory(
         { nodeId, reloaded: true, before: was.content, after: now.content },
         { undone: swap(now, older), redone: swap(older, now) }
       )
-      changed(nodeId, true)
+      changed(nodeId, true, false)
     }
   }, [noteShadows, store, put, changed])
 

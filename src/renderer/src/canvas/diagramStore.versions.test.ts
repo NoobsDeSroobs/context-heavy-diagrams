@@ -320,3 +320,33 @@ describe('two versions to compare', () => {
     expect(store.between(point(store, 0), 99)).toBeNull()
   })
 })
+
+describe('saved versions', () => {
+  const marks = (store: DiagramStore): unknown[] => store.versions().list.map((v) => v.saved)
+
+  it('tells the last save from the earlier ones', async () => {
+    const { store } = setup()
+    store.saved()
+    await act(() => rename(store, 'b'))
+    store.saved(store.settle())
+    await act(() => rename(store, 'c'))
+    expect(marks(store)).toEqual(['earlier', 'last', null])
+    store.undo()
+    expect(marks(store)).toEqual(['earlier', 'last', null])
+  })
+
+  it('keeps a saved version apart from a burst that goes on', async () => {
+    const { store } = setup()
+    await act(() => move(store, 10))
+    store.saved(store.settle())
+    await act(() => move(store, 20))
+    expect(marks(store)).toEqual([null, 'last', null])
+  })
+
+  it('goes with the history', () => {
+    const { store } = setup()
+    store.saved()
+    store.clearHistory()
+    expect(marks(store)).toEqual([null])
+  })
+})

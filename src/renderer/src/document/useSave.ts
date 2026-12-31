@@ -164,6 +164,7 @@ export function useSave(
     ): Promise<Node[]> => {
       // What was typed up to here is a step of its own, before the save adds any.
       endNoteSession()
+      const read = store.settle()
       let savedNodes = nodesToSave
 
       // Save As: the references go where the plan puts them, and notes that were not
@@ -461,6 +462,7 @@ export function useSave(
           delete data.notes
           return { ...n, data }
         })
+        const untouched = store.settle() === read
         store.amend(rewrites(nodesToSave, unlinked))
         store.quietly(() => {
           setNodes(unlinked)
@@ -485,6 +487,8 @@ export function useSave(
             }
           })
         }
+        // The file holds what was read, with the links this save made.
+        if (!aborted) store.saved(untouched ? store.settle() : read)
         setHubDirty(false)
         clearOutsideChanges()
         if (saveAs) {

@@ -117,6 +117,11 @@ export interface DiagramStore {
   // Keeps a version from being dropped as too old, and nothing else: a change made after an undo
   // still removes what was ahead, pinned or not.
   pin: (point: number, pinned: boolean) => void
+  // Ends the step being made, so that the diagram as read now stays one version. Answers with that
+  // version's point.
+  settle: () => number
+  // Marks the version a file now holds: the present one, or the one at `point`.
+  saved: (point?: number) => void
 }
 
 // The note a step changed, whether its text came from the file, and the text on either side.
@@ -149,6 +154,8 @@ interface Mark {
 export interface Version extends Mark {
   state: DiagramState
   pinned: boolean
+  // What a save wrote or a file was read as: the last time that happened, or an earlier one.
+  saved: 'last' | 'earlier' | null
 }
 
 export interface Versions {
@@ -209,6 +216,8 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   let points = 0
   let mark: Mark = { point: 0, at: now(), made: null }
   const pins = new Set<number>()
+  const saves = new Set<number>()
+  let lastSave: number | null = null
   let view: Versions | null = null
   const listeners = new Set<() => void>()
   const editListeners = new Set<() => void>()
@@ -323,6 +332,8 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     gesture = null
     taskStart = null
     pins.clear()
+    saves.clear()
+    lastSave = null
     mark = { point: ++points, at: now(), made: null }
   }
   const undo = (): void => {
@@ -345,9 +356,22 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     notify()
   }
 
+  const saved = (point = mark.point): void => {
+    saves.add(point)
+    lastSave = point
+    notify()
+  }
+
   const build = (): Versions => ({
     list: [...past, { ...mark, state }, ...[...future].reverse()].map(
-      ({ point, at, made, state }) => ({ point, at, made, state, pinned: pins.has(point) })
+      ({ point, at, made, state }) => ({
+        point,
+        at,
+        made,
+        state,
+        pinned: pins.has(point),
+        saved: point === lastSave ? 'last' : saves.has(point) ? 'earlier' : null
+      })
     ),
     current: past.length
   })
@@ -445,12 +469,15 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       const during = gesture
       stop()
       const was = { past, future, mark }
+      // A note read from its file is on disk, where the version it follows was.
+      const onDisk = note.reloaded && mark.point === lastSave
       const added = trim([...past, { ...leaving(state, []), hooks, notes: [note] }])
       past = added
       future = []
       mark = { point: ++points, at: now(), made: { from: state, fields: [], note } }
       gesture = during
-      notify()
+      if (onDisk) saved()
+      else notify()
       return () => {
         if (past !== added) return
         past = was.past
@@ -534,6 +561,11 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       if (pinned) pins.add(point)
       else pins.delete(point)
       notify()
-    }
+    },
+    settle: () => {
+      stop()
+      return mark.point
+    },
+    saved
   }
 }

@@ -40,6 +40,20 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [ ] Undo and redo the Bold and Bullet buttons' changes.
 - [ ] Hide the element with a visibility set, then undo its note edit: the notice says so.
 
+## Showing what undo did
+
+- [ ] Remove an element's link, undo and redo: it flashes each time.
+- [ ] Change a tag on an element and on a connection, undo: both flash, the connection with a glow.
+- [ ] Move or recolour something, undo: no flash.
+- [ ] With the change far off screen, undo moves the view to it.
+- [ ] Undo a legend or story change: a line by the toolbar names it and goes by itself.
+
+## Saved versions
+
+- [ ] Opening a diagram marks "Start of history" saved; a new, unsaved diagram marks nothing.
+- [ ] After each save the present row is marked, and earlier saved rows are faded.
+- [ ] Save in the middle of nudging an element, nudge on: two rows, the first one marked.
+
 ## Changed outside the app
 
 - [ ] Edit an open note's file in another editor, come back, Reload: a row "Reloaded the note of …".

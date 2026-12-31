@@ -1,18 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Edge, Node } from '@xyflow/react'
 import { visibleFilter } from '@shared/visibility/visibility'
 import { setIdsOf } from '../visibility/hiding'
-import type { DiagramStore } from './diagramStore'
-import { changedElements } from './savedState'
+import { fieldWords } from '../history/describeVersion'
+import type { DiagramState, DiagramStore } from './diagramStore'
+import { changedElements, changedFields } from './savedState'
+import { stepShow, type StepShow } from './stepShow'
 import { useEventCallback } from './useEventCallback'
 
 interface Told {
   message: string
-  // The hidden sets it is about: the message goes when they are all shown.
-  sets: string[]
+  // The hidden sets it is about: the message goes when they are all shown. Null for one that only
+  // names what changed, which goes by itself.
+  sets: string[] | null
 }
 
-export interface HiddenChange {
+const PASSING_MS = 4000
+// The settings of the diagram whose change can be seen on the canvas.
+const DRAWN_FIELDS = new Set<keyof DiagramState>([
+  'fontFamily',
+  'edgeLabelBackground',
+  'activeEdgeDirectionSetId'
+])
+
+export interface UndoRedo {
   undo: () => void
   redo: () => void
   // Any other way through the history, `did` being what the notice calls it.
@@ -21,14 +32,17 @@ export interface HiddenChange {
   dismiss: () => void
 }
 
-// Undo, redo and the history panel reach elements that a visibility set hides too, and say so when
-// they do. What they bring back hidden is not selected: a hidden element cannot be reached (ADR 0194).
-export function useHiddenChange(
+// Undo, redo and the history panel, showing what they did: the view goes to it, what looks the
+// same is flashed, and a setting of the diagram is named. They reach elements that a visibility set
+// hides too, and say so; what they bring back hidden is not selected, as a hidden element cannot be
+// reached (ADR 0194).
+export function useUndoRedo(
   store: DiagramStore,
   hidden: ReadonlySet<string>,
   // The elements whose note steps have changed since it was last asked.
-  takeNoted: () => string[]
-): HiddenChange {
+  takeNoted: () => string[],
+  show: (what: StepShow) => void
+): UndoRedo {
   const [told, setTold] = useState<Told | null>(null)
 
   const step = useEventCallback((did: 'Undo' | 'Redo', take: () => void): void => {
@@ -48,9 +62,19 @@ export function useHiddenChange(
     })
 
     const noted = new Set(takeNoted())
+    show(stepShow(before, after, noted, unseen))
     const notes = after.nodes.filter((n) => noted.has(n.id))
     const touched = [...changedElements(before, after), ...notes]
     const changed = [...new Map(touched.map((el) => [el.id, el])).values()].filter(unseen)
+    if (touched.length === 0) {
+      const settings = changedFields(before, after).filter(
+        (key) => key !== 'nodes' && key !== 'edges' && !DRAWN_FIELDS.has(key)
+      )
+      const named = settings.length > 0
+      return setTold(
+        named ? { message: `${did} changed ${fieldWords(settings)}.`, sets: null } : null
+      )
+    }
     if (changed.length === 0) return setTold(null)
     const sets = [...new Set(changed.flatMap((el) => setIdsOf(el) ?? []))].filter((id) =>
       hidden.has(id)
@@ -65,6 +89,11 @@ export function useHiddenChange(
   const redo = useEventCallback(() => step('Redo', store.redo))
   const dismiss = useEventCallback(() => setTold(null))
 
-  if (told && !told.sets.some((id) => hidden.has(id))) setTold(null)
+  if (told?.sets && !told.sets.some((id) => hidden.has(id))) setTold(null)
+  useEffect(() => {
+    if (!told || told.sets) return
+    const timer = setTimeout(() => setTold(null), PASSING_MS)
+    return () => clearTimeout(timer)
+  }, [told])
   return { undo, redo, step, message: told?.message ?? null, dismiss }
 }
