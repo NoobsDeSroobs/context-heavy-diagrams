@@ -70,7 +70,7 @@ import {
   type RequiredTagDefinition
 } from '@shared/diagram'
 import { diffDiagrams, type ChangedElement } from '@shared/document/changesSinceSave'
-import { resetElement } from './resetElement'
+import { resetElement, withLiveLayout } from './resetElement'
 import { ENTITY_MIN_WIDTH, ENTITY_MIN_HEIGHT } from '../nodes/EntityNode'
 import { TEXT_MIN_WIDTH, TEXT_MIN_HEIGHT } from '../nodes/TextNode'
 import { CONTAINER_MIN_WIDTH, CONTAINER_MIN_HEIGHT } from '../nodes/ContainerNode'
@@ -1220,13 +1220,16 @@ function CanvasInner(): React.JSX.Element {
   const putElementBack = useEventCallback(
     (
       earlier: DiagramFile,
-      element: { kind: 'node' | 'edge'; id: string; changeType: ChangedElement['changeType'] }
+      element: { kind: 'node' | 'edge'; id: string; changeType: ChangedElement['changeType'] },
+      // For a list that leaves moves, sizes and fonts out: they are not put back either.
+      keepLayout = false
     ): string | null => {
       // Edges are shown in the active reading's orientation; the earlier one must be too.
       const earlierGraph = fromDiagramFile({ ...earlier, activeEdgeDirectionSetId })
+      const held = { nodes: earlierGraph.nodes, edges: earlierGraph.edges }
       const result = resetElement(
         graphRef.current,
-        { nodes: earlierGraph.nodes, edges: earlierGraph.edges },
+        keepLayout ? withLiveLayout(held, graphRef.current, element.kind, element.id) : held,
         element.kind,
         element.id,
         element.changeType
@@ -1255,11 +1258,8 @@ function CanvasInner(): React.JSX.Element {
   useEffect(
     () =>
       window.api.onCompareRevertRequest((request) => {
-        const problem = putElementBack(request.base, {
-          kind: request.kind,
-          id: request.id,
-          changeType: request.change
-        })
+        const element = { kind: request.kind, id: request.id, changeType: request.change }
+        const problem = putElementBack(request.base, element, true)
         void window.api.answerCompareRevert(
           request.requestId,
           problem === null ? { ok: true } : { ok: false, message: problem }

@@ -90,9 +90,16 @@ describe('comparing history steps', () => {
     )
     elementMenu(container, 'a', 'Remove link')
     await Promise.resolve()
+    const at = (): string => node(container, 'a').style.transform
+    const start = at()
+    await select(container, 'a')
+    fireEvent.keyDown(node(container, 'a'), { key: 'ArrowRight' })
+    fireEvent.keyUp(node(container, 'a'), { key: 'ArrowRight' })
+    await waitFor(() => expect(at()).not.toBe(start))
+    const moved = at()
     menu('View', 'Changes', 'Compare history steps…')
     fireEvent.click(boxes()[0])
-    fireEvent.click(boxes()[1])
+    fireEvent.click(boxes()[boxes().length - 1])
     fireEvent.click(compare())
     await waitFor(() => expect(openCompareWindow).toHaveBeenCalledOnce())
 
@@ -102,7 +109,9 @@ describe('comparing history steps', () => {
     )
     expect(answerCompareRevert).toHaveBeenCalledWith('r', { ok: true })
     menu('Edit', 'History…')
-    await waitFor(() => expect(document.querySelectorAll('.history-row')).toHaveLength(3))
+    await waitFor(() => expect(document.querySelectorAll('.history-row')).toHaveLength(4))
+    // The link is back and the element has not moved.
+    expect(at()).toBe(moved)
   })
 
   it('brings a removed element back to where it was removed from', async () => {

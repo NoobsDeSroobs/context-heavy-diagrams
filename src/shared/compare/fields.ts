@@ -202,6 +202,20 @@ function cosmeticLook<T extends { style?: object }>(keys: StyleKey[]): FieldSpec
   }
 }
 
+// The style of `meant` as far as it carries meaning, with the cosmetic look of `look`.
+export function withCosmeticLook(
+  kind: 'node' | 'edge',
+  meant: object | undefined,
+  look: object | undefined
+): Record<string, unknown> | undefined {
+  const keys = new Set((kind === 'node' ? NODE_STYLE_KEYS : EDGE_STYLE_KEYS).map(([key]) => key))
+  const merged = Object.fromEntries([
+    ...Object.entries(look ?? {}).filter(([key]) => !keys.has(key)),
+    ...Object.entries(meant ?? {}).filter(([key]) => keys.has(key))
+  ])
+  return Object.keys(merged).length > 0 ? merged : undefined
+}
+
 // An icon is a picture of what the element is, so which one sits in which corner is meaning.
 function describeIcons(before: unknown, after: unknown): string[] {
   const was = (before ?? {}) as Record<string, unknown>

@@ -83,7 +83,7 @@ function revertTitle(item: ReviewItem): string {
     case 'removed':
       return `Bring this back ${where}, with its connections where they can be drawn.${note}`
     default:
-      return `Put this back as it was in the earlier version, ${where}.${note}`
+      return `Put this back as it was in the earlier version, ${where}. Moves, sizes and fonts stay.${note}`
   }
 }
 

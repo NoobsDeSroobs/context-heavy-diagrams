@@ -20,6 +20,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Steps are what you did.** A field is one step from entering it to leaving it, a change that changes nothing takes no step, and moving or resizing the same things again within five seconds joins the last step. Undo selects again what the change was made to.
 - **Removing a missing file's reference in Diagnostics acts at once**, and Undo takes it back. The list of removals staged until the next save is gone.
 - **Ctrl+Shift+D no longer duplicates**; Ctrl+D still does.
+- **Reverting from the compare window leaves moves, sizes and fonts as they are.** It takes back what the list shows as changed, and no longer also moves the element to where it was.
 - **Notes are saved with LF line endings.** A note with Windows line endings (CRLF) gets LF when you edit and save it.
 
 ### Fixed

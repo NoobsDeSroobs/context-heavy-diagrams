@@ -16,6 +16,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] One store for everything saved, which records the history itself
 - [x] Review what was assumed while building it (2026-12-31)
 - [x] Review what was assumed since (2026-12-31)
+- [ ] Ask the maintainer to reword the revert in [ADR 0132](../../decisions/0132-reviewing-a-change-one-engine-a-read-only-window-and-the-same-answer-on-the-command-line.md): it still says the whole element goes back
 - [x] Undo and redo show what they did, as under [Showing a step](#showing-a-step)
 - [x] Mark saved versions in the History panel
 - [x] Try it in the app on Windows and Linux
@@ -55,6 +56,6 @@ Agreed and built 2026-12-31.
 - View > Changes > Compare history steps…, opening a view of its own. The History panel gets no selection mode.
 - The view first gets only an id and a name for each step. The two picked ids go back to the store, which answers with those two versions in full, note text included.
 - Pick two steps. The base is the one that comes first in the history, in whatever order they were picked. The rows read as in the History panel, pins included.
-- Shown in the compare window, with the same revert as the other compares (agreed 2026-12-31): a changed element goes back whole as the base has it, as a step of its own. A removed one comes back, with its connections, as it was just before removal, since the removal is what is being undone and not what was done before it; the comparison draws it there. Note text is not restored.
+- Shown in the compare window, with the same revert as the other compares (agreed 2026-12-31): a changed element gets back what the comparison lists as changed, as a step of its own; where it is, its size and its font stay, as the list does not show them (2026-12-31, for every revert in the compare window). A removed one comes back, with its connections, as it was just before removal, since the removal is what is being undone and not what was done before it; the comparison draws it there. Note text is not restored.
 - Note changes show as in the other compares: the element is marked, nothing is drawn on the canvas.
 - The snapshots hold no note text. A note step carries the text before and after it, which compare reads, also when the step is dropped as too old beside a pinned one.

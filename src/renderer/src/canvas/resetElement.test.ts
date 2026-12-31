@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Edge, Node } from '@xyflow/react'
-import { resetElement, type Graph } from './resetElement'
+import { resetElement, withLiveLayout, type Graph } from './resetElement'
 
 const node = (id: string, label = id, extra: Partial<Node> = {}): Node => ({
   id,
@@ -59,6 +59,43 @@ describe('resetElement: a modified node', () => {
     const live = graph([node('b'), node('a', 'A', { parentId: 'b', position: { x: 3, y: 3 } })])
     const out = ok(resetElement(live, saved, 'node', 'b', 'modified'))
     expect(out.nodes.find((n) => n.id === 'b')?.parentId).toBeUndefined()
+  })
+})
+
+describe('a revert from the compare window', () => {
+  const revert = (live: Graph, earlier: Graph, kind: 'node' | 'edge', id: string): Graph =>
+    ok(resetElement(live, withLiveLayout(earlier, live, kind, id), kind, id, 'modified'))
+
+  it('takes back what is listed and leaves place, size and font', () => {
+    const style = (fill: string, fontSize: number): Partial<Node> => ({
+      data: { label: fill, style: { fill, fontSize } }
+    })
+    const earlier = graph([node('a', 'Old', { width: 100, ...style('red', 10) })])
+    const live = graph([
+      node('a', 'New', { position: { x: 7, y: 8 }, width: 200, ...style('blue', 20) })
+    ])
+    const [a] = revert(live, earlier, 'node', 'a').nodes
+    expect(a.position).toEqual({ x: 7, y: 8 })
+    expect(a.width).toBe(200)
+    expect(a.data).toEqual({ label: 'red', style: { fill: 'red', fontSize: 20 } })
+  })
+
+  it('takes the earlier place along with an earlier container', () => {
+    const earlier = graph([node('p'), node('c', 'C', { parentId: 'p', position: { x: 5, y: 6 } })])
+    const live = graph([node('p'), node('c', 'C', { position: { x: 100, y: 100 } })])
+    const c = revert(live, earlier, 'node', 'c').nodes.find((n) => n.id === 'c')
+    expect(c?.position).toEqual({ x: 5, y: 6 })
+  })
+
+  it('leaves a connection its route while it joins the same points', () => {
+    const data = (label: string, x: number): Partial<Edge> => ({
+      data: { label, points: [{ x, y: 0 }] }
+    })
+    const earlier = graph([node('a'), node('b'), node('c')], [edge('e', 'a', 'b', data('old', 1))])
+    const same = graph(earlier.nodes, [edge('e', 'a', 'b', data('new', 2))])
+    expect(revert(same, earlier, 'edge', 'e').edges[0].data).toEqual(data('old', 2).data)
+    const moved = graph(earlier.nodes, [edge('e', 'a', 'c', data('new', 2))])
+    expect(revert(moved, earlier, 'edge', 'e').edges[0].data).toEqual(data('old', 1).data)
   })
 })
 
