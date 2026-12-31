@@ -4,3 +4,4 @@ Known issues and improvements that stand alone, a few lines each. Delete an entr
 
 - [ ] **The chd format skill still says pan and zoom are saved.** They are not. See `.claude/skills/chd-diagrams/` (`SKILL.md`, `references/field-reference.md`).
 - [ ] **A diagram with a textbox can open with the textbox outside the view.** Seen in the built app during test runs on Windows; Fit view brings it in. Cause not looked into.
+- [ ] **An undocked note window is drawn over an open menu.** A window near the top left covers the Edit menu's entries. The menu belongs above it. The same window also wraps its close button onto a second line while "Unsaved" shows.
