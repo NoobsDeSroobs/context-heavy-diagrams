@@ -16,7 +16,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] One store for everything saved, which records the history itself
 - [x] Review what was assumed while building it (2026-12-31)
 - [x] Review what was assumed since (2026-12-31)
-- [ ] Ask the maintainer to reword the revert in [ADR 0132](../../decisions/0132-reviewing-a-change-one-engine-a-read-only-window-and-the-same-answer-on-the-command-line.md): it still says the whole element goes back
+- [x] Ask the maintainer to reword the revert in [ADR 0132](../../decisions/0132-reviewing-a-change-one-engine-a-read-only-window-and-the-same-answer-on-the-command-line.md): it still says the whole element goes back
 - [x] Undo and redo show what they did, as under [Showing a step](#showing-a-step)
 - [x] Mark the saved version in the History panel (only the last save; earlier marks said nothing when saving often, and pins are for checkpoints)
 - [x] Try it in the app on Windows and Linux
