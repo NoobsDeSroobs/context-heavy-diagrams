@@ -34,11 +34,27 @@ const DRAWN = new Set([
   'locked'
 ])
 
-const unseenChange = (was: Node | Edge, is: Node | Edge): boolean => {
+// The style keys of an element or connection that something else is painted over, given how many
+// highlights match it.
+export function paintedOver(item: Node | Edge, highlights: number): readonly string[] {
+  const connection = 'source' in item
+  // One highlight takes the border or line, and two or more are chips beside it (ADR 0025).
+  if (highlights === 1 && (connection || item.type === 'entity' || item.type === 'container'))
+    return ['stroke', 'strokeOpacity', 'strokeWidth']
+  // A selected connection is drawn in the selection colour.
+  return connection && item.selected ? ['stroke', 'strokeOpacity'] : []
+}
+
+const unseenChange = (was: Node | Edge, is: Node | Edge, painted: readonly string[]): boolean => {
   const a: Record<string, unknown> = was.data ?? {}
   const b: Record<string, unknown> = is.data ?? {}
-  return [...new Set([...Object.keys(a), ...Object.keys(b)])].some(
-    (key) => !DRAWN.has(key) && !sameValue(a[key], b[key])
+  const old = (a.style ?? {}) as Record<string, unknown>
+  const current = (b.style ?? {}) as Record<string, unknown>
+  return (
+    painted.some((key) => !sameValue(old[key], current[key])) ||
+    [...new Set([...Object.keys(a), ...Object.keys(b)])].some(
+      (key) => !DRAWN.has(key) && !sameValue(a[key], b[key])
+    )
   )
 }
 
@@ -78,7 +94,9 @@ export function stepShow(
   // The elements whose note text the step changed: nothing of that is in the state.
   noted: ReadonlySet<string>,
   // What a visibility set hides is told of, not gone to.
-  hidden: (item: Node | Edge) => boolean
+  hidden: (item: Node | Edge) => boolean,
+  // The style keys painted over, whose change is not seen.
+  painted: (item: Node | Edge) => readonly string[]
 ): StepShow {
   const was = byId(before)
   const is = byId(after)
@@ -89,7 +107,8 @@ export function stepShow(
     const current = is.get(id)
     const item = current ?? old
     if (!item || hidden(item)) continue
-    if (current && (noted.has(id) || (old && unseenChange(old, current)))) shown.flash.push(id)
+    if (current && (noted.has(id) || (old && unseenChange(old, current, painted(current)))))
+      shown.flash.push(id)
     const past = old ? placesOf(old, before) : []
     const present = current ? placesOf(current, after) : []
     shown.seen.push(...past, ...present)

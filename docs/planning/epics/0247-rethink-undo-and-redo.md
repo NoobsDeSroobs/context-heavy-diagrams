@@ -15,7 +15,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] List what undo covers, item by item, and how it affects each: [working list](../0247-undo-list.md)
 - [x] One store for everything saved, which records the history itself
 - [x] Review what was assumed while building it (2026-12-31)
-- [ ] Review what was assumed since: [assumptions](../0247-assumptions.md)
+- [x] Review what was assumed since (2026-12-31)
 - [x] Undo and redo show what they did, as under [Showing a step](#showing-a-step)
 - [x] Mark saved versions in the History panel
 - [x] Try it in the app on Windows and Linux
@@ -35,7 +35,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 
 ## Showing a step
 
-Agreed 2026-12-31: every undo and redo changes something visible or makes it flash. A note, link or tag changing flashes; additions, deletions and colours do not.
+Agreed 2026-12-31: every undo and redo changes something visible or makes it flash. A note, link or tag changing flashes; additions, deletions and colours do not. A colour or width that a highlight or the selection paints over cannot be seen, so it flashes too.
 
 ## Note text
 

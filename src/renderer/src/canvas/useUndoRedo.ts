@@ -41,7 +41,8 @@ export function useUndoRedo(
   hidden: ReadonlySet<string>,
   // The elements whose note steps have changed since it was last asked.
   takeNoted: () => string[],
-  show: (what: StepShow) => void
+  show: (what: StepShow) => void,
+  painted: (item: Node | Edge) => readonly string[]
 ): UndoRedo {
   const [told, setTold] = useState<Told | null>(null)
 
@@ -62,7 +63,7 @@ export function useUndoRedo(
     })
 
     const noted = new Set(takeNoted())
-    show(stepShow(before, after, noted, unseen))
+    show(stepShow(before, after, noted, unseen, painted))
     const notes = after.nodes.filter((n) => noted.has(n.id))
     const touched = [...changedElements(before, after), ...notes]
     const changed = [...new Map(touched.map((el) => [el.id, el])).values()].filter(unseen)

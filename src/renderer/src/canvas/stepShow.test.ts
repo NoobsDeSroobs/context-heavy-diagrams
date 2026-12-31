@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Edge, Node } from '@xyflow/react'
 import { emptyDiagramState, type DiagramState } from './diagramStore'
-import { stepShow, type StepShow } from './stepShow'
+import { paintedOver, stepShow, type StepShow } from './stepShow'
 
 const node = (id: string, x: number, data: Record<string, unknown> = {}): Node => ({
   id,
@@ -24,8 +24,19 @@ const state = (nodes: Node[], edges: Edge[] = []): DiagramState => ({
   nodes,
   edges
 })
-const show = (before: DiagramState, after: DiagramState, noted: string[] = []): StepShow =>
-  stepShow(before, after, new Set(noted), () => false)
+const show = (
+  before: DiagramState,
+  after: DiagramState,
+  noted: string[] = [],
+  highlights = 0
+): StepShow =>
+  stepShow(
+    before,
+    after,
+    new Set(noted),
+    () => false,
+    (item) => paintedOver(item, highlights)
+  )
 
 describe('what undo has to show', () => {
   it('flashes an element or connection whose change is not drawn', () => {
@@ -39,8 +50,19 @@ describe('what undo has to show', () => {
 
   it('leaves alone what can be seen to change, come or go', () => {
     const before = state([node('a', 0), node('b', 300)])
-    const after = state([node('a', 40, { style: { fillColor: '#f00' } }), node('c', 600)])
+    const after = state([node('a', 40, { style: { fill: '#f00' } }), node('c', 600)])
     expect(show(before, after).flash).toEqual([])
+  })
+
+  it('flashes a border or line colour that a highlight or the selection paints over', () => {
+    const red = { style: { stroke: '#f00' } }
+    const before = state([node('a', 0), node('b', 300)], [edge()])
+    const after = state([node('a', 0, red), node('b', 300)], [{ ...edge(red), selected: true }])
+    expect(show(before, after).flash).toEqual(['e'])
+    expect(show(before, after, [], 1).flash).toEqual(['a', 'e'])
+    expect(show(before, after, [], 2).flash).toEqual(['e'])
+    const filled = state([node('a', 0, { style: { fill: '#f00' } }), node('b', 300)], [edge()])
+    expect(show(before, filled, [], 1).flash).toEqual([])
   })
 
   it('flashes an element for its note text, which is not in the diagram', () => {
@@ -56,7 +78,13 @@ describe('what undo has to show', () => {
 
   it('passes over what a visibility set hides', () => {
     const before = state([node('a', 0, { notes: 'a.md' })])
-    const shown = stepShow(before, state([node('a', 0)]), new Set(), () => true)
+    const shown = stepShow(
+      before,
+      state([node('a', 0)]),
+      new Set(),
+      () => true,
+      () => []
+    )
     expect(shown).toEqual({ flash: [], seen: [], now: [] })
   })
 })
