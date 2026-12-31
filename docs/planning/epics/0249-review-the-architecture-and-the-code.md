@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started. What to look for and what counts as done agreed 2026-12-31.
+In Progress. What to look for and what counts as done agreed 2026-12-31. The architecture pass has written the [subdomain overview](../0249-subdomains.md) and stopped for the maintainer to agree it; the findings come after.
 
 ## Goal
 

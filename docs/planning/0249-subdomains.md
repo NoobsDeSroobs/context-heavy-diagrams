@@ -1,0 +1,78 @@
+# The subdomains of the application
+
+Working note for [epic 0249](epics/0249-review-the-architecture-and-the-code.md). **Proposed 2026-12-31, waiting for the maintainer to agree it.** The findings come after that.
+
+Built from the [purpose and principles](../architecture/overview.md) and the [decisions](../decisions/) first; the code was placed into it afterwards. A subdomain is a question the application has to answer, not a folder. The code was placed by its folders, its imports and a reading of selected files, not by reading every file.
+
+## The model
+
+| | Subdomain | The question it answers | Grounded in |
+|---|---|---|---|
+| **What a diagram says** | | | |
+| 1 | The diagram | What is a diagram made of, and what does its file mean, now and in other versions? | 0005, 0008, 0012, 0017, 0029, 0080, 0086, 0118, [file format](../file-format.md) |
+| 2 | Context behind an element | What is known about this element that the picture does not show? | 0017, 0022, 0055, 0082 |
+| 3 | The tree of linked diagrams | How do diagrams hang together, and what travels between them? | 0005, 0115 |
+| 4 | Views | How can one diagram be read in several ways, and without its author? | 0025, 0033, 0194 |
+| **How it looks** | | | |
+| 5 | Drawing | Where is everything, and what does it look like? | 0031, 0124, 0188, 0201 |
+| 6 | Exports | How does the drawing leave the app? | 0124, 0201, [exports](../architecture/export.md) |
+| **How it changes** | | | |
+| 7 | The rules of a change | What does adding, connecting, nesting, removing or laying out do to a diagram, whoever asks? | 0012, 0019, 0022, 0138, 0175 |
+| 8 | The editor | How does a person make a change, and take it back? | 0016, 0017, 0019, 0054, 0202 |
+| 9 | The assistant's way in | How does an assistant or a script make the same change, and learn how? | 0103, 0106, 0109, 0110, 0138, 0169, 0175 |
+| **How it is judged** | | | |
+| 10 | Checks | Is it well-formed, does it follow its rules, can it be read? | 0131, 0138, 0147 |
+| 11 | Review of a change | What changed in what it says, and can one change be put back? | 0132, 0142 |
+| **How it is kept** | | | |
+| 12 | Work on disk | Is the person's work safe, in the window and in the files? | 0023, 0040, 0109 |
+| **Around it** | | | |
+| 13 | The person's application | What does this person's app look like, offer and remember? | 0023, 0052, 0053, 0054 |
+| 14 | The trust boundary | What may a file, a note, an icon or a window never do? | 0112, 0113, 0115, 0188 |
+| 15 | Delivery | How does it reach a machine, and leave it? | 0011, 0106, 0111, 0139 |
+
+**Which way they may depend.** The documents imply this order; none states it, and 0125 leaves imports between features unrestricted. "What a diagram says" depends on nothing else. Drawing depends on it. Rules of a change, checks, review and exports depend on those two. The editor, the assistant's way in and work on disk use all of them, and nothing in them depends back. The trust boundary is a set of rules the others call.
+
+## Where the code is
+
+Folder names are the feature names used in `shared/`, `renderer/src/` and `main/`.
+
+| | Subdomain | Code |
+|---|---|---|
+| 1 | The diagram | `shared/diagram`, every `schema.ts`, `shared/stencils` (kinds), `shared/nodes`, `shared/appVersion.ts`; edge direction sets in `renderer/edges`; hierarchy repair in `renderer/canvas/hierarchy.ts`; to and from the file in `renderer/document/diagramConversion.ts` |
+| 2 | Context | `notes`, `references`, `threat-matrix`; `tagging` (metadata, required tags) |
+| 3 | Linked diagrams | `links`; the walks in `main/tagging`, `main/threat-matrix`, `main/search` with `shared/search/linkedSearch.ts`; `shared/tagging/cascade.ts` |
+| 4 | Views | `legend`, `visibility`, `stories`, `search`; `tagging` (highlights) |
+| 5 | Drawing | `shared/geometry`, `styling`, `icons`, `portals`, `crossings`; `shared/edges` (labels); in `shared/export`: `model`, `appearance`, `textLayout`, `color`, `markerShapes`; the components in `renderer/nodes` and `renderer/edges` |
+| 6 | Exports | the rest of `export`; `src/cli/pngRender.ts` |
+| 7 | Rules of a change | `shared/edit`, `shared/layout` (layered and nested), `shared/edges/carryPoints.ts`, `shared/bulk-create`; for the person, `containerRemoval`, `hierarchy`, `clipboard`, `nodeFields` and `resetElement` in `renderer/canvas`, and parts of `Canvas.tsx` |
+| 8 | The editor | `renderer/canvas` (the store and undo included), `alignment`, `layers`, `palette`, `properties`, `diagram-settings`, `history`, `bulk-create` (dialog) |
+| 9 | The assistant's way in | `extension/`, `src/cli` (each command a thin front door to the subdomain it serves), `resources/cli`, `resources/ai`, `ai` |
+| 10 | Checks | `conformance`, `diagnostics`, `renderer/layout`, `shared/layout/labelClearance.ts`, `shared/edit/inspect.ts` and `edgeRouting.ts`, the skill's `validate_chd.mjs` |
+| 11 | Review | `compare`, `shared/document/changesSinceSave.ts`, `renderer/document/ChangesPanel.tsx`, `renderer/history` (comparing a step) |
+| 12 | Work on disk | `document`, `main/windows.ts` (one window per file) |
+| 13 | The person's application | `preferences`, `settings`, `features` (betas), `glossary`, `log`, `firstStart`, `renderer/src/ui`, the root files (`MenuBar`, `useMenus`, `commands`, `CommandPalette`, the docks, the dialogs) |
+| 14 | Trust boundary | `src/preload`, `main/offline*.ts`, `navigationGuard.ts`, `containedPath.ts`, `shared/icons/cleanIcon.ts`, `extension/lib/fileRules.mjs` and `guardedFs.mjs` |
+| 15 | Delivery | `scripts/`, `build/`, `electron-builder.yml`, `removeData`, `main/firstStart/chdLink.ts` |
+
+`Canvas.tsx` belongs to the editor by its purpose. By its imports it touches nearly every subdomain that has a renderer side.
+
+## What does not fit
+
+Noted only: what each costs, and whether it matters, is for the findings.
+
+1. **Drawing has no home of its own.** The documents describe it as part of the export (0124) or as a principle (0201). In the code its rules are in `shared/export`, and the canvas, the checks, the rules of a change and `shared/edges` import them from there.
+2. **The rules of a change exist twice, by design or not.** 0138 calls the assistant's operations "a second path for edits that must produce what the editor would". They share pieces (connection points, layout, tag seeding, carried bend points), but in the app only the tidy-up imports `shared/edit`. No document says whether the editor is meant to use the same operations.
+3. **The tree of linked diagrams is nobody's.** 0005 says how a link works. What travels along links (tags pushed and pulled, security scores, search) is written in three features, each with its own walk, and no document treats the tree as one thing.
+4. **What makes a diagram valid is kept with the assistant's material.** The validator is a script in the skill. The app does not run it.
+5. **Some disk code is shared, but has no shared place.** `containedPath` and the git reader are in `main/`, and the command line and the extension import them from there. `shared/` may not hold them (0125: no Node), and the documents describe `main/` as the Electron process.
+6. **The common words stop short of the model.** The glossary has no entry for behaviour, visibility set, story, reference image or security matrix.
+
+Features such as portals, reference images, search and creating from a table are grounded in the README, the capability map or the file format and not in an ADR. That is as the [ADR rules](../decisions/README.md) want it, and none of them looks out of place against the purpose.
+
+## To agree
+
+1. **Are these the right fifteen,** with the right names?
+2. **Is the tree of linked diagrams a subdomain** (3), or a part of context (2)? Proposed: its own, since what it does reaches into other diagrams' files, and the rest of context stays with the element.
+3. **Is there one set of rules for a change** (7), with a person and an assistant as two ways in (8, 9)? Proposed: yes, that is how 0138 and 0175 read. The alternative is that the editor and the operations are separate on purpose and only have to agree in their results. The answer decides whether the second misfit is a problem.
+4. **Is the security matrix context** (2), with the matrix as a view of it? Proposed: yes, by 0055.
+5. **Are edge direction sets part of what the diagram says** (1), or a view (4)? Proposed: 1, since a metamodel reads the meaning of the arrows from them (0131). Only which one is shown is a view.
