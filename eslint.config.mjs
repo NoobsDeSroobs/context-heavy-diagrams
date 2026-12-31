@@ -20,7 +20,9 @@ export default defineConfig(
       'resources/cli/edit.mjs',
       'resources/extension/server.mjs',
       'docs/experiments/**',
-      '.claude/**'
+      '.claude/**',
+      // Local scratch work, not in git.
+      '.local/**'
     ]
   },
   tseslint.configs.recommended,
