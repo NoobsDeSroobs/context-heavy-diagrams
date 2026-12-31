@@ -54,12 +54,8 @@ export default function HistoryPanel({
                     <span className="history-words">{words}</span>
                     {version.saved && (
                       <span
-                        className={`history-saved is-${version.saved}`}
-                        title={
-                          version.saved === 'last'
-                            ? 'What the last save wrote, or the file was opened as'
-                            : 'Saved earlier, and written over since'
-                        }
+                        className="history-saved"
+                        title="What the last save wrote, or the file was opened as"
                       >
                         saved
                       </span>

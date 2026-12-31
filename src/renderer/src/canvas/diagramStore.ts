@@ -157,8 +157,8 @@ interface Mark {
 export interface Version extends Mark {
   state: DiagramState
   pinned: boolean
-  // What a save wrote or a file was read as: the last time that happened, or an earlier one.
-  saved: 'last' | 'earlier' | null
+  // What the last save wrote, or a file was read as.
+  saved: boolean
 }
 
 export interface Versions {
@@ -219,7 +219,6 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   let points = 0
   let mark: Mark = { point: 0, at: now(), made: null }
   const pins = new Set<number>()
-  const saves = new Set<number>()
   let lastSave: number | null = null
   let view: Versions | null = null
   const listeners = new Set<() => void>()
@@ -335,7 +334,6 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     gesture = null
     taskStart = null
     pins.clear()
-    saves.clear()
     lastSave = null
     mark = { point: ++points, at: now(), made: null }
   }
@@ -360,7 +358,6 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   }
 
   const saved = (point = mark.point): void => {
-    saves.add(point)
     lastSave = point
     notify()
   }
@@ -373,7 +370,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
         made,
         state,
         pinned: pins.has(point),
-        saved: point === lastSave ? 'last' : saves.has(point) ? 'earlier' : null
+        saved: point === lastSave
       })
     ),
     current: past.length

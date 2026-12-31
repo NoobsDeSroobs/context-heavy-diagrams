@@ -80,15 +80,15 @@ describe('undo and redo show what they did', () => {
 })
 
 describe('saved versions in the history', () => {
-  it('marks what was opened, and what each save wrote', async () => {
+  it('marks what was opened, then what the last save wrote', async () => {
     const { container } = await open(linked())
     menu('Edit', 'History…')
-    expect(rows()).toEqual(['Start of history | history-saved is-last'])
+    expect(rows()).toEqual(['Start of history | history-saved'])
 
     elementMenu(container, 'a', 'Remove link')
     await waitFor(() => expect(rows()).toHaveLength(2))
     chord('s')
-    await waitFor(() => expect(rows()[0]).toContain('history-saved is-last'))
-    expect(rows()[1]).toBe('Start of history | history-saved is-earlier')
+    await waitFor(() => expect(rows()[0]).toContain('history-saved'))
+    expect(rows()[1]).not.toContain('history-saved')
   })
 })

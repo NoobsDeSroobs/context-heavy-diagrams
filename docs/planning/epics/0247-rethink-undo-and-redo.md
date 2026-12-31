@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress: the store is merged; pins, note text in the history, comparing with a step, showing what undo did and marking saved versions are built. [To test by hand](../0247-to-test.md).
+In Progress: the store is merged; pins, note text in the history, comparing with a step, showing what undo did and marking the saved version are built. [To test by hand](../0247-to-test.md).
 
 ## Goal
 
@@ -18,7 +18,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] Review what was assumed since (2026-12-31)
 - [ ] Ask the maintainer to reword the revert in [ADR 0132](../../decisions/0132-reviewing-a-change-one-engine-a-read-only-window-and-the-same-answer-on-the-command-line.md): it still says the whole element goes back
 - [x] Undo and redo show what they did, as under [Showing a step](#showing-a-step)
-- [x] Mark saved versions in the History panel
+- [x] Mark the saved version in the History panel (only the last save; earlier marks said nothing when saving often, and pins are for checkpoints)
 - [x] Try it in the app on Windows and Linux
 - [x] The number of steps as a preference: 100 by default, 10 to 1000
 - [x] A new ADR in place of 0018: [0202](../../decisions/0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)

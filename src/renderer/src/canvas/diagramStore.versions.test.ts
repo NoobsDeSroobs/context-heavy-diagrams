@@ -332,15 +332,15 @@ describe('the way from a version to the present', () => {
 describe('saved versions', () => {
   const marks = (store: DiagramStore): unknown[] => store.versions().list.map((v) => v.saved)
 
-  it('tells the last save from the earlier ones', async () => {
+  it('marks only what the last save wrote', async () => {
     const { store } = setup()
     store.saved()
     await act(() => rename(store, 'b'))
     store.saved(store.settle())
     await act(() => rename(store, 'c'))
-    expect(marks(store)).toEqual(['earlier', 'last', null])
+    expect(marks(store)).toEqual([false, true, false])
     store.undo()
-    expect(marks(store)).toEqual(['earlier', 'last', null])
+    expect(marks(store)).toEqual([false, true, false])
   })
 
   it('keeps a saved version apart from a burst that goes on', async () => {
@@ -348,13 +348,13 @@ describe('saved versions', () => {
     await act(() => move(store, 10))
     store.saved(store.settle())
     await act(() => move(store, 20))
-    expect(marks(store)).toEqual([null, 'last', null])
+    expect(marks(store)).toEqual([false, true, false])
   })
 
   it('goes with the history', () => {
     const { store } = setup()
     store.saved()
     store.clearHistory()
-    expect(marks(store)).toEqual([null])
+    expect(marks(store)).toEqual([false])
   })
 })

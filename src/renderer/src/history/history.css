@@ -114,11 +114,6 @@
   font-size: 10px;
 }
 
-.history-saved.is-earlier {
-  border-color: transparent;
-  color: var(--ev-c-text-3);
-}
-
 .history-time {
   flex: 0 0 auto;
   font-size: 11px;
