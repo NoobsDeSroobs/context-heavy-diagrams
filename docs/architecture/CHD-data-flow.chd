@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "savedWith": "0.23.0",
+  "savedWith": "0.25.0",
   "highlights": [
     {
       "key": "writes",
@@ -999,6 +999,7 @@
         "width": 160,
         "height": 80
       },
+      "zIndex": 100010,
       "parentId": "container-643f73fc-0698-4829-8fb0-948806f021f7",
       "metadata": {
         "role": {
@@ -1006,7 +1007,7 @@
         }
       },
       "data": {
-        "label": "Diagram store\n(in memory)",
+        "label": "Diagram store\n(in-memory)",
         "notes": "CHD-data-flow/notes/Diagram store-82a15c.md"
       }
     }
