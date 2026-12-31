@@ -10,8 +10,8 @@ Built from the [purpose and principles](../architecture/overview.md) and the [de
 |---|---|---|---|
 | **What a diagram says** | | | |
 | 1 | The diagram | What is a diagram made of, and what does its file mean, now and in other versions? | 0005, 0008, 0012, 0017, 0029, 0080, 0086, 0118, [file format](../file-format.md) |
-| 2 | Context behind an element | What is known about this element that the picture does not show? | 0017, 0022, 0055, 0082 |
-| 3 | The tree of linked diagrams | How do diagrams hang together, and what travels between them? | 0005, 0115 |
+| 2 | Context behind an element | What is known about this element that the picture does not show, the diagram it links to included? | 0005, 0017, 0022, 0055, 0082 |
+| 3 | Tags pushed and pulled between diagrams | How do a diagram and the ones it links to come to require the same tags? | 0022, 0115, 0118, [glossary](../architecture/glossary.md) (Required tags) |
 | 4 | Views | How can one diagram be read in several ways, and without its author? | 0025, 0033, 0194 |
 | **How it looks** | | | |
 | 5 | Drawing | Where is everything, and what does it look like? | 0031, 0124, 0188, 0201 |
@@ -39,9 +39,9 @@ Folder names are the feature names used in `shared/`, `renderer/src/` and `main/
 | | Subdomain | Code |
 |---|---|---|
 | 1 | The diagram | `shared/diagram`, every `schema.ts`, `shared/stencils` (kinds), `shared/nodes`, `shared/appVersion.ts`; edge direction sets in `renderer/edges`; hierarchy repair in `renderer/canvas/hierarchy.ts`; to and from the file in `renderer/document/diagramConversion.ts` |
-| 2 | Context | `notes`, `references`, `threat-matrix`; `tagging` (metadata, required tags) |
-| 3 | Linked diagrams | `links`; the walks in `main/tagging`, `main/threat-matrix`, `main/search` with `shared/search/linkedSearch.ts`; `shared/tagging/cascade.ts` |
-| 4 | Views | `legend`, `visibility`, `stories`, `search`; `tagging` (highlights) |
+| 2 | Context | `notes`, `references`, `links`, `threat-matrix` (the scores summed through links included); `tagging` (metadata, required tags) |
+| 3 | Tags between diagrams | `main/tagging/requiredTags.ts`, `shared/tagging/cascade.ts`, `renderer/tagging/useTagCascade.ts` |
+| 4 | Views | `legend`, `visibility`, `stories`, `search` (through links included); `tagging` (highlights) |
 | 5 | Drawing | `shared/geometry`, `styling`, `icons`, `portals`, `crossings`; `shared/edges` (labels); in `shared/export`: `model`, `appearance`, `textLayout`, `color`, `markerShapes`; the components in `renderer/nodes` and `renderer/edges` |
 | 6 | Exports | the rest of `export`; `src/cli/pngRender.ts` |
 | 7 | Rules of a change | `shared/edit`, `shared/layout` (layered and nested), `shared/edges/carryPoints.ts`, `shared/bulk-create`; for the person, `containerRemoval`, `hierarchy`, `clipboard`, `nodeFields` and `resetElement` in `renderer/canvas`, and parts of `Canvas.tsx` |
@@ -62,7 +62,7 @@ Noted only: what each costs, and whether it matters, is for the findings.
 
 1. **Drawing has no home of its own.** The documents describe it as part of the export (0124) or as a principle (0201). In the code its rules are in `shared/export`, and the canvas, the checks, the rules of a change and `shared/edges` import them from there.
 2. **The rules of a change exist twice, by design or not.** 0138 calls the assistant's operations "a second path for edits that must produce what the editor would". They share pieces (connection points, layout, tag seeding, carried bend points), but in the app only the tidy-up imports `shared/edit`. No document says whether the editor is meant to use the same operations.
-3. **The tree of linked diagrams is nobody's.** 0005 says how a link works. What travels along links (tags pushed and pulled, security scores, search) is written in three features, each with its own walk, and no document treats the tree as one thing.
+3. **Three features follow links, each in its own way:** tags pushed and pulled (one level), security scores and search (the whole tree). 0005 says how a link works, and no document says how the tree is followed.
 4. **What makes a diagram valid is kept with the assistant's material.** The validator is a script in the skill. The app does not run it.
 5. **Some disk code is shared, but has no shared place.** `containedPath` and the git reader are in `main/`, and the command line and the extension import them from there. `shared/` may not hold them (0125: no Node), and the documents describe `main/` as the Electron process.
 6. **The common words stop short of the model.** The glossary has no entry for behaviour, visibility set, story, reference image or security matrix.
@@ -71,8 +71,8 @@ Features such as portals, reference images, search and creating from a table are
 
 ## To agree
 
-1. **Are these the right fifteen,** with the right names?
-2. **Is the tree of linked diagrams a subdomain** (3), or a part of context (2)? Proposed: its own, since what it does reaches into other diagrams' files, and the rest of context stays with the element.
+1. **Are these the right fifteen,** with the right names? Almost; the maintainer comes back to it.
+2. **Is the tree of linked diagrams a subdomain,** or a part of context (2)? Settled 2026-12-31: the tree is context, and pushing and pulling tags is a subdomain of its own (3), since it is what changes diagrams other than the open one. In the code only the push does: a pull reads the linked diagrams and changes the open one, creating a linked diagram and Save As write new files, and security scores and search only read.
 3. **Is there one set of rules for a change** (7), with a person and an assistant as two ways in (8, 9)? Proposed: yes, that is how 0138 and 0175 read. The alternative is that the editor and the operations are separate on purpose and only have to agree in their results. The answer decides whether the second misfit is a problem.
 4. **Is the security matrix context** (2), with the matrix as a view of it? Proposed: yes, by 0055.
 5. **Are edge direction sets part of what the diagram says** (1), or a view (4)? Proposed: 1, since a metamodel reads the meaning of the arrows from them (0131). Only which one is shown is a view.
