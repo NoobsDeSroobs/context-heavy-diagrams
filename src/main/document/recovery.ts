@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { createHash, randomUUID } from 'crypto'
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { normalizeLegacyFields, type DiagramFile } from '@shared/diagram'
 import { log, reasonOf } from '../log/log'
@@ -67,7 +67,18 @@ export async function writeRecoverySnapshot(
     noteDrafts,
     noteBaselines
   }
-  await writeFile(fileFor(keyFor(path, sessionId)), JSON.stringify(envelope), 'utf-8')
+  // Written beside, flushed to disk and only then renamed into place, so that a crash or a power
+  // cut leaves the old snapshot or the new one, never a half-written one. A name of its own for each
+  // write, as a save and the timer can ask at once.
+  const file = fileFor(keyFor(path, sessionId))
+  const draft = `${file}.${randomUUID()}.tmp`
+  try {
+    await writeFile(draft, JSON.stringify(envelope), { encoding: 'utf-8', flush: true })
+    await rename(draft, file)
+  } catch (error) {
+    await rm(draft, { force: true })
+    throw error
+  }
 }
 
 async function readEnvelope(file: string): Promise<RecoveryEnvelope | null> {
@@ -143,6 +154,11 @@ async function listOrphans(): Promise<OrphanEntry[]> {
   }
   const orphans: OrphanEntry[] = []
   for (const entry of entries) {
+    // Left by a write that was cut off; the snapshot it was to replace is still there.
+    if (entry.endsWith('.tmp')) {
+      await rm(join(dir, entry), { force: true })
+      continue
+    }
     const envelope = await readEnvelope(join(dir, entry))
     if (envelope && envelope.originalPath === null) {
       orphans.push({
