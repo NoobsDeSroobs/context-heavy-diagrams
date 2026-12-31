@@ -1,6 +1,6 @@
 # The subdomains of the application
 
-Working note for [epic 0249](epics/0249-review-the-architecture-and-the-code.md). **Proposed 2026-12-31, waiting for the maintainer to agree it.** The findings come after that.
+Working note for [epic 0249](epics/0249-review-the-architecture-and-the-code.md). **Agreed with the maintainer 2026-12-31, except the list and its names, which are still open.** The findings come after that.
 
 Built from the [purpose and principles](../architecture/overview.md) and the [decisions](../decisions/) first; the code was placed into it afterwards. A subdomain is a question the application has to answer, not a folder. The code was placed by its folders, its imports and a reading of selected files, not by reading every file.
 
@@ -12,7 +12,7 @@ Built from the [purpose and principles](../architecture/overview.md) and the [de
 | 1 | The diagram | What is a diagram made of, and what does its file mean, now and in other versions? | 0005, 0008, 0012, 0017, 0029, 0080, 0086, 0118, [file format](../file-format.md) |
 | 2 | Context behind an element | What is known about this element that the picture does not show, the diagram it links to included? | 0005, 0017, 0022, 0055, 0082 |
 | 3 | Tags pushed and pulled between diagrams | How do a diagram and the ones it links to come to require the same tags? | 0022, 0115, 0118, [glossary](../architecture/glossary.md) (Required tags) |
-| 4 | Views | How can one diagram be read in several ways, and without its author? | 0025, 0033, 0194 |
+| 4 | Views | How can one diagram be read in several ways, and without its author? | 0025, 0033, 0194, [glossary](../architecture/glossary.md) (Edge direction set) |
 | **How it looks** | | | |
 | 5 | Drawing | Where is everything, and what does it look like? | 0031, 0124, 0188, 0201 |
 | 6 | Exports | How does the drawing leave the app? | 0124, 0201, [exports](../architecture/export.md) |
@@ -38,10 +38,10 @@ Folder names are the feature names used in `shared/`, `renderer/src/` and `main/
 
 | | Subdomain | Code |
 |---|---|---|
-| 1 | The diagram | `shared/diagram`, every `schema.ts`, `shared/stencils` (kinds), `shared/nodes`, `shared/appVersion.ts`; edge direction sets in `renderer/edges`; hierarchy repair in `renderer/canvas/hierarchy.ts`; to and from the file in `renderer/document/diagramConversion.ts` |
+| 1 | The diagram | `shared/diagram`, every `schema.ts`, `shared/stencils` (kinds), `shared/nodes`, `shared/appVersion.ts`; hierarchy repair in `renderer/canvas/hierarchy.ts`; to and from the file in `renderer/document/diagramConversion.ts` |
 | 2 | Context | `notes`, `references`, `links`, `threat-matrix` (the scores summed through links included); `tagging` (metadata, required tags) |
 | 3 | Tags between diagrams | `main/tagging/requiredTags.ts`, `shared/tagging/cascade.ts`, `renderer/tagging/useTagCascade.ts` |
-| 4 | Views | `legend`, `visibility`, `stories`, `search` (through links included); `tagging` (highlights) |
+| 4 | Views | `legend`, `visibility`, `stories`, `search` (through links included); `tagging` (highlights); edge direction sets in `renderer/edges`; the matrix in `threat-matrix` |
 | 5 | Drawing | `shared/geometry`, `styling`, `icons`, `portals`, `crossings`; `shared/edges` (labels); in `shared/export`: `model`, `appearance`, `textLayout`, `color`, `markerShapes`; the components in `renderer/nodes` and `renderer/edges` |
 | 6 | Exports | the rest of `export`; `src/cli/pngRender.ts` |
 | 7 | Rules of a change | `shared/edit`, `shared/layout` (layered and nested), `shared/edges/carryPoints.ts`, `shared/bulk-create`; for the person, `containerRemoval`, `hierarchy`, `clipboard`, `nodeFields` and `resetElement` in `renderer/canvas`, and parts of `Canvas.tsx` |
@@ -66,6 +66,7 @@ Noted only: what each costs, and whether it matters, is for the findings.
 4. **What makes a diagram valid is kept with the assistant's material.** The validator is a script in the skill. The app does not run it.
 5. **Some disk code is shared, but has no shared place.** `containedPath` and the git reader are in `main/`, and the command line and the extension import them from there. `shared/` may not hold them (0125: no Node), and the documents describe `main/` as the Electron process.
 6. **The common words stop short of the model.** The glossary has no entry for behaviour, visibility set, story, reference image or security matrix.
+7. **Views differ in whether the file remembers what is shown.** Highlights and visibility sets do not save it, by decision (0025, 0194). The edge direction set shown and the rows and columns hidden in the security matrix are saved (the second by 0082). No document gives a rule for all views.
 
 Features such as portals, reference images, search and creating from a table are grounded in the README, the capability map or the file format and not in an ADR. That is as the [ADR rules](../decisions/README.md) want it, and none of them looks out of place against the purpose.
 
@@ -74,5 +75,5 @@ Features such as portals, reference images, search and creating from a table are
 1. **Are these the right fifteen,** with the right names? Almost; the maintainer comes back to it.
 2. **Is the tree of linked diagrams a subdomain,** or a part of context (2)? Settled 2026-12-31: the tree is context, and pushing and pulling tags is a subdomain of its own (3), since it is what changes diagrams other than the open one. In the code only the push does: a pull reads the linked diagrams and changes the open one, creating a linked diagram and Save As write new files, and security scores and search only read.
 3. **Is there one set of rules for a change** (7), with a person and an assistant as two ways in (8, 9)? Settled 2026-12-31: yes, as a base principle. An assistant uses the same code as a person does by hand, so that a rule is written once and a test of it covers both. Where that is not possible a difference is accepted, and kept as small as it can be.
-4. **Is the security matrix context** (2), with the matrix as a view of it? Proposed: yes, by 0055.
-5. **Are edge direction sets part of what the diagram says** (1), or a view (4)? Proposed: 1, since a metamodel reads the meaning of the arrows from them (0131). Only which one is shown is a view.
+4. **Is the security matrix context** (2), with the matrix as a view of it? Settled 2026-12-31: yes, for now. A later security view may be something else, and the model changes then.
+5. **Are edge direction sets part of what the diagram says** (1), or a view (4)? Settled 2026-12-31: a view. A person picks one to see how data flows through an architecture, or who invokes what. A metamodel names the view its rules are read in (0131).
