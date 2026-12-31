@@ -46,7 +46,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 - [x] Remove an element's link, undo and redo: it flashes each time.
 - [x] Change a tag on an element and on a connection, undo: both flash, the connection with a glow.
 - [x] Move or recolour something, undo: it flashes.
-- [ ] Delete an element that has connections, undo: the element and its connections flash.
+- [x] Delete an element that has connections, undo: the element and its connections flash.
 - [x] With the change far off screen, undo moves the view to it.
 - [x] Undo a legend or story change: a line by the toolbar names it and goes by itself.
 
