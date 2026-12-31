@@ -21,7 +21,7 @@ Going back is dependable, and a version worth keeping stays reachable however ma
 - [x] Decide whether note text enters the history (D7): it does (2026-12-31)
 - [x] Note text in the history, as under [Note text](#note-text)
 - [x] A History panel (Edit > History) that goes to any step, and pins one so that it is not dropped as too old
-- [ ] After note text: comparing two history steps. Proposed: View > Changes > Compare history steps…, pick two rows, the earlier one is the base, shown in the compare window without revert
+- [ ] Comparing two history steps, as under [Comparing steps](#comparing-steps)
 - [x] Last: check which properties are covered by undo and which are not: [the table](../0247-coverage.md)
 
 ## Notes
@@ -40,3 +40,12 @@ Agreed and built 2026-12-31.
 - Reloading a note changed outside is a step. Undoing it makes Save ask before writing over the file, as for the diagram.
 - Ctrl+Z inside the editor stays the editor's own.
 - Crash recovery needs nothing new: unsaved note text is in the snapshot already.
+
+## Comparing steps
+
+Agreed 2026-12-31, not built.
+
+- View > Changes > Compare history steps…, opening a view of its own on a read-only copy of the history. The History panel gets no selection mode.
+- Pick two steps; the earlier is the base, whichever was picked first. The rows read as in the History panel, pins included.
+- Shown in the compare window, without revert at first.
+- Note changes show as in the other compares: the element is marked, nothing is drawn on the canvas.
