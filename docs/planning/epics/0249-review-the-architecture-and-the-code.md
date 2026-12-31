@@ -19,7 +19,7 @@ The [purpose and design principles](../../architecture/overview.md), the [decisi
 
 Design comes first and local readability second. Inside a sound structure, a small piece with a clear purpose, a clear boundary and its own tests may be written densely, robustness first.
 
-**Architecture pass, first.** It delivers an overview of the application's architectural subdomains, a logical breakdown of the whole. It is the common model to discuss against, each subdomain is later checked off against it, and a problem with the model may itself show a weak architecture. It looks for:
+**Architecture pass, first.** It delivers an overview of the application's architectural subdomains, a logical breakdown of the whole. It is the common model to discuss against, each subdomain is later checked off against it, and a problem with the model may itself show a weak architecture. It is built from the purpose and the decisions first, and the code is then placed into it. A domain that does not fit is noted: it may mean a document is missing, or that the code should not be as it is. **The pass stops once the overview is written**, for the maintainer to agree it, before any findings. It then looks for:
 
 - What each component is responsible for.
 - How the domain is broken into subdomains, and how the components build up into logical structures.
