@@ -47,7 +47,7 @@ My answers to your calls. Argue back in **Your answer**.
 |---|---|---|---|
 | D4 | The 5-second minimum | Yes for going on with the same things: move one box, adjust it twice more, one step. Not across different boxes: while trying layouts you often want only the last move back, and what Ctrl+Z does would depend on how fast you worked. To get back to before the whole experiment, lock a point; to reach further, raise the limit of 50 | We agree: limited to the same element. Only back to back (A, B, A is three steps), and a selection moved together counts as one thing |
 | D7 | Note checkpoints, an example | Move a box. Write in a note for twenty minutes and close it. Press Ctrl+Z to take back the move: the writing disappears first, with nothing to see on the canvas. Press again, the box moves. Make any change and Redo is gone, and the writing with it. The note editor's own undo ends when the note is closed or previewed | |
-| D7 | Two ways out | **A:** note text never enters the diagram's history; each note keeps its own while the diagram is open. **B:** it is a step, and undoing it opens the note and says what came back and how to redo. I lean to B | |
+| D7 | Two ways out | **A:** note text never enters the diagram's history; each note keeps its own while the diagram is open. **B:** it is a step, and undoing it opens the note and says what came back and how to redo. I lean to B | B, with the element flashed rather than the note opened (2026-12-31) |
 | D8 | A list of fixes beside the epics | For it: one file, a few lines per fix, removed when done. A fix that needs a design talk or more than one pull request becomes an epic. The note that replaces a file would be on it | Yes: its own list, beside the epics folder ([fixes.md](fixes.md)) |
 
 ## Creating and removing
@@ -93,7 +93,7 @@ My answers to your calls. Argue back in **Your answer**.
 | Change | Today | Proposed step | Your call |
 |---|---|---|---|
 | Label of an element or edge | Yes, when committed and different | As today | |
-| Note text | Only the editor's own undo, while you type in it | Stays with the editor, not the diagram's history | This relates to the answer I gave above, but if the note editor has its own text undo, then that is fine. We save a step to the diagram undo history when the note is checkpointed through closing, saving, or losing focus.|
+| Note text | A step for each sitting at the note; the editor's own undo while you type | As built | This relates to the answer I gave above, but if the note editor has its own text undo, then that is fine. We save a step to the diagram undo history when the note is checkpointed through closing, saving, or losing focus.|
 | Creating a note | No | Undo unlinks it; the file stays | Agreed, but this leads to a potential bug we might have to fix. What happens if a user creates a note, then unlinks or undoes the link, then create the same note again? The file already exists, so the editor should warn the user to either load the existing one, or overwrite it.|
 
 ## Looks and element data
@@ -140,9 +140,9 @@ My answers to your calls. Argue back in **Your answer**.
 | Reload after another program changed the file | Clears the history | One step (R9)? | |
 | Repairs made while opening a file | No step, counts as changed | As today | |
 
-## Locked versions (parked until the list is done)
+## Pinned steps
 
-A possible feature: in a new undo history window, lock a point so it stays however many changes follow. Working memory only, lost when the diagram or app is closed.
+Built: a step in Edit > History can be pinned so that it is not dropped as too old. See [the epic](epics/0247-rethink-undo-and-redo.md).
 
 ## Anything missing?
 

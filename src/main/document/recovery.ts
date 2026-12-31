@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { createHash, randomUUID } from 'crypto'
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { normalizeLegacyFields, type DiagramFile } from '@shared/diagram'
 import { log, reasonOf } from '../log/log'
@@ -52,14 +52,17 @@ function fileFor(key: string): string {
   return join(recoveryDir(), `${key}.json`)
 }
 
-export async function writeRecoverySnapshot(
+// Snapshots are written one at a time, as a save and the timer can ask at once, and Windows refuses
+// a rename onto a file that another rename is putting in place.
+let writing: Promise<unknown> = Promise.resolve()
+
+export function writeRecoverySnapshot(
   path: string | null,
   sessionId: string,
   diagram: DiagramFile,
   noteDrafts: Record<string, string>,
   noteBaselines?: Record<string, NoteBaseline>
 ): Promise<void> {
-  await ensureRecoveryDir()
   const envelope: RecoveryEnvelope = {
     originalPath: path,
     savedAt: Date.now(),
@@ -67,7 +70,24 @@ export async function writeRecoverySnapshot(
     noteDrafts,
     noteBaselines
   }
-  await writeFile(fileFor(keyFor(path, sessionId)), JSON.stringify(envelope), 'utf-8')
+  const file = fileFor(keyFor(path, sessionId))
+  const next = writing.then(() => writeWhole(file, envelope))
+  writing = next.catch(() => {})
+  return next
+}
+
+// Written beside, flushed to disk and only then renamed into place, so that a crash or a power cut
+// leaves the old snapshot or the new one, never a half-written one.
+async function writeWhole(file: string, envelope: RecoveryEnvelope): Promise<void> {
+  await ensureRecoveryDir()
+  const draft = `${file}.${randomUUID()}.tmp`
+  try {
+    await writeFile(draft, JSON.stringify(envelope), { encoding: 'utf-8', flush: true })
+    await rename(draft, file)
+  } catch (error) {
+    await rm(draft, { force: true })
+    throw error
+  }
 }
 
 async function readEnvelope(file: string): Promise<RecoveryEnvelope | null> {
@@ -143,6 +163,11 @@ async function listOrphans(): Promise<OrphanEntry[]> {
   }
   const orphans: OrphanEntry[] = []
   for (const entry of entries) {
+    // Left by a write that was cut off; the snapshot it was to replace is still there.
+    if (entry.endsWith('.tmp')) {
+      await rm(join(dir, entry), { force: true })
+      continue
+    }
     const envelope = await readEnvelope(join(dir, entry))
     if (envelope && envelope.originalPath === null) {
       orphans.push({

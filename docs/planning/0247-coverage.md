@@ -33,7 +33,7 @@ The test covers the store. That each control in the app writes through the store
 
 | File | Undo |
 |---|---|
-| Note text | Not covered. The editor has its own undo while you type (D7 undecided) |
+| Note text | Covered, a step for each sitting. The editor keeps its own undo while you type |
 | Note file name | Follows the element's name back at the next save |
 | A new note's link | Removed; the file stays |
 | Linked diagrams, images, icons | The reference is covered; no file is changed or deleted |

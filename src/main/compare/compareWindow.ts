@@ -4,7 +4,7 @@ import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../../resources/icon.png?asset'
 import { parseDiagram, type DiagramFile } from '@shared/diagram'
-import type { CompareSession } from '@shared/compare/session'
+import { readNotesContent, type CompareSession } from '@shared/compare/session'
 import { applyIdMatches } from '@shared/compare/match'
 import {
   REVERT_CHANGES,
@@ -78,7 +78,11 @@ function readSession(raw: unknown): CompareSession {
     base: asDiagram(value.base),
     next: asDiagram(value.next),
     diagramPath: value.diagramPath,
-    title: value.title
+    title: value.title,
+    notesContent: readNotesContent(value.notesContent),
+    restoreFrom: Object.fromEntries(
+      Object.entries(value.restoreFrom ?? {}).map(([id, held]) => [id, asDiagram(held)])
+    )
   }
 }
 
@@ -163,16 +167,22 @@ export function registerCompareHandlers(): void {
       if (pairs === 'invalid') {
         return Promise.resolve({ ok: false, message: 'The matched elements are not readable.' })
       }
+      // What was removed comes back as it was last, where the session says.
+      const held =
+        change === 'removed' && Object.hasOwn(session.restoreFrom ?? {}, id)
+          ? session.restoreFrom?.[id]
+          : undefined
+      // The earlier version as the reviewer sees it: matched elements carry the later ids.
+      const matched = pairs
+        ? applyIdMatches(session.base, {
+            nodes: new Map(Object.entries(pairs.nodes)),
+            edges: new Map(Object.entries(pairs.edges))
+          })
+        : session.base
       const requestId = randomUUID()
       const request: RevertRequest = {
         requestId,
-        // The earlier version as the reviewer sees it: matched elements carry the later ids.
-        base: pairs
-          ? applyIdMatches(session.base, {
-              nodes: new Map(Object.entries(pairs.nodes)),
-              edges: new Map(Object.entries(pairs.edges))
-            })
-          : session.base,
+        base: held ?? matched,
         kind: kind as RevertKind,
         id,
         change: change as RevertChange

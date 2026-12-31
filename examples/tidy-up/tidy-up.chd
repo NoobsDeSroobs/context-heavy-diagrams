@@ -13,7 +13,7 @@
         "height": 80
       },
       "data": {
-        "label": "Tidy up by connections: select everything (Ctrl+A) and press Ctrl+Shift+L. Each container is laid out from the inside out. The Legal archive is locked, so it and its contents stay where they are."
+        "label": "Tidy up by connections: select everything (Ctrl+A) and press Ctrl+Shift+L. Each container is laid out from the inside out. The Legal archive is locked, so it and its contents stay where they are. To compare layouts, pin a step in Edit → History… and click back and forth between it and the newest."
       }
     },
     {

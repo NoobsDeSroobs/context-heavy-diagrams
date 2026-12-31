@@ -15,6 +15,22 @@ export interface CompareSession {
   // What the window is called.
   title: string
   // Notes whose content differs between the two versions, by node id. Only a baseline
-  // that can read the old notes (a git revision) has this.
+  // that has the old text (a git revision, the history) has this.
   notesContent?: Record<string, NotesContent>
+  // For a removed element or connection, by id: what to bring it back from, when `base` is not the
+  // last that held it.
+  restoreFrom?: Record<string, DiagramFile>
+}
+
+// The note changes of a session as another window sends them: whatever is not one is left out.
+export function readNotesContent(raw: unknown): Record<string, NotesContent> {
+  const found: Record<string, NotesContent> = {}
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return found
+  for (const [id, value] of Object.entries(raw)) {
+    const { state, preview } = (value ?? {}) as Partial<NotesContent>
+    if (state !== 'changed' && state !== 'added' && state !== 'removed') continue
+    if (!Array.isArray(preview) || !preview.every((line) => typeof line === 'string')) continue
+    found[id] = { state, preview }
+  }
+  return found
 }

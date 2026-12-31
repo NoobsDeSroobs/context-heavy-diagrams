@@ -1,4 +1,5 @@
 import type { Edge, Node } from '@xyflow/react'
+import { withCosmeticLook } from '@shared/compare/fields'
 import { absolutePosition } from '../nodes/nodePosition'
 import { removeContainerReparenting, sortNodesForHierarchy } from './hierarchy'
 
@@ -46,6 +47,68 @@ function placeNode(savedNode: Node, saved: Graph, live: Node[], selected?: boole
   delete placed.parentId
   placed.position = absolutePosition(savedNode, savedById)
   return placed
+}
+
+// `was` with the named data, and the cosmetic look, as `now` has them.
+function dataAsNow(
+  kind: 'node' | 'edge',
+  was: Record<string, unknown>,
+  now: Record<string, unknown>,
+  keys: string[]
+): Record<string, unknown> {
+  const data = { ...was }
+  const style = withCosmeticLook(kind, was.style as object, now.style as object)
+  for (const [key, value] of [
+    ...keys.map((k) => [k, now[k]] as const),
+    ['style', style] as const
+  ]) {
+    if (value === undefined) delete data[key]
+    else data[key] = value
+  }
+  return data
+}
+
+// The compare window lists neither where and how big an element is nor its font and routing, so a
+// revert from it leaves those alone (ADR 0132). This is `earlier` agreeing with `live` about them
+// for the one element being reverted.
+export function withLiveLayout(
+  earlier: Graph,
+  live: Graph,
+  kind: 'node' | 'edge',
+  id: string
+): Graph {
+  if (kind === 'node') {
+    const now = live.nodes.find((n) => n.id === id)
+    if (!now) return earlier
+    const nodes = earlier.nodes.map((was) =>
+      was.id === id
+        ? {
+            ...was,
+            // A change of container is listed, and a place is a place in one.
+            position: was.parentId === now.parentId ? now.position : was.position,
+            width: now.width,
+            height: now.height,
+            zIndex: now.zIndex,
+            data: dataAsNow('node', was.data, now.data, ['rotation', 'zIndex', 'locked', 'points'])
+          }
+        : was
+    )
+    return { nodes, edges: earlier.edges }
+  }
+  const now = live.edges.find((e) => e.id === id)
+  if (!now) return earlier
+  const edges = earlier.edges.map((was) => {
+    if (was.id !== id) return was
+    // A route belongs to the ends it was drawn between.
+    const sameEnds =
+      was.source === now.source &&
+      was.target === now.target &&
+      (was.sourceHandle ?? null) === (now.sourceHandle ?? null) &&
+      (was.targetHandle ?? null) === (now.targetHandle ?? null)
+    const data = dataAsNow('edge', was.data ?? {}, now.data ?? {}, sameEnds ? ['points'] : [])
+    return { ...was, data }
+  })
+  return { nodes: earlier.nodes, edges }
 }
 
 function resetNode(live: Graph, saved: Graph, id: string, change: ResetChange): ResetResult {

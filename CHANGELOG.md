@@ -7,7 +7,11 @@ What changed for people using the tool, one entry per minor or major release. Th
 ### Added
 
 - **Undo covers everything saved in the diagram**, not only elements and connections: the legend, highlights, visibility sets, stories, required tags, edge direction sets, the security matrix and the diagram's settings. So do reloading after an outside change, linking a diagram and the link to a new note. What is only a way of looking at the diagram, such as which sets are shown, is not undone ([ADR 0202](docs/decisions/0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)).
+- **History** (Edit menu) lists the steps that Undo and Redo go through, and goes to the one you click. A counter shows how many of the steps kept are used, and the version last saved is marked. **Pin** a step to keep it from being dropped as newer ones come; a change made from an earlier step still removes what was ahead. Pins are not saved in the file.
+- **Note text is in the history too.** One sitting at a note is one step, and so is a note read again after being changed outside the app. Undo does not open the note. Ctrl+Z inside the note editor works as before. Reload no longer loses unsaved note text: Undo brings it back.
+- **Compare with a history step** (View → Changes → Compare with a history step…): pick a step and the compare window shows how the diagram differs from it now, note text included. A change can be reverted from there as from the other comparisons, which is a step of its own; a removed element comes back as it was just before it was removed.
 - **Reselect** (Edit menu, Ctrl+Shift+D) selects again what was selected before.
+- **Undo and redo show what they did.** Every element and connection that changes or comes back flashes, a setting such as the legend is named, and the view moves there if it is off screen.
 - **Undo and redo say so when they change something hidden** by a visibility set.
 - **Choose how many steps Undo keeps** (Preferences, Canvas, Undo steps): 100 by default, up from 50, and from 10 to 1000.
 
@@ -16,12 +20,16 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Steps are what you did.** A field is one step from entering it to leaving it, a change that changes nothing takes no step, and moving or resizing the same things again within five seconds joins the last step. Undo selects again what the change was made to.
 - **Removing a missing file's reference in Diagnostics acts at once**, and Undo takes it back. The list of removals staged until the next save is gone.
 - **Ctrl+Shift+D no longer duplicates**; Ctrl+D still does.
+- **Reverting from the compare window leaves moves, sizes and fonts as they are.** It takes back what the list shows as changed, and no longer also moves the element to where it was.
+- **Notes are saved with LF line endings.** A note with Windows line endings (CRLF) gets LF when you edit and save it.
 
 ### Fixed
 
 - **Undoing after a save no longer points an element at a note file that has been renamed.**
+- **A crash or power cut can no longer damage the copy of your unsaved changes.** The copy used to be written over the previous one, so being cut off while writing it left nothing to restore.
 - **Deleting a visibility set can be undone as a whole**, the set and not only which elements were in it.
 - **One drag is one undo step again.** Dragging a bend point or a segment of an edge, a point of a line, a textbox's rotate handle or a behaviour's free label took a step for every mouse move, so one drag could push all 50 steps of history out. Pressing one of these without dragging no longer takes a step.
+- **The compare window opens with the whole diagram in view.** It could frame only the first element, leaving a removed one out of sight.
 
 ## 0.24.1 (2026-12-30)
 

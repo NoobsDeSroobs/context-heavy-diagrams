@@ -15,9 +15,7 @@ import { hiddenLabels } from '@shared/layout/labelClearance'
 import { useConformance } from '../conformance/useConformance'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  editNote,
   loadedNoteShadow,
-  newNoteShadow,
   orphanedNoteEdits,
   recoveredNoteShadow,
   type DeletedNote,
@@ -72,7 +70,7 @@ import {
   type RequiredTagDefinition
 } from '@shared/diagram'
 import { diffDiagrams, type ChangedElement } from '@shared/document/changesSinceSave'
-import { resetElement } from './resetElement'
+import { resetElement, withLiveLayout } from './resetElement'
 import { ENTITY_MIN_WIDTH, ENTITY_MIN_HEIGHT } from '../nodes/EntityNode'
 import { TEXT_MIN_WIDTH, TEXT_MIN_HEIGHT } from '../nodes/TextNode'
 import { CONTAINER_MIN_WIDTH, CONTAINER_MIN_HEIGHT } from '../nodes/ContainerNode'
@@ -196,7 +194,10 @@ import { useEventCallback } from './useEventCallback'
 import { useHistory } from './useHistory'
 import { useFocusSteps } from './useFocusSteps'
 import { useReselect } from './useReselect'
-import { useHiddenChange } from './useHiddenChange'
+import { useUndoRedo } from './useUndoRedo'
+import type { StepShow } from './stepShow'
+import { useNoteHistory } from '../notes/useNoteHistory'
+import { showElement, showStep } from './showStep'
 import { createDiagramStore } from './diagramStore'
 import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
@@ -218,6 +219,9 @@ import { useStoryFocus } from '../stories/useStoryFocus'
 import { usePresenterActivity } from '../stories/usePresenterActivity'
 import { stepNameOf, storyStrayAdvisory } from '@shared/visibility/story'
 import StoriesPanel from '../stories/StoriesPanel'
+import HistoryPanel from '../history/HistoryPanel'
+import CompareStepDialog from '../history/CompareStepDialog'
+import { compareStepSession, stepChoices, type StepChoices } from '../history/compareStep'
 import PresenterBar from '../stories/PresenterBar'
 import { useDiagnostics } from '../diagnostics/useDiagnostics'
 import { useIconPackProblems } from '../diagnostics/useIconPackProblems'
@@ -365,6 +369,8 @@ function CanvasInner(): React.JSX.Element {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   // Which git revision to compare with (ADR 0132): the dialog that asks.
   const [revisionDialogOpen, setRevisionDialogOpen] = useState(false)
+  // The history steps to pick one of, as they were when the dialog was opened.
+  const [stepsToCompare, setStepsToCompare] = useState<StepChoices | null>(null)
   // Right-click on the ItemPalette Entity/Container button.
   const [bulkCreateType, setBulkCreateType] = useState<'entity' | 'container' | null>(null)
   // Toolbar's own "current pen style" swatch — reuses
@@ -477,9 +483,36 @@ function CanvasInner(): React.JSX.Element {
     store,
     preferences.undoSteps
   )
-  const hiddenChange = useHiddenChange(store, hiddenSetIds)
-  const { undo, redo } = hiddenChange
+  // The note steps: which elements the step being taken changed the note of, and a way to have
+  // the files looked at again.
+  const notedRef = useRef<string[]>([])
+  const recheckRef = useRef<() => void>(() => {})
+  const noteChanged = useCallback(
+    (nodeId: string, reloaded: boolean, byStep: boolean) => {
+      // Undo and redo show all they did together.
+      if (byStep) notedRef.current.push(nodeId)
+      else showElement(rfInstance, nodeId)
+      if (reloaded) recheckRef.current()
+    },
+    [rfInstance]
+  )
+  const {
+    edit: editNoteText,
+    end: endNoteSession,
+    forget: forgetNotes
+  } = useNoteHistory(store, noteShadows, setNoteShadows, noteChanged)
+  const takeNoted = useCallback(() => notedRef.current.splice(0), [])
+  const showTaken = useCallback((what: StepShow) => showStep(rfInstance, what), [rfInstance])
+  const steps = useUndoRedo(store, hiddenSetIds, takeNoted, showTaken)
+  const { undo, redo } = steps
   useEffect(() => store.onEdit(markDirty), [store, markDirty])
+  const goToVersion = useCallback(
+    (index: number) => {
+      const back = index < store.versions().current
+      steps.step(back ? 'Undo' : 'Redo', () => store.goTo(index))
+    },
+    [store, steps]
+  )
   useFocusSteps(store)
 
   const canvasApi: CanvasApi = {
@@ -638,6 +671,8 @@ function CanvasInner(): React.JSX.Element {
     setChangesPanelOpen,
     changesDiff,
     setChangesDiff,
+    historyPanelOpen,
+    setHistoryPanelOpen,
     persona,
     openNotesPanel,
     toggleDiagnosticsPanel,
@@ -650,6 +685,7 @@ function CanvasInner(): React.JSX.Element {
     showDiagramSettingsPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
+    toggleHistoryPanel,
     toggleChangesPanelWith,
     handlePersonaChange
   } = usePanels(canvasApi, { setNoteShadows, setDefaultEdgeStylePicker })
@@ -754,6 +790,9 @@ function CanvasInner(): React.JSX.Element {
     reset: resetOutsideChanges,
     recheck: recheckOutsideChanges
   } = outsideChanges
+  useEffect(() => {
+    recheckRef.current = recheckOutsideChanges
+  }, [recheckOutsideChanges])
 
   const {
     security,
@@ -1181,13 +1220,16 @@ function CanvasInner(): React.JSX.Element {
   const putElementBack = useEventCallback(
     (
       earlier: DiagramFile,
-      element: { kind: 'node' | 'edge'; id: string; changeType: ChangedElement['changeType'] }
+      element: { kind: 'node' | 'edge'; id: string; changeType: ChangedElement['changeType'] },
+      // For a list that leaves moves, sizes and fonts out: they are not put back either.
+      keepLayout = false
     ): string | null => {
       // Edges are shown in the active reading's orientation; the earlier one must be too.
       const earlierGraph = fromDiagramFile({ ...earlier, activeEdgeDirectionSetId })
+      const held = { nodes: earlierGraph.nodes, edges: earlierGraph.edges }
       const result = resetElement(
         graphRef.current,
-        { nodes: earlierGraph.nodes, edges: earlierGraph.edges },
+        keepLayout ? withLiveLayout(held, graphRef.current, element.kind, element.id) : held,
         element.kind,
         element.id,
         element.changeType
@@ -1216,11 +1258,8 @@ function CanvasInner(): React.JSX.Element {
   useEffect(
     () =>
       window.api.onCompareRevertRequest((request) => {
-        const problem = putElementBack(request.base, {
-          kind: request.kind,
-          id: request.id,
-          changeType: request.change
-        })
+        const element = { kind: request.kind, id: request.id, changeType: request.change }
+        const problem = putElementBack(request.base, element, true)
         void window.api.answerCompareRevert(
           request.requestId,
           problem === null ? { ok: true } : { ok: false, message: problem }
@@ -1238,6 +1277,19 @@ function CanvasInner(): React.JSX.Element {
       if (!result.ok) showAlert(result.message ?? 'The comparison could not be made.')
     },
     [currentPath]
+  )
+
+  const compareWithHistoryStep = useCallback(
+    async (point: number) => {
+      const way = store.toPresent(point)
+      if (!way) {
+        showAlert('That step is no longer in the history.')
+        return
+      }
+      const session = compareStepSession(way, buildCurrentDiagram(), currentPath)
+      await window.api.openCompareWindow(session)
+    },
+    [store, currentPath, buildCurrentDiagram]
   )
 
   // "Review changes" on the changed-on-disk banner: opens the compare window with this window's
@@ -1399,17 +1451,6 @@ function CanvasInner(): React.JSX.Element {
       })
     }
   }, [openNoteIds, noteShadows, nodes, currentPath, setNoteShadows])
-
-  const editNoteText = useCallback(
-    (nodeId: string, content: string) => {
-      // The one edit site: the note's own dirty flag, not the diagram's.
-      setNoteShadows((prev) => ({
-        ...prev,
-        [nodeId]: editNote(prev[nodeId] ?? newNoteShadow(nodeId), content)
-      }))
-    },
-    [setNoteShadows]
-  )
 
   // Style seeded onto a brand-new edge: the global
   // default-edge-style preference, overlaid with the active edge direction
@@ -2946,6 +2987,7 @@ function CanvasInner(): React.JSX.Element {
       hubBaselineRef,
       savedNotePathsRef,
       deletedNotesRef,
+      endNoteSession,
       clearOutsideChanges
     }
   )
@@ -3126,6 +3168,7 @@ function CanvasInner(): React.JSX.Element {
             )
           }
         } else {
+          forgetNotes()
           setNoteShadows({})
           closeNoteWindows()
         }
@@ -3153,7 +3196,12 @@ function CanvasInner(): React.JSX.Element {
       }
       // A reload of the same file is a step; anything else opens another diagram.
       const reload = opts?.keepNoteShadows && stamp !== undefined && earlier.baseline.path === path
-      if (!reload) return store.replace(read)
+      // Only what was read from a file has a stamp, and is what that file holds.
+      if (!reload) {
+        store.replace(read)
+        if (stamp !== undefined) store.saved()
+        return
+      }
       // Undoing it brings back what was judged against the older file, so that the next save asks
       // before writing over what was changed outside (and leaves notes made outside alone). A save
       // in between has settled both.
@@ -3182,6 +3230,7 @@ function CanvasInner(): React.JSX.Element {
           )
         }
       )
+      store.saved()
     },
     [
       store,
@@ -3222,6 +3271,7 @@ function CanvasInner(): React.JSX.Element {
       resetOutsideChanges,
       recheckOutsideChanges,
       closeNoteWindows,
+      forgetNotes,
       setDiagramEdgeLabelBackground,
       setDiagramFontFamily,
       setDiagramMaxConnectionPointsPerSide,
@@ -3400,6 +3450,8 @@ function CanvasInner(): React.JSX.Element {
           setReferencesPanelOpen(false)
         } else if (changesPanelOpen) {
           setChangesPanelOpen(false)
+        } else if (historyPanelOpen) {
+          setHistoryPanelOpen(false)
         } else if (windowCount > 0) {
           closeFrontWindow()
         } else if (iconPicker) {
@@ -3501,6 +3553,8 @@ function CanvasInner(): React.JSX.Element {
     referencesPanelOpen,
     changesPanelOpen,
     toggleChangesPanel,
+    historyPanelOpen,
+    setHistoryPanelOpen,
     toggleEdgeAnimation,
     windowCount,
     closeFrontWindow,
@@ -3964,9 +4018,11 @@ function CanvasInner(): React.JSX.Element {
     toggleChangesPanel,
     reviewDiskChanges,
     openRevisionDialog: () => setRevisionDialogOpen(true),
+    compareWithHistoryStep: () => setStepsToCompare(stepChoices(store.versions())),
     toggleLayerPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
+    toggleHistoryPanel,
     presentStory,
     hasStoryToPresent: (storiesUi.story?.steps.length ?? 0) > 0,
     toggleStylePalettePanel,
@@ -4155,10 +4211,10 @@ function CanvasInner(): React.JSX.Element {
                 </button>
               </span>
             )}
-            {hiddenChange.message && (
+            {steps.message && (
               <span className="toolbar-style-brush" role="status">
-                {hiddenChange.message}
-                <button type="button" onClick={hiddenChange.dismiss}>
+                {steps.message}
+                <button type="button" onClick={steps.dismiss}>
                   Dismiss
                 </button>
               </span>
@@ -4747,6 +4803,7 @@ function CanvasInner(): React.JSX.Element {
                   content={noteShadows[notesPanelNodeId]?.content ?? ''}
                   saveState={noteSaveState(noteShadows[notesPanelNodeId])}
                   onChange={(content) => editNoteText(notesPanelNodeId, content)}
+                  onEditEnd={endNoteSession}
                   mode={noteWindows.dockMode}
                   onModeChange={noteWindows.setDockMode}
                   onUndock={noteWindows.undock}
@@ -4815,6 +4872,14 @@ function CanvasInner(): React.JSX.Element {
                 setEntityHighlightNodeId(null)
                 setLayerPanelOpen(false)
               }}
+            />
+          )}
+          {historyPanelOpen && (
+            <HistoryPanel
+              store={store}
+              limit={preferences.undoSteps}
+              onGoTo={goToVersion}
+              onClose={() => setHistoryPanelOpen(false)}
             />
           )}
           {storiesPanelOpen && (
@@ -4962,6 +5027,7 @@ function CanvasInner(): React.JSX.Element {
                 content={noteShadows[w.nodeId]?.content ?? ''}
                 saveState={noteSaveState(noteShadows[w.nodeId])}
                 onChange={(content) => editNoteText(w.nodeId, content)}
+                onEditEnd={endNoteSession}
                 mode={w.mode}
                 onModeChange={(mode) => noteWindows.setMode(w.nodeId, mode)}
                 onDock={() => noteWindows.dock(w.nodeId)}
@@ -5000,6 +5066,16 @@ function CanvasInner(): React.JSX.Element {
           />
         )}
         <AlertDialog />
+        {stepsToCompare && (
+          <CompareStepDialog
+            steps={stepsToCompare}
+            onClose={() => setStepsToCompare(null)}
+            onCompare={(point) => {
+              setStepsToCompare(null)
+              void compareWithHistoryStep(point)
+            }}
+          />
+        )}
         <ConflictDialog />
         <SaveAsDialog />
         {bulkCreateType && (

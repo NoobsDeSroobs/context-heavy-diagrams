@@ -1,4 +1,4 @@
-import { useRef, useState, type HTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import NoteAnchor from './NoteAnchor'
@@ -12,6 +12,8 @@ interface NotesPanelProps {
   // Whether the edits are on disk yet.
   saveState: NoteSaveState
   onChange: (content: string) => void
+  // Editing is over: the editor was left, closed or turned into the preview.
+  onEditEnd?: () => void
   onClose: () => void
   // Given when the note can leave the dock, or go back to it.
   onUndock?: () => void
@@ -34,6 +36,7 @@ export default function NotesPanel({
   content,
   saveState,
   onChange,
+  onEditEnd,
   onClose,
   onUndock,
   onDock,
@@ -45,6 +48,14 @@ export default function NotesPanel({
   const mode = givenMode ?? ownMode
   const setMode = onModeChange ?? setOwnMode
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const editEndRef = useRef(onEditEnd)
+  useEffect(() => {
+    editEndRef.current = onEditEnd
+  })
+  useEffect(() => {
+    if (mode !== 'edit') return
+    return () => editEndRef.current?.()
+  }, [mode])
 
   const wrapSelection = (before: string, after: string = before): void => {
     const el = textareaRef.current
@@ -74,7 +85,12 @@ export default function NotesPanel({
   }
 
   return (
-    <div className="notes-panel">
+    <div
+      className="notes-panel"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onEditEnd?.()
+      }}
+    >
       <div className="notes-panel-toolbar" {...headerProps}>
         <span className="notes-panel-title" title={title}>
           {title}

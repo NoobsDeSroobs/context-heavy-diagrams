@@ -60,9 +60,11 @@ export interface MenuInputs {
   toggleChangesPanel: () => void
   reviewDiskChanges: () => void
   openRevisionDialog: () => void
+  compareWithHistoryStep: () => void
   toggleLayerPanel: () => void
   toggleReferencesPanel: () => void
   toggleStoriesPanel: () => void
+  toggleHistoryPanel: () => void
   presentStory: () => void
   // Whether a story with at least one step can be presented now (ADR 0194).
   hasStoryToPresent: boolean
@@ -148,9 +150,11 @@ export function useMenus(inputs: MenuInputs): {
     toggleChangesPanel,
     reviewDiskChanges,
     openRevisionDialog,
+    compareWithHistoryStep,
     toggleLayerPanel,
     toggleReferencesPanel,
     toggleStoriesPanel,
+    toggleHistoryPanel,
     presentStory,
     hasStoryToPresent,
     toggleStylePalettePanel,
@@ -302,6 +306,7 @@ export function useMenus(inputs: MenuInputs): {
         disabled: !canRedo,
         onSelect: redo
       },
+      { label: 'History…', onSelect: toggleHistoryPanel },
       {
         label: 'Cut',
         separatorBefore: true,
@@ -418,6 +423,12 @@ export function useMenus(inputs: MenuInputs): {
                 label: 'Compare with git revision…',
                 disabled: currentPath === null,
                 onSelect: openRevisionDialog
+              },
+              {
+                label: 'Compare with a history step…',
+                // With nothing to undo or redo there is only the one version.
+                disabled: !canUndo && !canRedo,
+                onSelect: compareWithHistoryStep
               }
             ]
           },

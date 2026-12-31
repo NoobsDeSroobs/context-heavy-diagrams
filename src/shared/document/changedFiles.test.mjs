@@ -57,13 +57,13 @@ test('the message names every file and says which have unsaved edits', () => {
   assert.equal(changedFilesMessage([files[0]]), 'Changed outside the app: shop.chd.')
 })
 
-test('reload asks only when something unsaved would be lost', () => {
+test('reload asks only when something is unsaved', () => {
   assert.equal(reloadWarning([{ key: 'hub', label: 'shop.chd', stamp: '1', dirty: false }]), null)
   assert.match(
     reloadWarning([
       { key: 'hub', label: 'shop.chd', stamp: '1', dirty: true },
       { key: 'n1', label: 'A.md', stamp: '1', dirty: true }
     ]),
-    /edits to A\.md will be lost.*shop\.chd can be brought back with Undo/
+    /changes to shop\.chd, A\.md can be brought back with Undo/
   )
 })
