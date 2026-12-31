@@ -13,11 +13,13 @@ export interface LinksState {
 // (ADR 0005, ADR 0023).
 export function useLinks({
   nodes,
+  setNodes,
   currentPath,
   persistDiagram,
   openContextMenu
 }: {
   nodes: Node[]
+  setNodes: (nodes: Node[]) => void
   currentPath: string | null
   persistDiagram: (
     path: string,
@@ -75,6 +77,8 @@ export function useLinks({
         const updatedNodes = nodes.map((n) =>
           n.id === nodeId ? { ...n, data: { ...n.data, linkedDiagram: relativePath } } : n
         )
+        // The link is an edit, and so an undo step; the save then only writes it down.
+        setNodes(updatedNodes)
         await persistDiagram(parentPath, updatedNodes, { forceHub: true })
         await openLinkedWindow(parentPath, relativePath)
       } catch (error) {
@@ -84,7 +88,7 @@ export function useLinks({
         )
       }
     },
-    [nodes, persistDiagram, openLinkedWindow]
+    [nodes, setNodes, persistDiagram, openLinkedWindow]
   )
 
   // Linking to an existing diagram: link and persist, but deliberately stay
@@ -98,6 +102,8 @@ export function useLinks({
         const updatedNodes = nodes.map((n) =>
           n.id === nodeId ? { ...n, data: { ...n.data, linkedDiagram: relativePath } } : n
         )
+        // The link is an edit, and so an undo step; the save then only writes it down.
+        setNodes(updatedNodes)
         await persistDiagram(parentPath, updatedNodes, { forceHub: true })
       } catch (error) {
         if (isSaveAborted(error)) return
@@ -106,7 +112,7 @@ export function useLinks({
         )
       }
     },
-    [nodes, persistDiagram]
+    [nodes, setNodes, persistDiagram]
   )
 
   // Ctrl/Cmd+Shift+click entry point for linked-diagram navigation, exposed via DiagramContext. A node

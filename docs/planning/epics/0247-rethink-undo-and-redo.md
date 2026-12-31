@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (design)
+In Progress: the store is built, and waits for the maintainer's review.
 
 ## Goal
 
@@ -10,34 +10,23 @@ Going back is dependable, and a version worth keeping stays reachable however mu
 
 ## Tasks
 
-- [ ] Discuss the maintainer's ideas and settle the design before any code
+- [x] Discuss the maintainer's ideas and settle the design of the store
 - [x] Undo and redo mark the diagram as changed
-- [ ] List what undo covers, item by item, and how it affects each (the maintainer leans towards most things): [working list](../0247-undo-list.md)
-- [ ] Decide what undo covers, and how a change gets into the history
-- [ ] A version view: lock in a version so that it is always available, whatever is changed later
+- [x] List what undo covers, item by item, and how it affects each: [working list](../0247-undo-list.md)
+- [x] One store for everything saved, which records the history itself
+- [ ] Review what was assumed while building it: [assumptions](../0247-assumptions.md)
+- [x] Try it in the app on Windows and Linux
+- [x] The number of steps as a preference: 100 by default, 10 to 1000
+- [x] A new ADR in place of 0018: [0202](../../decisions/0202-one-store-records-the-undo-history-for-what-the-diagram-says.md)
+- [ ] Decide whether note text enters the history (D7)
+- [ ] A version view: lock in a version so that it is always available, whatever is changed later (parked)
+- [x] Last: check which properties are covered by undo and which are not: [the table](../0247-coverage.md)
 
 ## To discuss
 
-- Does undo cover everything that is saved in the file, or elements and connections only, as today?
-- How a change gets into the history: each place remembering to say so (today), or one way in for every change.
 - A locked version is a possible feature only: a point locked in a new undo history window, kept in working memory and lost when the diagram or app is closed (2026-12-30).
 
 ## Notes
 
-Proposed shape of the build (2026-12-30, not agreed):
-
-- One store holds everything that is saved, and records the history itself when it is written to. Call sites only mark where a gesture starts and ends. It is a plain store, outside React's state updaters, so the double run that sank automatic recording in [ADR 0018](../../decisions/0018-undo-redo-explicit-snapshots.md) does not apply. Replacing that ADR needs a new one.
-- Pull requests, in order: the store with today's behaviour; the whole diagram in it, and the history rewrites gone; when a step is made (no change, merging on the same element, arrow keys); selection restored, and Reselect; reload and linking a diagram as steps; notes, once decided.
-
-How it works today, read from the code on 2026-12-29:
-
-- Up to 50 snapshots of the elements and connections, in memory, one history per window, cleared when another diagram is opened ([ADR 0018](../../decisions/0018-undo-redo-explicit-snapshots.md)). Unchanged elements are shared between snapshots, not copied.
-- Every place that changes something takes the snapshot itself: about 70 calls in 17 files. Nothing enforces it, and it has caused bugs ([known issues](../../known-issues.md), "Adding an element made Undo stop working").
-
-What is wrong or missing (read from the code, not tried in the app):
-
-- Fixed: undo and redo did not mark the diagram as changed, so after a save an undo was lost on closing without a question.
-- **Not undoable at all:** the legend, highlights, visibility sets, stories, required tags, edge direction sets, the security catalogues, and the diagram's own settings.
-- **Half undone:** undoing the deletion of a visibility set brings back which elements were in it, but not the set, so nothing shows.
-- **Out of step:** changing required tags rewrites elements without a snapshot, so a later undo can bring back elements that do not follow the template.
-- Removing something from the security matrix, or switching an edge direction set, rewrites every stored snapshot so that undo does not bring back the old state.
+- One plain store outside React holds everything that is saved. A step is whatever one action changed; call sites only mark where a gesture starts and ends, and a field being edited is held as one.
+- What is written without being an edit (loading, what a save writes back, switching edge direction set) is written quietly, and what a save rewrites is applied to the whole history.

@@ -369,8 +369,7 @@ export function SelectField<T extends string>({
   mixed,
   options,
   hint,
-  onChange,
-  pushSnapshot
+  onChange
 }: {
   label: string
   value: T | undefined
@@ -379,7 +378,6 @@ export function SelectField<T extends string>({
   // Hover text for the label.
   hint?: string
   onChange: (value: T) => void
-  pushSnapshot: () => void
 }): React.JSX.Element {
   return (
     <FieldRow label={label} hint={hint}>
@@ -389,7 +387,6 @@ export function SelectField<T extends string>({
         mixed={mixed}
         options={options}
         onChange={(next) => {
-          pushSnapshot()
           onChange(next)
         }}
       />

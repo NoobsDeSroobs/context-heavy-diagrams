@@ -24,12 +24,7 @@ export interface ReferencesState {
 // Reference images. The floating viewer windows are pure session state, one entry per
 // (entity, image path), gone on reload; the paths on node.data.references are the only persisted
 // part. The diagram-wide inventory panel's open flag lives with the other panels.
-export function useReferences({
-  rfInstance,
-  setNodes,
-  pushSnapshot,
-  currentPath
-}: CanvasApi): ReferencesState {
+export function useReferences({ rfInstance, setNodes, currentPath }: CanvasApi): ReferencesState {
   const [referenceWindows, setReferenceWindows] = useState<ReferenceWindowEntry[]>([])
 
   const openReferenceWindow = useCallback((nodeId: string, path: string) => {
@@ -61,7 +56,6 @@ export function useReferences({
         return
       }
       if (!added || added.length === 0) return
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => {
           if (n.id !== nodeId) return n
@@ -76,12 +70,11 @@ export function useReferences({
           .map((path) => ({ nodeId, path }))
       ])
     },
-    [currentPath, pushSnapshot, setNodes]
+    [currentPath, setNodes]
   )
 
   const removeReferenceFromNode = useCallback(
     (nodeId: string, path: string) => {
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => {
           if (n.id !== nodeId) return n
@@ -92,7 +85,7 @@ export function useReferences({
       )
       setReferenceWindows((prev) => prev.filter((w) => !(w.nodeId === nodeId && w.path === path)))
     },
-    [pushSnapshot, setNodes]
+    [setNodes]
   )
 
   // DiagramContext entry point — entity/container right-click "Reference

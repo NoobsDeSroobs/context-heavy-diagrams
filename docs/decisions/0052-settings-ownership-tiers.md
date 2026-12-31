@@ -10,7 +10,7 @@ Mid-implementation of the move of `AppPreferences` off `localStorage` onto a rea
 
 **1. Three ownership tiers, plus a non-tier for pure views.** See [the glossary](../architecture/glossary.md) for the full definitions. (The two middle tiers were originally named "Configuration" and "Settings"; see the 2026-08-27 addendum for the rename to the names below.)
 - **Properties** — per-element (a shape's style, an element's metadata/tags). Already this codebase's own term (`PropertyPanel.tsx`).
-- **Diagram settings** — per-diagram, stored in `DiagramFile` outside `nodes`/`edges` (`requiredTags`, `highlights`, `legend`, `gravityPresets`, `maxConnectionPointsPerSide`, `metadata`, `viewport`).
+- **Diagram settings** — per-diagram, stored in `DiagramFile` outside `nodes`/`edges` (`requiredTags`, `highlights`, `legend`, `gravityPresets`, `maxConnectionPointsPerSide`, `metadata`).
 - **Preferences** — per-installation, across every diagram (`AppPreferences`).
 - **Views** (Diagnostics, Layers) — not a tier at all; read-only/derived inspection tools with no owned state, called out so they aren't miscategorized.
 

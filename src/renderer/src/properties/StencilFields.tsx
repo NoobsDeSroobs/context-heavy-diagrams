@@ -70,7 +70,6 @@ export function StencilFields({
           })
         )}
         // Changing the kind takes its own undo snapshot (it also changes the label and the size).
-        pushSnapshot={() => undefined}
         onChange={onSetKind}
       />
       {events.length > 0 && (
@@ -79,7 +78,6 @@ export function StencilFields({
           value={flowPositions.size === 1 ? [...flowPositions][0] : undefined}
           mixed={flowPositions.size > 1}
           options={FLOW_POSITIONS.map((p) => ({ value: p.id, label: p.name }))}
-          pushSnapshot={() => undefined}
           onChange={(flowPosition) => onSetState({ flowPosition })}
         />
       )}
@@ -90,7 +88,6 @@ export function StencilFields({
             value={outcomes.size === 1 ? [...outcomes][0] : undefined}
             mixed={outcomes.size > 1}
             options={END_OUTCOMES.map((o) => ({ value: o.id, label: o.name }))}
-            pushSnapshot={() => undefined}
             onChange={(outcome) => onSetState({ outcome })}
           />
           <SelectField
@@ -98,7 +95,6 @@ export function StencilFields({
             value={reaches.size === 1 ? [...reaches][0] : undefined}
             mixed={reaches.size > 1}
             options={END_REACHES.map((r) => ({ value: r.id, label: r.name }))}
-            pushSnapshot={() => undefined}
             onChange={(reach) => onSetState({ reach })}
           />
         </>
@@ -110,7 +106,6 @@ export function StencilFields({
           mixed={positions.size > 1}
           options={LABEL_POSITIONS.map((p) => ({ value: p, label: LABEL_POSITION_NAMES[p] }))}
           // The change takes its own undo snapshot, as the kind does.
-          pushSnapshot={() => undefined}
           onChange={onSetLabelPosition}
         />
       )}

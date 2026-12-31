@@ -40,8 +40,7 @@ import type {
 import type { IconPackNote } from '@shared/icons/schema'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
-import { applyMissingFileRemoval } from '../diagnostics/resourceRefs'
-import type { MissingFileEntry } from '../diagnostics/DiagnosticsPanel'
+import { rewrites } from '../canvas/savedState'
 import { noteName } from '../notes/notesLabels'
 import type { ReferenceWindowEntry } from '../references/useReferences'
 import { askConflictResolution, type ConflictItem } from './conflictPrompt'
@@ -56,7 +55,6 @@ export interface SaveInputs {
   requiredTags: RequiredTagDefinition[]
   highlights: HighlightDefinition[]
   legend: LegendEntry[]
-  setLegend: React.Dispatch<React.SetStateAction<LegendEntry[]>>
   gravityPresets: GravityPreset[]
   diagramMaxConnectionPointsPerSide: number | undefined
   diagramFontFamily: string | undefined
@@ -66,8 +64,6 @@ export interface SaveInputs {
   edgeDirectionSets: EdgeDirectionSet[]
   activeEdgeDirectionSetId: string | undefined
   security: DiagramSecurity
-  stagedFileRemovals: MissingFileEntry[]
-  setStagedFileRemovals: React.Dispatch<React.SetStateAction<MissingFileEntry[]>>
   hubDirty: boolean
   setHubDirty: React.Dispatch<React.SetStateAction<boolean>>
   noteShadows: Record<string, NoteShadow>
@@ -107,7 +103,7 @@ export interface SaveState {
 
 // Saving the diagram and the notes it owns (ADR 0040).
 export function useSave(
-  { setNodes, currentPath }: CanvasApi,
+  { store, setNodes, currentPath }: CanvasApi,
   {
     nodes,
     edges,
@@ -115,7 +111,6 @@ export function useSave(
     requiredTags,
     highlights,
     legend,
-    setLegend,
     gravityPresets,
     diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
@@ -125,8 +120,6 @@ export function useSave(
     edgeDirectionSets,
     activeEdgeDirectionSetId,
     security,
-    stagedFileRemovals,
-    setStagedFileRemovals,
     hubDirty,
     setHubDirty,
     noteShadows,
@@ -167,16 +160,7 @@ export function useSave(
       nodesToSave: Node[],
       opts?: { forceHub?: boolean; saveAs?: { options: SaveAsOptions; plan: SaveAsPlan } }
     ): Promise<Node[]> => {
-      // Apply any staged missing-file removals — this is the one
-      // point they reach disk. Also drop them from `legend` and close any
-      // now-orphaned reference windows.
       let savedNodes = nodesToSave
-      let legendToSave = legend
-      for (const entry of stagedFileRemovals) {
-        const r = applyMissingFileRemoval(savedNodes, legendToSave, entry)
-        savedNodes = r.nodes
-        legendToSave = r.legend
-      }
 
       // Save As: the references go where the plan puts them, and notes that were not
       // ticked are left out entirely, unsaved edits to them included.
@@ -221,7 +205,7 @@ export function useSave(
         ? []
         : notesOfRemovedElements(savedNotePathsRef.current, savedNodes)
       const plan = planSave({
-        hubDirty: hubDirty || !!opts?.forceHub || newLocation || stagedFileRemovals.length > 0,
+        hubDirty: hubDirty || !!opts?.forceHub || newLocation,
         newLocation,
         notes
       })
@@ -254,7 +238,7 @@ export function useSave(
           diagramMetadata,
           requiredTags,
           highlights,
-          legendToSave,
+          legend,
           gravityPresets,
           diagramMaxConnectionPointsPerSide,
           edgeDirectionSets,
@@ -454,27 +438,48 @@ export function useSave(
       )
 
       // The diagram's own state is only finalised if it was actually written (or
-      // there was nothing to write). If it was held back it stays dirty and
-      // staged removals stay staged, so the next save retries them.
+      // there was nothing to write). If it was held back it stays dirty.
       if (hubWrittenEver || !plan.writeHub) {
         // The next removal is judged against what is on disk now; a note written back is no longer
         // waiting for it.
         savedNotePathsRef.current = notePathsOf(savedNodes)
         for (const id of completed) delete deletedNotesRef.current[id]
-        setNodes(savedNodes)
-        if (legendToSave !== legend) setLegend(legendToSave)
-        if (stagedFileRemovals.length > 0) {
-          const removedRefs = new Set(
-            stagedFileRemovals
-              .filter((e) => e.resourceKind === 'reference')
-              .map((e) => `${e.ownerId}::${e.relativePath}`)
-          )
-          if (removedRefs.size > 0) {
-            setReferenceWindows((prev) =>
-              prev.filter((w) => !removedRefs.has(`${w.nodeId}::${w.path}`))
-            )
-          }
-          setStagedFileRemovals([])
+        // What the save wrote back (a renamed note's path, say) is not an edit to undo. A note's
+        // first link is one: undoing it takes the link away and leaves the file.
+        const sent = new Map(nodesToSave.map((n) => [n.id, n.data]))
+        const linked = savedNodes.filter(
+          (n) => typeof n.data?.notes === 'string' && typeof sent.get(n.id)?.notes !== 'string'
+        )
+        const ids = new Set(linked.map((n) => n.id))
+        const unlinked = savedNodes.map((n) => {
+          if (!ids.has(n.id)) return n
+          const data = { ...n.data }
+          delete data.notes
+          return { ...n, data }
+        })
+        store.amend(rewrites(nodesToSave, unlinked))
+        store.quietly(() => {
+          setNodes(unlinked)
+        })
+        if (ids.size > 0) {
+          // What this save knows of the notes of the new links, put aside while they are undone.
+          let aside: [string, string][] = []
+          store.record(() => setNodes(savedNodes), {
+            undone: () => {
+              aside = Object.entries(savedNotePathsRef.current).filter(([id]) => ids.has(id))
+              // No longer a note of the element: removing the element must not delete the file.
+              for (const id of ids) delete savedNotePathsRef.current[id]
+              // A copy with nothing unsaved goes too, or a later save would link it again.
+              setNoteShadows((prev) =>
+                Object.fromEntries(
+                  Object.entries(prev).filter(([id, shadow]) => !ids.has(id) || shadow.dirty)
+                )
+              )
+            },
+            redone: () => {
+              for (const [id, notePath] of aside) savedNotePathsRef.current[id] = notePath
+            }
+          })
         }
         setHubDirty(false)
         clearOutsideChanges()
@@ -490,13 +495,12 @@ export function useSave(
     },
     [
       edges,
+      store,
       setNodes,
-      setLegend,
       diagramMetadata,
       requiredTags,
       highlights,
       legend,
-      stagedFileRemovals,
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
@@ -508,7 +512,6 @@ export function useSave(
       security,
       hubDirty,
       noteShadows,
-      setStagedFileRemovals,
       setHubDirty,
       setNoteShadows,
       setReferenceWindows,

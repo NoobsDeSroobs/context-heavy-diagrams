@@ -50,9 +50,6 @@ interface DiagnosticsPanelProps {
   // Still-broken references the user hasn't decided on (dismissed ones are
   // already filtered out by Canvas).
   missingFiles: MissingFileEntry[]
-  // References the user chose to remove — applied only when the diagram is
-  // saved.
-  stagedRemovals: MissingFileEntry[]
   onRecheck: () => void
   // Select + frame the owning node on the canvas (node owners only).
   onRevealNode: (nodeId: string) => void
@@ -60,9 +57,7 @@ interface DiagnosticsPanelProps {
   onRelink: (entry: MissingFileEntry) => void
   // Hide this row for the rest of the session (comes back on Recheck).
   onDismiss: (entry: MissingFileEntry) => void
-  // Stage / unstage the reference for removal-on-save.
-  onStageRemoval: (entry: MissingFileEntry) => void
-  onUnstageRemoval: (entry: MissingFileEntry) => void
+  onRemove: (entry: MissingFileEntry) => void
   // The architecture check (ADR 0131): the chosen metamodel and what it found in the open diagram.
   conformance: ConformanceState
   conformanceResult: CheckResult | null
@@ -98,19 +93,17 @@ function OwnerLabel({ mf }: { mf: MissingFileEntry }): React.JSX.Element {
 //
 // Nothing here touches files on disk: "Remove" only stages the reference, and it is written out
 // only when the diagram is saved. Session-only and recomputed, not logged: `entries` is rebuilt
-// every render; `missingFiles`/`stagedRemovals` refresh on load and on "Recheck".
+// every render; `missingFiles` refreshes on load and on "Recheck".
 export default function DiagnosticsPanel({
   size,
   drawnWhole,
   entries,
   missingFiles,
-  stagedRemovals,
   onRecheck,
   onRevealNode,
   onRelink,
   onDismiss,
-  onStageRemoval,
-  onUnstageRemoval,
+  onRemove,
   conformance,
   conformanceResult,
   layoutEntries,
@@ -125,7 +118,6 @@ export default function DiagnosticsPanel({
   const empty =
     entries.length === 0 &&
     missingFiles.length === 0 &&
-    stagedRemovals.length === 0 &&
     layoutEntries.length === 0 &&
     iconPackProblemCount(iconPackProblems) === 0 &&
     orphanedEdits.length === 0
@@ -147,15 +139,13 @@ export default function DiagnosticsPanel({
 
         {empty && <p className="diagnostics-panel-empty">No notices.</p>}
 
-        {(missingFiles.length > 0 || stagedRemovals.length > 0) && (
+        {missingFiles.length > 0 && (
           <div className="diagnostics-missing-files">
-            <p className="diagnostics-section-title">
-              Missing files ({missingFiles.length + stagedRemovals.length})
-            </p>
+            <p className="diagnostics-section-title">Missing files ({missingFiles.length})</p>
             <p className="diagnostics-panel-hint">
               Decide per element: put the file back (or <em>Relink</em>) and Recheck,{' '}
               <em>Dismiss</em> if it&rsquo;s expected right now, or <em>Remove</em> the reference.
-              Nothing is deleted from disk — a removal is written only when you save the diagram.
+              Nothing is deleted from disk, and Undo puts a removed reference back.
             </p>
 
             <ul className="diagnostics-missing-file-list">
@@ -190,7 +180,7 @@ export default function DiagnosticsPanel({
                     <button
                       type="button"
                       className="diagnostics-missing-file-remove"
-                      onClick={() => onStageRemoval(mf)}
+                      onClick={() => onRemove(mf)}
                     >
                       Remove
                     </button>
@@ -198,30 +188,6 @@ export default function DiagnosticsPanel({
                 </li>
               ))}
             </ul>
-
-            {stagedRemovals.length > 0 && (
-              <>
-                <p className="diagnostics-subsection-title">Staged for removal on save</p>
-                <ul className="diagnostics-missing-file-list">
-                  {stagedRemovals.map((mf) => (
-                    <li
-                      key={mf.key}
-                      className="diagnostics-missing-file diagnostics-missing-file-staged"
-                    >
-                      <span className="diagnostics-missing-file-target diagnostics-missing-file-target-static">
-                        <OwnerLabel mf={mf} />
-                      </span>
-                      <span className="diagnostics-missing-file-error">{mf.relativePath}</span>
-                      <div className="diagnostics-missing-file-actions">
-                        <button type="button" onClick={() => onUnstageRemoval(mf)}>
-                          Undo
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
           </div>
         )}
 

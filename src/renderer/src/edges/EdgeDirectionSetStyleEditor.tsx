@@ -69,7 +69,6 @@ export default function EdgeDirectionSetStyleEditor({
           mixed={false}
           options={MARKER_OPTIONS}
           onChange={(v) => onUpdateStyle({ startMarker: v })}
-          pushSnapshot={noop}
         />
       </CollapsibleSection>
 
@@ -108,7 +107,6 @@ export default function EdgeDirectionSetStyleEditor({
           mixed={false}
           options={LINE_STYLE_OPTIONS}
           onChange={(v) => onUpdateStyle({ lineStyle: v })}
-          pushSnapshot={noop}
         />
       </CollapsibleSection>
 
@@ -119,7 +117,6 @@ export default function EdgeDirectionSetStyleEditor({
           mixed={false}
           options={MARKER_OPTIONS}
           onChange={(v) => onUpdateStyle({ endMarker: v })}
-          pushSnapshot={noop}
         />
       </CollapsibleSection>
     </div>

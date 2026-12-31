@@ -71,9 +71,8 @@ export function collectResourceRefs(
   return refs
 }
 
-// Apply one staged missing-file removal to a nodes+legend pair —
-// the same mutation each element's own UI does. Pure; used at save time
-// (persistDiagram), so a staged removal only ever reaches disk on save.
+// Apply one missing-file removal to a nodes+legend pair —
+// the same mutation each element's own UI does. Pure.
 export function applyMissingFileRemoval(
   nodes: Node[],
   legend: LegendEntry[],

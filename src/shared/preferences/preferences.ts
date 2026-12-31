@@ -204,6 +204,9 @@ export interface AppPreferences {
   // edge, or an oval. Each person reads one more easily, so it is a preference; nothing about it is
   // stored in a diagram.
   portalMark: PortalMarkKind
+  // How many steps Undo can go back in each window (UNDO_STEPS). Clamped at every normalize
+  // boundary.
+  undoSteps: number
   // Which beta features (BETA_FEATURES) the person has turned on, by id. Only registered ids are
   // kept (normalizePreferences), so a deleted beta never leaves a stray entry behind; one never
   // switched on is off. Nothing about it is stored in a diagram.
@@ -226,6 +229,14 @@ export function readEdgeAnimationMode(value: unknown): EdgeAnimationMode {
   if (value === 'on' || value === 'off') return value
   if (value === false) return 'off'
   return 'system'
+}
+
+// The history is held in memory, and unchanged elements are shared between its steps.
+export const UNDO_STEPS = { default: 100, min: 10, max: 1000 }
+
+export function clampUndoSteps(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return UNDO_STEPS.default
+  return Math.min(UNDO_STEPS.max, Math.max(UNDO_STEPS.min, Math.round(value)))
 }
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
@@ -256,6 +267,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   aiFeaturesEnabled: true,
   animateEdges: 'system',
   portalMark: 'tilde',
+  undoSteps: UNDO_STEPS.default,
   features: {}
 }
 
@@ -311,6 +323,7 @@ export function normalizePreferences(
   }
   merged.portalMark = merged.portalMark === 'oval' ? 'oval' : 'tilde'
   merged.features = normalizeFeatures(merged.features)
+  merged.undoSteps = clampUndoSteps(merged.undoSteps)
   if (legacyFolder && !merged.metamodelsFolder) merged.metamodelsFolder = legacyFolder
   merged.peekCardWidth = clampPeekSize(merged.peekCardWidth, PEEK_CARD_WIDTH)
   merged.peekCardMaxHeight = clampPeekSize(merged.peekCardMaxHeight, PEEK_CARD_MAX_HEIGHT)

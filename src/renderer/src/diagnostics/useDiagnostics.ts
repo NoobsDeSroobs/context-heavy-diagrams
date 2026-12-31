@@ -4,15 +4,14 @@ import type { IconRef, IconSlot, LegendEntry, RequiredTagDefinition } from '@sha
 import type { CanvasApi } from '../canvas/canvasApi'
 import { syncEdgeMetadata, syncNodeMetadata } from '../tagging/syncElements'
 import type { MissingFileEntry } from './DiagnosticsPanel'
-import { collectResourceRefs } from './resourceRefs'
+import { applyMissingFileRemoval, collectResourceRefs } from './resourceRefs'
+import { useDiagramField } from '../canvas/useDiagramField'
 import { addMiscIcon } from '../icons/addMiscIcon'
 
 export interface DiagnosticsState {
   diagnostics: string[]
   hierarchyLoadNotes: string[]
   setHierarchyLoadNotes: React.Dispatch<React.SetStateAction<string[]>>
-  stagedFileRemovals: MissingFileEntry[]
-  setStagedFileRemovals: React.Dispatch<React.SetStateAction<MissingFileEntry[]>>
   visibleMissingFiles: MissingFileEntry[]
   runSync: (tags: RequiredTagDefinition[]) => void
   scanMissingFiles: (
@@ -20,8 +19,7 @@ export interface DiagnosticsState {
     legendList: LegendEntry[],
     diagramPath: string | null
   ) => Promise<void>
-  stageMissingFileRemoval: (entry: MissingFileEntry) => void
-  unstageMissingFileRemoval: (entry: MissingFileEntry) => void
+  removeMissingFile: (entry: MissingFileEntry) => void
   dismissMissingFile: (entry: MissingFileEntry) => void
   relinkMissingFile: (entry: MissingFileEntry) => Promise<void>
 }
@@ -30,10 +28,9 @@ export interface DiagnosticsState {
 // and files that no longer resolve. Session-only. Whether the panel is open is one of
 // the dock panels and lives with them.
 export function useDiagnostics({
+  store,
   setNodes,
   setEdges,
-  pushSnapshot,
-  markDirty,
   currentPath
 }: CanvasApi): DiagnosticsState {
   // Non-blocking notices from the most recent syncElementMetadata pass, *replaced* on every sync,
@@ -49,19 +46,13 @@ export function useDiagnostics({
   // image or note `.md`. Refreshed by scanMissingFiles on load and by the Diagnostics
   // "Recheck" button; it is an async fs check, so it can't be derived during render. Session-only.
   //
-  // "Remove" in the panel doesn't mutate anything: it moves the entry into `stagedFileRemovals`,
-  // applied to nodes/legend only on save (persistDiagram). `dismissedFileKeys` hides a row for the
-  // session. Both reset on the next scan.
+  // `dismissedFileKeys` hides a row for the session, until the next scan.
   const [missingFiles, setMissingFiles] = useState<MissingFileEntry[]>([])
-  const [stagedFileRemovals, setStagedFileRemovals] = useState<MissingFileEntry[]>([])
   const [dismissedFileKeys, setDismissedFileKeys] = useState<Set<string>>(new Set())
 
   // Reconciles every eligible node/edge's metadata against `tags` via syncElementMetadata (see its
   // comment for the rules). Runs on file open, in case of hand-edited drift, and whenever the
-  // requiredTags template is edited. Deliberately not wrapped in pushSnapshot: this is a
-  // diagram-level settings change, not a canvas gesture, and requiredTags isn't part of the {nodes,
-  // edges} snapshot, so undoing the metadata edits without the template change would leave the two
-  // out of sync.
+  // requiredTags template is edited; written with the template, the two are one undo step.
   const runSync = useCallback(
     (tags: RequiredTagDefinition[]) => {
       const notices: string[] = []
@@ -86,7 +77,6 @@ export function useDiagnostics({
       // then quickly reload B in the same window).
       const scanId = ++missingFileScanRef.current
       // A fresh scan supersedes any pending per-row decisions.
-      setStagedFileRemovals([])
       setDismissedFileKeys(new Set())
       const refs = collectResourceRefs(nodeList, legendList)
       if (!diagramPath || refs.length === 0) {
@@ -115,24 +105,17 @@ export function useDiagnostics({
     []
   )
 
-  // Diagnostics missing-file row actions. None of these touch a
-  // file on disk. A removal is *staged* — moved into stagedFileRemovals —
-  // and only applied (to nodes/legend) when the diagram is saved, in
-  // persistDiagram. "Dismiss" hides a row for the session. "Relink" is an
-  // in-memory edit like any other (undoable, dirties, needs a save).
-  const stageMissingFileRemoval = useCallback(
+  // Diagnostics missing-file row actions. None of these touch a file on disk; "Remove" and
+  // "Relink" are edits like any other, so Undo takes them back and the row returns.
+  const removeMissingFile = useCallback(
     (entry: MissingFileEntry) => {
-      setMissingFiles((prev) => prev.filter((m) => m.key !== entry.key))
-      setStagedFileRemovals((prev) => [...prev, entry])
-      markDirty()
+      const { nodes, legend } = store.get()
+      const removed = applyMissingFileRemoval(nodes, legend, entry)
+      setNodes(removed.nodes)
+      store.set('legend', removed.legend)
     },
-    [markDirty]
+    [store, setNodes]
   )
-
-  const unstageMissingFileRemoval = useCallback((entry: MissingFileEntry) => {
-    setStagedFileRemovals((prev) => prev.filter((m) => m.key !== entry.key))
-    setMissingFiles((prev) => [...prev, entry])
-  }, [])
 
   const dismissMissingFile = useCallback((entry: MissingFileEntry) => {
     setDismissedFileKeys((prev) => new Set(prev).add(entry.key))
@@ -149,7 +132,6 @@ export function useDiagnostics({
         newIcon = await addMiscIcon()
       }
       if (!newPath && !newIcon) return
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => {
           if (n.id !== entry.ownerId) return n
@@ -164,28 +146,31 @@ export function useDiagnostics({
           return { ...n, data: d }
         })
       )
-      setMissingFiles((prev) => prev.filter((m) => m.key !== entry.key))
     },
-    [currentPath, pushSnapshot, setNodes]
+    [currentPath, setNodes]
   )
 
-  // Missing-file rows still awaiting a decision (dismissed ones hidden).
-  const visibleMissingFiles = useMemo(
-    () => missingFiles.filter((m) => !dismissedFileKeys.has(m.key)),
-    [missingFiles, dismissedFileKeys]
-  )
+  // Missing-file rows still awaiting a decision: not dismissed, and still referenced.
+  const [nodes] = useDiagramField(store, 'nodes')
+  const [legend] = useDiagramField(store, 'legend')
+  const visibleMissingFiles = useMemo(() => {
+    if (missingFiles.length === 0) return missingFiles
+    const referenced = new Map(
+      collectResourceRefs(nodes, legend).map((ref) => [ref.key, ref.relativePath])
+    )
+    return missingFiles.filter(
+      (m) => !dismissedFileKeys.has(m.key) && referenced.get(m.key) === m.relativePath
+    )
+  }, [missingFiles, dismissedFileKeys, nodes, legend])
 
   return {
     diagnostics,
     hierarchyLoadNotes,
     setHierarchyLoadNotes,
-    stagedFileRemovals,
-    setStagedFileRemovals,
     visibleMissingFiles,
     runSync,
     scanMissingFiles,
-    stageMissingFileRemoval,
-    unstageMissingFileRemoval,
+    removeMissingFile,
     dismissMissingFile,
     relinkMissingFile
   }

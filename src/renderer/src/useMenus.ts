@@ -48,6 +48,8 @@ export interface MenuInputs {
   pasteFromClipboard: () => void
   duplicateSelected: () => void
   selectAll: () => void
+  canReselect: boolean
+  reselect: () => void
   reverseEdges: (ids: string[]) => void
   toggleStyleBrush: () => void
   pasteStyleToSelection: () => void
@@ -134,6 +136,8 @@ export function useMenus(inputs: MenuInputs): {
     pasteFromClipboard,
     duplicateSelected,
     selectAll,
+    canReselect,
+    reselect,
     reverseEdges,
     toggleStyleBrush,
     pasteStyleToSelection,
@@ -315,6 +319,13 @@ export function useMenus(inputs: MenuInputs): {
       // as the keyboard shortcut, avoids a synchronous clipboard read on
       // every render just to compute this menu's enabled state.
       { label: 'Paste', accelerator: acceleratorFor('edit.paste'), onSelect: pasteFromClipboard },
+      {
+        label: 'Reselect',
+        separatorBefore: true,
+        accelerator: acceleratorFor('selection.reselect'),
+        disabled: !canReselect,
+        onSelect: reselect
+      },
       {
         label: 'Align / Distribute…',
         separatorBefore: true,

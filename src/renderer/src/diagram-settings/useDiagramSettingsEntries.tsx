@@ -145,7 +145,6 @@ export function useDiagramSettingsEntries({
           mixed={false}
           options={fontOptions}
           onChange={(v) => onChangeFontFamily(v === '' ? undefined : v)}
-          pushSnapshot={() => {}}
         />
       )
     },
@@ -168,7 +167,6 @@ export function useDiagramSettingsEntries({
               })
             )
           }
-          pushSnapshot={() => {}}
         />
       )
     },
@@ -191,7 +189,6 @@ export function useDiagramSettingsEntries({
               })
             )
           }
-          pushSnapshot={() => {}}
         />
       )
     },

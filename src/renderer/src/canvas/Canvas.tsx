@@ -38,9 +38,8 @@ import {
   SelectionMode,
   addEdge,
   applyEdgeChanges,
+  applyNodeChanges,
   reconnectEdge,
-  useNodesState,
-  useEdgesState,
   useReactFlow,
   useStoreApi,
   useUpdateNodeInternals,
@@ -50,6 +49,7 @@ import {
   type HandleType,
   type Node,
   type NodeChange,
+  type EdgeChange,
   type OnBeforeDelete,
   type OnConnectStartParams
 } from '@xyflow/react'
@@ -64,11 +64,8 @@ import {
   type EdgeLabelBackground,
   type EdgeStyle,
   type GravityPreset,
-  type VisibilitySet,
-  type Story,
   type IconRef,
   type IconSlot,
-  type JsonValue,
   type LinePoint,
   type MetadataEntry,
   type NodeStyle,
@@ -197,6 +194,11 @@ import type { TransformPatch } from '../properties/transformPatch'
 import { useTheme } from '../styling/theme'
 import { useEventCallback } from './useEventCallback'
 import { useHistory } from './useHistory'
+import { useFocusSteps } from './useFocusSteps'
+import { useReselect } from './useReselect'
+import { useHiddenChange } from './useHiddenChange'
+import { createDiagramStore } from './diagramStore'
+import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
 import type { CanvasApi } from './canvasApi'
 import { useSearch } from '../search/useSearch'
@@ -267,9 +269,23 @@ const MINIMAP_HEIGHT = 150
 
 function CanvasInner(): React.JSX.Element {
   const { theme, setTheme, resetTheme } = useTheme()
-  const [nodes, setNodes, onNodesChangeBase] = useNodesState<Node>([])
-  const [edges, setEdges, onEdgesChangeBase] = useEdgesState<Edge>([])
-  const carryPoints = useCarryEdgePoints(nodes, edges, setEdges)
+  const [store] = useState(createDiagramStore)
+  const [nodes, setNodes] = useDiagramField(store, 'nodes')
+  const [edges, setEdges] = useDiagramField(store, 'edges')
+  const onNodesChangeBase = useCallback(
+    (changes: NodeChange[]) => setNodes((current) => applyNodeChanges(changes, current)),
+    [setNodes]
+  )
+  const onEdgesChangeBase = useCallback(
+    (changes: EdgeChange[]) => setEdges((current) => applyEdgeChanges(changes, current)),
+    [setEdges]
+  )
+  // Points carried along with a move are part of that move, not a change of their own.
+  const carryEdges = useCallback(
+    (action: React.SetStateAction<Edge[]>) => store.quietly(() => setEdges(action)),
+    [store, setEdges]
+  )
+  const carryPoints = useCarryEdgePoints(nodes, edges, carryEdges)
   const [currentPath, setCurrentPath] = useState<string | null>(null)
   // This window's crash-recovery identity before it's ever been saved —
   // see ADR 0040. Assigned by main at window creation, carried
@@ -303,30 +319,32 @@ function CanvasInner(): React.JSX.Element {
   // What the loaded file says about the installed icon packs it uses (ADR 0188): the text the
   // Diagnostics panel shows for a pack this machine lacks, and what a save keeps for it.
   const [iconPackNotes, setIconPackNotes] = useState<IconPackNote[]>([])
-  const [diagramMetadata, setDiagramMetadata] = useState<Record<string, JsonValue>>({})
-  const [requiredTags, setRequiredTags] = useState<RequiredTagDefinition[]>([])
+  const [diagramMetadata, setDiagramMetadata] = useDiagramField(store, 'metadata')
+  const [requiredTags, setRequiredTags] = useDiagramField(store, 'requiredTags')
   // Line bend preset catalog — same file-scoped,
   // persisted treatment as highlights/legend above. Raw/possibly-empty;
   // effectiveGravityPresets resolves "empty" to this app's own built-in
   // four wherever it's actually consumed (DiagramContext's own value below).
-  const [gravityPresets, setGravityPresets] = useState<GravityPreset[]>([])
+  const [gravityPresets, setGravityPresets] = useDiagramField(store, 'gravityPresets')
   // Diagram-level override for max connection points per side
   // (ADR 0052): undefined means "not overridden," same file-scoped/reset-
   // on-load treatment as gravityPresets above.
-  const [diagramMaxConnectionPointsPerSide, setDiagramMaxConnectionPointsPerSide] = useState<
-    number | undefined
-  >(undefined)
+  const [diagramMaxConnectionPointsPerSide, setDiagramMaxConnectionPointsPerSide] = useDiagramField(
+    store,
+    'maxConnectionPointsPerSide'
+  )
   // The diagram's own font, same file-scoped treatment as the override above.
-  const [diagramFontFamily, setDiagramFontFamily] = useState<string | undefined>(undefined)
-  const [diagramEdgeLabelBackground, setDiagramEdgeLabelBackground] = useState<
-    EdgeLabelBackground | undefined
-  >(undefined)
+  const [diagramFontFamily, setDiagramFontFamily] = useDiagramField(store, 'fontFamily')
+  const [diagramEdgeLabelBackground, setDiagramEdgeLabelBackground] = useDiagramField(
+    store,
+    'edgeLabelBackground'
+  )
   // The catalogue of visibility sets (ADR 0194): file-scoped and persisted like the legend, reset
   // on load. Which sets are shown is session state and is not kept here.
-  const [visibilitySets, setVisibilitySets] = useState<VisibilitySet[]>([])
+  const [visibilitySets, setVisibilitySets] = useDiagramField(store, 'visibilitySets')
   // The stories told over those sets (ADR 0194): file-scoped and persisted the same way. The step
   // being shown is session state and lives in the story hook.
-  const [stories, setStories] = useState<Story[]>([])
+  const [stories, setStories] = useDiagramField(store, 'stories')
   // Which sets are hidden right now: session state, never saved, empty when a diagram opens.
   const [hiddenSetIds, setHiddenSetIds] = useState<Set<string>>(() => new Set())
   // The rule of ADR 0194 for the current catalogue and choice: whether an element is visible.
@@ -424,7 +442,7 @@ function CanvasInner(): React.JSX.Element {
   const flowWrapperRef = useRef<HTMLDivElement>(null)
 
   // Latest nodes/edges mirrored into a ref (from an effect), so callbacks that only read the
-  // current graph (pushSnapshot, undo/redo, openNotesPanel) needn't list nodes/edges in their
+  // current graph (openNotesPanel and the like) needn't list nodes/edges in their
   // useCallback deps. Those callbacks go through the memoized DiagramContext value;
   // churning their identity on every change re-rendered every node and edge on every edit, drag and
   // hover. Reading a ref inside a callback, not during render, is allowed by the
@@ -455,25 +473,21 @@ function CanvasInner(): React.JSX.Element {
   // onReconnectEnd already owns, reset in onReconnectEnd when the gesture ends.
   const isReconnectingRef = useRef(false)
 
-  const {
-    past,
-    future,
-    setPast,
-    setFuture,
-    pushSnapshot,
-    beginContinuousEdit,
-    endContinuousEdit,
-    isContinuousEdit,
-    undo,
-    redo
-  } = useHistory({ graphRef, setNodes, setEdges, markDirty })
+  const { canUndo, canRedo, beginContinuousEdit, endContinuousEdit } = useHistory(
+    store,
+    preferences.undoSteps
+  )
+  const hiddenChange = useHiddenChange(store, hiddenSetIds)
+  const { undo, redo } = hiddenChange
+  useEffect(() => store.onEdit(markDirty), [store, markDirty])
+  useFocusSteps(store)
 
   const canvasApi: CanvasApi = {
     rfInstance,
+    store,
     graphRef,
     setNodes,
     setEdges,
-    pushSnapshot,
     markDirty,
     currentPath
   }
@@ -579,13 +593,10 @@ function CanvasInner(): React.JSX.Element {
     diagnostics,
     hierarchyLoadNotes,
     setHierarchyLoadNotes,
-    stagedFileRemovals,
-    setStagedFileRemovals,
     visibleMissingFiles,
     runSync,
     scanMissingFiles,
-    stageMissingFileRemoval,
-    unstageMissingFileRemoval,
+    removeMissingFile,
     dismissMissingFile,
     relinkMissingFile
   } = useDiagnostics(canvasApi)
@@ -600,7 +611,7 @@ function CanvasInner(): React.JSX.Element {
     renameEdgeDirectionSet,
     updateEdgeDirectionSetStyle,
     deleteEdgeDirectionSet
-  } = useEdgeDirectionSets(canvasApi, { setPast, setFuture })
+  } = useEdgeDirectionSets(canvasApi)
 
   const {
     notesPanelNodeId,
@@ -738,7 +749,11 @@ function CanvasInner(): React.JSX.Element {
     openNotesKey: [...noteWindows.openIds].join('\n'),
     reloadHubRef
   })
-  const { clear: clearOutsideChanges, reset: resetOutsideChanges } = outsideChanges
+  const {
+    clear: clearOutsideChanges,
+    reset: resetOutsideChanges,
+    recheck: recheckOutsideChanges
+  } = outsideChanges
 
   const {
     security,
@@ -753,27 +768,15 @@ function CanvasInner(): React.JSX.Element {
     updateNodeSecurityCell,
     removeSecurityThreat,
     removeSecurityEntity
-  } = useThreatMatrix(canvasApi, persona, { setPast, setFuture })
+  } = useThreatMatrix(canvasApi, persona)
 
-  // Wraps the raw onNodesChange from useNodesState to snapshot at the right
-  // granularity: once per discrete change (remove/add/replace, or a position change with no
-  // dragging flag at all), once at the *start* of a continuous drag/resize (via
-  // beginContinuousEdit, which itself no-ops on subsequent mid-drag calls), never on pure
-  // selection changes.
+  // A drag or a resize is one undo step from its start to its end, however many changes it reports;
+  // the store makes the steps of everything else by itself.
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
-      const { starting, ending, discrete } = classifyNodeChanges(changes)
+      const { starting, ending } = classifyNodeChanges(changes)
       if (starting) beginContinuousEdit()
-      else if (discrete) {
-        // A drag that writes into an element's data holds its one snapshot already: what it writes
-        // comes back as a `replace`, which must not add another.
-        if (isContinuousEdit() && changes.every((c) => c.type === 'replace')) markDirty()
-        else pushSnapshot()
-      }
       if (ending) endContinuousEdit()
-      // A move that has happened is a change to save (ADR 0040). The arrow keys report theirs the
-      // way a drag letting go does, so no snapshot comes with them and nothing else would say so.
-      if (changes.some((c) => c.type === 'position' && c.dragging === false)) markDirty()
       // Deleting a container promotes its children instead of removing them (ADR 0012), handled
       // apart from React Flow's default remove-change application. RF cascades a delete to every
       // descendant, but onBeforeDelete (resolveDeletion) has already cut that down to
@@ -800,17 +803,7 @@ function CanvasInner(): React.JSX.Element {
         )
       }
     },
-    [
-      onNodesChangeBase,
-      pushSnapshot,
-      beginContinuousEdit,
-      endContinuousEdit,
-      isContinuousEdit,
-      markDirty,
-      nodes,
-      setNodes,
-      setEdges
-    ]
+    [onNodesChangeBase, beginContinuousEdit, endContinuousEdit, nodes, setNodes, setEdges]
   )
 
   // Narrows React Flow's cascading delete to what was actually asked for: a
@@ -823,20 +816,15 @@ function CanvasInner(): React.JSX.Element {
     []
   )
 
-  // Edges have no drag/resize concept — every non-select change is already
-  // discrete (remove/add/replace), so this is simpler than onNodesChange.
   const onEdgesChange = useCallback(
     (changes: Parameters<typeof onEdgesChangeBase>[0]) => {
-      // A gesture that opened its undo step (beginContinuousEdit) already has its snapshot, so an
-      // edge-data update inside it, such as sliding a label, does not add one per move.
-      if (changes.some((change) => change.type !== 'select') && !isContinuousEdit()) pushSnapshot()
       // An edge updating its own data comes back as a `replace` with the ends the canvas attached by
       // itself filled in; the stored edge keeps them empty.
       if (changes.some((change) => change.type === 'replace')) {
         setEdges((stored) => applyEdgeChanges(keepAutoEnds(changes, stored), stored))
       } else onEdgesChangeBase(changes)
     },
-    [onEdgesChangeBase, pushSnapshot, isContinuousEdit, setEdges]
+    [onEdgesChangeBase, setEdges]
   )
 
   const openContextMenu = useCallback((x: number, y: number, items: ContextMenuItem[]) => {
@@ -879,10 +867,9 @@ function CanvasInner(): React.JSX.Element {
     (ids: string[]) => {
       if (ids.length === 0) return
       const idSet = new Set(ids)
-      pushSnapshot()
       setEdges((eds) => eds.map((e) => (idSet.has(e.id) ? reverseEdgeDirection(e) : e)))
     },
-    [pushSnapshot, setEdges]
+    [setEdges]
   )
 
   const openIconPicker = useCallback((nodeId: string, anchorRect: DOMRect) => {
@@ -940,7 +927,6 @@ function CanvasInner(): React.JSX.Element {
             {
               label: 'Remove point',
               onSelect: () => {
-                pushSnapshot()
                 setEdges((eds) =>
                   eds.map((e) =>
                     e.id === edge.id
@@ -972,7 +958,6 @@ function CanvasInner(): React.JSX.Element {
       {
         label: 'Attach automatically',
         onSelect: () => {
-          pushSnapshot()
           setEdges((eds) =>
             eds.map((e) =>
               e.id === edge.id ? { ...e, sourceHandle: null, targetHandle: null } : e
@@ -985,7 +970,6 @@ function CanvasInner(): React.JSX.Element {
         onSelect: () => {
           const picked = currentAutoHandles().get(edge.id)
           if (!picked) return
-          pushSnapshot()
           setEdges((eds) =>
             eds.map((e) =>
               e.id === edge.id
@@ -1073,7 +1057,6 @@ function CanvasInner(): React.JSX.Element {
             newPoints = [newPoint]
             newRoutingStyle = 'catmullRom'
           }
-          pushSnapshot()
           setEdges((eds) =>
             eds.map((e) =>
               e.id === edge.id
@@ -1102,7 +1085,6 @@ function CanvasInner(): React.JSX.Element {
           reverseTargetIds.length > 1 ? `Reset route (${reverseTargetIds.length})` : 'Reset route',
         onSelect: () => {
           const ids = new Set(reverseTargetIds)
-          pushSnapshot()
           setEdges((eds) =>
             eds.map((e) => {
               if (!ids.has(e.id)) return e
@@ -1211,7 +1193,6 @@ function CanvasInner(): React.JSX.Element {
         element.changeType
       )
       if (!result.ok) return result.message
-      pushSnapshot()
       setNodes(result.nodes)
       setEdges(result.edges)
       setChangesRefreshTick((tick) => tick + 1)
@@ -1318,7 +1299,7 @@ function CanvasInner(): React.JSX.Element {
       setGravityPresets(presets)
       markDirty()
     },
-    [markDirty]
+    [markDirty, setGravityPresets]
   )
 
   const updateDiagramMaxConnectionPointsPerSide = useCallback(
@@ -1326,7 +1307,7 @@ function CanvasInner(): React.JSX.Element {
       setDiagramMaxConnectionPointsPerSide(value)
       markDirty()
     },
-    [markDirty]
+    [markDirty, setDiagramMaxConnectionPointsPerSide]
   )
 
   const updateDiagramFontFamily = useCallback(
@@ -1334,7 +1315,7 @@ function CanvasInner(): React.JSX.Element {
       setDiagramFontFamily(value)
       markDirty()
     },
-    [markDirty]
+    [markDirty, setDiagramFontFamily]
   )
 
   const updateDiagramEdgeLabelBackground = useCallback(
@@ -1342,7 +1323,7 @@ function CanvasInner(): React.JSX.Element {
       setDiagramEdgeLabelBackground(value)
       markDirty()
     },
-    [markDirty]
+    [markDirty, setDiagramEdgeLabelBackground]
   )
 
   const updateRequiredTags = useCallback(
@@ -1351,7 +1332,7 @@ function CanvasInner(): React.JSX.Element {
       runSync(tags)
       markDirty()
     },
-    [runSync, markDirty]
+    [runSync, markDirty, setRequiredTags]
   )
 
   const {
@@ -1482,7 +1463,6 @@ function CanvasInner(): React.JSX.Element {
         sourceHandle: dropped.sourceHandle === AUTO_HANDLE ? null : dropped.sourceHandle,
         targetHandle: dropped.targetHandle === AUTO_HANDLE ? null : dropped.targetHandle
       }
-      pushSnapshot()
       setEdges((eds) => {
         const byId = new Map(nodes.map((n) => [n.id, n]))
         const sourceNode = byId.get(connection.source)
@@ -1528,7 +1508,7 @@ function CanvasInner(): React.JSX.Element {
           : withNew
       })
     },
-    [nodes, setEdges, pushSnapshot, requiredTags, newEdgeStyle, edgeDirectionSets]
+    [nodes, setEdges, requiredTags, newEdgeStyle, edgeDirectionSets]
   )
 
   // Grabbing an existing edge's own endpoint and redropping it elsewhere —
@@ -1540,7 +1520,6 @@ function CanvasInner(): React.JSX.Element {
   // fits better as "top") without deleting and redrawing the whole edge.
   const onReconnect = useCallback(
     (oldEdge: Edge, dropped: Connection) => {
-      pushSnapshot()
       const newConnection: Connection = {
         ...dropped,
         sourceHandle: dropped.sourceHandle === AUTO_HANDLE ? null : dropped.sourceHandle,
@@ -1567,7 +1546,7 @@ function CanvasInner(): React.JSX.Element {
         })
       })
     },
-    [setEdges, pushSnapshot]
+    [setEdges]
   )
 
   const onConnectStart = useCallback((_event: unknown, params: OnConnectStartParams) => {
@@ -1616,7 +1595,6 @@ function CanvasInner(): React.JSX.Element {
       presetId?: string,
       kindId?: string
     ) => {
-      pushSnapshot()
       setNodes((nds) => {
         const byId = new Map(nds.map((n) => [n.id, n]))
         const parent = containerHolding(
@@ -1713,7 +1691,6 @@ function CanvasInner(): React.JSX.Element {
       })
     },
     [
-      pushSnapshot,
       setNodes,
       requiredTags,
       preferences.defaultStyles.entity,
@@ -1826,7 +1803,6 @@ function CanvasInner(): React.JSX.Element {
   )
 
   const addEntityNode = useCallback(() => {
-    pushSnapshot()
     const id = newNodeId('entity')
     const width = ENTITY_MIN_WIDTH * 2
     const height = ENTITY_MIN_HEIGHT * 2
@@ -1846,10 +1822,9 @@ function CanvasInner(): React.JSX.Element {
         }
       }
     ])
-  }, [setNodes, pushSnapshot, spawnPosition, requiredTags, preferences.defaultStyles.entity])
+  }, [setNodes, spawnPosition, requiredTags, preferences.defaultStyles.entity])
 
   const addTextNode = useCallback(() => {
-    pushSnapshot()
     const id = newNodeId('text')
     const width = TEXT_MIN_WIDTH * 3
     const height = TEXT_MIN_HEIGHT * 2
@@ -1869,12 +1844,11 @@ function CanvasInner(): React.JSX.Element {
         }
       }
     ])
-  }, [setNodes, pushSnapshot, spawnPosition, preferences.defaultStyles.text])
+  }, [setNodes, spawnPosition, preferences.defaultStyles.text])
 
   // A stencil of the given kind (ADR 0080) near the viewport centre.
   const addStencilNode = useCallback(
     (kindId: string) => {
-      pushSnapshot()
       const kind = stencilKind(kindId)
       const id = newNodeId('stencil')
       setNodes((nds) => [
@@ -1893,19 +1867,18 @@ function CanvasInner(): React.JSX.Element {
         }
       ])
     },
-    [setNodes, pushSnapshot, spawnPosition]
+    [setNodes, spawnPosition]
   )
 
   // Changes the kind of these stencils, one undo step (ADR 0080).
   const setStencilKind = useCallback(
     (nodeIds: string[], kindId: string) => {
       const ids = new Set(nodeIds)
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => (ids.has(n.id) && n.type === 'stencil' ? swapStencilKind(n, kindId) : n))
       )
     },
-    [setNodes, pushSnapshot]
+    [setNodes]
   )
 
   // Sets how these ends finish and how far they reach, and whether these events start a flow or sit
@@ -1914,7 +1887,6 @@ function CanvasInner(): React.JSX.Element {
   const setStencilState = useCallback(
     (nodeIds: string[], change: { outcome?: string; reach?: string; flowPosition?: string }) => {
       const ids = new Set(nodeIds)
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => {
           if (!ids.has(n.id) || n.type !== 'stencil') return n
@@ -1934,7 +1906,7 @@ function CanvasInner(): React.JSX.Element {
         })
       )
     },
-    [setNodes, pushSnapshot]
+    [setNodes]
   )
 
   // Moves the label of these small shapes to another side, or sets it free where it is, one undo
@@ -1942,7 +1914,6 @@ function CanvasInner(): React.JSX.Element {
   const setStencilLabelPosition = useCallback(
     (nodeIds: string[], position: LabelPosition) => {
       const ids = new Set(nodeIds)
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) => {
           if (!ids.has(n.id) || n.type !== 'stencil') return n
@@ -1971,14 +1942,13 @@ function CanvasInner(): React.JSX.Element {
         })
       )
     },
-    [setNodes, pushSnapshot]
+    [setNodes]
   )
 
   // Moves the label of these containers to another side, one undo step.
   const setContainerLabelSide = useCallback(
     (nodeIds: string[], side: ContainerLabelSide) => {
       const ids = new Set(nodeIds)
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) =>
           ids.has(n.id) && n.type === 'container'
@@ -1987,11 +1957,10 @@ function CanvasInner(): React.JSX.Element {
         )
       )
     },
-    [setNodes, pushSnapshot]
+    [setNodes]
   )
 
   const addContainerNode = useCallback(() => {
-    pushSnapshot()
     const id = newNodeId('container')
     const width = CONTAINER_MIN_WIDTH * 2
     const height = CONTAINER_MIN_HEIGHT * 1.5
@@ -2021,11 +1990,11 @@ function CanvasInner(): React.JSX.Element {
         }
       }
     ])
-  }, [setNodes, pushSnapshot, spawnPosition, requiredTags, preferences.defaultStyles.container])
+  }, [setNodes, spawnPosition, requiredTags, preferences.defaultStyles.container])
 
   // Bulk counterpart to addEntityNode/addContainerNode for a
   // table paste, whose elements arrive with their metadata and note. One
-  // pushSnapshot/setNodes for the whole batch (one undo step), laid out in
+  // setNodes for the whole batch (one undo step), laid out in
   // a grid centered on the viewport rather than spawnPosition's small
   // per-click jitter (which exists to keep repeated single clicks visibly
   // apart, not to lay out a deliberate batch). nextZIndex is recomputed
@@ -2038,7 +2007,6 @@ function CanvasInner(): React.JSX.Element {
       // Ids are made up front: the notes below are kept by node id, and an updater function may run
       // more than once.
       const ids = elements.map(() => newNodeId(type))
-      pushSnapshot()
       const width = type === 'entity' ? ENTITY_MIN_WIDTH * 2 : CONTAINER_MIN_WIDTH * 2
       const height = type === 'entity' ? ENTITY_MIN_HEIGHT * 2 : CONTAINER_MIN_HEIGHT * 1.5
       const gap = 40
@@ -2102,7 +2070,6 @@ function CanvasInner(): React.JSX.Element {
     [
       setNodes,
       setNoteShadows,
-      pushSnapshot,
       rfInstance,
       preferences.defaultStyles.entity,
       preferences.defaultStyles.container
@@ -2114,7 +2081,6 @@ function CanvasInner(): React.JSX.Element {
   // in LineNode.tsx keeps them after any edit, so a freshly spawned line
   // and a freshly edited one look consistent.
   const addLineNode = useCallback(() => {
-    pushSnapshot()
     const id = newNodeId('line')
     const lineLength = 160
     const width = lineLength + LINE_BOUNDS_PADDING * 2
@@ -2141,7 +2107,7 @@ function CanvasInner(): React.JSX.Element {
         }
       }
     ])
-  }, [setNodes, pushSnapshot, spawnPosition])
+  }, [setNodes, spawnPosition])
 
   // Alignment guides and snap-to-shape while dragging (ADR 0019), shared by onNodeDrag (every tick)
   // and onNodeDragStop (once more on release, which is necessary; see there). Snap comes from the
@@ -2230,8 +2196,8 @@ function CanvasInner(): React.JSX.Element {
   )
 
   // Drag into/out of a container: fires once at the end of a drag, after onNodesChange has applied
-  // the final positions (so each node's `.position` is its drop position). No pushSnapshot:
-  // reparenting belongs to the gesture whose start already snapshotted via beginContinuousEdit.
+  // the final positions (so each node's `.position` is its drop position). Reparenting is part of
+  // the drag's undo step, which closes only after this.
   //
   // React Flow's third callback arg is every node that moved in the drag, not just the one under
   // the cursor, and a multi-selected drag must reparent each against its own geometry, or only the
@@ -2320,7 +2286,6 @@ function CanvasInner(): React.JSX.Element {
   // out of its existing container.
   const attachContainedNodes = useCallback(
     (containerId: string) => {
-      pushSnapshot()
       setNodes((nds) => {
         const byId = new Map(nds.map((n) => [n.id, n]))
         const container = byId.get(containerId)
@@ -2370,7 +2335,7 @@ function CanvasInner(): React.JSX.Element {
         return sortNodesForHierarchy(updated)
       })
     },
-    [pushSnapshot, rfInstance, setNodes]
+    [rfInstance, setNodes]
   )
 
   // One-click inverse of drag-out / "Attach contained entities" (ADR 0012):
@@ -2378,7 +2343,6 @@ function CanvasInner(): React.JSX.Element {
   // to absolute so it doesn't jump. Any node type can be a container child.
   const detachFromParent = useCallback(
     (nodeId: string) => {
-      pushSnapshot()
       setNodes((nds) => {
         const byId = new Map(nds.map((n) => [n.id, n]))
         const node = byId.get(nodeId)
@@ -2388,7 +2352,7 @@ function CanvasInner(): React.JSX.Element {
         return sortNodesForHierarchy(nds.map((n) => (n.id === nodeId ? detached : n)))
       })
     },
-    [pushSnapshot, setNodes]
+    [setNodes]
   )
 
   const selectAll = useCallback(() => {
@@ -2400,6 +2364,13 @@ function CanvasInner(): React.JSX.Element {
       eds.map((e) => (e.selected || !isVisibleElement(setIdsOf(e)) ? e : { ...e, selected: true }))
     )
   }, [setNodes, setEdges, isVisibleElement])
+
+  // A hidden element is never selected (ADR 0194).
+  const canSelect = useCallback(
+    (item: Node | Edge) => isVisibleElement(setIdsOf(item)),
+    [isVisibleElement]
+  )
+  const { canReselect, reselect } = useReselect(store, canSelect)
 
   const deselectAll = useCallback(() => {
     setNodes((nds) => nds.map((n) => (n.selected ? { ...n, selected: false } : n)))
@@ -2476,7 +2447,6 @@ function CanvasInner(): React.JSX.Element {
   const duplicateSelected = useCallback(() => {
     const selected = nodes.filter((n) => n.selected)
     if (selected.length === 0) return
-    pushSnapshot()
     // Ids are made here, not in the updater, which may run more than once and whose ids the notes
     // below are kept by.
     const clones = selected.map((n) => {
@@ -2492,7 +2462,7 @@ function CanvasInner(): React.JSX.Element {
     })
     setNodes((nds) => [...nds.map((n) => (n.selected ? { ...n, selected: false } : n)), ...clones])
     carryNotes(selected.map((from, i) => ({ from, to: clones[i].id })))
-  }, [nodes, setNodes, pushSnapshot, carryNotes])
+  }, [nodes, setNodes, carryNotes])
 
   // Multi-select resize: every selected node shows its own
   // NodeResizer, but React Flow only resizes the one being dragged. These
@@ -2636,7 +2606,6 @@ function CanvasInner(): React.JSX.Element {
     (axis: 'vertical' | 'horizontal', gapPx: number) => {
       const selected = nodes.filter((n) => n.selected)
       if (selected.length < 2) return
-      pushSnapshot()
       setNodes((nds) => {
         const byId = new Map(nds.map((n) => [n.id, n]))
         const targets = nds.filter((n) => n.selected)
@@ -2669,7 +2638,7 @@ function CanvasInner(): React.JSX.Element {
         })
       })
     },
-    [nodes, setNodes, pushSnapshot]
+    [nodes, setNodes]
   )
 
   // "Tidy up": the selected elements are laid out in layers that follow the edges between them, one
@@ -2686,7 +2655,6 @@ function CanvasInner(): React.JSX.Element {
         showAlert(tidyRefusal(result.reason))
         return
       }
-      pushSnapshot()
       setNodes(result.nodes)
       setEdges(result.edges)
       if (result.notice) showAlert(result.notice)
@@ -2696,7 +2664,6 @@ function CanvasInner(): React.JSX.Element {
       edges,
       setNodes,
       setEdges,
-      pushSnapshot,
       diagramMaxConnectionPointsPerSide,
       preferences.maxConnectionPointsPerSide
     ]
@@ -2747,7 +2714,6 @@ function CanvasInner(): React.JSX.Element {
       currentPath
     )
 
-    pushSnapshot()
     // sortNodesForHierarchy: a pasted container + its children can arrive in
     // any order, and React Flow requires a parent earlier in the array than
     // its children — see remapForPaste (ADR 0012). Captured out of the
@@ -2774,16 +2740,7 @@ function CanvasInner(): React.JSX.Element {
     // (clipboard.ts) never makes a broken reference resolve on its own, so
     // this is still the only thing that actually tells the user.
     void scanMissingFiles(nextNodes, legend, currentPath)
-  }, [
-    rfInstance,
-    pushSnapshot,
-    setNodes,
-    setEdges,
-    currentPath,
-    legend,
-    scanMissingFiles,
-    keepNewNotes
-  ])
+  }, [rfInstance, setNodes, setEdges, currentPath, legend, scanMissingFiles, keepNewNotes])
 
   const cutSelection = useCallback(async (): Promise<void> => {
     const selectedNodes = nodes.filter((n) => n.selected)
@@ -2799,10 +2756,7 @@ function CanvasInner(): React.JSX.Element {
 
   // Property panel writes — bypass onNodesChange/onEdgesChange
   // entirely (direct setNodes/setEdges), same as IconPicker's onPick already
-  // does. Undo grouping is the caller's job: PropertyPanel brackets each
-  // field's edit session with beginContinuousEdit/endContinuousEdit (color/
-  // number inputs) or calls pushSnapshot directly (selects), passed straight
-  // through as props rather than duplicated here.
+  // does. The store makes the undo steps: a field being edited is one (useFocusSteps).
   const updateNodeStyle = useCallback(
     (nodeIds: string[], patch: Partial<NodeStyle>) => {
       setNodes((nds) =>
@@ -2850,7 +2804,6 @@ function CanvasInner(): React.JSX.Element {
   // ordering, `nodes` is the only source of truth.
   const reorderNodeZIndex = useCallback(
     (movedId: string, newIndex: number) => {
-      pushSnapshot()
       setNodes((nds) => {
         const orderedDescending = [...nds]
           .map((n) => ({
@@ -2866,12 +2819,11 @@ function CanvasInner(): React.JSX.Element {
         )
       })
     },
-    [setNodes, pushSnapshot]
+    [setNodes]
   )
 
   // Metadata section writes (ADR 0022) — same bypass-onNodesChange pattern
-  // as updateNodeStyle/updateEdgeStyle above; undo grouping is MetadataSection's
-  // own job (it calls pushSnapshot before each commit), not duplicated here.
+  // as updateNodeStyle/updateEdgeStyle above.
   const updateNodeMetadata = useCallback(
     (nodeId: string, metadata: Record<string, MetadataEntry> | undefined) => {
       setNodes((nds) =>
@@ -2906,7 +2858,6 @@ function CanvasInner(): React.JSX.Element {
         side,
         totalCount
       )
-      pushSnapshot()
       setNodes((nds) =>
         nds.map((n) =>
           n.id === nodeId ? { ...n, data: { ...n.data, connectionPoints: points } } : n
@@ -2915,7 +2866,7 @@ function CanvasInner(): React.JSX.Element {
       setEdges((eds) => reassignConnectionPointHandles(eds, nodeId, handleReassignments))
       updateNodeInternals(nodeId)
     },
-    [nodes, setNodes, setEdges, pushSnapshot, updateNodeInternals]
+    [nodes, setNodes, setEdges, updateNodeInternals]
   )
 
   // x/y/width/height are effectively required (or default-sized) fields on
@@ -2973,7 +2924,6 @@ function CanvasInner(): React.JSX.Element {
       requiredTags,
       highlights,
       legend,
-      setLegend,
       gravityPresets,
       diagramMaxConnectionPointsPerSide,
       diagramFontFamily,
@@ -2983,8 +2933,6 @@ function CanvasInner(): React.JSX.Element {
       edgeDirectionSets,
       activeEdgeDirectionSetId,
       security,
-      stagedFileRemovals,
-      setStagedFileRemovals,
       hubDirty,
       setHubDirty,
       noteShadows,
@@ -3048,161 +2996,195 @@ function CanvasInner(): React.JSX.Element {
       stamp?: Stamp,
       opts?: { keepNoteShadows?: boolean }
     ) => {
-      // The hub's baseline: a fresh disk read supplies its stamp; a blank
-      // diagram has none; loading recovered content over an already-read path
-      // keeps the baseline of the file that is really on disk.
-      if (stamp !== undefined) hubBaselineRef.current = { path, stamp }
-      else if (path === null) hubBaselineRef.current = { path: null, stamp: null }
-      const {
-        nodes: openedNodes,
-        edges: openedEdges,
-        metadata: openedMetadata,
-        requiredTags: openedRequiredTags,
-        highlights: openedHighlights,
-        legend: openedLegend,
-        gravityPresets: openedGravityPresets,
-        maxConnectionPointsPerSide: openedMaxConnectionPointsPerSide,
-        fontFamily: openedFontFamily,
-        edgeLabelBackground: openedEdgeLabelBackground,
-        edgeDirectionSets: openedEdgeDirectionSets,
-        activeEdgeDirectionSetId: openedActiveEdgeDirectionSetId,
-        security: openedSecurity,
-        visibilitySets: openedVisibilitySets,
-        stories: openedStories,
-        hierarchyNotes: openedHierarchyNotes
-      } = fromDiagramFile(diagram)
-      // The notes on disk right now, as the elements point at them: what a removal is judged against.
-      // Recovered content loaded over a path already read keeps the baseline of the file on disk.
-      if (stamp !== undefined) savedNotePathsRef.current = notePathsOf(openedNodes)
-      else if (path === null) savedNotePathsRef.current = {}
-      if (stamp !== undefined || path === null) deletedNotesRef.current = {}
-      // Anything the load repaired by itself (a dangling container reference, a missing zIndex, a
-      // required tag reset, a stale security reference, ...) makes the file differ from what is on
-      // disk, so it counts as a change to save (ADR 0040): compare what a save would write with
-      // what was read.
-      const wouldSave = toDiagramFile(
-        syncNodeMetadata(openedNodes, openedRequiredTags, []),
-        syncEdgeMetadata(openedEdges, openedRequiredTags, []),
-        openedMetadata,
-        openedRequiredTags,
-        openedHighlights,
-        openedLegend,
-        openedGravityPresets,
-        openedMaxConnectionPointsPerSide,
-        openedEdgeDirectionSets,
-        openedActiveEdgeDirectionSetId,
-        openedSecurity,
-        openedFontFamily,
-        openedVisibilitySets,
-        openedStories,
-        openedEdgeLabelBackground
-      )
-      // savedWith and iconPacks are written by the save itself, and a zIndex the file leaves out is a
-      // default that never changes how the diagram looks (diagrams written by hand or by
-      // an assistant usually omit it), so none of them counts.
-      const filledZIndex = new Map(wouldSave.nodes.map((n) => [n.id, n.zIndex]))
-      const asRead: DiagramFile = {
-        ...diagram,
-        savedWith: undefined,
-        iconPacks: undefined,
-        nodes: diagram.nodes.map((n) =>
-          n.zIndex === undefined ? { ...n, zIndex: filledZIndex.get(n.id) } : n
+      // What was judged against the file before this load, to go back to if a reload is undone.
+      const earlier = { baseline: hubBaselineRef.current, notePaths: savedNotePathsRef.current }
+      const read = (): void => {
+        // The hub's baseline: a fresh disk read supplies its stamp; a blank
+        // diagram has none; loading recovered content over an already-read path
+        // keeps the baseline of the file that is really on disk.
+        if (stamp !== undefined) hubBaselineRef.current = { path, stamp }
+        else if (path === null) hubBaselineRef.current = { path: null, stamp: null }
+        const {
+          nodes: openedNodes,
+          edges: openedEdges,
+          metadata: openedMetadata,
+          requiredTags: openedRequiredTags,
+          highlights: openedHighlights,
+          legend: openedLegend,
+          gravityPresets: openedGravityPresets,
+          maxConnectionPointsPerSide: openedMaxConnectionPointsPerSide,
+          fontFamily: openedFontFamily,
+          edgeLabelBackground: openedEdgeLabelBackground,
+          edgeDirectionSets: openedEdgeDirectionSets,
+          activeEdgeDirectionSetId: openedActiveEdgeDirectionSetId,
+          security: openedSecurity,
+          visibilitySets: openedVisibilitySets,
+          stories: openedStories,
+          hierarchyNotes: openedHierarchyNotes
+        } = fromDiagramFile(diagram)
+        // The notes on disk right now, as the elements point at them: what a removal is judged against.
+        // Recovered content loaded over a path already read keeps the baseline of the file on disk.
+        if (stamp !== undefined) savedNotePathsRef.current = notePathsOf(openedNodes)
+        else if (path === null) savedNotePathsRef.current = {}
+        if (stamp !== undefined || path === null) deletedNotesRef.current = {}
+        // Anything the load repaired by itself (a dangling container reference, a missing zIndex, a
+        // required tag reset, a stale security reference, ...) makes the file differ from what is on
+        // disk, so it counts as a change to save (ADR 0040): compare what a save would write with
+        // what was read.
+        const wouldSave = toDiagramFile(
+          syncNodeMetadata(openedNodes, openedRequiredTags, []),
+          syncEdgeMetadata(openedEdges, openedRequiredTags, []),
+          openedMetadata,
+          openedRequiredTags,
+          openedHighlights,
+          openedLegend,
+          openedGravityPresets,
+          openedMaxConnectionPointsPerSide,
+          openedEdgeDirectionSets,
+          openedActiveEdgeDirectionSetId,
+          openedSecurity,
+          openedFontFamily,
+          openedVisibilitySets,
+          openedStories,
+          openedEdgeLabelBackground
         )
-      }
-      const repairedOnLoad = serializeDiagram(wouldSave) !== serializeDiagram(asRead)
-      // A different diagram entirely — old undo history doesn't apply to
-      // it (and, worse, undoing across a load boundary would try to
-      // restore a previous diagram's nodes into the wrong file context).
-      setPast([])
-      setFuture([])
-      setHubDirty(repairedOnLoad)
-      setNodes(openedNodes)
-      setEdges(openedEdges)
-      // On a large diagram, React Flow's passive ResizeObserver measurement of node handle bounds
-      // can take an unpredictable number of render passes to settle. On the Meridian Rail landscape
-      // (82 nodes, 84 edges), edges silently failed to render, with no error because
-      // @xyflow/react's EdgeWrapper returns null for edges whose endpoints aren't initialized, and
-      // sometimes never caught up. updateNodeInternals measures handle bounds synchronously from
-      // the DOM (@xyflow/system), so forcing it for every just-loaded node makes every edge resolve
-      // immediately instead of racing. Deferred one frame (rAF) because the node elements it
-      // targets by data-id don't exist until this render commits.
-      requestAnimationFrame(() => updateNodeInternals(openedNodes.map((n) => n.id)))
-      setCurrentPath(path)
-      setDiagramMetadata(openedMetadata)
-      setRequiredTags(openedRequiredTags)
-      setHighlights(openedHighlights)
-      // Enabled state is deliberately never loaded from the file — always
-      // starts at none-enabled, ADR 0025's "split persistence" decision.
-      setEnabledHighlightIds(new Set())
-      setLegend(openedLegend)
-      // Shown/hidden state is deliberately never loaded from the file either
-      // — always starts closed, same split-persistence treatment (ADR 0033).
-      setLegendPanelOpen(false)
-      setGravityPresets(openedGravityPresets)
-      setDiagramMaxConnectionPointsPerSide(openedMaxConnectionPointsPerSide)
-      setDiagramFontFamily(openedFontFamily)
-      setDiagramEdgeLabelBackground(openedEdgeLabelBackground)
-      setVisibilitySets(openedVisibilitySets)
-      setStories(openedStories)
-      setHiddenSetIds(new Set())
-      setVisibilitySetsPanelOpen(false)
-      setStoriesPanelOpen(false)
-      resetStories()
-      setEdgeDirectionSets(openedEdgeDirectionSets)
-      setActiveEdgeDirectionSetId(openedActiveEdgeDirectionSetId)
-      setSecurity(openedSecurity)
-      setHierarchyLoadNotes(openedHierarchyNotes)
-      // The version that last wrote this file (ADR 0118): kept so a save does not
-      // lower it, and compared with this app's to warn about a newer file.
-      loadedSavedWithRef.current = diagram.savedWith
-      setIconPackNotes(diagram.iconPacks ?? [])
-      void warnIfSavedWithNewer(path, diagram.savedWith)
-      if (opts?.keepNoteShadows) {
-        // A reload replaces the diagram only — notes are independent files with their
-        // own state. Unsaved note edits are kept (clean copies are just a cache and are
-        // re-read on demand). Edits for an element the reloaded diagram no longer has
-        // can't be shown on it, so they are listed in Diagnostics instead of being dropped.
-        const live = new Set(openedNodes.map((n) => n.id))
-        const kept: Record<string, NoteShadow> = {}
-        let orphaned = 0
-        for (const [id, shadow] of Object.entries(noteShadowsRef.current)) {
-          if (!shadow.dirty) continue
-          kept[id] = shadow
-          if (!live.has(id)) orphaned++
-        }
-        setNoteShadows(kept)
-        if (orphaned > 0) {
-          showAlert(
-            `The reloaded diagram no longer contains ${orphaned} element(s) whose notes had unsaved edits. The edits are kept: see Diagnostics to copy or discard them.`
+        // savedWith and iconPacks are written by the save itself, and a zIndex the file leaves out is a
+        // default that never changes how the diagram looks (diagrams written by hand or by
+        // an assistant usually omit it), so none of them counts.
+        const filledZIndex = new Map(wouldSave.nodes.map((n) => [n.id, n.zIndex]))
+        const asRead: DiagramFile = {
+          ...diagram,
+          savedWith: undefined,
+          iconPacks: undefined,
+          nodes: diagram.nodes.map((n) =>
+            n.zIndex === undefined ? { ...n, zIndex: filledZIndex.get(n.id) } : n
           )
         }
-      } else {
-        setNoteShadows({})
-        closeNoteWindows()
+        const repairedOnLoad = serializeDiagram(wouldSave) !== serializeDiagram(asRead)
+        // A different diagram entirely — old undo history doesn't apply to
+        // it (and, worse, undoing across a load boundary would try to
+        // restore a previous diagram's nodes into the wrong file context).
+        setHubDirty(repairedOnLoad)
+        setNodes(openedNodes)
+        setEdges(openedEdges)
+        // On a large diagram, React Flow's passive ResizeObserver measurement of node handle bounds
+        // can take an unpredictable number of render passes to settle. On the Meridian Rail landscape
+        // (82 nodes, 84 edges), edges silently failed to render, with no error because
+        // @xyflow/react's EdgeWrapper returns null for edges whose endpoints aren't initialized, and
+        // sometimes never caught up. updateNodeInternals measures handle bounds synchronously from
+        // the DOM (@xyflow/system), so forcing it for every just-loaded node makes every edge resolve
+        // immediately instead of racing. Deferred one frame (rAF) because the node elements it
+        // targets by data-id don't exist until this render commits.
+        requestAnimationFrame(() => updateNodeInternals(openedNodes.map((n) => n.id)))
+        setCurrentPath(path)
+        setDiagramMetadata(openedMetadata)
+        setRequiredTags(openedRequiredTags)
+        setHighlights(openedHighlights)
+        // Enabled state is deliberately never loaded from the file — always
+        // starts at none-enabled, ADR 0025's "split persistence" decision.
+        setEnabledHighlightIds(new Set())
+        setLegend(openedLegend)
+        // Shown/hidden state is deliberately never loaded from the file either
+        // — always starts closed, same split-persistence treatment (ADR 0033).
+        setLegendPanelOpen(false)
+        setGravityPresets(openedGravityPresets)
+        setDiagramMaxConnectionPointsPerSide(openedMaxConnectionPointsPerSide)
+        setDiagramFontFamily(openedFontFamily)
+        setDiagramEdgeLabelBackground(openedEdgeLabelBackground)
+        setVisibilitySets(openedVisibilitySets)
+        setStories(openedStories)
+        setHiddenSetIds(new Set())
+        setVisibilitySetsPanelOpen(false)
+        setStoriesPanelOpen(false)
+        resetStories()
+        setEdgeDirectionSets(openedEdgeDirectionSets)
+        setActiveEdgeDirectionSetId(openedActiveEdgeDirectionSetId)
+        setSecurity(openedSecurity)
+        setHierarchyLoadNotes(openedHierarchyNotes)
+        // The version that last wrote this file (ADR 0118): kept so a save does not
+        // lower it, and compared with this app's to warn about a newer file.
+        loadedSavedWithRef.current = diagram.savedWith
+        setIconPackNotes(diagram.iconPacks ?? [])
+        void warnIfSavedWithNewer(path, diagram.savedWith)
+        if (opts?.keepNoteShadows) {
+          // A reload replaces the diagram only — notes are independent files with their
+          // own state. Unsaved note edits are kept (clean copies are just a cache and are
+          // re-read on demand). Edits for an element the reloaded diagram no longer has
+          // can't be shown on it, so they are listed in Diagnostics instead of being dropped.
+          const live = new Set(openedNodes.map((n) => n.id))
+          const kept: Record<string, NoteShadow> = {}
+          let orphaned = 0
+          for (const [id, shadow] of Object.entries(noteShadowsRef.current)) {
+            if (!shadow.dirty) continue
+            kept[id] = shadow
+            if (!live.has(id)) orphaned++
+          }
+          setNoteShadows(kept)
+          if (orphaned > 0) {
+            showAlert(
+              `The reloaded diagram no longer contains ${orphaned} element(s) whose notes had unsaved edits. The edits are kept: see Diagnostics to copy or discard them.`
+            )
+          }
+        } else {
+          setNoteShadows({})
+          closeNoteWindows()
+        }
+        resetOutsideChanges()
+        setContextMenu(null)
+        setIconPicker(null)
+        setColorPicker(null)
+        setLinePicker(null)
+        setNotesPanelNodeId(null)
+        setDiagnosticsPanelOpen(false)
+        setHighlightsPanelOpen(false)
+        setPreferencesPanelOpen(false)
+        setAlignDistributePanelOpen(false)
+        setDiagramSettingsPanelOpen(false)
+        setReferencesPanelOpen(false)
+        setChangesPanelOpen(false)
+        setChangesDiff(null)
+        setReferenceWindows([])
+        resetSearch()
+        // Defensive, per ADR 0022 — reconcile against hand-edited drift on
+        // every load, not just when the template is edited from within the app.
+        runSync(openedRequiredTags)
+        // Surface missing referenced files in Diagnostics.
+        void scanMissingFiles(openedNodes, openedLegend, path)
       }
-      resetOutsideChanges()
-      setContextMenu(null)
-      setIconPicker(null)
-      setColorPicker(null)
-      setLinePicker(null)
-      setNotesPanelNodeId(null)
-      setDiagnosticsPanelOpen(false)
-      setHighlightsPanelOpen(false)
-      setPreferencesPanelOpen(false)
-      setAlignDistributePanelOpen(false)
-      setDiagramSettingsPanelOpen(false)
-      setReferencesPanelOpen(false)
-      setChangesPanelOpen(false)
-      setChangesDiff(null)
-      setReferenceWindows([])
-      resetSearch()
-      // Defensive, per ADR 0022 — reconcile against hand-edited drift on
-      // every load, not just when the template is edited from within the app.
-      runSync(openedRequiredTags)
-      // Surface missing referenced files in Diagnostics.
-      void scanMissingFiles(openedNodes, openedLegend, path)
+      // A reload of the same file is a step; anything else opens another diagram.
+      const reload = opts?.keepNoteShadows && stamp !== undefined && earlier.baseline.path === path
+      if (!reload) return store.replace(read)
+      // Undoing it brings back what was judged against the older file, so that the next save asks
+      // before writing over what was changed outside (and leaves notes made outside alone). A save
+      // in between has settled both.
+      let later = earlier
+      const swap =
+        (from: () => typeof earlier, to: () => typeof earlier): (() => void) =>
+        (): void => {
+          if (hubBaselineRef.current.stamp !== from().baseline.stamp) return
+          hubBaselineRef.current = to().baseline
+          savedNotePathsRef.current = to().notePaths
+          recheckOutsideChanges()
+        }
+      store.replace(
+        () => {
+          read()
+          later = { baseline: hubBaselineRef.current, notePaths: savedNotePathsRef.current }
+        },
+        {
+          undone: swap(
+            () => later,
+            () => earlier
+          ),
+          redone: swap(
+            () => earlier,
+            () => later
+          )
+        }
+      )
     },
     [
+      store,
       setNodes,
       setEdges,
       runSync,
@@ -3232,15 +3214,20 @@ function CanvasInner(): React.JSX.Element {
       setDiagramSettingsPanelOpen,
       setPreferencesPanelOpen,
       setReferencesPanelOpen,
-      setPast,
-      setFuture,
       setHubDirty,
       setNoteShadows,
       noteShadowsRef,
       setReferenceWindows,
       hubBaselineRef,
       resetOutsideChanges,
-      closeNoteWindows
+      recheckOutsideChanges,
+      closeNoteWindows,
+      setDiagramEdgeLabelBackground,
+      setDiagramFontFamily,
+      setDiagramMaxConnectionPointsPerSide,
+      setDiagramMetadata,
+      setGravityPresets,
+      setRequiredTags
     ]
   )
 
@@ -3289,7 +3276,13 @@ function CanvasInner(): React.JSX.Element {
     updatePreferences
   })
 
-  const { handleLinkClick } = useLinks({ nodes, currentPath, persistDiagram, openContextMenu })
+  const { handleLinkClick } = useLinks({
+    nodes,
+    setNodes,
+    currentPath,
+    persistDiagram,
+    openContextMenu
+  })
 
   const {
     styleBrush,
@@ -3344,6 +3337,7 @@ function CanvasInner(): React.JSX.Element {
       'view.changesSinceLastSave': toggleChangesPanel,
       'view.toggleEdgeAnimation': toggleEdgeAnimation,
       'selection.selectAll': selectAll,
+      'selection.reselect': reselect,
       'selection.tidyUp': () => tidySelected(),
       'edit.duplicate': duplicateSelected,
       // Ctrl+C defers to a live text selection (window.getSelection()) even
@@ -3457,6 +3451,7 @@ function CanvasInner(): React.JSX.Element {
     handleNew,
     handleClose,
     selectAll,
+    reselect,
     tidySelected,
     duplicateSelected,
     copySelection,
@@ -3910,12 +3905,11 @@ function CanvasInner(): React.JSX.Element {
   // Installed icons this machine cannot draw: a pack that is not installed, an icon not in one.
   const iconPackProblems = useIconPackProblems(nodes, legend, iconPackNotes)
   // Count on the View-menu "Diagnostics (N)" label — undecided missing
-  // files + staged removals (a nudge to save) + orphaned note edits + icon pack problems, never
+  // files + orphaned note edits + icon pack problems, never
   // dismissed ones.
   const diagnosticsCount =
     displayedDiagnostics.length +
     visibleMissingFiles.length +
-    stagedFileRemovals.length +
     orphanedEdits.length +
     iconPackProblemCount(iconPackProblems)
 
@@ -3934,8 +3928,8 @@ function CanvasInner(): React.JSX.Element {
     nodes,
     selectedNodes,
     selectedEdges,
-    canUndo: past.length > 0,
-    canRedo: future.length > 0,
+    canUndo,
+    canRedo,
     diagnosticsCount,
     referenceCount: referenceRows.length,
     fitView: () => rfInstance.fitView(),
@@ -3958,6 +3952,8 @@ function CanvasInner(): React.JSX.Element {
     pasteFromClipboard,
     duplicateSelected,
     selectAll,
+    canReselect,
+    reselect,
     reverseEdges,
     toggleStyleBrush,
     pasteStyleToSelection,
@@ -4031,7 +4027,6 @@ function CanvasInner(): React.JSX.Element {
       handleLinkClick,
       beginContinuousEdit,
       endContinuousEdit,
-      pushSnapshot,
       attachContainedNodes,
       detachFromParent,
       groupResize,
@@ -4075,7 +4070,6 @@ function CanvasInner(): React.JSX.Element {
       handleLinkClick,
       beginContinuousEdit,
       endContinuousEdit,
-      pushSnapshot,
       attachContainedNodes,
       detachFromParent,
       groupResize,
@@ -4158,6 +4152,14 @@ function CanvasInner(): React.JSX.Element {
                 Legend: click an edge to copy its line
                 <button type="button" onClick={abortLegendLinePick}>
                   Cancel (Esc)
+                </button>
+              </span>
+            )}
+            {hiddenChange.message && (
+              <span className="toolbar-style-brush" role="status">
+                {hiddenChange.message}
+                <button type="button" onClick={hiddenChange.dismiss}>
+                  Dismiss
                 </button>
               </span>
             )}
@@ -4514,7 +4516,6 @@ function CanvasInner(): React.JSX.Element {
                 requiredTags={requiredTags}
                 beginContinuousEdit={beginContinuousEdit}
                 endContinuousEdit={endContinuousEdit}
-                pushSnapshot={pushSnapshot}
                 onSetDefaultStyle={setDefaultStyle}
                 styleBrushActive={styleBrush !== null}
                 onToggleStyleBrush={toggleStyleBrush}
@@ -4536,14 +4537,12 @@ function CanvasInner(): React.JSX.Element {
               initialSlot="topRight"
               anchorRect={iconPicker.anchorRect}
               onPick={(slot, icon) => {
-                pushSnapshot()
                 rfInstance.updateNodeData(iconPicker.nodeId, {
                   icons: { ...iconPickerIcons, [slot]: icon }
                 })
                 setIconPicker(null)
               }}
               onRemove={(slot) => {
-                pushSnapshot()
                 const next = { ...iconPickerIcons }
                 delete next[slot]
                 rfInstance.updateNodeData(iconPicker.nodeId, { icons: next })
@@ -4594,7 +4593,6 @@ function CanvasInner(): React.JSX.Element {
             <StylePicker
               anchorRect={linePicker.anchorRect}
               onPick={(patch) => {
-                pushSnapshot()
                 updateEdgeStyle([linePicker.edgeId], patch)
                 setLinePicker(null)
               }}
@@ -4764,7 +4762,6 @@ function CanvasInner(): React.JSX.Element {
               drawnWhole={!culling}
               entries={displayedDiagnostics}
               missingFiles={visibleMissingFiles}
-              stagedRemovals={stagedFileRemovals}
               onRecheck={() => {
                 runSync(requiredTags)
                 void scanMissingFiles(graphRef.current.nodes, legend, currentPath)
@@ -4772,8 +4769,13 @@ function CanvasInner(): React.JSX.Element {
               onRevealNode={revealNode}
               onRelink={relinkMissingFile}
               onDismiss={dismissMissingFile}
-              onStageRemoval={stageMissingFileRemoval}
-              onUnstageRemoval={unstageMissingFileRemoval}
+              onRemove={(entry) => {
+                removeMissingFile(entry)
+                if (entry.resourceKind !== 'reference') return
+                setReferenceWindows((prev) =>
+                  prev.filter((w) => w.nodeId !== entry.ownerId || w.path !== entry.relativePath)
+                )
+              }}
               conformance={conformance}
               conformanceResult={conformanceResult}
               layoutEntries={layoutEntries}

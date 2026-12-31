@@ -22,6 +22,9 @@ export interface OutsideChanges {
   clear: () => void
   // A different diagram was loaded: forget everything.
   reset: () => void
+  // What the window holds now counts as older or newer than before (a reload was undone or
+  // redone): look again once that is on screen.
+  recheck: () => void
 }
 
 interface Inputs {
@@ -99,6 +102,13 @@ export function useOutsideChanges({
     return () => window.removeEventListener('focus', onFocus)
   }, [currentPath, check])
 
+  // Checked in an effect, so that it sees the dirty flags as they are after the change.
+  const [asked, setAsked] = useState(0)
+  useEffect(() => {
+    if (asked > 0) void check()
+  }, [asked, check])
+  const recheck = useCallback(() => setAsked((n) => n + 1), [])
+
   // A note opening on a copy already in memory would otherwise hide a change made meanwhile.
   useEffect(() => {
     if (openNotesKey) void check()
@@ -144,5 +154,5 @@ export function useOutsideChanges({
     setFiles([])
   }, [])
 
-  return { files, reload, ignore, clear, reset }
+  return { files, reload, ignore, clear, reset, recheck }
 }

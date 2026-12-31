@@ -8,6 +8,6 @@ The three kinds of window a person sees.
 
 The windows use the [shared export, check and compare code](#container-05c0df55-e6a7-4970-a754-0818f1ef133f). Editing is the app's own code, not the edit operations of the [command line](#entity-7906c7d1-5aab-4268-ae8e-6913f628dceb) and [MCP server](#entity-0933eca0-6a96-494d-bd24-72d77f3a53c3).
 
-**Why editing is separate.** A person edits in continuous movements: a dragged element is redrawn many times a second, stays selected, and the whole movement is undone as one step. The editor works on the diagram as it is on screen, in memory, and writes the file when it is saved. The command line and the MCP server have no screen: each call reads the file, applies complete changes at once and writes it.
+**Why editing is separate.** A person edits in continuous movements: a dragged element is redrawn many times a second, stays selected, and the whole movement is undone as one step. The editor works on the diagram as it is on screen, held in memory in its [diagram store](#entity-e4b5a334-3c30-4f11-9a92-b91f3882a15c), and writes the file when it is saved. The command line and the MCP server have no screen: each call reads the file, applies complete changes at once and writes it.
 
 **What it costs.** This explains movements, not rules. A rule can be written twice, such as what deleting a container does, and a change to one has to be made in the other.

@@ -1,6 +1,11 @@
 import type { EdgeStyle } from '@shared/diagram'
 import type { AppPreferences } from './preferences'
-import { MIN_RECENT_DIAGRAMS_LIMIT, type EdgeAnimationMode } from '@shared/preferences/preferences'
+import {
+  clampUndoSteps,
+  MIN_RECENT_DIAGRAMS_LIMIT,
+  UNDO_STEPS,
+  type EdgeAnimationMode
+} from '@shared/preferences/preferences'
 import { FieldRow, NumberField, SelectField } from '../ui/fields'
 import { HoverCardSizeField, IsolateOpacityField, ZoomLimitField } from './PreferenceFields'
 import { useRafThrottledCallback } from '../ui/useRafThrottledCallback'
@@ -52,6 +57,7 @@ export interface PreferenceEntriesInput {
 // What a row means is its label's hover text, not a paragraph under it; the search reads the same
 // words.
 const ZOOM_LIMIT_HINT = 'The least and the most the canvas can zoom'
+const UNDO_STEPS_HINT = `How many steps Undo can go back in each window, ${UNDO_STEPS.min} to ${UNDO_STEPS.max}. A lower number applies from your next change`
 const HOVER_CARD_HINT =
   'Size of the card shown while Ctrl (Cmd on a Mac) is held over an element; it is shorter when its content is'
 const ISOLATE_OPACITY_HINT =
@@ -88,7 +94,7 @@ function entry(
 }
 
 // The Preferences tab (ADR 0052: per installation, every diagram): global, app-wide values, not
-// diagram content. Nothing here goes through pushSnapshot/undo, and a different diagram loading
+// diagram content. None of it is undone, and a different diagram loading
 // doesn't reset it.
 //
 // Reuses NumberField from the property panel's field primitives although nothing here is a style
@@ -119,6 +125,23 @@ export function usePreferenceEntries({
         maxZoom={preferences.maxZoom}
         hint={ZOOM_LIMIT_HINT}
         onChange={onChange}
+      />
+    ),
+    entry(
+      'Canvas',
+      'undo-steps',
+      'Undo steps',
+      UNDO_STEPS_HINT,
+      <NumberField
+        label="Undo steps"
+        hint={UNDO_STEPS_HINT}
+        value={preferences.undoSteps}
+        mixed={false}
+        min={UNDO_STEPS.min}
+        max={UNDO_STEPS.max}
+        onChange={(v) => onChange({ undoSteps: clampUndoSteps(v) })}
+        onSessionStart={() => {}}
+        onSessionEnd={() => {}}
       />
     ),
     entry(
@@ -211,7 +234,6 @@ export function usePreferenceEntries({
             }
           })
         }
-        pushSnapshot={() => {}}
       />
     ),
     entry(
@@ -243,7 +265,6 @@ export function usePreferenceEntries({
         mixed={false}
         options={ANIMATE_EDGES_OPTIONS}
         onChange={(v) => onChange({ animateEdges: v })}
-        pushSnapshot={() => {}}
       />
     ),
     entry(
@@ -258,7 +279,6 @@ export function usePreferenceEntries({
         mixed={false}
         options={PORTAL_MARK_OPTIONS}
         onChange={(v) => onChange({ portalMark: v === 'oval' ? 'oval' : 'tilde' })}
-        pushSnapshot={() => {}}
       />
     ),
     entry(
@@ -273,7 +293,6 @@ export function usePreferenceEntries({
         mixed={false}
         options={defaultFontOptions}
         onChange={(v) => onChange({ defaultFontFamily: v === '' ? undefined : v })}
-        pushSnapshot={() => {}}
       />,
       { overridable: true }
     ),

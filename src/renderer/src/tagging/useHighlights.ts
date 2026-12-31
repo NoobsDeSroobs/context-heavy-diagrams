@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import type { Edge, Node } from '@xyflow/react'
 import type {
   HighlightDefinition,
@@ -13,6 +13,7 @@ import {
   reconcileHighlightGroup
 } from '@shared/tagging/highlights'
 import type { CanvasApi } from '../canvas/canvasApi'
+import { useDiagramField } from '../canvas/useDiagramField'
 
 export interface HighlightsState {
   highlights: HighlightDefinition[]
@@ -34,7 +35,7 @@ export interface HighlightsState {
 }
 
 export function useHighlights(
-  { markDirty }: CanvasApi,
+  { store, markDirty }: CanvasApi,
   nodes: Node[],
   edges: Edge[],
   requiredTags: RequiredTagDefinition[]
@@ -43,7 +44,7 @@ export function useHighlights(
   // treatment as diagramMetadata/requiredTags. Which highlights are
   // currently *enabled* is a separate, deliberately volatile Set below —
   // reset on every load, never included in toDiagramFile's payload.
-  const [highlights, setHighlights] = useState<HighlightDefinition[]>([])
+  const [highlights, setHighlights] = useDiagramField(store, 'highlights')
   const [enabledHighlightIds, setEnabledHighlightIds] = useState<Set<string>>(new Set())
   const [highlightsPanelOpen, setHighlightsPanelOpen] = useState(false)
 
@@ -66,7 +67,7 @@ export function useHighlights(
       )
       markDirty()
     },
-    [markDirty]
+    [setHighlights, markDirty]
   )
 
   const updateHighlightColor = useCallback(
@@ -74,7 +75,7 @@ export function useHighlights(
       setHighlights((prev) => prev.map((h) => (highlightId(h) === id ? { ...h, color } : h)))
       markDirty()
     },
-    [markDirty]
+    [setHighlights, markDirty]
   )
 
   const removeHighlight = useCallback(
@@ -88,7 +89,7 @@ export function useHighlights(
       })
       markDirty()
     },
-    [markDirty]
+    [setHighlights, markDirty]
   )
 
   // Takes a whole group out: every highlight of the key, and their enabled ids. The automatic resync
@@ -105,7 +106,7 @@ export function useHighlights(
       })
       markDirty()
     },
-    [highlights, markDirty]
+    [highlights, setHighlights, markDirty]
   )
 
   const toggleHighlightEnabled = useCallback((id: string) => {
@@ -168,7 +169,7 @@ export function useHighlights(
       })
       markDirty()
     },
-    [highlights, requiredTags, usedTags, markDirty]
+    [highlights, requiredTags, usedTags, setHighlights, markDirty]
   )
 
   // Automatic resync (ADR 0025): every existing group's entries follow their source as it
@@ -176,30 +177,28 @@ export function useHighlights(
   // diagram) without the manual ↻ button. It never creates a group for a key that has none; "Add
   // group" stays the deliberate first step.
   //
-  // Computed in the render body, not a useEffect: this is "adjust state as a dependency changes",
-  // which the React docs (and this project's lint setup) flag as a setState-in-effect anti-pattern.
-  // It is cheap to run every render because reconcileHighlightGroup returns kept entries by
-  // reference, so folding it over every key yields either the same array (no setState; the usual
-  // case, e.g. during an unrelated drag) or a different one (setState fires once, the re-render
-  // finds nothing changed, and it settles: never a loop).
-  const existingHighlightKeys = [...new Set(highlights.map((h) => h.key))]
-  let resyncedHighlights = highlights
-  for (const key of existingHighlightKeys) {
-    const currentValues = highlightGroupSourceValues(key, requiredTags, usedTags)
-    const candidate = reconcileHighlightGroup(resyncedHighlights, key, currentValues)
-    const unchanged =
-      candidate.length === resyncedHighlights.length &&
-      candidate.every((h, i) => h === resyncedHighlights[i])
-    if (!unchanged) resyncedHighlights = candidate
-  }
-  if (resyncedHighlights !== highlights) {
-    const nextIds = new Set(resyncedHighlights.map(highlightId))
-    setHighlights(resyncedHighlights)
-    setEnabledHighlightIds((prev) => {
-      const filtered = new Set([...prev].filter((id) => nextIds.has(id)))
-      return filtered.size === prev.size ? prev : filtered
-    })
+  // reconcileHighlightGroup returns kept entries by reference, so folding it over every key yields
+  // the same array unless something changed. What it changes follows from another change, so it is
+  // not an undo step of its own.
+  useLayoutEffect(() => {
+    let resynced = highlights
+    for (const key of new Set(highlights.map((h) => h.key))) {
+      const currentValues = highlightGroupSourceValues(key, requiredTags, usedTags)
+      const candidate = reconcileHighlightGroup(resynced, key, currentValues)
+      const unchanged =
+        candidate.length === resynced.length && candidate.every((h, i) => h === resynced[i])
+      if (!unchanged) resynced = candidate
+    }
+    if (resynced === highlights) return
+    store.quietly(() => setHighlights(resynced))
     markDirty()
+  }, [highlights, requiredTags, usedTags, store, setHighlights, markDirty])
+
+  // A highlight that is gone, however it went, is not switched on any more.
+  if (enabledHighlightIds.size > 0) {
+    const known = new Set(highlights.map(highlightId))
+    const kept = [...enabledHighlightIds].filter((id) => known.has(id))
+    if (kept.length < enabledHighlightIds.size) setEnabledHighlightIds(new Set(kept))
   }
 
   const matchHighlights = useCallback(

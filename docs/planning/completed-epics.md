@@ -846,3 +846,7 @@ When an epic is done and confirmed, add an entry here (newest at the bottom) and
 ### 0244: Visibility sets in the HTML export
 
 *Done* (2026-12-25, for 0.22.0). The exported HTML page lists the visibility sets, ticked as the diagram opens, and hides by the same rule as the app (an element is visible while any of its sets is shown), so the capability map can be filtered without the app ([ADR 0201](../decisions/0201-the-app-is-the-reference-for-every-view-of-a-diagram.md)). What is hidden when the page is made is left out, and highlights that are on then are on in the page. The panel's list of what is in each set is not on the page, only its count; stories are not part of it, and the diff page has no sets, as the compare window has none.
+
+### 0155: End-to-end and undo tests
+
+*Done* (confirmed 2026-12-30, for 0.25.0). One test per row of the undo list in the real `Canvas` in jsdom, and tests that drive the built app with Playwright (a development dependency): a note through two renames, reopening, SVG export in both themes, and each kind of gesture with undo. CI runs them on Linux and Windows. What undo does not do yet is marked so in the tests, which fail the day it works. They found five kinds of drag that took an undo step for every mouse move.

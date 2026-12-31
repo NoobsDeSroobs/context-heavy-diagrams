@@ -18,14 +18,12 @@ export function LineStyleFields({
   nodes,
   updateStyle,
   beginContinuousEdit,
-  endContinuousEdit,
-  pushSnapshot
+  endContinuousEdit
 }: {
   nodes: Node[]
   updateStyle: (patch: Partial<NodeStyle>) => void
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
-  pushSnapshot: () => void
 }): React.JSX.Element {
   const { theme, paletteColors } = useDiagramContext()
   const startMarker = computeFieldValue(
@@ -62,7 +60,6 @@ export function LineStyleFields({
           mixed={startMarker.mixed}
           options={MARKER_OPTIONS}
           onChange={(v) => updateStyle({ startMarker: v })}
-          pushSnapshot={pushSnapshot}
         />
       </CollapsibleSection>
       <CollapsibleSection title="Line">
@@ -102,7 +99,6 @@ export function LineStyleFields({
             { value: 'dotted', label: 'Dotted' }
           ]}
           onChange={(v) => updateStyle({ lineStyle: v })}
-          pushSnapshot={pushSnapshot}
         />
       </CollapsibleSection>
       <CollapsibleSection title="End">
@@ -112,7 +108,6 @@ export function LineStyleFields({
           mixed={endMarker.mixed}
           options={MARKER_OPTIONS}
           onChange={(v) => updateStyle({ endMarker: v })}
-          pushSnapshot={pushSnapshot}
         />
       </CollapsibleSection>
     </>

@@ -7,7 +7,6 @@ interface MetadataSectionProps {
   metadata: Record<string, MetadataEntry> | undefined
   onChange: (metadata: Record<string, MetadataEntry> | undefined) => void
   requiredTags: RequiredTagDefinition[]
-  pushSnapshot: () => void
 }
 
 function stringifyValue(value: JsonValue): string {
@@ -61,8 +60,7 @@ function groupEntries(entries: MetadataEntryTuple[]): {
 export default function MetadataSection({
   metadata,
   onChange,
-  requiredTags,
-  pushSnapshot
+  requiredTags
 }: MetadataSectionProps): React.JSX.Element {
   const [newKey, setNewKey] = useState('')
   const [newValue, setNewValue] = useState('')
@@ -77,12 +75,10 @@ export default function MetadataSection({
   const commitValue = (key: string, raw: string): void => {
     const current = metadata?.[key]
     if (!current) return
-    pushSnapshot()
     onChange({ ...metadata, [key]: { ...current, value: parseValue(raw) } })
   }
 
   const removeKey = (key: string): void => {
-    pushSnapshot()
     const next = { ...metadata }
     delete next[key]
     onChange(Object.keys(next).length > 0 ? next : undefined)
@@ -94,7 +90,6 @@ export default function MetadataSection({
   const addEntry = (): void => {
     const key = newKey.trim()
     if (!key || metadata?.[key]) return
-    pushSnapshot()
     onChange({ ...metadata, [key]: { value: parseValue(newValue) } })
     setNewKey('')
     setNewValue('')

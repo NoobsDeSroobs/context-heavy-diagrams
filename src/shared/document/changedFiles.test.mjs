@@ -64,6 +64,6 @@ test('reload asks only when something unsaved would be lost', () => {
       { key: 'hub', label: 'shop.chd', stamp: '1', dirty: true },
       { key: 'n1', label: 'A.md', stamp: '1', dirty: true }
     ]),
-    /shop\.chd, A\.md/
+    /edits to A\.md will be lost.*shop\.chd can be brought back with Undo/
   )
 })

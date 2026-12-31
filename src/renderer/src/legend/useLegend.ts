@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { LegendEntry } from '@shared/diagram'
 import type { CanvasApi } from '../canvas/canvasApi'
+import { useDiagramField } from '../canvas/useDiagramField'
 import { newNodeId } from '../canvas/nodeFields'
 
 export interface LegendState {
@@ -14,12 +15,12 @@ export interface LegendState {
   toggleLegendPanel: () => void
 }
 
-export function useLegend({ markDirty }: CanvasApi): LegendState {
+export function useLegend({ store, markDirty }: CanvasApi): LegendState {
   // Legend catalog (ADR 0033) — same file-scoped, persisted
   // treatment as highlights. Unlike highlights, there's no per-entry
   // enabled state; the whole panel's shown/hidden state below is what's
   // session-local instead.
-  const [legend, setLegend] = useState<LegendEntry[]>([])
+  const [legend, setLegend] = useDiagramField(store, 'legend')
   const [legendPanelOpen, setLegendPanelOpen] = useState(false)
 
   // Legend CRUD — no uniqueness constraint (unlike highlights, two entries
@@ -31,7 +32,7 @@ export function useLegend({ markDirty }: CanvasApi): LegendState {
       setLegend((prev) => [...prev, { ...entry, id: newNodeId('legend') }])
       markDirty()
     },
-    [markDirty]
+    [setLegend, markDirty]
   )
 
   const updateLegendEntry = useCallback(
@@ -39,7 +40,7 @@ export function useLegend({ markDirty }: CanvasApi): LegendState {
       setLegend((prev) => prev.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)))
       markDirty()
     },
-    [markDirty]
+    [setLegend, markDirty]
   )
 
   const removeLegendEntry = useCallback(
@@ -47,7 +48,7 @@ export function useLegend({ markDirty }: CanvasApi): LegendState {
       setLegend((prev) => prev.filter((entry) => entry.id !== id))
       markDirty()
     },
-    [markDirty]
+    [setLegend, markDirty]
   )
 
   const toggleLegendPanel = useCallback(() => {

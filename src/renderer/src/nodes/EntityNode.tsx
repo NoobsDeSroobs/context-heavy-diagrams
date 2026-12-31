@@ -53,7 +53,6 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
     openReferencesFor,
     detachFromParent,
     handleLinkClick,
-    pushSnapshot,
     matchHighlights,
     theme,
     entityHighlightNodeId,
@@ -100,7 +99,6 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
             {
               label: 'Remove link',
               onSelect: () => {
-                pushSnapshot()
                 updateNodeData(id, { linkedDiagram: undefined })
               }
             }
@@ -141,7 +139,6 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
       linkedPath,
       handleLinkClick,
       updateNodeData,
-      pushSnapshot,
       addConnectionPointItem,
       selectAllOfType
     ]
@@ -192,7 +189,6 @@ function EntityNode({ id, data, selected }: NodeProps): React.JSX.Element {
         style={nodeLabelCss(style, theme)}
         value={String(data?.label ?? '')}
         onCommit={(label) => {
-          pushSnapshot()
           updateNodeData(id, { label })
         }}
       />

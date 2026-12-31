@@ -4,6 +4,7 @@ import type { Node } from '@xyflow/react'
 import type { RequiredTagDefinition } from '@shared/diagram'
 import { highlightId } from '@shared/tagging/highlights'
 import type { CanvasApi } from '../canvas/canvasApi'
+import { createDiagramStore } from '../canvas/diagramStore'
 import HighlightsPanel from './HighlightsPanel'
 import { useHighlights } from './useHighlights'
 
@@ -27,8 +28,9 @@ const requiredTags: RequiredTagDefinition[] = []
 
 function setup(): ReturnType<typeof renderHook<ReturnType<typeof useHighlights>, unknown>> {
   const markDirty = vi.fn()
+  const store = createDiagramStore()
   return renderHook(() =>
-    useHighlights({ markDirty } as unknown as CanvasApi, nodes, [], requiredTags)
+    useHighlights({ store, markDirty } as unknown as CanvasApi, nodes, [], requiredTags)
   )
 }
 

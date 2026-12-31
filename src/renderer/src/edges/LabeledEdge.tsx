@@ -140,7 +140,6 @@ function LabeledEdge({
     matchHighlights,
     edgeStraightSegmentLength,
     theme,
-    pushSnapshot,
     openContextMenu,
     gravityPresets,
     searchMatchIds,
@@ -616,7 +615,6 @@ function LabeledEdge({
       event.preventDefault()
       event.stopPropagation()
       const setGravity = (gravity: number): void => {
-        pushSnapshot()
         updateEdgeData(id, {
           points: bendPoints.map((p, i) => (i === index ? { ...p, gravity } : p))
         })
@@ -630,13 +628,12 @@ function LabeledEdge({
           label: 'Remove point',
           separatorBefore: true,
           onSelect: () => {
-            pushSnapshot()
             updateEdgeData(id, { points: bendPoints.filter((_, i) => i !== index) })
           }
         }
       ])
     },
-    [pushSnapshot, openContextMenu, gravityPresets, updateEdgeData, id, bendPoints]
+    [openContextMenu, gravityPresets, updateEdgeData, id, bendPoints]
   )
 
   // Draggable segments for step/smoothstep routing. Each handle

@@ -41,19 +41,10 @@ export interface DiagramContextValue {
   // Canvas.tsx (it owns `nodes` and `openContextMenu`); node components just
   // forward the click, they don't decide chooser-vs-navigate themselves.
   handleLinkClick: (nodeId: string, clientX: number, clientY: number) => void
-  // Undo history (see ADR 0018) groups a continuous mouse gesture into one
-  // step by watching React Flow's own dragging/resizing change flags — but
-  // rotation has no such flag (it's just repeated updateNodeData calls
-  // during a mousemove loop), so TextNode's rotate handler calls these
-  // itself at drag-start/drag-end to get the same grouping.
+  // A mouse gesture React Flow does not report (the rotate handle, a label or a bend point being
+  // dragged) is one undo step between these two.
   beginContinuousEdit: () => void
   endContinuousEdit: () => void
-  // For discrete (non-continuous) edits made via rfInstance.updateNodeData
-  // — label commits, link/connection-point add-remove. React Flow reports
-  // those to onNodesChange as a `replace` change, which also snapshots; the
-  // second snapshot is dropped as a duplicate (see useHistory), so call this
-  // immediately before the updateNodeData call and it stays one undo step.
-  pushSnapshot: () => void
   // Container's "Attach contained entities" menu item — bulk
   // version of the drag-in reparenting, for encapsulating a lot of
   // already-positioned free-floating nodes at once rather than one drag per
