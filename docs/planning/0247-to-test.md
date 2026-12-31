@@ -54,7 +54,7 @@ Run the app with `npm run dev`. Start from a copy of a diagram that has a few el
 
 - [x] Opening a diagram marks "Start of history" saved; a new, unsaved diagram marks nothing.
 - [x] After each save the mark moves to the present row, and no other row has one.
-- [ ] Save in the middle of nudging an element, nudge on: two rows, the first one marked.
+- [x] Save in the middle of nudging an element, nudge on: two rows, the first one marked.
 
 ## Changed outside the app
 
