@@ -1098,3 +1098,15 @@ Fixed by the paste rework described under "Pasting a copied child-of-a-container
 **Fix:** every such drag goes through `useDragStep`: the first write opens the step and each write is flushed. A `replace` of an element takes no snapshot while a step is open.
 
 **Lesson:** a new drag that writes data uses `useDragStep`. Only a real drag in the built app showed this; `e2e/gestures.test.mjs` has one per gesture.
+
+## The compare window opened framed on one element
+
+**Status:** Solved.
+
+**Symptom:** the compare window showed only the first element, zoomed in, until Fit view. A removed element's ghost could be out of sight.
+
+**Root cause:** React Flow's `fitView` prop fits on the first measurement it gets, which was one element (a node's connection points ask to be measured on their own). `onlyRenderVisibleElements` then kept the other elements from being drawn, so they were never measured. `useNodesInitialized` does not help in a flow whose nodes are given without `onNodesChange`: it stayed false.
+
+**Fix:** the window draws everything until every node in the store has `handleBounds`, then calls `fitView` itself.
+
+**Lesson:** only the built app shows this; `e2e/compare.test.mjs` holds it. A textbox opening outside the editor's view ([fixes](planning/fixes.md)) may be the same race.
