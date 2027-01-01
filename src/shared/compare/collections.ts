@@ -3,7 +3,7 @@
 // came, went or differ.
 
 import type { DiagramFile } from '../diagram'
-import { deepEqual } from '../document/changesSinceSave.ts'
+import { deepEqual } from './equal.ts'
 import { resolveLabelBackground } from '../edges/labelBackground.ts'
 
 export interface CollectionChange {

@@ -17,6 +17,8 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Changed
 
+- **Changes since last save opens the compare window**, in place of the side panel: the saved file against the diagram as it is. Besides elements and connections it lists the legend, stories, settings and the rest, unsaved note text, and how many elements were only moved or restyled. Those are no longer listed one by one, so putting a single move back is done with Undo or History. A diagram never saved can be looked at there, but nothing can be reverted in it.
+- **Review changes on disk is no longer in the View menu.** The button on the banner for a file changed outside the app stays.
 - **Steps are what you did.** A field is one step from entering it to leaving it, a change that changes nothing takes no step, and moving or resizing the same things again within five seconds joins the last step. Undo selects again what the change was made to.
 - **Removing a missing file's reference in Diagnostics acts at once**, and Undo takes it back. The list of removals staged until the next save is gone.
 - **Ctrl+Shift+D no longer duplicates**; Ctrl+D still does.
@@ -39,6 +41,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **A note's name that does not fit beside its buttons goes on the line under them**, in the side panel and in a note window.
 - **Text elements no longer have a note or a link to another diagram.** Opening a diagram where one did says which were left out; the note files stay on disk.
 - **Pushing required tags says what it can cost**: that undo does not take it back, which of the diagrams are open or were saved by a newer version, and which text elements lose a note or link. If one cannot be written, it says which, and writes the others.
+- **The close prompt says what changed** also when it is not an element, such as the legend, a setting or a note. It could say nothing at all.
 - **A change made while a save is running stays unsaved.** It was marked as saved with the rest, and closing then did not ask.
 - **A diagram opens with all of it in view.** Text elements, and on large diagrams others too, could be left outside.
 

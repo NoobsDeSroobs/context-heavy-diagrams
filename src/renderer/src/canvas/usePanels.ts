@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { ChangesSinceSave } from '@shared/document/changesSinceSave'
 import type { NoteShadow } from '@shared/document/documentSave'
 import { newNoteShadow } from '@shared/document/documentSave'
 import type { CanvasApi } from './canvasApi'
@@ -25,12 +24,8 @@ export interface PanelsState {
   setReferencesPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
   storiesPanelOpen: boolean
   setStoriesPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
-  changesPanelOpen: boolean
-  setChangesPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
   historyPanelOpen: boolean
   setHistoryPanelOpen: React.Dispatch<React.SetStateAction<boolean>>
-  changesDiff: ChangesSinceSave | null
-  setChangesDiff: React.Dispatch<React.SetStateAction<ChangesSinceSave | null>>
   persona: 'diagram' | 'matrix'
   openNotesPanel: (nodeId: string) => void
   toggleDiagnosticsPanel: () => void
@@ -45,7 +40,6 @@ export interface PanelsState {
   toggleReferencesPanel: () => void
   toggleStoriesPanel: () => void
   toggleHistoryPanel: () => void
-  toggleChangesPanelWith: (computeChangesDiff: () => void) => void
   handlePersonaChange: (next: 'diagram' | 'matrix') => void
 }
 
@@ -57,7 +51,6 @@ type Panel =
   | 'alignDistribute'
   | 'diagramSettings'
   | 'references'
-  | 'changes'
   | 'stories'
   | 'history'
 
@@ -65,9 +58,7 @@ type Panel =
 // of its own is not in the dock (see useNoteWindows).
 type Dock = { panel: 'note'; nodeId: string } | { panel: Panel } | null
 
-// Which dock panel is open, and the persona (diagram or Security Matrix). The Changes panel's
-// diff reads the whole diagram, so the canvas computes it and passes the function to
-// toggleChangesPanelWith.
+// Which dock panel is open, and the persona (diagram or Security Matrix).
 export function usePanels(
   { rfInstance, currentPath }: CanvasApi,
   {
@@ -86,9 +77,6 @@ export function usePanels(
   // Which node the Layers panel points at — an "entity highlight," see DiagramContext's own comment
   // on this field. Session-only, reset on load.
   const [entityHighlightNodeId, setEntityHighlightNodeId] = useState<string | null>(null)
-  // null means "not computed yet" (opening the Changes panel triggers the async reread), distinct
-  // from an empty diff (no changes).
-  const [changesDiff, setChangesDiff] = useState<ChangesSinceSave | null>(null)
 
   // A setter per panel. Saying a panel is closed leaves another one that is open alone.
   const setters = useMemo(() => {
@@ -109,7 +97,6 @@ export function usePanels(
       alignDistribute: setterFor('alignDistribute'),
       diagramSettings: setterFor('diagramSettings'),
       references: setterFor('references'),
-      changes: setterFor('changes'),
       stories: setterFor('stories'),
       history: setterFor('history')
     }
@@ -174,15 +161,6 @@ export function usePanels(
   const toggleStoriesPanel = useCallback(() => toggle('stories'), [toggle])
   const toggleHistoryPanel = useCallback(() => toggle('history'), [toggle])
 
-  const toggleChangesPanelWith = useCallback((computeChangesDiff: () => void) => {
-    setDock((current) => {
-      if (current?.panel === 'changes') return null
-      setChangesDiff(null)
-      computeChangesDiff()
-      return { panel: 'changes' }
-    })
-  }, [])
-
   // Persona switch. Switching to the Security Matrix closes the diagram-only panels so a stale
   // Layers/Diagnostics/etc. surface isn't left floating over a view whose menu no longer offers to
   // open it. Preferences and the history stay: both are valid in both personas.
@@ -220,12 +198,8 @@ export function usePanels(
     setReferencesPanelOpen: setters.references,
     storiesPanelOpen: isOpen('stories'),
     setStoriesPanelOpen: setters.stories,
-    changesPanelOpen: isOpen('changes'),
-    setChangesPanelOpen: setters.changes,
     historyPanelOpen: isOpen('history'),
     setHistoryPanelOpen: setters.history,
-    changesDiff,
-    setChangesDiff,
     persona,
     openNotesPanel,
     toggleDiagnosticsPanel,
@@ -239,7 +213,6 @@ export function usePanels(
     toggleReferencesPanel,
     toggleStoriesPanel,
     toggleHistoryPanel,
-    toggleChangesPanelWith,
     handlePersonaChange
   }
 }

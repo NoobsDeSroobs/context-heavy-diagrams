@@ -4,7 +4,7 @@
 // element, every edge drawable). No I/O; the caller supplies both versions.
 
 import type { DiagramEdge, DiagramFile, DiagramNode } from '../diagram'
-import { deepEqual } from '../document/changesSinceSave.ts'
+import { deepEqual } from './equal.ts'
 import { diffCollections, type CollectionChange } from './collections.ts'
 import { makeEdgesDrawable } from './drawable.ts'
 import {
@@ -132,6 +132,9 @@ export interface Classification {
   // brush, if asked to. A look that carries meaning is the 'restyled' colour instead.
   restyledNodes: Set<string>
   restyledEdges: Set<string>
+  // Present in both versions and different only in what is not reviewed: where it is, how big,
+  // how it is turned or stacked, or its cosmetic look.
+  layoutOnly: ElementCount
   diagramLevel: CollectionChange[]
   // The later version plus the removed elements in their old state, exactly as the files say.
   merged: DiagramFile
@@ -244,6 +247,26 @@ function cosmeticallyRestyled<T extends { id: string }>(
   return ids
 }
 
+function movedOnly<T extends { id: string }>(
+  base: T[],
+  next: T[],
+  specs: FieldSpec<T>[],
+  changes: Map<string, ElementChange>
+): number {
+  const layout = specs.filter((s) => s.category === 'layout')
+  const baseById = new Map(base.map((el) => [el.id, el]))
+  return next.filter((el) => {
+    const prior = baseById.get(el.id)
+    if (!prior || changes.has(el.id)) return false
+    return layout.some((spec) => {
+      const was = spec.get(prior)
+      // A file may leave the stacking order out, which opening it then fills in.
+      if (spec.name === 'layer order' && was === undefined) return false
+      return !deepEqual(was, spec.get(el))
+    })
+  }).length
+}
+
 function rank(change: ElementChange): number {
   if (change.security) return 0
   return { links: 1, content: 2, restyled: 3, removed: 4, added: 5 }[change.status]
@@ -328,6 +351,10 @@ export function classifyDiagrams(
     counts,
     restyledNodes: cosmeticallyRestyled(base.nodes, next.nodes, NODE_FIELDS),
     restyledEdges: cosmeticallyRestyled(base.edges, next.edges, EDGE_FIELDS),
+    layoutOnly: {
+      nodes: movedOnly(base.nodes, next.nodes, NODE_FIELDS, nodes.changes),
+      edges: movedOnly(base.edges, next.edges, EDGE_FIELDS, edges.changes)
+    },
     diagramLevel: diffCollections(base, next),
     merged,
     view: drawable.diagram,

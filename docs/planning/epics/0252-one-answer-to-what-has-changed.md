@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Built, awaiting merge.
 
 ## Goal
 
@@ -10,12 +10,13 @@ The app gives one answer, from the one comparison engine ([ADR 0132](../../decis
 
 ## Tasks
 
-- [ ] Drop the side panel. The menu item "Changes since last save" stays and opens the compare window, the saved file as the base and the working version as the later one
-- [ ] The close prompt uses `shared/compare`
-- [ ] "Review changes on disk" leaves the menu; the button on the banner for a file changed outside stays
-- [ ] Delete the old comparison
-- [ ] Changelog, and the documents and examples that name the panel
+- [x] Drop the side panel. The menu item "Changes since last save" stays and opens the compare window, the saved file as the base and the working version as the later one
+- [x] The close prompt uses `shared/compare`
+- [x] "Review changes on disk" leaves the menu; the button on the banner for a file changed outside stays
+- [x] Delete the old comparison
+- [x] Changelog, and the documents and examples that name the panel
 
 ## Notes
 
+- An element only moved, resized or restyled is counted, not listed, so it cannot be put back on its own from here. The old panel could.
 - The side panels epic in [fixes](../fixes.md) touches the same panels; doing this first leaves one fewer.

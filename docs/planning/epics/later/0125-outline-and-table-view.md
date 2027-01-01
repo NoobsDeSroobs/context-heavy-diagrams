@@ -15,7 +15,7 @@ selects and frames the element (same reveal mechanism as Diagnostics). Answers
 ## Guardrails
 - Strictly read-only/navigational in v1; editable cells would make it a second
   editor to maintain.
-- Could share its row component with the "Changes since last save" panel
+- Could share its row component with the compare window's changes list
   ([epic 0117](../../completed-epics.md#0117-changes-since-last-save-overview)).
 
 ## Note: use case to validate before building

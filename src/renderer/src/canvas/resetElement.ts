@@ -3,10 +3,10 @@ import { withCosmeticLook } from '@shared/compare/fields'
 import { absolutePosition } from '../nodes/nodePosition'
 import { removeContainerReparenting, sortNodesForHierarchy } from './hierarchy'
 
-// "Reset to saved" for one element of the changes panel: put a node or an edge back to how the
-// saved file has it, whatever happened to it since, and leave everything else as it is. Whole
-// element only, so the caller does it as one ordinary edit (undoable). Pure: the saved graph is
-// the saved file converted the way a load converts it.
+// Puts one node or edge back to how an earlier version has it, whatever happened to it since, and
+// leaves everything else as it is: a revert asked for in a compare window (ADR 0132). Whole element
+// only, so the caller does it as one ordinary edit (undoable). Pure: the earlier graph is that
+// version converted the way a load converts it.
 
 export interface Graph {
   nodes: Node[]
@@ -124,7 +124,7 @@ function resetNode(live: Graph, saved: Graph, id: string, change: ResetChange): 
       edges: live.edges.filter((e) => e.source !== id && e.target !== id)
     }
   }
-  if (!savedNode) return { ok: false, message: 'This element is not in the saved file any more.' }
+  if (!savedNode) return { ok: false, message: 'The earlier version does not have this element.' }
 
   if (change === 'modified') {
     if (!liveNode) return { ok: false, message: 'This element is no longer in the diagram.' }
@@ -162,7 +162,7 @@ function resetEdge(live: Graph, saved: Graph, id: string, change: ResetChange): 
     return { ok: true, nodes: live.nodes, edges: live.edges.filter((e) => e.id !== id) }
   }
   if (!savedEdge)
-    return { ok: false, message: 'This connection is not in the saved file any more.' }
+    return { ok: false, message: 'The earlier version does not have this connection.' }
   const liveIds = new Set(live.nodes.map((n) => n.id))
   for (const end of [savedEdge.source, savedEdge.target]) {
     if (!liveIds.has(end)) {

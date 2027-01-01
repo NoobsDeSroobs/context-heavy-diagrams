@@ -54,7 +54,6 @@ import {
 import { keepAutoEnds } from './keepAutoEnds'
 import '@xyflow/react/dist/style.css'
 import {
-  createEmptyDiagram,
   serializeDiagram,
   type ConnectionPoint,
   type ConnectionPointSide,
@@ -67,8 +66,7 @@ import {
   type NodeStyle,
   type RequiredTagDefinition
 } from '@shared/diagram'
-import { diffDiagrams, type ChangedElement } from '@shared/document/changesSinceSave'
-import { resetElement, withLiveLayout } from './resetElement'
+import { resetElement, withLiveLayout, type ResetChange } from './resetElement'
 import { ENTITY_MIN_WIDTH, ENTITY_MIN_HEIGHT } from '../nodes/EntityNode'
 import { TEXT_MIN_WIDTH, TEXT_MIN_HEIGHT } from '../nodes/TextNode'
 import { CONTAINER_MIN_WIDTH, CONTAINER_MIN_HEIGHT } from '../nodes/ContainerNode'
@@ -107,7 +105,7 @@ import { useNoteLinks } from '../notes/useNoteLinks'
 import { useStackOrder, useWindowStack } from '../ui/useWindowStack'
 import DiagnosticsPanel from '../diagnostics/DiagnosticsPanel'
 import type { LayoutEntry } from '../layout/LayoutSection'
-import ChangesPanel, { type NotesChangedEntry } from '../document/ChangesPanel'
+import { sinceSaveSession } from '../document/sinceSave'
 import HighlightsPanel from '../tagging/HighlightsPanel'
 import SearchOverlay from '../search/SearchOverlay'
 import LegendPanel from '../legend/LegendPanel'
@@ -668,10 +666,6 @@ function CanvasInner(): React.JSX.Element {
     setReferencesPanelOpen,
     storiesPanelOpen,
     setStoriesPanelOpen,
-    changesPanelOpen,
-    setChangesPanelOpen,
-    changesDiff,
-    setChangesDiff,
     historyPanelOpen,
     setHistoryPanelOpen,
     persona,
@@ -687,7 +681,6 @@ function CanvasInner(): React.JSX.Element {
     toggleReferencesPanel,
     toggleStoriesPanel,
     toggleHistoryPanel,
-    toggleChangesPanelWith,
     handlePersonaChange
   } = usePanels(canvasApi, { setNoteShadows, setDefaultEdgeStylePicker })
 
@@ -1154,77 +1147,56 @@ function CanvasInner(): React.JSX.Element {
     [peekLeave]
   )
 
-  // Recomputes the disk-vs-memory diff — a
-  // side-effect-free reread (never recordOpenedOrSaved) via
-  // rereadDiagramForDiff, diffed against the same toDiagramFile() shape the
-  // real save path uses. A never-saved diagram (currentPath null) diffs
-  // against createEmptyDiagram().
   // What a save would write right now: the window's own version of the diagram.
   const buildCurrentDiagram = useCallback(() => toDiagramFile(diagram), [diagram])
 
-  const computeChangesDiff = useCallback(async () => {
-    const saved = currentPath
-      ? ((await window.api.rereadDiagramForDiff(currentPath)) ?? createEmptyDiagram())
-      : createEmptyDiagram()
-    setChangesDiff(diffDiagrams(saved, buildCurrentDiagram()))
-  }, [currentPath, buildCurrentDiagram, setChangesDiff])
+  // What a compare window opened from here is to draw: the reading on screen, the first set included.
+  const shownDirectionSetId = useCallback((): string | undefined => {
+    const state = store.get()
+    return state.activeEdgeDirectionSetId ?? state.edgeDirectionSets[0]?.id
+  }, [store])
 
-  // "Reset to saved" on a row of the changes panel: puts that one element back as the saved file
-  // has it, as one undoable edit, and refreshes the list. The saved file is read again so the
-  // reset never works from a list gone stale; it is read the way a load reads it, so the element
-  // is the same shape the canvas holds.
-  const refreshChanges = useEventCallback(() => void computeChangesDiff())
-  // Bumped by a reset; the effect below then recomputes the list once React has applied it.
-  const [changesRefreshTick, setChangesRefreshTick] = useState(0)
-  useEffect(() => {
-    if (changesRefreshTick > 0) refreshChanges()
-  }, [changesRefreshTick, refreshChanges])
-  // Puts one element back as "earlier" (a version of this diagram) has it, as one undoable edit.
-  // Returns why it could not, or null when it was done. Shared by the changes panel (earlier = the
-  // saved file) and the compare window (earlier = the version it shows).
+  const compareSinceSave = useEventCallback(async () => {
+    const session = await sinceSaveSession(currentPath, buildCurrentDiagram(), noteShadows)
+    if (!session) {
+      showAlert('The saved file could not be read, so there is nothing to compare.')
+      return
+    }
+    await window.api.openCompareWindow({ ...session, drawnDirectionSetId: shownDirectionSetId() })
+  })
+
+  // Puts one element back as "earlier", a version a compare window shows, has it, as one undoable
+  // edit. Moves, sizes and fonts are not in that window's list, so they are not put back. Returns
+  // why it could not, or null when it was done.
   const putElementBack = useEventCallback(
     (
       earlier: DiagramFile,
-      element: { kind: 'node' | 'edge'; id: string; changeType: ChangedElement['changeType'] },
-      // For a list that leaves moves, sizes and fonts out: they are not put back either.
-      keepLayout = false
+      element: { kind: 'node' | 'edge'; id: string; change: ResetChange }
     ): string | null => {
       // Edges are shown in the active reading's orientation; the earlier one must be too.
       const earlierGraph = fromDiagramFile({ ...earlier, activeEdgeDirectionSetId })
       const held = { nodes: earlierGraph.nodes, edges: earlierGraph.edges }
       const result = resetElement(
         graphRef.current,
-        keepLayout ? withLiveLayout(held, graphRef.current, element.kind, element.id) : held,
+        withLiveLayout(held, graphRef.current, element.kind, element.id),
         element.kind,
         element.id,
-        element.changeType
+        element.change
       )
       if (!result.ok) return result.message
       setNodes(result.nodes)
       setEdges(result.edges)
-      setChangesRefreshTick((tick) => tick + 1)
       return null
     }
   )
-  const resetChangedElement = useEventCallback(async (element: ChangedElement) => {
-    const savedFile = currentPath
-      ? await window.api.rereadDiagramForDiff(currentPath)
-      : createEmptyDiagram()
-    if (!savedFile) {
-      showAlert('The saved file could not be read, so nothing was reset.')
-      return
-    }
-    const problem = putElementBack(savedFile, element)
-    if (problem) showAlert(problem)
-  })
 
   // A revert asked for in a compare window of this diagram (ADR 0132): the same action, with the
   // earlier version that window shows.
   useEffect(
     () =>
       window.api.onCompareRevertRequest((request) => {
-        const element = { kind: request.kind, id: request.id, changeType: request.change }
-        const problem = putElementBack(request.base, element, true)
+        const element = { kind: request.kind, id: request.id, change: request.change }
+        const problem = putElementBack(request.base, element)
         void window.api.answerCompareRevert(
           request.requestId,
           problem === null ? { ok: true } : { ok: false, message: problem }
@@ -1243,12 +1215,6 @@ function CanvasInner(): React.JSX.Element {
     },
     [currentPath]
   )
-
-  // What a compare window opened from here is to draw: the reading on screen, the first set included.
-  const shownDirectionSetId = useCallback((): string | undefined => {
-    const state = store.get()
-    return state.activeEdgeDirectionSetId ?? state.edgeDirectionSets[0]?.id
-  }, [store])
 
   const compareWithHistoryStep = useCallback(
     async (point: number) => {
@@ -1281,11 +1247,6 @@ function CanvasInner(): React.JSX.Element {
       drawnDirectionSetId: shownDirectionSetId()
     })
   }, [currentPath, buildCurrentDiagram, shownDirectionSetId])
-
-  const toggleChangesPanel = useCallback(
-    () => toggleChangesPanelWith(() => void computeChangesDiff()),
-    [toggleChangesPanelWith, computeChangesDiff]
-  )
 
   // Select just this node and frame the viewport on it. Used by the
   // References inventory panel and the Diagnostics broken-links section
@@ -1342,7 +1303,6 @@ function CanvasInner(): React.JSX.Element {
     searchQueryProblems,
     searchUnreadable,
     isolateActive,
-    focusSearchMatch,
     runSearch,
     nextSearchMatch,
     prevSearchMatch,
@@ -3104,8 +3064,6 @@ function CanvasInner(): React.JSX.Element {
         setAlignDistributePanelOpen(false)
         setDiagramSettingsPanelOpen(false)
         setReferencesPanelOpen(false)
-        setChangesPanelOpen(false)
-        setChangesDiff(null)
         setReferenceWindows([])
         resetSearch()
         // Defensive, per ADR 0022 — reconcile against hand-edited drift on
@@ -3177,8 +3135,6 @@ function CanvasInner(): React.JSX.Element {
       setDefaultEdgeDirectionSetId,
       setSecurity,
       setAlignDistributePanelOpen,
-      setChangesDiff,
-      setChangesPanelOpen,
       setNotesPanelNodeId,
       setDiagnosticsPanelOpen,
       setDiagramSettingsPanelOpen,
@@ -3291,7 +3247,7 @@ function CanvasInner(): React.JSX.Element {
       // Command palette.
       'view.commandPalette': () => setCommandPaletteOpen(true),
       // "Changes since last save".
-      'view.changesSinceLastSave': toggleChangesPanel,
+      'view.changesSinceLastSave': () => void compareSinceSave(),
       'view.toggleEdgeAnimation': toggleEdgeAnimation,
       'selection.selectAll': selectAll,
       'selection.reselect': reselect,
@@ -3355,8 +3311,6 @@ function CanvasInner(): React.JSX.Element {
           setDiagramSettingsPanelOpen(false)
         } else if (referencesPanelOpen) {
           setReferencesPanelOpen(false)
-        } else if (changesPanelOpen) {
-          setChangesPanelOpen(false)
         } else if (historyPanelOpen) {
           setHistoryPanelOpen(false)
         } else if (windowCount > 0) {
@@ -3412,6 +3366,7 @@ function CanvasInner(): React.JSX.Element {
     selectAll,
     reselect,
     tidySelected,
+    compareSinceSave,
     duplicateSelected,
     copySelection,
     pasteFromClipboard,
@@ -3437,7 +3392,6 @@ function CanvasInner(): React.JSX.Element {
     closeSearchOverlay,
     diagnosticsPanelOpen,
     setAlignDistributePanelOpen,
-    setChangesPanelOpen,
     setNotesPanelNodeId,
     setDiagnosticsPanelOpen,
     setDiagramSettingsPanelOpen,
@@ -3458,8 +3412,6 @@ function CanvasInner(): React.JSX.Element {
     alignDistributePanelOpen,
     diagramSettingsPanelOpen,
     referencesPanelOpen,
-    changesPanelOpen,
-    toggleChangesPanel,
     historyPanelOpen,
     setHistoryPanelOpen,
     toggleEdgeAnimation,
@@ -3782,18 +3734,6 @@ function CanvasInner(): React.JSX.Element {
     stories
   ])
 
-  // "Changes since last save" Notes bucket — reuses
-  // noteShadows' existing dirty flag (ADR 0040) directly, no new tracking.
-  const notesChangedEntries: NotesChangedEntry[] = useMemo(
-    () =>
-      Object.values(noteShadows)
-        .filter((s) => s.dirty)
-        .map((s) => ({
-          nodeId: s.nodeId,
-          label: String(nodes.find((n) => n.id === s.nodeId)?.data?.label ?? '') || '(unlabeled)'
-        })),
-    [noteShadows, nodes]
-  )
   // The architecture check (ADR 0131): the metamodel chosen in Diagnostics, run on the diagram as a
   // save would write it. Only while the panel is open, so it costs nothing otherwise.
   const conformance = useConformance(diagnosticsPanelOpen)
@@ -3886,8 +3826,7 @@ function CanvasInner(): React.JSX.Element {
     toggleAlignDistributePanel,
     tidySelected,
     toggleDiagnosticsPanel,
-    toggleChangesPanel,
-    reviewDiskChanges,
+    compareSinceSave,
     openRevisionDialog: () => setRevisionDialogOpen(true),
     compareWithHistoryStep: () => setStepsToCompare(stepChoices(store.versions())),
     toggleLayerPanel,
@@ -4717,17 +4656,6 @@ function CanvasInner(): React.JSX.Element {
                 })
               }
               onClose={() => setDiagnosticsPanelOpen(false)}
-            />
-          )}
-          {changesPanelOpen && (
-            <ChangesPanel
-              diff={changesDiff}
-              notesChanged={notesChangedEntries}
-              neverSaved={currentPath === null}
-              onRefresh={() => void computeChangesDiff()}
-              onReveal={focusSearchMatch}
-              onReset={(element) => void resetChangedElement(element)}
-              onClose={() => setChangesPanelOpen(false)}
             />
           )}
           {layerPanelOpen && (

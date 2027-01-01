@@ -6,8 +6,10 @@ import {
   type NoteShadow,
   type Stamp
 } from '@shared/document/documentSave'
-import { createEmptyDiagram, type DiagramFile } from '@shared/diagram'
-import { diffDiagrams, summarizeChanges } from '@shared/document/changesSinceSave'
+import { type DiagramFile } from '@shared/diagram'
+import { classifyDiagrams } from '@shared/compare/classify'
+import { summarizeComparison } from '@shared/compare/summary'
+import { sinceSaveSession } from './sinceSave'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
 import type { DiagramState } from '../canvas/diagramStore'
@@ -156,7 +158,7 @@ export function useWindowLifecycle(
     closeCheckStateRef.current = { isDirty, currentPath, nodes }
   })
 
-  // One-line change-count for the close-prompt's native dialog —
+  // What was changed, for the close prompt's native dialog —
   // reads the same autosaveStateRef the autosave snapshot uses,
   // for the same "don't rebind this listener on every nodes/edges change"
   // reason. Best-effort: any failure (e.g. an unreadable file) just omits
@@ -164,11 +166,15 @@ export function useWindowLifecycle(
   const buildCloseChangesSummary = useCallback(async (): Promise<string | undefined> => {
     const s = autosaveStateRef.current
     try {
-      const saved = s.currentPath
-        ? ((await window.api.rereadDiagramForDiff(s.currentPath)) ?? createEmptyDiagram())
-        : createEmptyDiagram()
-      const current = toDiagramFile(store.get())
-      return summarizeChanges(diffDiagrams(saved, current)) || undefined
+      const session = await sinceSaveSession(
+        s.currentPath,
+        toDiagramFile(store.get()),
+        s.noteShadows
+      )
+      if (!session) return undefined
+      const notes = new Map(Object.entries(session.notesContent ?? {}))
+      const compared = classifyDiagrams(session.base, session.next, { notesContent: notes })
+      return summarizeComparison(compared) || undefined
     } catch {
       return undefined
     }

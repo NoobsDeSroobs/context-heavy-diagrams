@@ -157,7 +157,7 @@ const api = {
     return ipcRenderer.invoke('diagram:openPath', path)
   },
 
-  // Side-effect-free reread for "changes since last save" —
+  // Side-effect-free reread of the saved file, to compare with —
   // unlike openDiagramAtPath, never records the file as
   // opened/recent. Resolves null if the path no longer resolves.
   rereadDiagramForDiff(path: string): Promise<DiagramFile | null> {

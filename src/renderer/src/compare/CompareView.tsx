@@ -199,6 +199,11 @@ function CompareCanvas({
             <span className="compare-swatch cmp-dim" />
             Unchanged or only moved
           </span>
+          {classification.layoutOnly.nodes + classification.layoutOnly.edges > 0 && (
+            <span className="compare-legend-item">
+              Only moved or restyled: {describeCount(classification.layoutOnly)}
+            </span>
+          )}
           <label className="compare-legend-item compare-legend-toggle">
             <input
               type="checkbox"
