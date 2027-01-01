@@ -2,7 +2,14 @@
 
 ## Status
 
-In Progress. What to look for and what counts as done agreed 2026-12-31. The architecture pass has written the [subdomain overview](../0249-subdomains.md), agreed 2027-01-01, and the [findings](../0249-findings.md). All twelve are marked: eleven to do, one later (finding 8, how links are followed). The three points to discuss are settled. Next are the chosen changes.
+In Progress. What to look for and what counts as done agreed 2026-12-31. The architecture pass has written the [subdomain overview](../0249-subdomains.md), agreed 2027-01-01, and the [findings](../0249-findings.md). All twelve are marked: eleven to do, one later (finding 8, how links are followed). The three points to discuss are settled.
+
+What happens next, agreed 2027-01-01:
+
+1. The code pass becomes an epic of its own, and this one is only the architecture review.
+2. Each finding to do becomes an epic or an entry in [fixes](../fixes.md). Once they exist, this epic is closed.
+3. When those are done, the code review runs, and its findings become epics and fixes in the same way.
+4. The [adversarial review](0250-adversarial-review-of-the-application.md) comes last.
 
 ## Goal
 
