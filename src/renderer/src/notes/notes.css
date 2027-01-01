@@ -30,6 +30,17 @@
   background: var(--color-background-mute);
 }
 
+/* The title takes what the buttons leave, so that a long one is cut short rather than pushing the
+   close button onto a line of its own. */
+.note-window .notes-panel-title {
+  flex: 1 1 0;
+  min-width: 40px;
+}
+
+.note-window .notes-panel-spacer {
+  display: none;
+}
+
 .note-window-resize {
   position: absolute;
   right: 0;
