@@ -27,6 +27,7 @@ import {
   refreshActiveDirectionSet,
   switchActiveDirectionSet
 } from '../edges/edgeDirectionSets'
+import type { DiagramState } from '../canvas/diagramStore'
 import { offsetOf } from '@shared/stencils/labelPlacement'
 import { cleanLabelBackground } from '@shared/edges/labelBackground'
 import { carriesIconsAndLink } from '@shared/nodes/containerFields'
@@ -39,23 +40,27 @@ function setIdsOf(value: unknown): string[] | undefined {
   return Array.isArray(value) && value.length > 0 ? (value as string[]) : undefined
 }
 
-export function toDiagramFile(
-  nodes: Node[],
-  edges: Edge[],
-  metadata: Record<string, JsonValue>,
-  requiredTags: RequiredTagDefinition[],
-  highlights: HighlightDefinition[],
-  legend: LegendEntry[],
-  gravityPresets: GravityPreset[],
-  maxConnectionPointsPerSide: number | undefined,
-  edgeDirectionSets: EdgeDirectionSet[],
-  activeEdgeDirectionSetId: string | undefined,
-  security: DiagramSecurity,
-  fontFamily: string | undefined,
-  visibilitySets: VisibilitySet[],
-  stories: Story[],
-  edgeLabelBackground?: EdgeLabelBackground
-): DiagramFile {
+// What a file is made from: the diagram as the store holds it. Read-only, and its lists are copied,
+// so that nothing that gets the file can change the open diagram through it.
+export type DiagramSource = {
+  readonly [K in keyof DiagramState]: DiagramState[K] extends (infer Item)[]
+    ? readonly Item[]
+    : Readonly<DiagramState[K]>
+}
+
+export function toDiagramFile(diagram: DiagramSource): DiagramFile {
+  const { metadata, maxConnectionPointsPerSide, fontFamily, edgeLabelBackground, security } =
+    diagram
+  const { activeEdgeDirectionSetId } = diagram
+  const nodes = [...diagram.nodes]
+  const edges = [...diagram.edges]
+  const requiredTags = [...diagram.requiredTags]
+  const highlights = [...diagram.highlights]
+  const legend = [...diagram.legend]
+  const gravityPresets = [...diagram.gravityPresets]
+  const edgeDirectionSets = [...diagram.edgeDirectionSets]
+  const visibilitySets = [...diagram.visibilitySets]
+  const stories = [...diagram.stories]
   // Edge direction sets: on disk, every edge is stored in the
   // *base* (first) set's orientation regardless of which set is active, so
   // switching the displayed reading never churns the edges in git. Refresh

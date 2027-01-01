@@ -45,24 +45,7 @@ export function stepChoices({ list, current }: Versions): StepChoices {
   }
 }
 
-const fileOf = (state: DiagramState): DiagramFile =>
-  toDiagramFile(
-    state.nodes,
-    state.edges,
-    state.metadata,
-    state.requiredTags,
-    state.highlights,
-    state.legend,
-    state.gravityPresets,
-    state.maxConnectionPointsPerSide,
-    state.edgeDirectionSets,
-    state.activeEdgeDirectionSetId,
-    state.security,
-    state.fontFamily,
-    state.visibilitySets,
-    state.stories,
-    state.edgeLabelBackground
-  )
+const fileOf = (state: DiagramState): DiagramFile => toDiagramFile(state)
 
 // The notes whose text differs between the two versions: what the first step in between started
 // from, against what the last one left. `notes` runs from `base` to `next`.

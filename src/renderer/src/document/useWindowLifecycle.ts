@@ -6,23 +6,11 @@ import {
   type NoteShadow,
   type Stamp
 } from '@shared/document/documentSave'
-import {
-  createEmptyDiagram,
-  type DiagramFile,
-  type DiagramSecurity,
-  type EdgeDirectionSet,
-  type EdgeLabelBackground,
-  type GravityPreset,
-  type VisibilitySet,
-  type Story,
-  type HighlightDefinition,
-  type JsonValue,
-  type LegendEntry,
-  type RequiredTagDefinition
-} from '@shared/diagram'
+import { createEmptyDiagram, type DiagramFile } from '@shared/diagram'
 import { diffDiagrams, summarizeChanges } from '@shared/document/changesSinceSave'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
+import type { DiagramState } from '../canvas/diagramStore'
 import { toDiagramFile } from './diagramConversion'
 import { shadowsFromSnapshot } from './noteShadows'
 
@@ -30,19 +18,6 @@ export interface WindowLifecycleInputs {
   isDirty: boolean
   nodes: Node[]
   edges: Edge[]
-  diagramMetadata: Record<string, JsonValue>
-  requiredTags: RequiredTagDefinition[]
-  highlights: HighlightDefinition[]
-  legend: LegendEntry[]
-  gravityPresets: GravityPreset[]
-  diagramMaxConnectionPointsPerSide: number | undefined
-  diagramFontFamily: string | undefined
-  diagramEdgeLabelBackground: EdgeLabelBackground | undefined
-  visibilitySets: VisibilitySet[]
-  stories: Story[]
-  edgeDirectionSets: EdgeDirectionSet[]
-  activeEdgeDirectionSetId: string | undefined
-  security: DiagramSecurity
   noteShadows: Record<string, NoteShadow>
   setNoteShadows: React.Dispatch<React.SetStateAction<Record<string, NoteShadow>>>
   sessionIdRef: React.MutableRefObject<string>
@@ -59,24 +34,11 @@ export interface WindowLifecycleInputs {
 // How this window starts (the diagram it was opened with, recovery of an unexpected close) and
 // ends (autosave snapshots, the close prompt, files dropped on it), ADR 0040.
 export function useWindowLifecycle(
-  { rfInstance, markDirty, currentPath }: CanvasApi,
+  { store, rfInstance, markDirty, currentPath }: CanvasApi,
   {
     isDirty,
     nodes,
     edges,
-    diagramMetadata,
-    requiredTags,
-    highlights,
-    legend,
-    gravityPresets,
-    diagramMaxConnectionPointsPerSide,
-    diagramFontFamily,
-    diagramEdgeLabelBackground,
-    visibilitySets,
-    stories,
-    edgeDirectionSets,
-    activeEdgeDirectionSetId,
-    security,
     noteShadows,
     setNoteShadows,
     sessionIdRef,
@@ -155,74 +117,22 @@ export function useWindowLifecycle(
   // latest values into the interval callback: re-creating the interval on
   // every nodes/edges change (which is most renders) would mean it almost
   // never actually reaches its own timeout.
-  const autosaveStateRef = useRef({
-    isDirty,
-    currentPath,
-    nodes,
-    edges,
-    diagramMetadata,
-    requiredTags,
-    highlights,
-    legend,
-    gravityPresets,
-    diagramMaxConnectionPointsPerSide,
-    diagramFontFamily,
-    diagramEdgeLabelBackground,
-    visibilitySets,
-    stories,
-    edgeDirectionSets,
-    activeEdgeDirectionSetId,
-    security,
-    noteShadows
-  })
+  const autosaveStateRef = useRef({ isDirty, currentPath, noteShadows })
   useEffect(() => {
-    autosaveStateRef.current = {
-      isDirty,
-      currentPath,
-      nodes,
-      edges,
-      diagramMetadata,
-      requiredTags,
-      highlights,
-      legend,
-      gravityPresets,
-      diagramMaxConnectionPointsPerSide,
-      diagramFontFamily,
-      diagramEdgeLabelBackground,
-      visibilitySets,
-      stories,
-      edgeDirectionSets,
-      activeEdgeDirectionSetId,
-      security,
-      noteShadows
-    }
+    autosaveStateRef.current = { isDirty, currentPath, noteShadows }
   })
-  const lastSnapshotStateRef = useRef<typeof autosaveStateRef.current | null>(null)
+  const lastSnapshotStateRef = useRef<
+    (typeof autosaveStateRef.current & { diagram: DiagramState }) | null
+  >(null)
   useEffect(() => {
     const interval = setInterval(() => {
-      const s = autosaveStateRef.current
+      const s = { ...autosaveStateRef.current, diagram: store.get() }
       if (!s.isDirty) return
       const last = lastSnapshotStateRef.current
       if (last && (Object.keys(s) as (keyof typeof s)[]).every((k) => last[k] === s[k])) return
       lastSnapshotStateRef.current = s
       const diagram: DiagramFile = {
-        ...toDiagramFile(
-          s.nodes,
-          s.edges,
-          s.diagramMetadata,
-          s.requiredTags,
-          s.highlights,
-          s.legend,
-          s.gravityPresets,
-          s.diagramMaxConnectionPointsPerSide,
-          s.edgeDirectionSets,
-          s.activeEdgeDirectionSetId,
-          s.security,
-          s.diagramFontFamily,
-          s.visibilitySets,
-          s.stories,
-          s.diagramEdgeLabelBackground
-        ),
+        ...toDiagramFile(s.diagram),
         savedWith: loadedSavedWithRef.current
       }
       window.api.writeRecoverySnapshot(
@@ -234,7 +144,7 @@ export function useWindowLifecycle(
       )
     }, 5_000)
     return () => clearInterval(interval)
-  }, [rfInstance, sessionIdRef, loadedSavedWithRef])
+  }, [store, rfInstance, sessionIdRef, loadedSavedWithRef])
 
   // Real OS window close (close button, Alt+F4) — main intercepts it and
   // asks the renderer whether it's safe to proceed (ADR 0040).
@@ -259,28 +169,12 @@ export function useWindowLifecycle(
       const saved = s.currentPath
         ? ((await window.api.rereadDiagramForDiff(s.currentPath)) ?? createEmptyDiagram())
         : createEmptyDiagram()
-      const current = toDiagramFile(
-        s.nodes,
-        s.edges,
-        s.diagramMetadata,
-        s.requiredTags,
-        s.highlights,
-        s.legend,
-        s.gravityPresets,
-        s.diagramMaxConnectionPointsPerSide,
-        s.edgeDirectionSets,
-        s.activeEdgeDirectionSetId,
-        s.security,
-        s.diagramFontFamily,
-        s.visibilitySets,
-        s.stories,
-        s.diagramEdgeLabelBackground
-      )
+      const current = toDiagramFile(store.get())
       return summarizeChanges(diffDiagrams(saved, current)) || undefined
     } catch {
       return undefined
     }
-  }, [])
+  }, [store])
 
   useEffect(() => {
     return window.api.onCloseRequested(async () => {

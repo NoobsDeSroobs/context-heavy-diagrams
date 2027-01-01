@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Edge, Node } from '@xyflow/react'
+import type { Node } from '@xyflow/react'
 import {
   loadedNoteShadow,
   HUB_KEY,
@@ -24,19 +24,7 @@ import {
 } from '@shared/document/saveAsCopy'
 import { derivedNotesPaths, type NoteOwner } from '@shared/notes/notePaths'
 import { comparablePath, notePathsOf, notesOfRemovedElements } from '@shared/notes/orphanNotes'
-import type {
-  DiagramFile,
-  DiagramSecurity,
-  EdgeDirectionSet,
-  EdgeLabelBackground,
-  GravityPreset,
-  VisibilitySet,
-  Story,
-  HighlightDefinition,
-  JsonValue,
-  LegendEntry,
-  RequiredTagDefinition
-} from '@shared/diagram'
+import type { DiagramFile } from '@shared/diagram'
 import type { IconPackNote } from '@shared/icons/schema'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
@@ -50,20 +38,6 @@ import { askSaveAs } from './saveAsPrompt'
 
 export interface SaveInputs {
   nodes: Node[]
-  edges: Edge[]
-  diagramMetadata: Record<string, JsonValue>
-  requiredTags: RequiredTagDefinition[]
-  highlights: HighlightDefinition[]
-  legend: LegendEntry[]
-  gravityPresets: GravityPreset[]
-  diagramMaxConnectionPointsPerSide: number | undefined
-  diagramFontFamily: string | undefined
-  diagramEdgeLabelBackground: EdgeLabelBackground | undefined
-  visibilitySets: VisibilitySet[]
-  stories: Story[]
-  edgeDirectionSets: EdgeDirectionSet[]
-  activeEdgeDirectionSetId: string | undefined
-  security: DiagramSecurity
   hubDirty: boolean
   setHubDirty: React.Dispatch<React.SetStateAction<boolean>>
   noteShadows: Record<string, NoteShadow>
@@ -107,20 +81,6 @@ export function useSave(
   { store, setNodes, currentPath }: CanvasApi,
   {
     nodes,
-    edges,
-    diagramMetadata,
-    requiredTags,
-    highlights,
-    legend,
-    gravityPresets,
-    diagramMaxConnectionPointsPerSide,
-    diagramFontFamily,
-    diagramEdgeLabelBackground,
-    visibilitySets,
-    stories,
-    edgeDirectionSets,
-    activeEdgeDirectionSetId,
-    security,
     hubDirty,
     setHubDirty,
     noteShadows,
@@ -165,6 +125,8 @@ export function useSave(
       // What was typed up to here is a step of its own, before the save adds any.
       endNoteSession()
       const read = store.settle()
+      // The version being written, also by the later rounds of a save that has to ask.
+      const saving = store.get()
       let savedNodes = nodesToSave
 
       // Save As: the references go where the plan puts them, and notes that were not
@@ -237,23 +199,7 @@ export function useSave(
         if (op.kind === 'write') sentContent[op.nodeId] = op.content
       }
       const buildDiagram = (list: Node[]): DiagramFile => ({
-        ...toDiagramFile(
-          list,
-          edges,
-          diagramMetadata,
-          requiredTags,
-          highlights,
-          legend,
-          gravityPresets,
-          diagramMaxConnectionPointsPerSide,
-          edgeDirectionSets,
-          activeEdgeDirectionSetId,
-          security,
-          diagramFontFamily,
-          visibilitySets,
-          stories,
-          diagramEdgeLabelBackground
-        ),
+        ...toDiagramFile({ ...saving, nodes: list }),
         savedWith: loadedSavedWithRef.current,
         iconPacks: iconPackNotes
       })
@@ -502,22 +448,8 @@ export function useSave(
       return savedNodes
     },
     [
-      edges,
       store,
       setNodes,
-      diagramMetadata,
-      requiredTags,
-      highlights,
-      legend,
-      gravityPresets,
-      diagramMaxConnectionPointsPerSide,
-      diagramFontFamily,
-      diagramEdgeLabelBackground,
-      visibilitySets,
-      stories,
-      edgeDirectionSets,
-      activeEdgeDirectionSetId,
-      security,
       hubDirty,
       noteShadows,
       setHubDirty,
