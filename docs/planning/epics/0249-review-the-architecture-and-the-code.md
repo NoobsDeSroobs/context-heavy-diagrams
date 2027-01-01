@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress. What to look for and what counts as done agreed 2026-12-31. The architecture pass has written the [subdomain overview](../0249-subdomains.md), agreed 2027-01-01; the findings come next.
+In Progress. What to look for and what counts as done agreed 2026-12-31. The architecture pass has written the [subdomain overview](../0249-subdomains.md), agreed 2027-01-01, and the [findings](../0249-findings.md). The maintainer marks each one do, later or drop next.
 
 ## Goal
 
