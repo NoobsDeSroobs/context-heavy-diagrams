@@ -42,6 +42,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Text elements no longer have a note or a link to another diagram.** Opening a diagram where one did says which were left out; the note files stay on disk.
 - **Pushing required tags says what it can cost**: that undo does not take it back, which of the diagrams are open or were saved by a newer version, and which text elements lose a note or link. If one cannot be written, it says which, and writes the others.
 - **The close prompt says what changed** also when it is not an element, such as the legend, a setting or a note. It could say nothing at all.
+- **The compare window no longer offers a Revert that does nothing** where only a note's text changed.
 - **A change made while a save is running stays unsaved.** It was marked as saved with the rest, and closing then did not ask.
 - **A diagram opens with all of it in view.** Text elements, and on large diagrams others too, could be left outside.
 

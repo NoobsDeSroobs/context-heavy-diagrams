@@ -74,6 +74,13 @@ function touchesNoteText(item: ReviewItem): boolean {
   return item.change.fields.some((f) => f.field === 'Note file content')
 }
 
+// With nothing else changed, a revert would have nothing to do.
+function onlyNoteText(item: ReviewItem): boolean {
+  const { status, fields } = item.change
+  if (status === 'added' || status === 'removed') return false
+  return fields.every((f) => f.field === 'Note file content')
+}
+
 function revertTitle(item: ReviewItem): string {
   const where = 'in the editor window (Ctrl+Z there undoes it)'
   const note = touchesNoteText(item) ? " The note's text is not restored." : ''
@@ -213,7 +220,7 @@ export default function CompareList({
                       ))}
                     </span>
                   </button>
-                  {canRevert && (
+                  {canRevert && !onlyNoteText(item) && (
                     <button
                       type="button"
                       className="compare-row-revert"

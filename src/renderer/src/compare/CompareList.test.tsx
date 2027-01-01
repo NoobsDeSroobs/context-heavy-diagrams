@@ -66,6 +66,36 @@ describe('a row of the changes list', () => {
   })
 })
 
+describe('the revert of a row', () => {
+  const row = (fields: ReviewItem['change']['fields']): void => {
+    render(
+      <CompareList
+        items={[{ ...item, change: { ...item.change, fields } }]}
+        currentKey={null}
+        reviewed={new Set()}
+        canRevert
+        revertStates={new Map()}
+        onSelect={vi.fn()}
+        onToggleReviewed={vi.fn()}
+        onRevert={vi.fn()}
+        onPrevious={vi.fn()}
+        onNext={vi.fn()}
+      />
+    )
+  }
+  const revert = (): HTMLElement | null => screen.queryByRole('button', { name: 'Revert' })
+
+  it('is not offered when only the text of a note changed, as there is nothing to put back', () => {
+    row([item.change.fields[0]])
+    expect(revert()).toBeNull()
+  })
+
+  it('is offered when something of the element changed as well', () => {
+    row(item.change.fields)
+    expect(revert()).not.toBeNull()
+  })
+})
+
 describe('the width of the changes list', () => {
   it('can be changed with the handle, and goes back on a double-click', () => {
     const { container } = render(
