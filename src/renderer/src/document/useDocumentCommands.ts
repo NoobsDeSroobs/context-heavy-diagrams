@@ -133,8 +133,9 @@ export function useDocumentCommands({
     )
       return
     try {
-      const { diagram, stamp } = await window.api.openDiagramAtPath(currentPath)
+      const { diagram, stamp, notice } = await window.api.openDiagramAtPath(currentPath)
       loadDiagramIntoCanvas(currentPath, diagram, stamp, { keepNoteShadows: true })
+      if (notice) showAlert(notice)
     } catch (error) {
       showAlert(`Couldn't reload: ${error instanceof Error ? error.message : String(error)}`)
     }
@@ -145,8 +146,9 @@ export function useDocumentCommands({
   useEffect(() => {
     reloadHubRef.current = async (path: string) => {
       try {
-        const { diagram, stamp } = await window.api.openDiagramAtPath(path)
+        const { diagram, stamp, notice } = await window.api.openDiagramAtPath(path)
         loadDiagramIntoCanvas(path, diagram, stamp, { keepNoteShadows: true })
+        if (notice) showAlert(notice)
       } catch (error) {
         showAlert(`Couldn't reload: ${error instanceof Error ? error.message : String(error)}`)
       }

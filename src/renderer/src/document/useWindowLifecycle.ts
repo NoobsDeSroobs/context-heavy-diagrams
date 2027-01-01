@@ -59,8 +59,9 @@ export function useWindowLifecycle(
     if (!path) return
     window.api
       .openDiagramAtPath(path)
-      .then(async ({ diagram, stamp }) => {
+      .then(async ({ diagram, stamp, notice }) => {
         loadDiagramIntoCanvas(path, diagram, stamp)
+        if (notice) showAlert(notice)
         // Crash recovery (ADR 0040) — a snapshot newer than the
         // real file means the last session ended without saving (crash or
         // force-quit). Prompted, not silently preferred, so a stale

@@ -151,7 +151,9 @@ const api = {
   // No dialog — used by a window's own initial-load mount effect, given
   // an absolute path via ?path= query string (ADR 0023).
   // Returns the diagram and its file's change fingerprint (the hub's baseline).
-  openDiagramAtPath(path: string): Promise<{ diagram: DiagramFile; stamp: Stamp }> {
+  openDiagramAtPath(
+    path: string
+  ): Promise<{ diagram: DiagramFile; stamp: Stamp; notice?: string }> {
     return ipcRenderer.invoke('diagram:openPath', path)
   },
 

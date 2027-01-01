@@ -35,6 +35,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **The validator reports an edge that names a connection point its behaviour does not have.** It passed as valid, and the edge was not drawn.
 - **Showing another edge direction set no longer marks the diagram as changed.** Which set a diagram opens with is chosen with a button of its own in Diagram settings, and an export draws the set on screen.
 - **An open menu is drawn above undocked note windows**, and a note window's close button stays in its top row.
+- **Text elements no longer have a note or a link to another diagram.** Opening a diagram where one did says which were left out; the note files stay on disk.
 
 ## 0.24.1 (2026-12-30)
 

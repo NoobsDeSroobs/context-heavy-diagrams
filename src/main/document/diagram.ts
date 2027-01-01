@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { readFile } from 'fs/promises'
 import { dirname, join } from 'path'
-import { parseDiagram, serializeDiagram, type DiagramFile } from '@shared/diagram'
+import { droppedFromText, parseDiagram, serializeDiagram, type DiagramFile } from '@shared/diagram'
 import { stampSavedWith } from '@shared/appVersion'
 import { buildPackNotes, usedPackNames } from '@shared/icons/packNotes'
 import type { PackSummary } from '@shared/icons/installedPacks'
@@ -67,7 +67,7 @@ async function iconPackNotes(diagram: DiagramFile): Promise<DiagramFile['iconPac
 }
 
 // The one place that reads+parses a .chd off disk from an already-known
-// absolute path — used by diagram:openPath.
+// absolute path — used where nothing is to be said about what reading it left out.
 export async function openDiagramAtPath(path: string): Promise<DiagramFile> {
   const raw = await readFile(path, 'utf-8')
   return parseDiagram(raw)
@@ -195,11 +195,14 @@ export function registerDiagramHandlers(): void {
   // an outside edit.
   ipcMain.handle(
     'diagram:openPath',
-    async (_event, path: string): Promise<{ diagram: DiagramFile; stamp: Stamp }> => {
+    async (
+      _event,
+      path: string
+    ): Promise<{ diagram: DiagramFile; stamp: Stamp; notice?: string }> => {
       await recordOpenedOrSaved(path)
       const stamp = await fileStamp(path)
-      const diagram = await openDiagramAtPath(path)
-      return { diagram, stamp }
+      const raw = await readFile(path, 'utf-8')
+      return { diagram: parseDiagram(raw), stamp, notice: droppedFromText(raw) }
     }
   )
 

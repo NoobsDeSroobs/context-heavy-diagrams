@@ -45,7 +45,8 @@ import type { LinkedSearchLink, LinkedSearchResult } from '@shared/search/linked
 import type { SearchCriteria } from '@shared/search/search'
 
 export interface DiagramApi {
-  openDiagramAtPath(path: string): Promise<{ diagram: DiagramFile; stamp: Stamp }>
+  // `notice` says what reading the file left out.
+  openDiagramAtPath(path: string): Promise<{ diagram: DiagramFile; stamp: Stamp; notice?: string }>
   rereadDiagramForDiff(path: string): Promise<DiagramFile | null>
   saveDocument(request: SaveDocumentRequest): Promise<SaveOutcome>
   pickSavePath(suggested?: string): Promise<string | null>

@@ -30,7 +30,7 @@ import {
 import type { DiagramState } from '../canvas/diagramStore'
 import { offsetOf } from '@shared/stencils/labelPlacement'
 import { cleanLabelBackground } from '@shared/edges/labelBackground'
-import { carriesIconsAndLink } from '@shared/nodes/containerFields'
+import { carriesIcons, carriesLink, carriesNote } from '@shared/nodes/carriedFields'
 import { applyZIndexBackfill, nodeMetadataEligible } from '../canvas/nodeFields'
 import { sortNodesForHierarchy, healHierarchy } from '../canvas/hierarchy'
 
@@ -123,12 +123,15 @@ export function toDiagramFile(diagram: DiagramSource): DiagramFile {
         : undefined,
       data: {
         label: String(n.data?.label ?? ''),
-        icons: carriesIconsAndLink(n.type)
+        icons: carriesIcons(n.type)
           ? (n.data?.icons as Partial<Record<IconSlot, IconRef>> | undefined)
           : undefined,
-        notes: typeof n.data?.notes === 'string' ? (n.data.notes as string) : undefined,
+        notes:
+          carriesNote(n.type) && typeof n.data?.notes === 'string'
+            ? (n.data.notes as string)
+            : undefined,
         linkedDiagram:
-          carriesIconsAndLink(n.type) && typeof n.data?.linkedDiagram === 'string'
+          carriesLink(n.type) && typeof n.data?.linkedDiagram === 'string'
             ? (n.data.linkedDiagram as string)
             : undefined,
         kind:
@@ -229,9 +232,9 @@ export function fromDiagramFile(diagram: DiagramFile): {
         ...(n.connectionPoints && n.connectionPoints.length > 0
           ? { connectionPoints: n.connectionPoints }
           : {}),
-        ...(carriesIconsAndLink(n.type) && n.data.icons ? { icons: n.data.icons } : {}),
-        ...(n.data.notes ? { notes: n.data.notes } : {}),
-        ...(carriesIconsAndLink(n.type) && n.data.linkedDiagram
+        ...(carriesIcons(n.type) && n.data.icons ? { icons: n.data.icons } : {}),
+        ...(carriesNote(n.type) && n.data.notes ? { notes: n.data.notes } : {}),
+        ...(carriesLink(n.type) && n.data.linkedDiagram
           ? { linkedDiagram: n.data.linkedDiagram }
           : {}),
         ...(n.type === 'stencil' && n.data.kind ? { kind: n.data.kind } : {}),
