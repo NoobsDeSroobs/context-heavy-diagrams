@@ -1,6 +1,6 @@
 import { app, ipcMain } from 'electron'
 import { stampSavedWith } from '@shared/appVersion'
-import { readFile, writeFile } from 'fs/promises'
+import { readFile } from 'fs/promises'
 import { basename, dirname, extname, isAbsolute, join, relative } from 'path'
 import {
   parseDiagram,
@@ -8,6 +8,7 @@ import {
   type DiagramFile,
   type RequiredTagDefinition
 } from '@shared/diagram'
+import { writeWhole } from '../writeWhole'
 import {
   pushToDiagram,
   type PullSource,
@@ -164,8 +165,7 @@ export function registerRequiredTagsHandlers(): void {
     'requiredTags:push',
     async (_event, diagramPath: string, requests: PushRequest[]) => {
       const { result, writes } = await planPush(diagramPath, requests)
-      for (const write of writes)
-        await writeFile(write.path, serializeDiagram(write.diagram), 'utf-8')
+      for (const write of writes) await writeWhole(write.path, serializeDiagram(write.diagram))
       return result
     }
   )

@@ -18,6 +18,7 @@ import { fileStamp } from './fileStamp'
 import { executeSave } from './documentSaveExec'
 import { resolveLinkPath } from '../links/linkPaths'
 import { containedPath } from '../containedPath'
+import { writeWhole } from '../writeWhole'
 import { planSaveAs } from './saveAsPlan'
 import type { PlanSaveAsRequest } from '@shared/document/saveAsCopy'
 
@@ -132,6 +133,7 @@ export function registerDiagramHandlers(): void {
         {
           contain: containedPath,
           stamp: fileStamp,
+          write: writeWhole,
           // A note file, and one the diagram being saved no longer points at.
           mayDelete: (rel) =>
             isNoteFileName(rel) && !referencedDocuments(diagram.nodes).has(comparablePath(rel)),

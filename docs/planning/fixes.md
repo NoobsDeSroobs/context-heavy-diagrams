@@ -2,7 +2,6 @@
 
 Known issues and improvements that stand alone, a few lines each. Delete an entry when it is done (git keeps the history). One that needs a design talk, or more than one pull request, becomes an [epic](README.md). The story behind a hard problem goes in [known-issues](../known-issues.md).
 
-- [ ] **A save that is cut off destroys the file, and the recovery copy is not offered.** The `.chd`, notes and preferences are written over themselves. Write beside, flush and rename, in one shared helper, and look for a recovery copy also when a file does not open. A rename replaces a symbolic link, and Windows can refuse it while a file is held: needs a fallback, tried on both systems. [Finding 1](0249-findings.md).
 - [ ] **Switching the edge direction set marks the file as changed.** Keep the switch in the session and make choosing the default an action of its own; an export draws the set on screen. [Finding 4](0249-findings.md).
 - [ ] **Pushing tags does not say what it can cost.** First check what the preview already says (the maintainer thought it did). It should say that undo does not take it back and that a linked diagram may be open with unsaved work, and report per file what was written instead of "The change was not made". [Finding 5](0249-findings.md).
 - [ ] **A diagram is passed around as fifteen loose arguments.** Pass `toDiagramFile` one object, read-only or a copy, so that nothing can change the diagram through it. [Finding 9](0249-findings.md).

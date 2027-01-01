@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { executeSave } from './documentSaveExec.ts'
 import { containedPath } from '../containedPath.ts'
+import { writeWhole } from '../writeWhole.ts'
 
 let dir
 let diagram
@@ -24,7 +25,13 @@ const stamp = async (p) => {
     return null
   }
 }
-const deps = (over = {}) => ({ contain: containedPath, stamp, serializeHub: () => 'HUB', ...over })
+const deps = (over = {}) => ({
+  contain: containedPath,
+  stamp,
+  write: writeWhole,
+  serializeHub: () => 'HUB',
+  ...over
+})
 const write = (nodeId, from, to, content, expectedStamp = null) => ({
   kind: 'write',
   nodeId,

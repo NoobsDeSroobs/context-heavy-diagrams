@@ -30,6 +30,8 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Deleting a visibility set can be undone as a whole**, the set and not only which elements were in it.
 - **One drag is one undo step again.** Dragging a bend point or a segment of an edge, a point of a line, a textbox's rotate handle or a behaviour's free label took a step for every mouse move, so one drag could push all 50 steps of history out. Pressing one of these without dragging no longer takes a step.
 - **The compare window opens with the whole diagram in view.** It could frame only the first element, leaving a removed one out of sight.
+- **A crash, a power cut or a full disk during a save can no longer damage the diagram, a note or the preferences.** Each is written beside the old file and then put in its place. Before, being cut off left half a file.
+- **A diagram that does not open offers its unsaved changes back**, when a copy of them exists. Before, the copy lay unmentioned.
 
 ## 0.24.1 (2026-12-30)
 

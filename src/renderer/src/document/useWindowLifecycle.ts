@@ -117,10 +117,21 @@ export function useWindowLifecycle(
           window.api.deleteRecoverySnapshot(path, sessionIdRef.current)
         }
       })
-      .catch((error) => {
-        showAlert(
-          `Couldn't open ${path}: ${error instanceof Error ? error.message : String(error)}`
+      .catch(async (error) => {
+        const failure = `Couldn't open ${path}: ${error instanceof Error ? error.message : String(error)}`
+        const recovered = await window.api.checkRecoveryForPath(path).catch(() => null)
+        if (!recovered?.unreadable) return showAlert(failure)
+        const { savedAt, stamp } = recovered.unreadable
+        // Declining keeps the copy: it may be the only one there is.
+        if (
+          !confirm(
+            `${failure}\n\nA copy with unsaved changes, made ${new Date(savedAt).toLocaleString()}, was found. Recover it? Saving it then replaces the file. Cancel keeps the copy.`
+          )
         )
+          return
+        loadDiagramIntoCanvas(path, recovered.diagram, stamp)
+        setNoteShadows(shadowsFromSnapshot(recovered))
+        markDirty()
       })
   }, [loadDiagramIntoCanvas, markDirty, setNoteShadows, sessionIdRef])
 

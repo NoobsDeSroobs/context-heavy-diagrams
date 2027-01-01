@@ -1,6 +1,6 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
-import { readFileSync, writeFileSync } from 'fs'
-import { access, mkdir, readFile, writeFile } from 'fs/promises'
+import { readFileSync } from 'fs'
+import { access, mkdir, readFile } from 'fs/promises'
 import { dirname, join } from 'path'
 import {
   DEFAULT_PREFERENCES,
@@ -10,6 +10,7 @@ import {
 import { parseInstallOptions } from '@shared/ai/installOptions'
 import { firstRunPreferences } from '@shared/firstStart/questions'
 import { log, reasonOf } from '../log/log'
+import { writeWhole, writeWholeSync } from '../writeWhole'
 
 // Real per-OS preferences file — replaces the renderer's
 // former localStorage-only storage with a file under this OS's
@@ -70,7 +71,7 @@ export async function seedPreferencesFromInstallOptions(): Promise<void> {
   if (Object.keys(options).length === 0) return
   try {
     await mkdir(app.getPath('userData'), { recursive: true })
-    await writeFile(preferencesFile(), JSON.stringify(options), 'utf-8')
+    await writeWhole(preferencesFile(), JSON.stringify(options))
   } catch (error) {
     log.warn(
       `The first-run preferences could not be written: ${reasonOf(error)}`,
@@ -89,7 +90,7 @@ export async function seedPreferencesFromInstallOptions(): Promise<void> {
 export async function updatePreferences(patch: Partial<AppPreferences>): Promise<void> {
   const current = (await readPreferences()) ?? DEFAULT_PREFERENCES
   const next = { ...current, ...patch }
-  await writeFile(preferencesFile(), JSON.stringify(next), 'utf-8')
+  await writeWhole(preferencesFile(), JSON.stringify(next))
   for (const win of BrowserWindow.getAllWindows()) {
     win.webContents.send('preferences:changed', next)
   }
@@ -108,7 +109,7 @@ export function updatePreferencesSync(patch: Partial<AppPreferences>): void {
     } catch {
       // No file yet, or one that does not parse: start from the defaults, as updatePreferences does.
     }
-    writeFileSync(preferencesFile(), JSON.stringify({ ...current, ...patch }), 'utf-8')
+    writeWholeSync(preferencesFile(), JSON.stringify({ ...current, ...patch }))
   } catch (error) {
     // Not writable: nothing to do at this point but say so.
     log.warn(
@@ -122,7 +123,7 @@ export function registerPreferencesHandlers(): void {
   ipcMain.handle('preferences:read', async () => readPreferences())
 
   ipcMain.handle('preferences:write', async (event, preferences: AppPreferences) => {
-    await writeFile(preferencesFile(), JSON.stringify(preferences), 'utf-8')
+    await writeWhole(preferencesFile(), JSON.stringify(preferences))
     // Every *other* window needs to pick up the change — the sender
     // already has it in its own React state, this replaces the
     // `storage` event's free cross-window sync that a shared localStorage
