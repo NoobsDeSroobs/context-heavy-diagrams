@@ -34,14 +34,16 @@ describe('pushLines', () => {
     const result: PushResult = {
       children: [
         { path: 'main/a.chd', tags: ['gdpr'], change, open: true, newer: true },
-        { path: 'main/b.chd', tags: ['gdpr'], change, failed: 'read-only' }
+        { path: 'main/b.chd', tags: ['gdpr'], change, failed: 'read-only' },
+        { path: 'main/c.chd', tags: ['gdpr'], change, textReferences: ['"Why" (a note)'] }
       ],
       external: [],
       unreadable: []
     }
     expect(pushLines(result)).toEqual([
       'main/a.chd: adds gdpr (open in a window, perhaps with unsaved work; saved by a newer version: what this one does not know can be lost)',
-      'main/b.chd: not written: read-only'
+      'main/b.chd: not written: read-only',
+      'main/c.chd: adds gdpr (text elements have no note or link, so these are removed: "Why" (a note))'
     ])
   })
 })

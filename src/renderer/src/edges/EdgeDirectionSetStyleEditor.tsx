@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect } from 'react'
 import type { EdgeDirectionSet, EdgeDirectionSetStyle } from '@shared/diagram'
 import { useDiagramContext } from '../canvas/useDiagramContext'
@@ -44,7 +45,8 @@ export default function EdgeDirectionSetStyleEditor({
   const left = Math.min(anchorRect.right + 8, window.innerWidth - EDITOR_WIDTH - 8)
   const top = Math.min(anchorRect.top, window.innerHeight - 380)
 
-  return (
+  // Outside the panel that opened it: a panel that fades would clip it (scroll-edges.css).
+  return createPortal(
     <div
       className="edge-direction-set-style-editor nodrag nopan"
       style={{ left, top, width: EDITOR_WIDTH }}
@@ -121,6 +123,7 @@ export default function EdgeDirectionSetStyleEditor({
           />
         </CollapsibleSection>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

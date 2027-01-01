@@ -155,7 +155,11 @@ function CompareCanvas({
 
   // Converting the diagram is the costly part, so it happens once; marking is cheap and follows
   // the toggle and the selected change.
-  const flow = useMemo(() => fromDiagramFile(classification.view), [classification])
+  const flow = useMemo(() => {
+    const { view } = classification
+    const drawn = view.edgeDirectionSets?.find((set) => set.id === session.drawnDirectionSetId)
+    return fromDiagramFile(drawn ? { ...view, activeEdgeDirectionSetId: drawn.id } : view)
+  }, [classification, session.drawnDirectionSetId])
   const items = classification.review
   const { currentKey, reviewed, revertStates, focusItem, step, toggleReviewed, revertItem } =
     useCompareReview(sessionId, items, flow, churn.matches)

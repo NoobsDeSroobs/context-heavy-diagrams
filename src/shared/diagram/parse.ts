@@ -84,16 +84,21 @@ export function normalizeLegacyFields(diagram: DiagramFile): DiagramFile {
 
 // What reading this text drops from its text elements, in words for the person who opened it, or
 // nothing. `raw` is text parseDiagram has accepted.
-export function droppedFromText(raw: string): string | undefined {
+export function textReferences(raw: string): string[] {
   const { nodes } = normalizeLegacyFields(JSON.parse(raw) as DiagramFile)
   const held = nodes.filter((n) => n.type === 'text' && (n.data.notes || n.data.linkedDiagram))
-  if (held.length === 0) return undefined
-  const names = held.map((n) => {
+  return held.map((n) => {
     const first = String(n.data.label).split('\n')[0]
     const label = first.length > 40 ? `${first.slice(0, 40)}…` : first
     const what = [n.data.notes && 'a note', n.data.linkedDiagram && 'a link']
     return `"${label}" (${what.filter(Boolean).join(' and ')})`
   })
+}
+
+// What opening a file tells the person about them.
+export function droppedFromText(raw: string): string | undefined {
+  const names = textReferences(raw)
+  if (names.length === 0) return undefined
   return `Text elements have no note and no link to another diagram, so these were left out: ${names.join(', ')}. Note files stay on disk. The diagram file keeps the references until it is next changed and saved.`
 }
 

@@ -80,6 +80,8 @@ function readSession(raw: unknown): CompareSession {
     diagramPath: value.diagramPath,
     title: value.title,
     notesContent: readNotesContent(value.notesContent),
+    drawnDirectionSetId:
+      typeof value.drawnDirectionSetId === 'string' ? value.drawnDirectionSetId : undefined,
     restoreFrom: Object.fromEntries(
       Object.entries(value.restoreFrom ?? {}).map(([id, held]) => [id, asDiagram(held)])
     )

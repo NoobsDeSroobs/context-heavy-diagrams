@@ -11,6 +11,7 @@ import {
   rm,
   stat,
   symlink,
+  utimes,
   writeFile
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -77,11 +78,24 @@ for (const [name, write] of both) {
   test(`${name} keeps the permissions of the file`, async (t) => {
     if (process.platform === 'win32') return t.skip('Windows has no such permissions')
     await writeFile(file, 'old')
-    await chmod(file, 0o640)
+    await chmod(file, 0o660)
     await write(file, 'new')
-    assert.equal((await stat(file)).mode & 0o777, 0o640)
+    assert.equal((await stat(file)).mode & 0o777, 0o660)
   })
 }
+
+test('a draft left by a cut-off write is removed later, a fresh one is not', async () => {
+  const old = '.chd-write-00000000-0000-0000-0000-000000000000'
+  const fresh = '.chd-write-11111111-1111-1111-1111-111111111111'
+  await writeFile(join(dir, old), 'half')
+  await writeFile(join(dir, fresh), 'half')
+  await writeFile(join(dir, '.chd-write-notes.txt'), 'mine')
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
+  await utimes(join(dir, old), yesterday, yesterday)
+  await utimes(join(dir, '.chd-write-notes.txt'), yesterday, yesterday)
+  await writeWhole(file, 'new')
+  assert.deepEqual((await readdir(dir)).sort(), [fresh, '.chd-write-notes.txt', 'd.chd'])
+})
 
 test('a write that fails leaves the old content and nothing beside it', async () => {
   await writeFile(file, 'old')

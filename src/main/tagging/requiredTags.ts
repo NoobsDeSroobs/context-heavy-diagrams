@@ -5,6 +5,7 @@ import { basename, dirname, extname, isAbsolute, join, relative } from 'path'
 import {
   parseDiagram,
   serializeDiagram,
+  textReferences,
   type DiagramFile,
   type RequiredTagDefinition
 } from '@shared/diagram'
@@ -79,9 +80,12 @@ function resolveLinks(
   return { inside, external }
 }
 
-async function readDiagram(path: string): Promise<DiagramFile | null> {
+async function readDiagram(
+  path: string
+): Promise<{ diagram: DiagramFile; textReferences: string[] } | null> {
   try {
-    return parseDiagram(await readFile(path, 'utf-8'))
+    const raw = await readFile(path, 'utf-8')
+    return { diagram: parseDiagram(raw), textReferences: textReferences(raw) }
   } catch {
     return null
   }
@@ -92,7 +96,7 @@ async function readChildren(rootPath: string, relativePaths: string[]): Promise<
   const children: PullSource['children'] = []
   const unreadable: string[] = []
   for (const link of inside) {
-    const diagram = await readDiagram(link.path)
+    const diagram = (await readDiagram(link.path))?.diagram
     if (diagram) children.push({ path: link.display, requiredTags: diagram.requiredTags ?? [] })
     else unreadable.push(link.display)
   }
@@ -133,11 +137,12 @@ async function planPush(
       result.children.push({ path: link.display, tags: [], change: none })
       continue
     }
-    const diagram = await readDiagram(link.path)
-    if (!diagram) {
+    const read = await readDiagram(link.path)
+    if (!read) {
       result.unreadable.push(link.display)
       continue
     }
+    const { diagram } = read
     const pushed = pushToDiagram(diagram, tags)
     const child: Write['child'] = {
       path: link.display,
@@ -148,6 +153,7 @@ async function planPush(
     if (pushed.change.changed) {
       child.open = findWindowForPath(link.path) !== undefined
       child.newer = isNewerThanApp(diagram.savedWith, app.getVersion())
+      if (read.textReferences.length > 0) child.textReferences = read.textReferences
       writes.push({
         child,
         path: link.path,

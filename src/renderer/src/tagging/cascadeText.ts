@@ -14,7 +14,8 @@ function skipped(external: string[], unreadable: string[]): string[] {
 
 // One line per linked diagram saying what a push does (or did) to it.
 export function pushLines(result: PushResult): string[] {
-  const lines = result.children.map(({ path, tags, change, open, newer, failed }) => {
+  const lines = result.children.map((child) => {
+    const { path, tags, change, open, newer, textReferences, failed } = child
     if (failed) return `${path}: not written: ${failed}`
     if (tags.length === 0)
       return `${path}: nothing to push, every tag is None on the node linking to it`
@@ -29,7 +30,9 @@ export function pushLines(result: PushResult): string[] {
     if (parts.length === 0) parts.push('fills in the tags on its elements')
     const warnings = [
       open && 'open in a window, perhaps with unsaved work',
-      newer && 'saved by a newer version: what this one does not know can be lost'
+      newer && 'saved by a newer version: what this one does not know can be lost',
+      textReferences &&
+        `text elements have no note or link, so these are removed: ${list(textReferences)}`
     ].filter(Boolean)
     const warning = warnings.length > 0 ? ` (${warnings.join('; ')})` : ''
     return `${path}: ${parts.join('; ')}${warning}`

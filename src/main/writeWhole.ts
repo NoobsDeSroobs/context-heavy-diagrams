@@ -4,14 +4,17 @@
 import { randomUUID } from 'crypto'
 import {
   accessSync,
+  chmodSync,
+  chownSync,
   constants,
   realpathSync,
   renameSync,
   rmSync,
   statSync,
-  writeFileSync
+  writeFileSync,
+  type Stats
 } from 'fs'
-import { access, chmod, realpath, rename, rm, stat, writeFile } from 'fs/promises'
+import { access, chmod, chown, readdir, realpath, rename, rm, stat, writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
 
 // What a folder that takes no new files, or a file another program holds (Windows), refuses with.
@@ -24,6 +27,22 @@ const refused = (error: unknown): boolean =>
 const RETRY_AFTER_MS = [50, 100, 200]
 
 const draftBeside = (target: string): string => join(dirname(target), `.chd-write-${randomUUID()}`)
+
+// A write that was cut off leaves its draft behind. One this old belongs to no write still running.
+const DRAFT = /^\.chd-write-[0-9a-f-]{36}$/
+const STALE_MS = 60 * 60 * 1000
+
+async function sweep(folder: string): Promise<void> {
+  for (const name of (await readdir(folder)).filter((entry) => DRAFT.test(entry))) {
+    const draft = join(folder, name)
+    if (Date.now() - (await stat(draft)).mtimeMs > STALE_MS) await rm(draft, { force: true })
+  }
+}
+
+// A renamed draft would take the file from whoever shares it: it gets the old owner and group, and
+// where that is not allowed (EPERM) the file is written in place instead.
+const foreign = (draft: Stats, before: Stats): boolean =>
+  draft.uid !== before.uid || draft.gid !== before.gid
 
 async function renameInto(draft: string, target: string): Promise<void> {
   for (const wait of RETRY_AFTER_MS) {
@@ -43,10 +62,15 @@ async function replace(path: string, content: string): Promise<void> {
   const before = await stat(target).catch(() => null)
   // A rename would replace a write-protected file without asking it.
   if (before) await access(target, constants.W_OK)
+  await sweep(dirname(target)).catch(() => {})
   const draft = draftBeside(target)
   try {
     await writeFile(draft, content, { encoding: 'utf-8', flush: true })
-    if (before) await chmod(draft, before.mode)
+    if (before) {
+      if (foreign(await stat(draft), before)) await chown(draft, before.uid, before.gid)
+      // A mount that takes no permissions is no reason to give up the protection.
+      await chmod(draft, before.mode).catch(() => {})
+    }
     await renameInto(draft, target)
   } catch (error) {
     if (!refused(error)) throw error
@@ -80,7 +104,16 @@ export function writeWholeSync(path: string, content: string): void {
   if (before) accessSync(target, constants.W_OK)
   const draft = draftBeside(target)
   try {
-    writeFileSync(draft, content, { encoding: 'utf-8', flush: true, mode: before?.mode })
+    writeFileSync(draft, content, { encoding: 'utf-8', flush: true })
+    if (before) {
+      if (foreign(statSync(draft), before)) chownSync(draft, before.uid, before.gid)
+      // Set after the fact: a mode given at creation loses what the umask takes away.
+      try {
+        chmodSync(draft, before.mode)
+      } catch {
+        // As above.
+      }
+    }
     renameSync(draft, target)
   } catch (error) {
     if (!refused(error)) throw error

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useMemo, useState } from 'react'
 import type { EdgeStyle, LegendEntry } from '@shared/diagram'
 import { searchLineStylePresets } from './builtinLineStylePresets'
@@ -41,7 +42,8 @@ export default function StylePicker({
   const left = Math.min(anchorRect.right + 8, window.innerWidth - PICKER_WIDTH - 8)
   const top = Math.min(anchorRect.top, window.innerHeight - 280)
 
-  return (
+  // Outside whatever opened it: a panel that fades would clip it (scroll-edges.css).
+  return createPortal(
     <div className="icon-picker nodrag nopan" style={{ left, top, width: PICKER_WIDTH }}>
       <input
         className="icon-picker-search"
@@ -105,6 +107,7 @@ export default function StylePicker({
           Close
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

@@ -20,6 +20,8 @@ export interface CompareSession {
   // For a removed element or connection, by id: what to bring it back from, when `base` is not the
   // last that held it.
   restoreFrom?: Record<string, DiagramFile>
+  // The edge direction set to draw, when it is not the one the later version opens with.
+  drawnDirectionSetId?: string
 }
 
 // The note changes of a session as another window sends them: whatever is not one is left out.

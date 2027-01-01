@@ -26,7 +26,7 @@ export interface WindowLifecycleInputs {
     path: string | null,
     diagram: DiagramFile,
     stamp?: Stamp,
-    opts?: { keepNoteShadows?: boolean }
+    opts?: { keepNoteShadows?: boolean; recovered?: boolean }
   ) => void
   performSaveNow: (nodesToSave: Node[], currentPathNow: string | null) => Promise<string | null>
 }
@@ -92,7 +92,7 @@ export function useWindowLifecycle(
           )
         )
           return
-        loadDiagramIntoCanvas(path, recovered.diagram, stamp)
+        loadDiagramIntoCanvas(path, recovered.diagram, stamp, { recovered: true })
         setNoteShadows(shadowsFromSnapshot(recovered))
         markDirty()
       })

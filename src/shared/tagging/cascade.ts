@@ -144,6 +144,8 @@ export interface PushResult {
     // Of a diagram the push changes: it is open in a window, or a newer version saved it.
     open?: boolean
     newer?: boolean
+    // Text elements of it whose note or link the write takes away.
+    textReferences?: string[]
     // Why it could not be written; the others are written all the same.
     failed?: string
   }[]

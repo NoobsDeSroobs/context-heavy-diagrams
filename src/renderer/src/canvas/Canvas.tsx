@@ -1249,6 +1249,12 @@ function CanvasInner(): React.JSX.Element {
     [currentPath]
   )
 
+  // What a compare window opened from here is to draw: the reading on screen, the first set included.
+  const shownDirectionSetId = useCallback((): string | undefined => {
+    const state = store.get()
+    return state.activeEdgeDirectionSetId ?? state.edgeDirectionSets[0]?.id
+  }, [store])
+
   const compareWithHistoryStep = useCallback(
     async (point: number) => {
       const way = store.toPresent(point)
@@ -1257,9 +1263,9 @@ function CanvasInner(): React.JSX.Element {
         return
       }
       const session = compareStepSession(way, buildCurrentDiagram(), currentPath)
-      await window.api.openCompareWindow(session)
+      await window.api.openCompareWindow({ ...session, drawnDirectionSetId: shownDirectionSetId() })
     },
-    [store, currentPath, buildCurrentDiagram]
+    [store, currentPath, buildCurrentDiagram, shownDirectionSetId]
   )
 
   // "Review changes" on the changed-on-disk banner: opens the compare window with this window's
@@ -1276,9 +1282,10 @@ function CanvasInner(): React.JSX.Element {
       base: buildCurrentDiagram(),
       next: onDisk,
       diagramPath: currentPath,
-      title: `Review changes: ${currentPath.split(/[/\\]/).pop()} (this window → file on disk)`
+      title: `Review changes: ${currentPath.split(/[/\\]/).pop()} (this window → file on disk)`,
+      drawnDirectionSetId: shownDirectionSetId()
     })
-  }, [currentPath, buildCurrentDiagram])
+  }, [currentPath, buildCurrentDiagram, shownDirectionSetId])
 
   const toggleChangesPanel = useCallback(
     () => toggleChangesPanelWith(() => void computeChangesDiff()),
@@ -2986,7 +2993,7 @@ function CanvasInner(): React.JSX.Element {
       path: string | null,
       diagram: DiagramFile,
       stamp?: Stamp,
-      opts?: { keepNoteShadows?: boolean }
+      opts?: { keepNoteShadows?: boolean; recovered?: boolean }
     ) => {
       // What was judged against the file before this load, to go back to if a reload is undone.
       const earlier = { baseline: hubBaselineRef.current, notePaths: savedNotePathsRef.current }
@@ -3152,7 +3159,7 @@ function CanvasInner(): React.JSX.Element {
       // Only what was read from a file has a stamp, and is what that file holds.
       if (!reload) {
         store.replace(read)
-        if (stamp !== undefined) store.saved()
+        if (stamp !== undefined && !opts?.recovered) store.saved()
         return
       }
       // Undoing it brings back what was judged against the older file, so that the next save asks
