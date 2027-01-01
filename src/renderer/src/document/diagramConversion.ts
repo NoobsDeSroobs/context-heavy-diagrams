@@ -27,9 +27,10 @@ import {
   refreshActiveDirectionSet,
   switchActiveDirectionSet
 } from '../edges/edgeDirectionSets'
+import type { DiagramState } from '../canvas/diagramStore'
 import { offsetOf } from '@shared/stencils/labelPlacement'
 import { cleanLabelBackground } from '@shared/edges/labelBackground'
-import { carriesIconsAndLink } from '@shared/nodes/containerFields'
+import { carriesIcons, carriesLink, carriesNote } from '@shared/nodes/carriedFields'
 import { applyZIndexBackfill, nodeMetadataEligible } from '../canvas/nodeFields'
 import { sortNodesForHierarchy, healHierarchy } from '../canvas/hierarchy'
 
@@ -39,23 +40,27 @@ function setIdsOf(value: unknown): string[] | undefined {
   return Array.isArray(value) && value.length > 0 ? (value as string[]) : undefined
 }
 
-export function toDiagramFile(
-  nodes: Node[],
-  edges: Edge[],
-  metadata: Record<string, JsonValue>,
-  requiredTags: RequiredTagDefinition[],
-  highlights: HighlightDefinition[],
-  legend: LegendEntry[],
-  gravityPresets: GravityPreset[],
-  maxConnectionPointsPerSide: number | undefined,
-  edgeDirectionSets: EdgeDirectionSet[],
-  activeEdgeDirectionSetId: string | undefined,
-  security: DiagramSecurity,
-  fontFamily: string | undefined,
-  visibilitySets: VisibilitySet[],
-  stories: Story[],
-  edgeLabelBackground?: EdgeLabelBackground
-): DiagramFile {
+// What a file is made from: the diagram as the store holds it. Read-only, and its lists are copied,
+// so that nothing that gets the file can change the open diagram through it.
+export type DiagramSource = {
+  readonly [K in keyof DiagramState]: DiagramState[K] extends (infer Item)[]
+    ? readonly Item[]
+    : Readonly<DiagramState[K]>
+}
+
+export function toDiagramFile(diagram: DiagramSource): DiagramFile {
+  const { metadata, maxConnectionPointsPerSide, fontFamily, edgeLabelBackground, security } =
+    diagram
+  const { activeEdgeDirectionSetId, defaultEdgeDirectionSetId } = diagram
+  const nodes = [...diagram.nodes]
+  const edges = [...diagram.edges]
+  const requiredTags = [...diagram.requiredTags]
+  const highlights = [...diagram.highlights]
+  const legend = [...diagram.legend]
+  const gravityPresets = [...diagram.gravityPresets]
+  const edgeDirectionSets = [...diagram.edgeDirectionSets]
+  const visibilitySets = [...diagram.visibilitySets]
+  const stories = [...diagram.stories]
   // Edge direction sets: on disk, every edge is stored in the
   // *base* (first) set's orientation regardless of which set is active, so
   // switching the displayed reading never churns the edges in git. Refresh
@@ -87,9 +92,10 @@ export function toDiagramFile(
     maxConnectionPointsPerSide,
     fontFamily,
     edgeLabelBackground,
-    // serializeDiagram drops these below 2 sets — pass them through as-is.
+    // serializeDiagram drops these below 2 sets — pass them through as-is. The file's "active" set
+    // is the one it opens with; the one shown only says how to read `edges`.
     edgeDirectionSets: edgeDirectionSets.length > 0 ? edgeDirectionSets : undefined,
-    activeEdgeDirectionSetId,
+    activeEdgeDirectionSetId: defaultEdgeDirectionSetId,
     // serializeDiagram drops this when it carries nothing.
     security:
       security.threats.length > 0 || security.matrixEntityIds.length > 0 ? security : undefined,
@@ -117,12 +123,15 @@ export function toDiagramFile(
         : undefined,
       data: {
         label: String(n.data?.label ?? ''),
-        icons: carriesIconsAndLink(n.type)
+        icons: carriesIcons(n.type)
           ? (n.data?.icons as Partial<Record<IconSlot, IconRef>> | undefined)
           : undefined,
-        notes: typeof n.data?.notes === 'string' ? (n.data.notes as string) : undefined,
+        notes:
+          carriesNote(n.type) && typeof n.data?.notes === 'string'
+            ? (n.data.notes as string)
+            : undefined,
         linkedDiagram:
-          carriesIconsAndLink(n.type) && typeof n.data?.linkedDiagram === 'string'
+          carriesLink(n.type) && typeof n.data?.linkedDiagram === 'string'
             ? (n.data.linkedDiagram as string)
             : undefined,
         kind:
@@ -192,6 +201,7 @@ export function fromDiagramFile(diagram: DiagramFile): {
   edgeLabelBackground: EdgeLabelBackground | undefined
   edgeDirectionSets: EdgeDirectionSet[]
   activeEdgeDirectionSetId: string | undefined
+  defaultEdgeDirectionSetId: string | undefined
   security: DiagramSecurity
   visibilitySets: VisibilitySet[]
   stories: Story[]
@@ -222,9 +232,9 @@ export function fromDiagramFile(diagram: DiagramFile): {
         ...(n.connectionPoints && n.connectionPoints.length > 0
           ? { connectionPoints: n.connectionPoints }
           : {}),
-        ...(carriesIconsAndLink(n.type) && n.data.icons ? { icons: n.data.icons } : {}),
-        ...(n.data.notes ? { notes: n.data.notes } : {}),
-        ...(carriesIconsAndLink(n.type) && n.data.linkedDiagram
+        ...(carriesIcons(n.type) && n.data.icons ? { icons: n.data.icons } : {}),
+        ...(carriesNote(n.type) && n.data.notes ? { notes: n.data.notes } : {}),
+        ...(carriesLink(n.type) && n.data.linkedDiagram
           ? { linkedDiagram: n.data.linkedDiagram }
           : {}),
         ...(n.type === 'stencil' && n.data.kind ? { kind: n.data.kind } : {}),
@@ -365,6 +375,7 @@ export function fromDiagramFile(diagram: DiagramFile): {
     edgeLabelBackground: cleanLabelBackground(diagram.edgeLabelBackground),
     edgeDirectionSets: directionSets.length >= 1 ? directionSets : [],
     activeEdgeDirectionSetId,
+    defaultEdgeDirectionSetId: activeEdgeDirectionSetId,
     security,
     visibilitySets: diagram.visibilitySets ?? [],
     stories: diagram.stories ?? [],

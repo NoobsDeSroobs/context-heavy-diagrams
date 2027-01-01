@@ -91,56 +91,60 @@ export default function NotesPanel({
         if (!event.currentTarget.contains(event.relatedTarget)) onEditEnd?.()
       }}
     >
-      <div className="notes-panel-toolbar" {...headerProps}>
-        <span className="notes-panel-title" title={title}>
-          {title}
-        </span>
-        {saveState === 'unsaved' && (
-          <span
-            className="notes-panel-state notes-panel-state-unsaved"
-            title="Your edits are kept while this note is closed, and written to the file when you save the diagram."
-          >
-            Unsaved
+      <div className="notes-panel-toolbar note-toolbar" {...headerProps}>
+        <div className="note-name">
+          <span className="notes-panel-title" title={title}>
+            {title}
           </span>
-        )}
-        {saveState === 'saved' && (
-          <span className="notes-panel-state" title="The note on disk is what you see here.">
-            Saved
-          </span>
-        )}
-        {mode === 'edit' && (
-          <div className="notes-panel-format-buttons">
-            <button type="button" title="Bold" onClick={() => wrapSelection('**')}>
-              <strong>B</strong>
-            </button>
-            <button type="button" title="Italic" onClick={() => wrapSelection('_')}>
-              <em>I</em>
-            </button>
-            <button type="button" title="Heading" onClick={() => prefixLine('# ')}>
-              H
-            </button>
-            <button type="button" title="Bullet list" onClick={() => prefixLine('- ')}>
-              •
-            </button>
-          </div>
-        )}
-        <div className="notes-panel-spacer" />
-        <button type="button" onClick={() => setMode(mode === 'edit' ? 'preview' : 'edit')}>
-          {mode === 'edit' ? 'Preview' : 'Edit'}
-        </button>
-        {onUndock && (
-          <button type="button" title="Show this note in a window of its own" onClick={onUndock}>
-            Undock
+          {saveState === 'unsaved' && (
+            <span
+              className="notes-panel-state notes-panel-state-unsaved"
+              title="Your edits are kept while this note is closed, and written to the file when you save the diagram."
+            >
+              Unsaved
+            </span>
+          )}
+          {saveState === 'saved' && (
+            <span className="notes-panel-state" title="The note on disk is what you see here.">
+              Saved
+            </span>
+          )}
+        </div>
+        <div className="note-actions">
+          {mode === 'edit' && (
+            <div className="notes-panel-format-buttons">
+              <button type="button" title="Bold" onClick={() => wrapSelection('**')}>
+                <strong>B</strong>
+              </button>
+              <button type="button" title="Italic" onClick={() => wrapSelection('_')}>
+                <em>I</em>
+              </button>
+              <button type="button" title="Heading" onClick={() => prefixLine('# ')}>
+                H
+              </button>
+              <button type="button" title="Bullet list" onClick={() => prefixLine('- ')}>
+                •
+              </button>
+            </div>
+          )}
+          <div className="notes-panel-spacer" />
+          <button type="button" onClick={() => setMode(mode === 'edit' ? 'preview' : 'edit')}>
+            {mode === 'edit' ? 'Preview' : 'Edit'}
           </button>
-        )}
-        {onDock && (
-          <button type="button" title="Put this note back in the side panel" onClick={onDock}>
-            Dock
+          {onUndock && (
+            <button type="button" title="Show this note in a window of its own" onClick={onUndock}>
+              Undock
+            </button>
+          )}
+          {onDock && (
+            <button type="button" title="Put this note back in the side panel" onClick={onDock}>
+              Dock
+            </button>
+          )}
+          <button type="button" title="Close" aria-label="Close" onClick={onClose}>
+            ✕
           </button>
-        )}
-        <button type="button" title="Close" aria-label="Close" onClick={onClose}>
-          ✕
-        </button>
+        </div>
       </div>
       <div className="notes-panel-body">
         {mode === 'edit' ? (

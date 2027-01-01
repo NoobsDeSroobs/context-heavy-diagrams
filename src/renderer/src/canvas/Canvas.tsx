@@ -13,7 +13,7 @@ import { effectiveDiagramFont } from '@shared/styling/fontStack'
 import { checkDiagram } from '@shared/conformance/check'
 import { hiddenLabels } from '@shared/layout/labelClearance'
 import { useConformance } from '../conformance/useConformance'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   loadedNoteShadow,
   orphanedNoteEdits,
@@ -201,6 +201,7 @@ import { showElement, showStep } from './showStep'
 import { createDiagramStore } from './diagramStore'
 import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
+import { useOpeningFit } from './useOpeningFit'
 import type { CanvasApi } from './canvasApi'
 import { useSearch } from '../search/useSearch'
 import { rewriteNoteLinks } from '@shared/notes/noteLinks'
@@ -274,6 +275,8 @@ const MINIMAP_HEIGHT = 150
 function CanvasInner(): React.JSX.Element {
   const { theme, setTheme, resetTheme } = useTheme()
   const [store] = useState(createDiagramStore)
+  // The whole diagram, for what is made from all of it.
+  const diagram = useSyncExternalStore(store.subscribe, store.get)
   const [nodes, setNodes] = useDiagramField(store, 'nodes')
   const [edges, setEdges] = useDiagramField(store, 'edges')
   const onNodesChangeBase = useCallback(
@@ -323,7 +326,7 @@ function CanvasInner(): React.JSX.Element {
   // What the loaded file says about the installed icon packs it uses (ADR 0188): the text the
   // Diagnostics panel shows for a pack this machine lacks, and what a save keeps for it.
   const [iconPackNotes, setIconPackNotes] = useState<IconPackNote[]>([])
-  const [diagramMetadata, setDiagramMetadata] = useDiagramField(store, 'metadata')
+  const [, setDiagramMetadata] = useDiagramField(store, 'metadata')
   const [requiredTags, setRequiredTags] = useDiagramField(store, 'requiredTags')
   // Line bend preset catalog — same file-scoped,
   // persisted treatment as highlights/legend above. Raw/possibly-empty;
@@ -435,6 +438,7 @@ function CanvasInner(): React.JSX.Element {
   const rfInstance = useReactFlow()
   const flowStore = useStoreApi()
   const connectionRadius = useZoomedConnectionHandles()
+  const fitted = useOpeningFit()
   const { peek, bindings: peekBindings } = useNotesPeek()
   const peekNode = peek ? rfInstance.getNode(peek.nodeId) : undefined
   // The same hold-Ctrl peek on an edge, while crossings are marked: which containers it
@@ -639,6 +643,8 @@ function CanvasInner(): React.JSX.Element {
     setEdgeDirectionSets,
     activeEdgeDirectionSetId,
     setActiveEdgeDirectionSetId,
+    defaultEdgeDirectionSetId,
+    setDefaultEdgeDirectionSetId,
     switchEdgeDirectionSet,
     addEdgeDirectionSet,
     renameEdgeDirectionSet,
@@ -1159,43 +1165,7 @@ function CanvasInner(): React.JSX.Element {
   // real save path uses. A never-saved diagram (currentPath null) diffs
   // against createEmptyDiagram().
   // What a save would write right now: the window's own version of the diagram.
-  const buildCurrentDiagram = useCallback(
-    () =>
-      toDiagramFile(
-        nodes,
-        edges,
-        diagramMetadata,
-        requiredTags,
-        highlights,
-        legend,
-        gravityPresets,
-        diagramMaxConnectionPointsPerSide,
-        edgeDirectionSets,
-        activeEdgeDirectionSetId,
-        security,
-        diagramFontFamily,
-        visibilitySets,
-        stories,
-        diagramEdgeLabelBackground
-      ),
-    [
-      nodes,
-      edges,
-      diagramMetadata,
-      requiredTags,
-      highlights,
-      legend,
-      gravityPresets,
-      diagramMaxConnectionPointsPerSide,
-      diagramFontFamily,
-      diagramEdgeLabelBackground,
-      visibilitySets,
-      stories,
-      edgeDirectionSets,
-      activeEdgeDirectionSetId,
-      security
-    ]
-  )
+  const buildCurrentDiagram = useCallback(() => toDiagramFile(diagram), [diagram])
 
   const computeChangesDiff = useCallback(async () => {
     const saved = currentPath
@@ -1279,6 +1249,12 @@ function CanvasInner(): React.JSX.Element {
     [currentPath]
   )
 
+  // What a compare window opened from here is to draw: the reading on screen, the first set included.
+  const shownDirectionSetId = useCallback((): string | undefined => {
+    const state = store.get()
+    return state.activeEdgeDirectionSetId ?? state.edgeDirectionSets[0]?.id
+  }, [store])
+
   const compareWithHistoryStep = useCallback(
     async (point: number) => {
       const way = store.toPresent(point)
@@ -1287,9 +1263,9 @@ function CanvasInner(): React.JSX.Element {
         return
       }
       const session = compareStepSession(way, buildCurrentDiagram(), currentPath)
-      await window.api.openCompareWindow(session)
+      await window.api.openCompareWindow({ ...session, drawnDirectionSetId: shownDirectionSetId() })
     },
-    [store, currentPath, buildCurrentDiagram]
+    [store, currentPath, buildCurrentDiagram, shownDirectionSetId]
   )
 
   // "Review changes" on the changed-on-disk banner: opens the compare window with this window's
@@ -1306,9 +1282,10 @@ function CanvasInner(): React.JSX.Element {
       base: buildCurrentDiagram(),
       next: onDisk,
       diagramPath: currentPath,
-      title: `Review changes: ${currentPath.split(/[/\\]/).pop()} (this window → file on disk)`
+      title: `Review changes: ${currentPath.split(/[/\\]/).pop()} (this window → file on disk)`,
+      drawnDirectionSetId: shownDirectionSetId()
     })
-  }, [currentPath, buildCurrentDiagram])
+  }, [currentPath, buildCurrentDiagram, shownDirectionSetId])
 
   const toggleChangesPanel = useCallback(
     () => toggleChangesPanelWith(() => void computeChangesDiff()),
@@ -2960,20 +2937,6 @@ function CanvasInner(): React.JSX.Element {
     canvasApi,
     {
       nodes,
-      edges,
-      diagramMetadata,
-      requiredTags,
-      highlights,
-      legend,
-      gravityPresets,
-      diagramMaxConnectionPointsPerSide,
-      diagramFontFamily,
-      diagramEdgeLabelBackground,
-      visibilitySets,
-      stories,
-      edgeDirectionSets,
-      activeEdgeDirectionSetId,
-      security,
       hubDirty,
       setHubDirty,
       noteShadows,
@@ -3004,19 +2967,13 @@ function CanvasInner(): React.JSX.Element {
   } = useImageExport(canvasApi, {
     nodes,
     edges,
-    diagramMetadata,
-    requiredTags,
     highlights,
     legend,
-    gravityPresets,
-    diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
-    diagramEdgeLabelBackground,
     visibilitySets,
     hiddenSetIds,
     edgeDirectionSets,
     activeEdgeDirectionSetId,
-    security,
     enabledHighlightIds,
     showCrossings,
     theme,
@@ -3036,7 +2993,7 @@ function CanvasInner(): React.JSX.Element {
       path: string | null,
       diagram: DiagramFile,
       stamp?: Stamp,
-      opts?: { keepNoteShadows?: boolean }
+      opts?: { keepNoteShadows?: boolean; recovered?: boolean }
     ) => {
       // What was judged against the file before this load, to go back to if a reload is undone.
       const earlier = { baseline: hubBaselineRef.current, notePaths: savedNotePathsRef.current }
@@ -3059,6 +3016,7 @@ function CanvasInner(): React.JSX.Element {
           edgeLabelBackground: openedEdgeLabelBackground,
           edgeDirectionSets: openedEdgeDirectionSets,
           activeEdgeDirectionSetId: openedActiveEdgeDirectionSetId,
+          defaultEdgeDirectionSetId: openedDefaultEdgeDirectionSetId,
           security: openedSecurity,
           visibilitySets: openedVisibilitySets,
           stories: openedStories,
@@ -3073,23 +3031,24 @@ function CanvasInner(): React.JSX.Element {
         // required tag reset, a stale security reference, ...) makes the file differ from what is on
         // disk, so it counts as a change to save (ADR 0040): compare what a save would write with
         // what was read.
-        const wouldSave = toDiagramFile(
-          syncNodeMetadata(openedNodes, openedRequiredTags, []),
-          syncEdgeMetadata(openedEdges, openedRequiredTags, []),
-          openedMetadata,
-          openedRequiredTags,
-          openedHighlights,
-          openedLegend,
-          openedGravityPresets,
-          openedMaxConnectionPointsPerSide,
-          openedEdgeDirectionSets,
-          openedActiveEdgeDirectionSetId,
-          openedSecurity,
-          openedFontFamily,
-          openedVisibilitySets,
-          openedStories,
-          openedEdgeLabelBackground
-        )
+        const wouldSave = toDiagramFile({
+          nodes: syncNodeMetadata(openedNodes, openedRequiredTags, []),
+          edges: syncEdgeMetadata(openedEdges, openedRequiredTags, []),
+          metadata: openedMetadata,
+          requiredTags: openedRequiredTags,
+          highlights: openedHighlights,
+          legend: openedLegend,
+          gravityPresets: openedGravityPresets,
+          maxConnectionPointsPerSide: openedMaxConnectionPointsPerSide,
+          edgeDirectionSets: openedEdgeDirectionSets,
+          activeEdgeDirectionSetId: openedActiveEdgeDirectionSetId,
+          defaultEdgeDirectionSetId: openedDefaultEdgeDirectionSetId,
+          security: openedSecurity,
+          fontFamily: openedFontFamily,
+          visibilitySets: openedVisibilitySets,
+          stories: openedStories,
+          edgeLabelBackground: openedEdgeLabelBackground
+        })
         // savedWith and iconPacks are written by the save itself, and a zIndex the file leaves out is a
         // default that never changes how the diagram looks (diagrams written by hand or by
         // an assistant usually omit it), so none of them counts.
@@ -3141,6 +3100,7 @@ function CanvasInner(): React.JSX.Element {
         resetStories()
         setEdgeDirectionSets(openedEdgeDirectionSets)
         setActiveEdgeDirectionSetId(openedActiveEdgeDirectionSetId)
+        setDefaultEdgeDirectionSetId(openedDefaultEdgeDirectionSetId)
         setSecurity(openedSecurity)
         setHierarchyLoadNotes(openedHierarchyNotes)
         // The version that last wrote this file (ADR 0118): kept so a save does not
@@ -3199,7 +3159,7 @@ function CanvasInner(): React.JSX.Element {
       // Only what was read from a file has a stamp, and is what that file holds.
       if (!reload) {
         store.replace(read)
-        if (stamp !== undefined) store.saved()
+        if (stamp !== undefined && !opts?.recovered) store.saved()
         return
       }
       // Undoing it brings back what was judged against the older file, so that the next save asks
@@ -3254,6 +3214,7 @@ function CanvasInner(): React.JSX.Element {
       setHierarchyLoadNotes,
       setEdgeDirectionSets,
       setActiveEdgeDirectionSetId,
+      setDefaultEdgeDirectionSetId,
       setSecurity,
       setAlignDistributePanelOpen,
       setChangesDiff,
@@ -3285,19 +3246,6 @@ function CanvasInner(): React.JSX.Element {
     isDirty,
     nodes,
     edges,
-    diagramMetadata,
-    requiredTags,
-    highlights,
-    legend,
-    gravityPresets,
-    diagramMaxConnectionPointsPerSide,
-    diagramFontFamily,
-    diagramEdgeLabelBackground,
-    visibilitySets,
-    stories,
-    edgeDirectionSets,
-    activeEdgeDirectionSetId,
-    security,
     noteShadows,
     setNoteShadows,
     sessionIdRef,
@@ -3892,44 +3840,8 @@ function CanvasInner(): React.JSX.Element {
   const conformance = useConformance(diagnosticsPanelOpen)
   // The diagram as a save would write it, for the checks of the panel; only while it is open.
   const checkedDiagram = useMemo(
-    () =>
-      diagnosticsPanelOpen
-        ? toDiagramFile(
-            nodes,
-            edges,
-            diagramMetadata,
-            requiredTags,
-            highlights,
-            legend,
-            gravityPresets,
-            diagramMaxConnectionPointsPerSide,
-            edgeDirectionSets,
-            activeEdgeDirectionSetId,
-            security,
-            diagramFontFamily,
-            visibilitySets,
-            stories,
-            diagramEdgeLabelBackground
-          )
-        : null,
-    [
-      diagnosticsPanelOpen,
-      nodes,
-      edges,
-      diagramMetadata,
-      requiredTags,
-      highlights,
-      legend,
-      gravityPresets,
-      diagramMaxConnectionPointsPerSide,
-      edgeDirectionSets,
-      activeEdgeDirectionSetId,
-      security,
-      diagramFontFamily,
-      visibilitySets,
-      stories,
-      diagramEdgeLabelBackground
-    ]
+    () => (diagnosticsPanelOpen ? toDiagramFile(diagram) : null),
+    [diagnosticsPanelOpen, diagram]
   )
   const conformanceResult = useMemo(
     () =>
@@ -4331,7 +4243,7 @@ function CanvasInner(): React.JSX.Element {
                   // Nodes carry width/height (fromDiagramFile) so
                   // their bounds are known before measurement. Off for a small diagram
                   // (culling.ts) and during PNG export so the capture sees the whole diagram.
-                  onlyRenderVisibleElements={culling && !isExportingPng}
+                  onlyRenderVisibleElements={culling && !isExportingPng && fitted}
                   onNodesChange={onNodesChange}
                   onEdgesChange={onEdgesChange}
                   onBeforeDelete={onBeforeDelete}
@@ -4410,7 +4322,6 @@ function CanvasInner(): React.JSX.Element {
                       '--selected-edge-highlight-color': preferences.selectedEdgeHighlightColor
                     } as React.CSSProperties
                   }
-                  fitView
                 >
                   <Background />
                   {/* The corner panel: the canvas's own buttons, then what it can show on demand:
@@ -4951,6 +4862,8 @@ function CanvasInner(): React.JSX.Element {
                 edgeDirectionSets,
                 activeEdgeDirectionSetId,
                 onSwitchEdgeDirectionSet: switchEdgeDirectionSet,
+                defaultEdgeDirectionSetId,
+                onSetDefaultEdgeDirectionSet: setDefaultEdgeDirectionSetId,
                 onCreateEdgeDirectionSet: () => addEdgeDirectionSet(),
                 onDuplicateEdgeDirectionSet: (id) => addEdgeDirectionSet(id),
                 onRenameEdgeDirectionSet: renameEdgeDirectionSet,

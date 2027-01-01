@@ -8,7 +8,7 @@ import type { JsonValue, MetadataEntry } from '../tagging/schema.ts'
 import type { DiagramSecurity, RiskCell } from '../threat-matrix/schema.ts'
 import type { StoryAction } from '../visibility/schema.ts'
 import { stepNameOf } from '../visibility/story.ts'
-import { carriesIconsAndLink } from '../nodes/containerFields.ts'
+import { carriesIcons, carriesLink, carriesNote } from '../nodes/carriedFields.ts'
 import { cleanLabelBackground } from '../edges/labelBackground.ts'
 import type { DiagramFile } from './file.ts'
 
@@ -272,11 +272,11 @@ export function serializeDiagram(diagram: DiagramFile): string {
       data: {
         label: n.data.label,
         icons:
-          carriesIconsAndLink(n.type) && n.data.icons && Object.keys(n.data.icons).length > 0
+          carriesIcons(n.type) && n.data.icons && Object.keys(n.data.icons).length > 0
             ? n.data.icons
             : undefined,
-        notes: n.data.notes,
-        linkedDiagram: carriesIconsAndLink(n.type) ? n.data.linkedDiagram : undefined,
+        notes: carriesNote(n.type) ? n.data.notes : undefined,
+        linkedDiagram: carriesLink(n.type) ? n.data.linkedDiagram : undefined,
         kind: n.data.kind,
         outcome: n.data.outcome,
         reach: n.data.reach,

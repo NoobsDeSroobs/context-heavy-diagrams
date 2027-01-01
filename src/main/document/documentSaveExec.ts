@@ -9,6 +9,7 @@ import {
   unlink,
   writeFile
 } from 'fs/promises'
+// Replacing a file (a note, the diagram) goes through `deps.write`; `writeFile` is for new files only.
 import { basename, dirname, join } from 'path'
 import type { AssetOp } from '../../shared/document/saveAsCopy'
 import type {
@@ -53,6 +54,8 @@ export interface ExecDeps {
   // would reach outside it (containedPath.ts, ADR 0115).
   contain: (baseDir: string, relativePath: string) => string | null
   stamp: (absolutePath: string) => Promise<Stamp>
+  // Replaces a file's content so that being cut off leaves the old or the new (writeWhole.ts).
+  write: (absolutePath: string, content: string) => Promise<void>
   // Called after the note files are in place. `revertNodeIds` are nodes whose
   // note is NOT at its new path (a move with no source file, or an op held
   // back by a conflict) — the diagram must keep pointing at the old path (or at
@@ -264,7 +267,7 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
         }
       }
       if (op.kind === 'write') {
-        await writeFile(to, op.content, 'utf-8')
+        await deps.write(to, op.content)
       } else if (op.kind === 'copy') {
         // Read from the previous folder; a source that is missing, or outside it, copies
         // nothing and the node keeps its old path.
@@ -299,10 +302,9 @@ export async function executeSave(req: SaveRequest, deps: ExecDeps): Promise<Sav
 
     // 3. The diagram, now that every path it mentions exists.
     if (req.writeHub && !hubHeld) {
-      await writeFile(
+      await deps.write(
         req.diagramPath,
-        deps.serializeHub([...skippedMoves, ...heldNodeIds], renamed),
-        'utf-8'
+        deps.serializeHub([...skippedMoves, ...heldNodeIds], renamed)
       )
       hubWritten = true
       hubStamp = await deps.stamp(req.diagramPath)

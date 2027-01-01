@@ -100,42 +100,44 @@ function DiagramDock({
         hasSelection ? 'diagram-dock diagram-dock-properties' : 'diagram-dock diagram-dock-palette'
       }
     >
-      {hasSelection ? (
-        <PropertyPanel
-          features={features}
-          selectedNodes={selectedNodes}
-          selectedEdges={selectedEdges}
-          onUpdateNodeStyle={onUpdateNodeStyle}
-          onUpdateEdgeStyle={onUpdateEdgeStyle}
-          onUpdateTransform={onUpdateTransform}
-          onUpdateLocked={onUpdateLocked}
-          onUpdateNodeMetadata={onUpdateNodeMetadata}
-          onUpdateEdgeMetadata={onUpdateEdgeMetadata}
-          onSetConnectionPointCount={onSetConnectionPointCount}
-          maxConnectionPointsPerSide={maxConnectionPointsPerSide}
-          requiredTags={requiredTags}
-          beginContinuousEdit={beginContinuousEdit}
-          endContinuousEdit={endContinuousEdit}
-          onSetDefaultStyle={onSetDefaultStyle}
-          styleBrushActive={styleBrushActive}
-          onToggleStyleBrush={onToggleStyleBrush}
-          onSetStencilKind={onSetStencilKind}
-          onSetStencilLabelPosition={onSetStencilLabelPosition}
-          onSetStencilState={onSetStencilState}
-          onSetContainerLabelSide={onSetContainerLabelSide}
-        />
-      ) : (
-        <ItemPalette
-          features={features}
-          onAddEntity={onAddEntity}
-          onAddText={onAddText}
-          onAddContainer={onAddContainer}
-          onAddLine={onAddLine}
-          onAddStencil={onAddStencil}
-          onCreateMultipleEntities={onCreateMultipleEntities}
-          onCreateMultipleContainers={onCreateMultipleContainers}
-        />
-      )}
+      <div className="diagram-dock-scroll">
+        {hasSelection ? (
+          <PropertyPanel
+            features={features}
+            selectedNodes={selectedNodes}
+            selectedEdges={selectedEdges}
+            onUpdateNodeStyle={onUpdateNodeStyle}
+            onUpdateEdgeStyle={onUpdateEdgeStyle}
+            onUpdateTransform={onUpdateTransform}
+            onUpdateLocked={onUpdateLocked}
+            onUpdateNodeMetadata={onUpdateNodeMetadata}
+            onUpdateEdgeMetadata={onUpdateEdgeMetadata}
+            onSetConnectionPointCount={onSetConnectionPointCount}
+            maxConnectionPointsPerSide={maxConnectionPointsPerSide}
+            requiredTags={requiredTags}
+            beginContinuousEdit={beginContinuousEdit}
+            endContinuousEdit={endContinuousEdit}
+            onSetDefaultStyle={onSetDefaultStyle}
+            styleBrushActive={styleBrushActive}
+            onToggleStyleBrush={onToggleStyleBrush}
+            onSetStencilKind={onSetStencilKind}
+            onSetStencilLabelPosition={onSetStencilLabelPosition}
+            onSetStencilState={onSetStencilState}
+            onSetContainerLabelSide={onSetContainerLabelSide}
+          />
+        ) : (
+          <ItemPalette
+            features={features}
+            onAddEntity={onAddEntity}
+            onAddText={onAddText}
+            onAddContainer={onAddContainer}
+            onAddLine={onAddLine}
+            onAddStencil={onAddStencil}
+            onCreateMultipleEntities={onCreateMultipleEntities}
+            onCreateMultipleContainers={onCreateMultipleContainers}
+          />
+        )}
+      </div>
     </div>
   )
 }

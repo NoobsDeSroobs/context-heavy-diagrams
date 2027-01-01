@@ -2,7 +2,7 @@ import type { DiagramSecurity } from '../threat-matrix/schema.ts'
 import type { DiagramNode } from '../nodes/schema.ts'
 import type { DiagramFile } from './file.ts'
 import { LEGACY_KIND_IDS } from '../stencils/kinds.ts'
-import { withoutUncarriedFields } from '../nodes/containerFields.ts'
+import { withoutUncarriedFields } from '../nodes/carriedFields.ts'
 
 // Legacy field/value names from before the Shape -> Entity rename — accepted on
 // load so a file saved before the rename keeps opening
@@ -82,6 +82,26 @@ export function normalizeLegacyFields(diagram: DiagramFile): DiagramFile {
   }
 }
 
+// What reading this text drops from its text elements, in words for the person who opened it, or
+// nothing. `raw` is text parseDiagram has accepted.
+export function textReferences(raw: string): string[] {
+  const { nodes } = normalizeLegacyFields(JSON.parse(raw) as DiagramFile)
+  const held = nodes.filter((n) => n.type === 'text' && (n.data.notes || n.data.linkedDiagram))
+  return held.map((n) => {
+    const first = String(n.data.label).split('\n')[0]
+    const label = first.length > 40 ? `${first.slice(0, 40)}…` : first
+    const what = [n.data.notes && 'a note', n.data.linkedDiagram && 'a link']
+    return `"${label}" (${what.filter(Boolean).join(' and ')})`
+  })
+}
+
+// What opening a file tells the person about them.
+export function droppedFromText(raw: string): string | undefined {
+  const names = textReferences(raw)
+  if (names.length === 0) return undefined
+  return `Text elements have no note and no link to another diagram, so these were left out: ${names.join(', ')}. Note files stay on disk. The diagram file keeps the references until it is next changed and saved.`
+}
+
 // Deliberately no metadata/requiredTags-specific validation here (see
 // ADR 0022) — parseDiagram has never validated the shape of any other optional
 // field either (icons, style, connectionPoints, ...), so singling out
@@ -101,8 +121,8 @@ export function parseDiagram(raw: string): DiagramFile {
     throw new Error('Not a recognized diagram.json (expected { version: 1, nodes, edges, ... })')
   }
   const diagram = normalizeLegacyFields(parsed as DiagramFile)
-  // A container takes no icons and no link (see containerFields.ts): what an earlier version
-  // wrote is dropped here, so no reader sees it.
+  // What an element's type does not carry (see carriedFields.ts) is dropped here, so no reader sees
+  // what an earlier version wrote.
   const nodes = diagram.nodes.map(withoutUncarriedFields)
   return nodes.some((n, i) => n !== diagram.nodes[i]) ? { ...diagram, nodes } : diagram
 }

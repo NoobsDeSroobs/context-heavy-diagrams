@@ -115,7 +115,8 @@ const properties: Record<Property, Entry> = {
       ]
     })
   },
-  activeEdgeDirectionSetId: { view: top({ activeEdgeDirectionSetId: 'd2' }) },
+  // The set the diagram opens with. Which one is shown is not in the file.
+  activeEdgeDirectionSetId: { undone: top({ activeEdgeDirectionSetId: 'd2' }) },
   visibilitySets: { undone: top({ visibilitySets: [{ id: 'v', name: 'Later' }] }) },
   stories: { undone: top({ stories: [{ id: 'y', name: 'Tour', steps: [] }] }) },
 
@@ -184,26 +185,7 @@ const properties: Record<Property, Entry> = {
 
 const fields = Object.keys(emptyDiagramState()) as (keyof DiagramState)[]
 
-const written = (s: DiagramState): string =>
-  serializeDiagram(
-    toDiagramFile(
-      s.nodes,
-      s.edges,
-      s.metadata,
-      s.requiredTags,
-      s.highlights,
-      s.legend,
-      s.gravityPresets,
-      s.maxConnectionPointsPerSide,
-      s.edgeDirectionSets,
-      s.activeEdgeDirectionSetId,
-      s.security,
-      s.fontFamily,
-      s.visibilitySets,
-      s.stories,
-      s.edgeLabelBackground
-    )
-  )
+const written = (s: DiagramState): string => serializeDiagram(toDiagramFile(s))
 
 // The diagram as it was, then changed to `after` in one action, as any part of the app would.
 async function changed(change: Change): Promise<{

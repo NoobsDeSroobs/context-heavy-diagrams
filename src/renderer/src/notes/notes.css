@@ -26,8 +26,31 @@
 .note-window .notes-panel-toolbar {
   cursor: move;
   user-select: none;
-  flex-wrap: wrap;
   background: var(--color-background-mute);
+}
+
+/* A name that does not fit beside the buttons gets the line under them. Reversed wrapping does
+   that: whatever wraps, here the buttons, is drawn above. */
+.note-toolbar {
+  flex-wrap: wrap-reverse;
+}
+
+.note-name,
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.note-name {
+  min-width: 0;
+}
+
+/* Never narrower than the buttons are; they wrap among themselves when even alone they do not fit. */
+.note-actions {
+  flex: 1 0 auto;
+  flex-wrap: wrap;
 }
 
 .note-window-resize {

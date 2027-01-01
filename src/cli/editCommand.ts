@@ -9,7 +9,12 @@ import {
   writeFileSync
 } from 'node:fs'
 import { dirname, extname, join, posix, relative, resolve, sep } from 'node:path'
-import { createEmptyDiagram, parseDiagram, serializeDiagram } from '../shared/diagram/index.ts'
+import {
+  createEmptyDiagram,
+  parseDiagram,
+  serializeDiagram,
+  textReferences
+} from '../shared/diagram/index.ts'
 import type { DiagramFile } from '../shared/diagram/index.ts'
 import {
   compactJson,
@@ -197,6 +202,8 @@ function runEditOnFile(parsed: EditArgs, operations: unknown[], env: EditEnv): u
     `edit: ${fromRoot} ${exists ? 'exists, checking the fingerprint' : 'is new'}, ${operations.length} operation(s)`
   )
   let diagram: DiagramFile
+  // What reading the file left out, which writing it then takes away.
+  const removed: string[] = []
   if (exists) {
     if (!statSync(absolute).isFile()) throw new Refused(`'${fromRoot}' is not a file`)
     if (parsed.base === undefined || !FINGERPRINT.test(parsed.base)) {
@@ -206,7 +213,14 @@ function runEditOnFile(parsed: EditArgs, operations: unknown[], env: EditEnv): u
     }
     if (fingerprintOf(readFileSync(absolute)) !== parsed.base) throw stale(fromRoot)
     try {
-      diagram = parseDiagram(readFileSync(absolute, 'utf-8'))
+      const raw = readFileSync(absolute, 'utf-8')
+      diagram = parseDiagram(raw)
+      const held = textReferences(raw)
+      if (held.length > 0) {
+        removed.push(
+          `Text elements have no note and no link to another diagram, so these were removed: ${held.join(', ')}. Note files stay on disk; tell the person.`
+        )
+      }
     } catch (error) {
       throw new Refused(`'${fromRoot}' is not a valid .chd diagram: ${(error as Error).message}`)
     }
@@ -309,7 +323,7 @@ function runEditOnFile(parsed: EditArgs, operations: unknown[], env: EditEnv): u
       results: applied.results,
       issues: editAnswerIssues(applied.diagram, applied.results),
       ...betaAnswer(applied.diagram),
-      warnings: groupMessages(checked.warnings.map(tidy))
+      warnings: [...removed, ...groupMessages(checked.warnings.map(tidy))]
     }
   } catch (error) {
     for (const file of madeNotes) rmSync(file, { force: true })

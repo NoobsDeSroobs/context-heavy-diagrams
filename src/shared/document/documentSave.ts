@@ -116,6 +116,9 @@ export interface RecoverySnapshot {
   noteDrafts: Record<string, string>
   // Absent in snapshots written by older builds.
   noteBaselines?: Record<string, NoteBaseline>
+  // Set when the diagram's file does not open, so the copy is all there is: when the copy was made,
+  // and the file's stamp, so that a later save still sees a change to it.
+  unreadable?: { savedAt: number; stamp: Stamp }
 }
 
 export function dirtyBaselines(shadows: Record<string, NoteShadow>): Record<string, NoteBaseline> {

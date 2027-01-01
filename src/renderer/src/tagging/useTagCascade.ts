@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Node } from '@xyflow/react'
 import type { MetadataEntry, RequiredTagDefinition } from '@shared/diagram'
 import { pullFromChildren, pushRequests, type LinkedNode } from '@shared/tagging/cascade'
-import { changedByPush, pullLines, pushLines } from './cascadeText'
+import { changedByPush, NO_UNDO, pullLines, pushLines } from './cascadeText'
 
 // What the Required Tags panel shows under its Push and Pull buttons: a preview with the button that
 // carries it out, then what was done. Inline rather than a native dialog: a confirm() followed by the
@@ -93,14 +93,17 @@ export function useTagCascade({
         const changed = changedByPush(preview)
         setPanel({
           title,
-          lines: pushLines(preview),
+          lines: changed > 0 ? [...pushLines(preview), NO_UNDO] : pushLines(preview),
           confirm:
             changed > 0
               ? {
                   label: `Push to ${changed} ${changed === 1 ? 'diagram' : 'diagrams'}`,
                   run: async () => {
                     const done = await window.api.pushRequiredTags(ready.path, requests)
-                    setPanel({ title: 'Pushed', lines: pushLines(done) })
+                    const title = done.children.some((child) => child.failed)
+                      ? 'Pushed, but not to all'
+                      : 'Pushed'
+                    setPanel({ title, lines: pushLines(done) })
                   }
                 }
               : undefined

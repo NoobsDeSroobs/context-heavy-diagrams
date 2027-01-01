@@ -2,15 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Edge, Node } from '@xyflow/react'
 import type {
-  DiagramSecurity,
   EdgeDirectionSet,
-  EdgeLabelBackground,
-  GravityPreset,
   VisibilitySet,
   HighlightDefinition,
-  JsonValue,
-  LegendEntry,
-  RequiredTagDefinition
+  LegendEntry
 } from '@shared/diagram'
 import { buildExportLegendItems, stencilLegendRows } from '@shared/legend/legendItems'
 import { effectiveDiagramFont } from '@shared/styling/fontStack'
@@ -32,20 +27,14 @@ import { captureDiagramPng, resolveEffectiveBackgroundColor, rgbStringToHex } fr
 export interface ImageExportInputs {
   nodes: Node[]
   edges: Edge[]
-  diagramMetadata: Record<string, JsonValue>
-  requiredTags: RequiredTagDefinition[]
   highlights: HighlightDefinition[]
   legend: LegendEntry[]
-  gravityPresets: GravityPreset[]
-  diagramMaxConnectionPointsPerSide: number | undefined
   diagramFontFamily: string | undefined
-  diagramEdgeLabelBackground: EdgeLabelBackground | undefined
   visibilitySets: VisibilitySet[]
   // Which sets are hidden now: the exports draw what is shown (ADR 0194).
   hiddenSetIds: Set<string>
   edgeDirectionSets: EdgeDirectionSet[]
   activeEdgeDirectionSetId: string | undefined
-  security: DiagramSecurity
   enabledHighlightIds: Set<string>
   // The canvas marks the edges that cross a container's border, so an SVG export does too.
   showCrossings: boolean
@@ -71,23 +60,17 @@ export interface ImageExportState {
 
 // Exporting the diagram as a PNG or an SVG (ADR 0124).
 export function useImageExport(
-  { setNodes, setEdges, currentPath }: CanvasApi,
+  { store, setNodes, setEdges, currentPath }: CanvasApi,
   {
     nodes,
     edges,
-    diagramMetadata,
-    requiredTags,
     highlights,
     legend,
-    gravityPresets,
-    diagramMaxConnectionPointsPerSide,
     diagramFontFamily,
-    diagramEdgeLabelBackground,
     visibilitySets,
     hiddenSetIds,
     edgeDirectionSets,
     activeEdgeDirectionSetId,
-    security,
     enabledHighlightIds,
     showCrossings,
     theme,
@@ -224,42 +207,17 @@ export function useImageExport(
         ? { ...n, width: n.measured.width, height: n.measured.height }
         : n
     )
-    const file = toDiagramFile(
-      sized,
-      edges,
-      diagramMetadata,
-      requiredTags,
-      highlights,
-      legend,
-      gravityPresets,
-      diagramMaxConnectionPointsPerSide,
-      edgeDirectionSets,
-      activeEdgeDirectionSetId,
-      security,
-      diagramFontFamily,
-      visibilitySets,
-      // Exports draw the diagram, not its stories (ADR 0194).
-      [],
-      diagramEdgeLabelBackground
-    )
+    // Exports draw the diagram, not its stories (ADR 0194), in the direction set on screen (ADR
+    // 0201).
+    const state = store.get()
+    const file = toDiagramFile({
+      ...state,
+      nodes: sized,
+      stories: [],
+      defaultEdgeDirectionSetId: state.activeEdgeDirectionSetId
+    })
     return filterToVisible(file, hiddenSetIds)
-  }, [
-    nodes,
-    edges,
-    diagramMetadata,
-    requiredTags,
-    highlights,
-    legend,
-    gravityPresets,
-    diagramMaxConnectionPointsPerSide,
-    diagramFontFamily,
-    diagramEdgeLabelBackground,
-    visibilitySets,
-    hiddenSetIds,
-    edgeDirectionSets,
-    activeEdgeDirectionSetId,
-    security
-  ])
+  }, [store, nodes, hiddenSetIds])
 
   const handleExportSvg = useCallback(
     async (choice: ImageExportChoice) => {

@@ -98,6 +98,15 @@ test('nodes that have no connection points are not checked', async () => {
   assert.deepEqual(errors, [])
 })
 
+test('a behaviour has its connection points checked', async () => {
+  const { errors } = await check(
+    [node('a'), { id: 'b', type: 'stencil', position: { x: 0, y: 0 } }],
+    [edge({ targetHandle: 'anything' })]
+  )
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /targetHandle='anything'.*node 'b'/)
+})
+
 test('the legacy node type shape is one warning for all of them', async () => {
   const shapes = Array.from({ length: 8 }, (_, i) => node(`s${i}`, { type: 'shape' }))
   const { errors, warnings } = await check(shapes, [])

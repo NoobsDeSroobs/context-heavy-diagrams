@@ -19,6 +19,7 @@ const FIELD_WORDS: Record<Exclude<DiagramField, 'nodes' | 'edges'>, string> = {
   edgeLabelBackground: 'the label background',
   edgeDirectionSets: 'edge direction sets',
   activeEdgeDirectionSetId: 'the direction shown',
+  defaultEdgeDirectionSetId: 'the direction it opens with',
   security: 'the security matrix',
   visibilitySets: 'visibility sets',
   stories: 'stories'

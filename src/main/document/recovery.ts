@@ -2,8 +2,9 @@ import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { createHash, randomUUID } from 'crypto'
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
-import { normalizeLegacyFields, type DiagramFile } from '@shared/diagram'
+import { normalizeLegacyFields, parseDiagram, type DiagramFile } from '@shared/diagram'
 import { log, reasonOf } from '../log/log'
+import { fileStamp } from './fileStamp'
 import type { NoteBaseline, RecoverySnapshot } from '@shared/document/documentSave'
 
 // Crash-recovery snapshots (ADR 0040). Stored centrally under userData, never beside the real .chd:
@@ -126,26 +127,30 @@ export async function deleteRecoverySnapshot(
   }
 }
 
-// Only newer-than-the-real-file recovery snapshots are worth surfacing —
-// an older one is just a stale leftover from a previous, since-superseded
-// save. Silently ignored (not deleted) since it's harmless and cleaned up
-// by writeRecoverySnapshot's own key reuse the next time this diagram is dirtied.
+async function opens(path: string): Promise<boolean> {
+  try {
+    parseDiagram(await readFile(path, 'utf-8'))
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Beside a file that opens, only a newer snapshot is worth surfacing: an older one is a stale
+// leftover of a save since superseded, ignored rather than deleted as it is harmless and its key is
+// reused. Beside a file that does not open (damaged, or gone) any snapshot is, whatever its age.
 export async function checkRecoveryForPath(path: string): Promise<RecoverySnapshot | null> {
   const envelope = await readEnvelope(fileFor(keyFor(path, '')))
   if (!envelope) return null
-  try {
-    const realStat = await stat(path)
-    if (envelope.savedAt <= realStat.mtimeMs) return null
-  } catch {
-    // Real file unreadable/missing — let the normal open flow surface that
-    // error instead of this recovery check.
-    return null
-  }
-  return {
+  const snapshot: RecoverySnapshot = {
     diagram: envelope.diagram,
     noteDrafts: envelope.noteDrafts,
     noteBaselines: envelope.noteBaselines
   }
+  const stamp = await fileStamp(path)
+  if (!(await opens(path))) return { ...snapshot, unreadable: { savedAt: envelope.savedAt, stamp } }
+  const newer = envelope.savedAt > (await stat(path)).mtimeMs
+  return newer ? snapshot : null
 }
 
 interface OrphanEntry {

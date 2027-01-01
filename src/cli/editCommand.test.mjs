@@ -66,6 +66,20 @@ test('chd edit creates a diagram, answers with what each operation made, and the
   assert.equal(run(['validate', 'shop.chd']).status, 0)
 })
 
+test('chd edit says so when writing takes a note off a text element', () => {
+  const held = {
+    id: 't',
+    type: 'text',
+    position: { x: 0, y: 0 },
+    data: { label: 'Why', notes: 'a.md' }
+  }
+  writeFileSync(join(dir, 'shop.chd'), JSON.stringify({ version: 1, nodes: [held], edges: [] }))
+  const base = run(['hash', 'shop.chd']).stdout.trim()
+  const add = [{ op: 'add_entity', label: 'API', x: 200, y: 0 }]
+  const done = answer(edit('shop.chd', add, '--base', base))
+  assert.match(done.warnings[0], /these were removed: "Why" \(a note\)/)
+})
+
 test('chd edit reads the operations from a file, as a list or as {"operations": [...]}', () => {
   writeFileSync(join(dir, 'ops.json'), JSON.stringify({ operations: BUILD }))
   const done = run(['edit', 'a.chd', '--ops', 'ops.json'])

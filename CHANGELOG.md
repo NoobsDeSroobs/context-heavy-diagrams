@@ -22,6 +22,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Ctrl+Shift+D no longer duplicates**; Ctrl+D still does.
 - **Reverting from the compare window leaves moves, sizes and fonts as they are.** It takes back what the list shows as changed, and no longer also moves the element to where it was.
 - **Notes are saved with LF line endings.** A note with Windows line endings (CRLF) gets LF when you edit and save it.
+- **No scroll bars in menus, side panels, dialogs or notes.** What there is more of fades out at that edge; scroll with the wheel, a touchpad or the keys. Wide tables (the security matrix, the bulk create preview) keep theirs.
 
 ### Fixed
 
@@ -30,6 +31,15 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Deleting a visibility set can be undone as a whole**, the set and not only which elements were in it.
 - **One drag is one undo step again.** Dragging a bend point or a segment of an edge, a point of a line, a textbox's rotate handle or a behaviour's free label took a step for every mouse move, so one drag could push all 50 steps of history out. Pressing one of these without dragging no longer takes a step.
 - **The compare window opens with the whole diagram in view.** It could frame only the first element, leaving a removed one out of sight.
+- **A crash, a power cut or a full disk during a save can no longer damage the diagram, a note or the preferences.** Each is written beside the old file and then put in its place. Before, being cut off left half a file.
+- **A diagram that does not open offers its unsaved changes back**, when a copy of them exists. Before, the copy lay unmentioned.
+- **The validator reports an edge that names a connection point its behaviour does not have.** It passed as valid, and the edge was not drawn.
+- **Showing another edge direction set no longer marks the diagram as changed.** Which set a diagram opens with is chosen with a button of its own in Diagram settings, and an export draws the set on screen.
+- **An open menu is drawn above undocked note windows.**
+- **A note's name that does not fit beside its buttons goes on the line under them**, in the side panel and in a note window.
+- **Text elements no longer have a note or a link to another diagram.** Opening a diagram where one did says which were left out; the note files stay on disk.
+- **Pushing required tags says what it can cost**: that undo does not take it back, which of the diagrams are open or were saved by a newer version, and which text elements lose a note or link. If one cannot be written, it says which, and writes the others.
+- **A diagram opens with all of it in view.** Text elements, and on large diagrams others too, could be left outside.
 
 ## 0.24.1 (2026-12-30)
 

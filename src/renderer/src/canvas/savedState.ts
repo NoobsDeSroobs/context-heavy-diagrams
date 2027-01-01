@@ -53,7 +53,8 @@ const withoutHidden = (security: DiagramState['security']): DiagramState['securi
 })
 
 // Whether one field holds the same diagram in both. How the diagram is looked at (which direction
-// set is shown, what the matrix hides) is not part of it, even where the file remembers it.
+// set is shown, what the matrix hides) is not part of it, even where the file remembers it. The set
+// the diagram opens with is.
 export function sameField(key: keyof DiagramState, a: DiagramState, b: DiagramState): boolean {
   if (a[key] === b[key]) return true
   switch (key) {

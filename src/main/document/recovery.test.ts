@@ -1,9 +1,9 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'fs/promises'
+import { mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createEmptyDiagram } from '@shared/diagram'
-import { runStartupOrphanScan, writeRecoverySnapshot } from './recovery'
+import { createEmptyDiagram, serializeDiagram } from '@shared/diagram'
+import { checkRecoveryForPath, runStartupOrphanScan, writeRecoverySnapshot } from './recovery'
 
 const userData = vi.hoisted(() => ({ dir: '' }))
 const asked = vi.hoisted(() => vi.fn())
@@ -54,5 +54,36 @@ describe('the recovery snapshot', () => {
     expect(asked).toHaveBeenCalledTimes(1)
     // Discarding the snapshot takes it away too.
     expect(await readdir(folder())).toEqual([])
+  })
+})
+
+describe('the recovery snapshot of a saved diagram', () => {
+  const file = (): string => join(userData.dir, 'd.chd')
+  const snapshot = (): Promise<void> =>
+    writeRecoverySnapshot(file(), 'session', createEmptyDiagram(), { a: 'unsaved' })
+  // The file as written after the snapshot, whatever the clock's grain.
+  const writtenLater = async (content: string): Promise<void> => {
+    await writeFile(file(), content)
+    const later = new Date(Date.now() + 60_000)
+    await utimes(file(), later, later)
+  }
+
+  it('is passed over when the file opens and is newer', async () => {
+    await snapshot()
+    await writtenLater(serializeDiagram(createEmptyDiagram()))
+    expect(await checkRecoveryForPath(file())).toBeNull()
+  })
+
+  it('is offered, whatever its age, when the file was cut off', async () => {
+    await snapshot()
+    await writtenLater(serializeDiagram(createEmptyDiagram()).slice(0, 20))
+    const found = await checkRecoveryForPath(file())
+    expect(found?.noteDrafts).toEqual({ a: 'unsaved' })
+    expect(found?.unreadable?.stamp).toMatch(/:20$/)
+  })
+
+  it('is offered when the file is gone', async () => {
+    await snapshot()
+    expect((await checkRecoveryForPath(file()))?.unreadable?.stamp).toBeNull()
   })
 })

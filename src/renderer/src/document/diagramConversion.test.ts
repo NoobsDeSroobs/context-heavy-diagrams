@@ -8,23 +8,7 @@ import { fromDiagramFile, toDiagramFile } from './diagramConversion'
 // survive that trip unchanged, or opening and saving a diagram would silently rewrite it.
 const roundTrip = (file: DiagramFile): DiagramFile => {
   const r = fromDiagramFile(file)
-  return toDiagramFile(
-    r.nodes,
-    r.edges,
-    r.metadata,
-    r.requiredTags,
-    r.highlights,
-    r.legend,
-    r.gravityPresets,
-    r.maxConnectionPointsPerSide,
-    r.edgeDirectionSets,
-    r.activeEdgeDirectionSetId,
-    r.security,
-    r.fontFamily,
-    r.visibilitySets,
-    r.stories,
-    r.edgeLabelBackground
-  )
+  return toDiagramFile(r)
 }
 
 const fixture = (): DiagramFile => ({

@@ -5,7 +5,7 @@ import { visibleFilter } from '@shared/visibility/visibility'
 import { setIdsOf } from '../visibility/hiding'
 
 // The kinds of element that carry a note.
-const NOTE_TYPES = new Set(['entity', 'container', 'text'])
+const NOTE_TYPES = new Set(['entity', 'container'])
 
 export const canHaveNote = (node: Node): boolean => NOTE_TYPES.has(node.type ?? '')
 

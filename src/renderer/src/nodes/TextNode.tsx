@@ -7,12 +7,12 @@ import { useDiagramContext } from '../canvas/useDiagramContext'
 import { useDragStep } from '../canvas/useDragStep'
 import { isolateStyle } from '../search/search'
 import { nodeContainerCss, nodeLabelCss } from '../styling/nodeStyleCss'
-import { useOpenOnClick } from './useOpenOnClick'
 
 export const TEXT_MIN_WIDTH = 40
 export const TEXT_MIN_HEIGHT = 24
 
 // Resizable, rotatable, never connectable — see docs/decisions/0004-shape-text-node-split.md.
+// It explains the picture and is no part of what it shows: no note, no link to another diagram.
 // Rotation has no native React Flow slot, so it's stored in data.rotation.
 //
 // Known v1 limitation: NodeResizer's drag math doesn't account for this
@@ -22,9 +22,7 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
   const { updateNodeData, getNode } = useReactFlow()
   const {
     openContextMenu,
-    openNotesPanel,
     detachFromParent,
-    handleLinkClick,
     theme,
     entityHighlightNodeId,
     searchMatchIds,
@@ -39,37 +37,15 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
   const locked = data?.locked === true
   const nodeRef = useRef<HTMLDivElement>(null)
   const [rotating, setRotating] = useState(false)
-  const linkedPath = typeof data?.linkedDiagram === 'string' ? data.linkedDiagram : undefined
   const style = data?.style as NodeStyle | undefined
 
   const onContextMenu = useCallback(
     (event: React.MouseEvent) => {
       event.preventDefault()
-      const linkItems = linkedPath
-        ? [
-            {
-              label: 'Open linked diagram',
-              onSelect: () => handleLinkClick(id, event.clientX, event.clientY)
-            },
-            {
-              label: 'Remove link',
-              onSelect: () => {
-                updateNodeData(id, { linkedDiagram: undefined })
-              }
-            }
-          ]
-        : [
-            {
-              label: 'Link to diagram…',
-              onSelect: () => handleLinkClick(id, event.clientX, event.clientY)
-            }
-          ]
       const detachItem = getNode(id)?.parentId
         ? [{ label: 'Detach from parent', onSelect: () => detachFromParent(id) }]
         : []
       openContextMenu(event.clientX, event.clientY, [
-        { label: 'Open note', onSelect: () => openNotesPanel(id) },
-        ...linkItems,
         ...detachItem,
         {
           label: 'Select all text',
@@ -79,21 +55,8 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
         ...noteLinkItems(id)
       ])
     },
-    [
-      id,
-      openContextMenu,
-      noteLinkItems,
-      openNotesPanel,
-      detachFromParent,
-      getNode,
-      linkedPath,
-      handleLinkClick,
-      updateNodeData,
-      selectAllOfType
-    ]
+    [id, openContextMenu, noteLinkItems, detachFromParent, getNode, selectAllOfType]
   )
-
-  const onClick = useOpenOnClick(id, { note: true, link: true })
 
   const onRotateStart = useCallback(
     (event: React.MouseEvent) => {
@@ -133,7 +96,6 @@ function TextNode({ id, data, selected }: NodeProps): React.JSX.Element {
         ...isolateStyle(id, isolateActive, searchMatchIds, isolateOpacity)
       }}
       onContextMenu={onContextMenu}
-      onClick={onClick}
     >
       <NodeResizer
         isVisible={selected && !locked}

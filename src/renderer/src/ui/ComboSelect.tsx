@@ -149,25 +149,28 @@ export function ComboSelect<T extends string>({
             // Keeps the box focused while an option is clicked, so the blur does not close the list first.
             onMouseDown={(e) => e.preventDefault()}
           >
-            {shown.length === 0 && <div className="combo-select-none">Nothing matches</div>}
-            {shown.map((option, i) => {
-              const startsGroup = option.group !== undefined && option.group !== shown[i - 1]?.group
-              return (
-                <div key={option.value || '__empty'}>
-                  {startsGroup && <div className="combo-select-group">{option.group}</div>}
-                  <div
-                    id={`${listId}-${i}`}
-                    role="option"
-                    aria-selected={!mixed && option.value === value}
-                    className={`combo-select-option${i === active ? ' active' : ''}`}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => choose(option)}
-                  >
-                    {option.label}
+            <div className="combo-select-scroll">
+              {shown.length === 0 && <div className="combo-select-none">Nothing matches</div>}
+              {shown.map((option, i) => {
+                const startsGroup =
+                  option.group !== undefined && option.group !== shown[i - 1]?.group
+                return (
+                  <div key={option.value || '__empty'}>
+                    {startsGroup && <div className="combo-select-group">{option.group}</div>}
+                    <div
+                      id={`${listId}-${i}`}
+                      role="option"
+                      aria-selected={!mixed && option.value === value}
+                      className={`combo-select-option${i === active ? ' active' : ''}`}
+                      onMouseEnter={() => setActive(i)}
+                      onClick={() => choose(option)}
+                    >
+                      {option.label}
+                    </div>
                   </div>
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>,
           document.body
         )
