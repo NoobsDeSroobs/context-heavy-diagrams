@@ -42,7 +42,7 @@ The maintainer's notes are where each design starts, not where it has to end: so
   - a new container gets a faint fill in the editor and none from an assistant, and new elements get a default label only in the editor;
   - with two or more direction sets, the editor records a new edge's direction in each and an assistant does not;
   - an assistant can draw the same edge twice; the editor drops the second;
-  - a text element takes a note and a link in the editor, and the file format allows both; the operations refuse them.
+  - a text element takes a note and a link in the editor, and the file format allows both; the operations refuse them, rightly (see To discuss, 2).
 
   Each new rule has to be written and tested twice, and no test compares the two: the parity test compares the command line with the MCP server, which share the code anyway.
 - **Change:** first a test that makes the same change both ways and compares the results, listing the differences that are accepted (a person's own default styles are one, since a shared rule cannot know them). Then move one rule at a time to `shared/`, called by both, starting with connection points and a behaviour's kind.
@@ -152,7 +152,7 @@ The maintainer's notes are where each design starts, not where it has to end: so
 ## To discuss
 
 1. **The matrix's hidden rows and columns** are saved (0082). By the rule for views, what is shown now belongs to the session. Against that, 0082 makes hiding the gentle alternative to removing, and someone who hides a row for good would have to redo it at each opening. **Settled: stays saved, nothing changes.** Like the default direction set, it says what is shown by default. The file keeps track of every risk; those judged irrelevant or negligible are hidden so they make no noise, and stay there for whoever wants the complete picture later.
-2. **May an assistant give a text element a note and a link?** The editor and the file format say yes, the operations no. By the principle of one set of rules it should be yes, or the editor should stop offering it.
+2. **May a text element have a note and a link?** The editor and the file format say yes, the operations no. **Settled: no, the editor is wrong.** Text is a help in the picture, an explanation laid on top. It is not part of the architecture and has no context of its own. The editor stops offering both, and a note or a link a text element already has is dropped when the diagram is read, with a word to the person that it was. It is on the list of [fixes](fixes.md).
 3. **0138 accepts "a second path"** for edits that must produce what the editor would. The agreed principle does not. If finding 2 is picked, 0138 has to be amended, with the maintainer's yes.
 
 ## Documents that are missing or out of date
