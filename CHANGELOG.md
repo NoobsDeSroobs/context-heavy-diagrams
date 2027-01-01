@@ -37,6 +37,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **An open menu is drawn above undocked note windows**, and a note window's close button stays in its top row.
 - **Text elements no longer have a note or a link to another diagram.** Opening a diagram where one did says which were left out; the note files stay on disk.
 - **Pushing required tags says what it can cost**: that undo does not take it back, and which of the diagrams are open or were saved by a newer version. If one cannot be written, it says which, and writes the others.
+- **A diagram opens with all of it in view.** Text elements, and on large diagrams others too, could be left outside.
 
 ## 0.24.1 (2026-12-30)
 

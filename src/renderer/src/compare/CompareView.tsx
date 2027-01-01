@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Background,
-  ConnectionMode,
-  Controls,
-  ReactFlow,
-  ReactFlowProvider,
-  useReactFlow,
-  useStore
-} from '@xyflow/react'
+import { Background, ConnectionMode, Controls, ReactFlow, ReactFlowProvider } from '@xyflow/react'
 import type { Edge, Node } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { effectiveGravityPresets } from '../nodes/lineGravityPresets'
@@ -31,6 +23,7 @@ import {
 import DiagramContext, { type DiagramContextValue } from '../canvas/DiagramContext'
 import { DEFAULT_EDGE_OPTIONS, edgeTypes, HIDE_ATTRIBUTION, nodeTypes } from '../canvas/flowTypes'
 import { cullsOffScreen } from '../canvas/culling'
+import { useOpeningFit } from '../canvas/useOpeningFit'
 import { useNotesPeek } from '../notes/useNotesPeek'
 import type { EdgeLabelBackground } from '@shared/diagram'
 import { fromDiagramFile } from '../document/diagramConversion'
@@ -158,21 +151,7 @@ function CompareCanvas({
   const [showCosmetic, setShowCosmetic] = useState(true)
   const [edgePointer, setEdgePointer] = useState({ x: 0, y: 0 })
   const [showList, setShowList] = useState(true)
-  // The opening fit waits until every element has been measured: React Flow's own fitView runs on
-  // the first measurement and framed only that element. Everything is drawn until then, as an
-  // element that is not drawn is never measured. (useNodesInitialized stays false here, with
-  // nothing applying node changes.)
-  const rf = useReactFlow()
-  const [fitted, setFitted] = useState(false)
-  const measured = useStore(
-    (s) =>
-      !fitted &&
-      s.nodeLookup.size > 0 &&
-      [...s.nodeLookup.values()].every((n) => n.hidden || n.internals.handleBounds !== undefined)
-  )
-  useEffect(() => {
-    if (measured) void rf.fitView().then(() => setFitted(true))
-  }, [measured, rf])
+  const fitted = useOpeningFit()
 
   // Converting the diagram is the costly part, so it happens once; marking is cheap and follows
   // the toggle and the selected change.

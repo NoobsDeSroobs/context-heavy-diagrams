@@ -201,6 +201,7 @@ import { showElement, showStep } from './showStep'
 import { createDiagramStore } from './diagramStore'
 import { useDiagramField } from './useDiagramField'
 import { usePanels } from './usePanels'
+import { useOpeningFit } from './useOpeningFit'
 import type { CanvasApi } from './canvasApi'
 import { useSearch } from '../search/useSearch'
 import { rewriteNoteLinks } from '@shared/notes/noteLinks'
@@ -437,6 +438,7 @@ function CanvasInner(): React.JSX.Element {
   const rfInstance = useReactFlow()
   const flowStore = useStoreApi()
   const connectionRadius = useZoomedConnectionHandles()
+  const fitted = useOpeningFit()
   const { peek, bindings: peekBindings } = useNotesPeek()
   const peekNode = peek ? rfInstance.getNode(peek.nodeId) : undefined
   // The same hold-Ctrl peek on an edge, while crossings are marked: which containers it
@@ -4234,7 +4236,7 @@ function CanvasInner(): React.JSX.Element {
                   // Nodes carry width/height (fromDiagramFile) so
                   // their bounds are known before measurement. Off for a small diagram
                   // (culling.ts) and during PNG export so the capture sees the whole diagram.
-                  onlyRenderVisibleElements={culling && !isExportingPng}
+                  onlyRenderVisibleElements={culling && !isExportingPng && fitted}
                   onNodesChange={onNodesChange}
                   onEdgesChange={onEdgesChange}
                   onBeforeDelete={onBeforeDelete}
@@ -4313,7 +4315,6 @@ function CanvasInner(): React.JSX.Element {
                       '--selected-edge-highlight-color': preferences.selectedEdgeHighlightColor
                     } as React.CSSProperties
                   }
-                  fitView
                 >
                   <Background />
                   {/* The corner panel: the canvas's own buttons, then what it can show on demand:
