@@ -6,22 +6,22 @@ Everything here was found by reading the code. Nothing was run: no failure below
 
 ## Findings, in rank order
 
-The last column is the maintainer's: do, later or drop. Size is small (one sitting), medium (a pull request of its own) or large (several).
+The last two columns are the maintainer's: Mark is do, later or drop, and Notes is for comments. Size is small (one sitting), medium (a pull request of its own) or large (several).
 
-| | Finding | Size | Kind | Mark |
-|---|---|---|---|---|
-| 1 | A save that is cut off destroys the file, and the recovery copy is not offered | Small | Bug | |
-| 2 | The rules of a change are written twice | Large, in steps | Structure | |
-| 3 | Two answers to "what have I changed?", and the one shown on closing misses most of it | Medium | Bug | |
-| 4 | Looking at another direction set changes the file | Small | Bug | |
-| 5 | Pushing tags writes other files without saying what that can cost | Small to medium | Behaviour | |
-| 6 | An assistant is told of eleven layout problems, a person of one | Medium | Structure | |
-| 7 | What makes a diagram valid is copied by hand into a script | Medium | Structure, with a bug | |
-| 8 | Three features follow links, each by its own rules | Medium | Structure | |
-| 9 | A diagram is passed around as fifteen loose arguments | Small | Structure | |
-| 10 | Drawing has no home, and part of it is copied by hand | Small, then medium | Structure | |
-| 11 | Every side panel has to name all the others | Small | Structure | |
-| 12 | "Unsaved" is set by hand in some thirty places | Small | Structure | |
+| | Finding | Size | Kind | Mark | Notes |
+|---|---|---|---|---|---|
+| 1 | A save that is cut off destroys the file, and the recovery copy is not offered | Small | Bug | | |
+| 2 | The rules of a change are written twice | Large, in steps | Structure | | |
+| 3 | Two answers to "what have I changed?", and the one shown on closing misses most of it | Medium | Bug | | |
+| 4 | Looking at another direction set changes the file | Small | Bug | | |
+| 5 | Pushing tags writes other files without saying what that can cost | Small to medium | Behaviour | | |
+| 6 | An assistant is told of eleven layout problems, a person of one | Medium | Structure | | |
+| 7 | What makes a diagram valid is copied by hand into a script | Medium | Structure, with a bug | | |
+| 8 | Three features follow links, each by its own rules | Medium | Structure | | |
+| 9 | A diagram is passed around as fifteen loose arguments | Small | Structure | | |
+| 10 | Drawing has no home, and part of it is copied by hand | Small, then medium | Structure | | |
+| 11 | Every side panel has to name all the others | Small | Structure | | |
+| 12 | "Unsaved" is set by hand in some thirty places | Small | Structure | | |
 
 ### 1. A save that is cut off destroys the file, and the recovery copy is not offered (12, 14)
 
