@@ -151,7 +151,7 @@ The maintainer's notes are where each design starts, not where it has to end: so
 
 ## To discuss
 
-1. **The matrix's hidden rows and columns** are saved (0082). By the rule for views, what is shown now belongs to the session. Against that, 0082 makes hiding the gentle alternative to removing, and someone who hides a row for good would have to redo it at each opening. My view: it is part of what defines the matrix, as a visibility set's contents are, and can stay saved.
+1. **The matrix's hidden rows and columns** are saved (0082). By the rule for views, what is shown now belongs to the session. Against that, 0082 makes hiding the gentle alternative to removing, and someone who hides a row for good would have to redo it at each opening. **Settled: stays saved, nothing changes.** Like the default direction set, it says what is shown by default. The file keeps track of every risk; those judged irrelevant or negligible are hidden so they make no noise, and stay there for whoever wants the complete picture later.
 2. **May an assistant give a text element a note and a link?** The editor and the file format say yes, the operations no. By the principle of one set of rules it should be yes, or the editor should stop offering it.
 3. **0138 accepts "a second path"** for edits that must produce what the editor would. The agreed principle does not. If finding 2 is picked, 0138 has to be amended, with the maintainer's yes.
 
