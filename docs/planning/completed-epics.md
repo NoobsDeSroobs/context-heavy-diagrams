@@ -850,3 +850,7 @@ When an epic is done and confirmed, add an entry here (newest at the bottom) and
 ### 0155: End-to-end and undo tests
 
 *Done* (confirmed 2026-12-30, for 0.25.0). One test per row of the undo list in the real `Canvas` in jsdom, and tests that drive the built app with Playwright (a development dependency): a note through two renames, reopening, SVG export in both themes, and each kind of gesture with undo. CI runs them on Linux and Windows. What undo does not do yet is marked so in the tests, which fail the day it works. They found five kinds of drag that took an undo step for every mouse move.
+
+### 0249: Review the architecture
+
+*Done* (2027-01-01). The architecture was judged against the purpose, the design principles and the decisions, from a model of fifteen [subdomains](0249-subdomains.md) agreed first; the [findings](0249-findings.md) came from reading the code, nothing was run. Of twelve, eleven were marked do and one later (how links are followed, [0258](epics/later/0258-one-way-to-follow-links.md)). They became entries in [fixes](fixes.md) and epics 0251 to 0256; no code was changed here. The code pass became an epic of its own ([0257](epics/0257-review-the-code.md)). Settled on the way: the security matrix's hidden rows and columns stay saved, and a text element has no note and no link.

@@ -1,6 +1,6 @@
 # The subdomains of the application
 
-Working note for [epic 0249](epics/0249-review-the-architecture-and-the-code.md). **Agreed with the maintainer 2026-12-31 and 2027-01-01.** The findings are judged against it.
+Working note of the architecture review (epic 0249, [completed](completed-epics.md)). **Agreed with the maintainer 2026-12-31 and 2027-01-01.** The findings are judged against it.
 
 Built from the [purpose and principles](../architecture/overview.md) and the [decisions](../decisions/) first; the code was placed into it afterwards. A subdomain is a purpose the application serves, not a folder, and is named for that purpose. The code was placed by its folders, its imports and a reading of selected files, not by reading every file.
 

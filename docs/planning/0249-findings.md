@@ -1,6 +1,6 @@
 # What the review found
 
-Working note for [epic 0249, the architecture and code review](epics/0249-review-the-architecture-and-the-code.md). The architecture pass, 2027-01-01, judged against the agreed [subdomains](0249-subdomains.md); numbers in brackets below are theirs.
+Working note of the architecture review (epic 0249, [completed](completed-epics.md)), kept while the work that came out of it is open. The architecture pass, 2027-01-01, judged against the agreed [subdomains](0249-subdomains.md); numbers in brackets below are theirs.
 
 Everything here was found by reading the code. Nothing was run: no failure below has been reproduced, and no test, lint or typecheck was part of this. Not every file was read.
 
@@ -156,6 +156,8 @@ The maintainer's notes are where each design starts, not where it has to end: so
 3. **0138 accepts "a second path"** for edits that must produce what the editor would. **Settled: it can be read the wrong way, and is put clearly when finding 2 is done.** What was meant is two ways in: a person drags and changes things continuously, an assistant sends one whole operation at a time. Both end in the same rules and the same result, and the code is not to be written twice. The maintainer checks the new wording before it goes into the ADR.
 
 ## Documents that are missing or out of date
+
+Not gone through with the maintainer yet. That happens after the [code review](epics/0257-review-the-code.md), together with the other small fixes.
 
 **A decision the code does not keep.** Settled by the finding, if it is picked; otherwise the document has to change.
 - 0132: says the changes panel uses the one engine (finding 3).

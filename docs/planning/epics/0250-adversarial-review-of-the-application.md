@@ -18,5 +18,5 @@ Problems are found by something that sets out to break the application, working 
 ## Notes
 
 - Claims to attack first: the app stays offline ([ADR 0113](../../decisions/0113-enforced-offline-behaviour.md)), paths stored in a diagram are untrusted ([ADR 0115](../../decisions/0115-paths-stored-in-diagrams-are-untrusted.md)), the renderer is sandboxed ([ADR 0112](../../decisions/0112-electron-hardening-sandbox-and-navigation.md)) and an assistant cannot write over unseen changes ([ADR 0109](../../decisions/0109-stale-edit-check-for-every-ai-write-path.md)).
-- [0249](0249-review-the-architecture-and-the-code.md) reviews how the code is built; this one looks for ways it fails.
-- Follows [0249](0249-review-the-architecture-and-the-code.md), and both come before 1.0.0 (agreed 2026-12-31).
+- The architecture and code reviews look at how the code is built; this one looks for ways it fails.
+- Comes last, after the [code review](0257-review-the-code.md) and what it leads to, and before 1.0.0 (agreed 2027-01-01).
