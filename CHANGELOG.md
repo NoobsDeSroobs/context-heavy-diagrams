@@ -32,6 +32,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **The compare window opens with the whole diagram in view.** It could frame only the first element, leaving a removed one out of sight.
 - **A crash, a power cut or a full disk during a save can no longer damage the diagram, a note or the preferences.** Each is written beside the old file and then put in its place. Before, being cut off left half a file.
 - **A diagram that does not open offers its unsaved changes back**, when a copy of them exists. Before, the copy lay unmentioned.
+- **The validator reports an edge that names a connection point its behaviour does not have.** It passed as valid, and the edge was not drawn.
 
 ## 0.24.1 (2026-12-30)
 
