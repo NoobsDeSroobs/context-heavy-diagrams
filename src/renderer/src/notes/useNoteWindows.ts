@@ -35,7 +35,7 @@ export interface NoteWindowsState {
 
 export const noteWindowKey = (nodeId: string): string => `note:${nodeId}`
 
-const SIZE = { width: 440, height: 320 }
+const SIZE = { width: 380, height: 320 }
 const newRect = (index: number): FrameRect => ({ x: 96 + index * 28, y: 96 + index * 28, ...SIZE })
 
 // Which notes are open and where. A note is in one place only: the dock or one window.

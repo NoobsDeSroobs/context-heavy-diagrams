@@ -34,7 +34,8 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **A diagram that does not open offers its unsaved changes back**, when a copy of them exists. Before, the copy lay unmentioned.
 - **The validator reports an edge that names a connection point its behaviour does not have.** It passed as valid, and the edge was not drawn.
 - **Showing another edge direction set no longer marks the diagram as changed.** Which set a diagram opens with is chosen with a button of its own in Diagram settings, and an export draws the set on screen.
-- **An open menu is drawn above undocked note windows**, and a note window's close button stays in its top row.
+- **An open menu is drawn above undocked note windows.**
+- **A note's name that does not fit beside its buttons goes on the line under them**, in the side panel and in a note window.
 - **Text elements no longer have a note or a link to another diagram.** Opening a diagram where one did says which were left out; the note files stay on disk.
 - **Pushing required tags says what it can cost**: that undo does not take it back, and which of the diagrams are open or were saved by a newer version. If one cannot be written, it says which, and writes the others.
 - **A diagram opens with all of it in view.** Text elements, and on large diagrams others too, could be left outside.
