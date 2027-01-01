@@ -10,18 +10,20 @@ The last two columns are the maintainer's: Mark is do, later or drop, and Notes 
 
 | | Finding | Size | Kind | Mark | Notes |
 |---|---|---|---|---|---|
-| 1 | A save that is cut off destroys the file, and the recovery copy is not offered | Small | Bug | | |
-| 2 | The rules of a change are written twice | Large, in steps | Structure | | |
-| 3 | Two answers to "what have I changed?", and the one shown on closing misses most of it | Medium | Bug | | |
-| 4 | Looking at another direction set changes the file | Small | Bug | | |
-| 5 | Pushing tags writes other files without saying what that can cost | Small to medium | Behaviour | | |
-| 6 | An assistant is told of eleven layout problems, a person of one | Medium | Structure | | |
-| 7 | What makes a diagram valid is copied by hand into a script | Medium | Structure, with a bug | | |
-| 8 | Three features follow links, each by its own rules | Medium | Structure | | |
-| 9 | A diagram is passed around as fifteen loose arguments | Small | Structure | | |
-| 10 | Drawing has no home, and part of it is copied by hand | Small, then medium | Structure | | |
-| 11 | Every side panel has to name all the others | Small | Structure | | |
-| 12 | "Unsaved" is set by hand in some thirty places | Small | Structure | | |
+| 1 | A save that is cut off destroys the file, and the recovery copy is not offered | Small | Bug | Do | |
+| 2 | The rules of a change are written twice | Large, in steps | Structure | Do | One shared library of actions (create, connect, move, ...), called by the editor and by the assistant's tools, each with only its own way in. The same action gives the same result, so differences such as the fill are removed. Review them first: there can be good reasons for some |
+| 3 | Two answers to "what have I changed?", and the one shown on closing misses most of it | Medium | Bug | Do | Drop the side panel. The menu item "Changes since last save" stays and opens the compare window, with the saved file as the base and the working version as the later one. "Review changes on disk" leaves the menu; the button on the banner for a file changed outside stays |
+| 4 | Looking at another direction set changes the file | Small | Bug | Do | |
+| 5 | Pushing tags writes other files without saying what that can cost | Small to medium | Behaviour | Do, but I thought it did say that | |
+| 6 | An assistant is told of eleven layout problems, a person of one | Medium | Structure | Do | The assisstant needs more help than humans, most of the time. Still, the same issues should show up in the diagnostics panel |
+| 7 | The rules for what makes a diagram valid exist twice, in the app and in the checker | Medium | Structure, with a bug | Do | Tentative: only if it does not cause major problems |
+| 8 | Three features follow links, each by its own rules | Medium | Structure | Later | Not seen as a problem: the three need to follow links in quite different ways. Small helpers can be shared, but it is no task of its own now |
+| 9 | A diagram is passed around as fifteen loose arguments | Small | Structure | Do | What is passed must be read-only or a copy, so that no part of the system can change the diagram in a way it should not |
+| 10 | Drawing has no home, and part of it exists twice | Small, then medium | Structure | Do | The source of truth moves out of the export. An export is a stateless processor: it takes a read-only diagram, what is being shown (the highlight that is on, for example) and the drawing rules, and gives the output |
+| 11 | Every side panel has to name all the others | Small | Structure | Do | It has to account for notes undocked into windows of their own. The dock holds one panel or nothing, and is hidden when empty; undocking hands the note to a window, and docking it or opening another panel sets what the dock holds |
+| 12 | "Unsaved" is set by hand in some thirty places | Small | Structure | Do | Every change goes through the store, and the store decides what counts as unsaved and what becomes a step to undo: one place that defines a change, and one that defines a step |
+
+The maintainer's notes are where each design starts, not where it has to end: something may come up on the way that makes the plan less good than it looked, and the design is then taken up again.
 
 ### 1. A save that is cut off destroys the file, and the recovery copy is not offered (12, 14)
 
@@ -51,7 +53,8 @@ The last two columns are the maintainer's: Mark is do, later or drop, and Notes 
 
 - **Now:** the panel of changes since the last save (`Canvas.tsx:1204`) and the close prompt (`useWindowLifecycle.ts:268`) use an older comparison that sees only elements and edges. The compare window and `chd diff` use `shared/compare`. 0132 says there is one engine and that the panel uses it.
 - **Cost:** change a highlight, the legend, a required tag, a story, a threat or a setting, and the diagram is marked unsaved while the panel says "No changes since the file was last saved." The close prompt then gives no detail. A person may throw the change away on that answer. Each new diagram-level field is missed the same way.
-- **Change:** both use `shared/compare`, and the old comparison is deleted.
+- **Change:** the side panel and its comparison are deleted. "Changes since last save" opens the compare window, from the saved file to the working version, and the close prompt uses `shared/compare`.
+- **Watch for:** what the panel shows and the compare window would not. Elements that were only moved or resized are left out of the comparison, so after nothing but a move it would seem that nothing has changed: it has to say how many. Unsaved note text has to be handed to it, as the comparison with a history step does. A diagram that was never saved cannot have a change put back there.
 - **Gain:** one answer everywhere, and 0132 becomes true.
 
 ### 4. Looking at another direction set changes the file (4)
@@ -77,12 +80,13 @@ The last two columns are the maintainer's: Mark is do, later or drop, and Notes 
 - **Gain:** a check is written once and reaches both.
 - **Watch for:** a person places things on purpose, so eleven kinds can nag. Which ones to show is the maintainer's choice; it must also be quick enough on a large diagram.
 
-### 7. What makes a diagram valid is copied by hand into a script (1, 10)
+### 7. The rules for what makes a diagram valid exist twice, in the app and in the checker (1, 10)
 
 - **Now:** the validator is a script in the skill, `validate_chd.mjs`, that restates rules from `src/shared` (connection points, icon paths, kinds). Two of its checks are instead generated from the shared code (0147).
 - **Cost:** it has drifted: its list of elements with connection points leaves out behaviours, so an edge that names a point its behaviour does not have passes as valid and is not drawn. Each new kind or field must be remembered in a second place.
 - **Change:** generate the rest the same way. The missing kind is a small fix that need not wait.
 - **Gain:** "valid" means the same for the app, an assistant and a pipeline.
+- **Watch for:** the script is installed with the skill and has to run on its own, without the app's code beside it. If sharing the rules makes that hard, stop: keep the two copies and add a test that they agree.
 - **Aside:** the file contains NUL characters, so search tools take it for a binary file and skip it.
 
 ### 8. Three features follow links, each by its own rules (2, 3)
@@ -99,12 +103,13 @@ The last two columns are the maintainer's: Mark is do, later or drop, and Notes 
 - **Cost:** a new diagram-level field means editing all eight calls and the lists around them. Forgetting an optional one compiles and drops the field from that path; tests guard the main ones. Nearly every planned feature adds such a field.
 - **Change:** pass the store's state, which already holds exactly these fields, as one object.
 - **Gain:** a new field is added in one place, and the compiler finds what is missing.
+- **Watch for:** the object is the live diagram, and the steps of the undo history share its elements, so a receiver that changed it would change both past the store. This is already so: the function passes the inner objects on as they are, and nothing stops a write. Make the parameter and the result read-only types, which the compiler checks at no cost while running. Copy only where the receiver has to change it. The caller says which version it means: the present one, or a step of the history.
 
-### 10. Drawing has no home, and part of it is copied by hand (5, 6)
+### 10. Drawing has no home, and part of it exists twice (5, 6)
 
 - **Now:** the rules for how things look are in `shared/export`, and the canvas, the layout, the edges and the operations import them from there. Padding, corner sizes, the legend box and the page colours are typed once in the CSS and once in the export (0124 accepts this). One colour has a test that the two agree.
 - **Cost:** changing the look of the canvas can make exports wrong without anything failing, against 0201. Someone changing "the export" may not see that it changes the app.
-- **Change:** move the drawing rules to a folder of their own. Then let a test read the CSS and compare the copied values, as the test for that one colour does.
+- **Change:** move the drawing rules to a folder of their own, which the screen and the exports both read. Where a value has to stay in the CSS as well, a test compares the two, as the test for that one colour does.
 - **Gain:** the folder says what the code is, and a drift is caught.
 
 ### 11. Every side panel has to name all the others (8)
@@ -118,7 +123,7 @@ The last two columns are the maintainer's: Mark is do, later or drop, and Notes 
 
 - **Now:** the store marks the diagram unsaved on every ordinary edit, and the features call `markDirty()` as well. Most of those calls are redundant. The ones after a quiet write are needed, and only a comment says which are which.
 - **Cost:** a new quiet write without the call is lost on closing, without a question. 0040 and 0202 both say that nothing checks it.
-- **Change:** remove the redundant calls and let a quiet write require a stated reason for not marking. Best done after finding 4, which removes one of the real cases.
+- **Change:** the store decides both, for every write: whether it makes the diagram unsaved, and whether it is a step to undo. The features no longer call `markDirty()`. Best done with finding 4, which removes one of the real cases.
 - **Gain:** the rule no longer rests on memory.
 
 ## Each subdomain, checked off
