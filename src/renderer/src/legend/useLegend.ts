@@ -15,7 +15,7 @@ export interface LegendState {
   toggleLegendPanel: () => void
 }
 
-export function useLegend({ store, markDirty }: CanvasApi): LegendState {
+export function useLegend({ store }: CanvasApi): LegendState {
   // Legend catalog (ADR 0033) — same file-scoped, persisted
   // treatment as highlights. Unlike highlights, there's no per-entry
   // enabled state; the whole panel's shown/hidden state below is what's
@@ -30,25 +30,22 @@ export function useLegend({ store, markDirty }: CanvasApi): LegendState {
   const addLegendEntry = useCallback(
     (entry: Omit<LegendEntry, 'id'>) => {
       setLegend((prev) => [...prev, { ...entry, id: newNodeId('legend') }])
-      markDirty()
     },
-    [setLegend, markDirty]
+    [setLegend]
   )
 
   const updateLegendEntry = useCallback(
     (id: string, patch: Partial<Omit<LegendEntry, 'id'>>) => {
       setLegend((prev) => prev.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)))
-      markDirty()
     },
-    [setLegend, markDirty]
+    [setLegend]
   )
 
   const removeLegendEntry = useCallback(
     (id: string) => {
       setLegend((prev) => prev.filter((entry) => entry.id !== id))
-      markDirty()
     },
-    [setLegend, markDirty]
+    [setLegend]
   )
 
   const toggleLegendPanel = useCallback(() => {

@@ -12,6 +12,5 @@ export interface CanvasApi {
   graphRef: MutableRefObject<{ nodes: Node[]; edges: Edge[] }>
   setNodes: Dispatch<SetStateAction<Node[]>>
   setEdges: Dispatch<SetStateAction<Edge[]>>
-  markDirty: () => void
   currentPath: string | null
 }

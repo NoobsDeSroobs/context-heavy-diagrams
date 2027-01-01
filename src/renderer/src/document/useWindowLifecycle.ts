@@ -34,7 +34,7 @@ export interface WindowLifecycleInputs {
 // How this window starts (the diagram it was opened with, recovery of an unexpected close) and
 // ends (autosave snapshots, the close prompt, files dropped on it), ADR 0040.
 export function useWindowLifecycle(
-  { store, rfInstance, markDirty, currentPath }: CanvasApi,
+  { store, rfInstance, currentPath }: CanvasApi,
   {
     isDirty,
     nodes,
@@ -73,9 +73,8 @@ export function useWindowLifecycle(
             'Unsaved changes from an unexpected close were found for this diagram. Recover them?'
           )
         ) {
-          loadDiagramIntoCanvas(path, recovered.diagram)
+          loadDiagramIntoCanvas(path, recovered.diagram, undefined, { recovered: true })
           setNoteShadows(shadowsFromSnapshot(recovered))
-          markDirty()
         } else {
           window.api.deleteRecoverySnapshot(path, sessionIdRef.current)
         }
@@ -94,9 +93,8 @@ export function useWindowLifecycle(
           return
         loadDiagramIntoCanvas(path, recovered.diagram, stamp, { recovered: true })
         setNoteShadows(shadowsFromSnapshot(recovered))
-        markDirty()
       })
-  }, [loadDiagramIntoCanvas, markDirty, setNoteShadows, sessionIdRef])
+  }, [loadDiagramIntoCanvas, setNoteShadows, sessionIdRef])
 
   // A window created by the startup orphan scan (recovery.ts) — a diagram
   // that crashed before ever being saved, so there's no path for the
@@ -105,11 +103,10 @@ export function useWindowLifecycle(
   // path, marked dirty) rather than treated as already-saved content.
   useEffect(() => {
     return window.api.onRecoveredOrphan((snapshot) => {
-      loadDiagramIntoCanvas(null, snapshot.diagram)
+      loadDiagramIntoCanvas(null, snapshot.diagram, undefined, { recovered: true })
       setNoteShadows(shadowsFromSnapshot(snapshot))
-      markDirty()
     })
-  }, [loadDiagramIntoCanvas, markDirty, setNoteShadows])
+  }, [loadDiagramIntoCanvas, setNoteShadows])
 
   // Periodic autosave (ADR 0040) — every 5 s (was 60 s; an edit made and then
   // killed within the minute was simply lost), but only while isDirty AND only if

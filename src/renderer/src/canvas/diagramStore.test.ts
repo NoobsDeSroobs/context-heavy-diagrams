@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { Edge, Node } from '@xyflow/react'
 import { UNDO_STEPS } from '@shared/preferences/preferences'
-import { BURST_MS, createDiagramStore, type DiagramStore } from './diagramStore'
+import { BURST_MS, createDiagramStore, type DiagramState, type DiagramStore } from './diagramStore'
 
 const node = (id: string, x = 0, selected = false): Node => ({
   id,
@@ -15,7 +15,7 @@ const node = (id: string, x = 0, selected = false): Node => ({
 function setup(): { store: DiagramStore; wait: (ms: number) => void } {
   let now = 0
   const store = createDiagramStore(() => now)
-  store.quietly(() => store.set('nodes', [node('a'), node('b')]))
+  store.quietly('file', () => store.set('nodes', [node('a'), node('b')]))
   return { store, wait: (ms) => (now += ms) }
 }
 
@@ -67,13 +67,12 @@ describe('what makes a step', () => {
     const { store } = setup()
     await act(() => rename(store, 'a', 'A'))
     store.undo()
-    const onEdit = vi.fn()
-    store.onEdit(onEdit)
+    const left = store.revision()
     await act(() => select(store, ['a']))
     await act(() => patch(store, 'a', (n) => ({ ...n, measured: { width: 1, height: 1 } })))
     await act(() => rename(store, 'a', 'a'))
     await act(() => store.set('legend', []))
-    expect(onEdit).not.toHaveBeenCalled()
+    expect(store.revision()).toBe(left)
     expect(store.history()).toEqual({ canUndo: false, canRedo: true })
   })
 
@@ -102,7 +101,7 @@ describe('what makes a step', () => {
   it('leaves quiet writes out of the history, and keeps them across an undo', async () => {
     const { store } = setup()
     await act(() => store.set('legend', [{ id: 'l' } as never]))
-    store.quietly(() => rename(store, 'a', 'saved under a new name'))
+    store.quietly('file', () => rename(store, 'a', 'saved under a new name'))
     store.undo()
     expect(store.get().legend).toEqual([])
     expect(labels(store)).toEqual(['saved under a new name', 'b'])
@@ -197,7 +196,7 @@ describe('what an undo brings back', () => {
   it('always gives a new list of edges with the elements, so that it is not taken for a move', async () => {
     const { store } = setup()
     const edges: Edge[] = [{ id: 'e', source: 'a', target: 'b', data: {} }]
-    store.quietly(() => store.set('edges', edges))
+    store.quietly('file', () => store.set('edges', edges))
     await act(() => move(store, 'a', 3))
     store.undo()
     expect(store.get().edges).not.toBe(edges)
@@ -242,5 +241,59 @@ describe('a field being edited', () => {
     await act(() => rename(store, 'a', 'Te'))
     await act(() => store.release())
     expect(steps(store)).toBe(1)
+  })
+})
+
+describe('what leaves the file behind', () => {
+  const matrix = (hidden: string[]): DiagramState['security'] => ({
+    threats: [{ id: 't', name: 'Theft' }],
+    matrixEntityIds: ['a'],
+    hiddenThreatIds: hidden
+  })
+
+  it('is an edit, and an undo or a redo of one', async () => {
+    const { store } = setup()
+    expect(store.unsaved()).toBe(false)
+    await act(() => rename(store, 'a', 'A'))
+    expect(store.unsaved()).toBe(true)
+    for (const walk of [store.undo, store.redo]) {
+      store.written()
+      walk()
+      expect(store.unsaved()).toBe(true)
+    }
+  })
+
+  it('is not selecting, nor a write that is another way of looking', async () => {
+    const { store } = setup()
+    await act(() => select(store, ['a']))
+    store.quietly('view', () => rename(store, 'a', 'shown otherwise'))
+    expect(store.unsaved()).toBe(false)
+  })
+
+  it('is what follows from a change, which is no step', () => {
+    const { store } = setup()
+    store.quietly('follows', () => move(store, 'a', 5))
+    expect(store.unsaved()).toBe(true)
+    expect(store.history().canUndo).toBe(false)
+  })
+
+  it('is what the matrix hides, which is no step', async () => {
+    const { store } = setup()
+    store.quietly('file', () => store.set('security', matrix([])))
+    await act(() => store.set('security', matrix(['t'])))
+    expect(store.unsaved()).toBe(true)
+    expect(store.history().canUndo).toBe(false)
+  })
+
+  it('is nothing when a diagram is opened, unless the file is known to differ', async () => {
+    const { store } = setup()
+    await act(() => rename(store, 'a', 'A'))
+    store.replace(() => store.set('nodes', [node('c')]))
+    expect(store.unsaved()).toBe(false)
+    store.replace(() => {
+      store.set('nodes', [node('d')])
+      store.differs()
+    })
+    expect(store.unsaved()).toBe(true)
   })
 })

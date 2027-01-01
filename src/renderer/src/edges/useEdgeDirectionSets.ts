@@ -28,8 +28,7 @@ export interface EdgeDirectionSetsState {
 export function useEdgeDirectionSets({
   store,
   graphRef,
-  setEdges,
-  markDirty
+  setEdges
 }: CanvasApi): EdgeDirectionSetsState {
   // Flippable edge direction sets — same file-scoped/reset-on-
   // load treatment as gravityPresets. `[]` (or a single set) means
@@ -58,7 +57,7 @@ export function useEdgeDirectionSets({
         switchActiveDirectionSet(eds, setIds, fromId, toId, nodesById)
       // Another way of looking at the diagram, not a change to it: no undo step, nothing to save. An
       // undo shows the direction that is chosen now (see restoreState).
-      store.quietly(() => {
+      store.quietly('view', () => {
         setEdges(transform)
         setActiveEdgeDirectionSetId(toId)
       })
@@ -110,7 +109,6 @@ export function useEdgeDirectionSets({
       setEdgeDirectionSets(next)
       if (!activeEdgeDirectionSetId) setActiveEdgeDirectionSetId(next[0].id)
       if (!defaultEdgeDirectionSetId) setDefaultEdgeDirectionSetId(next[0].id)
-      markDirty()
     },
     [
       edgeDirectionSets,
@@ -119,17 +117,15 @@ export function useEdgeDirectionSets({
       setEdges,
       setEdgeDirectionSets,
       setActiveEdgeDirectionSetId,
-      setDefaultEdgeDirectionSetId,
-      markDirty
+      setDefaultEdgeDirectionSetId
     ]
   )
 
   const renameEdgeDirectionSet = useCallback(
     (id: string, name: string) => {
       setEdgeDirectionSets((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)))
-      markDirty()
     },
-    [setEdgeDirectionSets, markDirty]
+    [setEdgeDirectionSets]
   )
 
   // The set's default edge style — seeds new edges drawn while
@@ -140,9 +136,8 @@ export function useEdgeDirectionSets({
       setEdgeDirectionSets((prev) =>
         prev.map((s) => (s.id === id ? { ...s, style: { ...s.style, ...patch } } : s))
       )
-      markDirty()
     },
-    [setEdgeDirectionSets, markDirty]
+    [setEdgeDirectionSets]
   )
 
   const deleteEdgeDirectionSet = useCallback(
@@ -172,7 +167,6 @@ export function useEdgeDirectionSets({
       setEdgeDirectionSets(remaining)
       setActiveEdgeDirectionSetId(targetActive)
       if (id === defaultEdgeDirectionSetId) setDefaultEdgeDirectionSetId(remaining[0]?.id)
-      markDirty()
     },
     [
       edgeDirectionSets,
@@ -182,8 +176,7 @@ export function useEdgeDirectionSets({
       setEdges,
       setEdgeDirectionSets,
       setActiveEdgeDirectionSetId,
-      setDefaultEdgeDirectionSetId,
-      markDirty
+      setDefaultEdgeDirectionSetId
     ]
   )
 

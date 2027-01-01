@@ -59,9 +59,7 @@ import {
   type ConnectionPoint,
   type ConnectionPointSide,
   type DiagramFile,
-  type EdgeLabelBackground,
   type EdgeStyle,
-  type GravityPreset,
   type IconRef,
   type IconSlot,
   type LinePoint,
@@ -289,7 +287,7 @@ function CanvasInner(): React.JSX.Element {
   )
   // Points carried along with a move are part of that move, not a change of their own.
   const carryEdges = useCallback(
-    (action: React.SetStateAction<Edge[]>) => store.quietly(() => setEdges(action)),
+    (action: React.SetStateAction<Edge[]>) => store.quietly('follows', () => setEdges(action)),
     [store, setEdges]
   )
   const carryPoints = useCarryEdgePoints(nodes, edges, carryEdges)
@@ -303,8 +301,7 @@ function CanvasInner(): React.JSX.Element {
   const sessionIdRef = useRef(
     new URLSearchParams(window.location.search).get('session') ?? crypto.randomUUID()
   )
-  const { hubDirty, setHubDirty, noteShadows, setNoteShadows, noteShadowsRef, isDirty, markDirty } =
-    useDirtyState()
+  const { hubDirty, noteShadows, setNoteShadows, noteShadowsRef, isDirty } = useDirtyState(store)
   useWindowTitle(currentPath, isDirty)
   // Reloads the diagram file from disk keeping unsaved note edits — set once
   // loadDiagramIntoCanvas exists (it is declared after persistDiagram).
@@ -509,7 +506,6 @@ function CanvasInner(): React.JSX.Element {
   const showTaken = useCallback((what: StepShow) => showStep(rfInstance, what), [rfInstance])
   const steps = useUndoRedo(store, hiddenSetIds, takeNoted, showTaken)
   const { undo, redo } = steps
-  useEffect(() => store.onEdit(markDirty), [store, markDirty])
   const goToVersion = useCallback(
     (index: number) => {
       const back = index < store.versions().current
@@ -525,7 +521,6 @@ function CanvasInner(): React.JSX.Element {
     graphRef,
     setNodes,
     setEdges,
-    markDirty,
     currentPath
   }
 
@@ -1323,45 +1318,12 @@ function CanvasInner(): React.JSX.Element {
     [setNodes, setEdges, rfInstance]
   )
 
-  const updateGravityPresets = useCallback(
-    (presets: GravityPreset[]) => {
-      setGravityPresets(presets)
-      markDirty()
-    },
-    [markDirty, setGravityPresets]
-  )
-
-  const updateDiagramMaxConnectionPointsPerSide = useCallback(
-    (value: number | undefined) => {
-      setDiagramMaxConnectionPointsPerSide(value)
-      markDirty()
-    },
-    [markDirty, setDiagramMaxConnectionPointsPerSide]
-  )
-
-  const updateDiagramFontFamily = useCallback(
-    (value: string | undefined) => {
-      setDiagramFontFamily(value)
-      markDirty()
-    },
-    [markDirty, setDiagramFontFamily]
-  )
-
-  const updateDiagramEdgeLabelBackground = useCallback(
-    (value: EdgeLabelBackground | undefined) => {
-      setDiagramEdgeLabelBackground(value)
-      markDirty()
-    },
-    [markDirty, setDiagramEdgeLabelBackground]
-  )
-
   const updateRequiredTags = useCallback(
     (tags: RequiredTagDefinition[]) => {
       setRequiredTags(tags)
       runSync(tags)
-      markDirty()
     },
-    [runSync, markDirty, setRequiredTags]
+    [runSync, setRequiredTags]
   )
 
   const {
@@ -2937,8 +2899,6 @@ function CanvasInner(): React.JSX.Element {
     canvasApi,
     {
       nodes,
-      hubDirty,
-      setHubDirty,
       noteShadows,
       setNoteShadows,
       setReferenceWindows,
@@ -3065,7 +3025,7 @@ function CanvasInner(): React.JSX.Element {
         // A different diagram entirely — old undo history doesn't apply to
         // it (and, worse, undoing across a load boundary would try to
         // restore a previous diagram's nodes into the wrong file context).
-        setHubDirty(repairedOnLoad)
+        if (repairedOnLoad || opts?.recovered) store.differs()
         setNodes(openedNodes)
         setEdges(openedEdges)
         // On a large diagram, React Flow's passive ResizeObserver measurement of node handle bounds
@@ -3224,7 +3184,6 @@ function CanvasInner(): React.JSX.Element {
       setDiagramSettingsPanelOpen,
       setPreferencesPanelOpen,
       setReferencesPanelOpen,
-      setHubDirty,
       setNoteShadows,
       noteShadowsRef,
       setReferenceWindows,
@@ -4582,7 +4541,6 @@ function CanvasInner(): React.JSX.Element {
                 // being it.
                 if (newEdgeLine) {
                   setLegend((prev) => withNewEdgeLine(prev, null))
-                  markDirty()
                 }
                 setDefaultEdgeStylePicker(null)
               }}
@@ -4590,7 +4548,6 @@ function CanvasInner(): React.JSX.Element {
               currentLineId={newEdgeLine?.id}
               onPickLine={(id) => {
                 setLegend((prev) => withNewEdgeLine(prev, id === newEdgeLine?.id ? null : id))
-                markDirty()
                 setDefaultEdgeStylePicker(null)
               }}
               onClose={() => setDefaultEdgeStylePicker(null)}
@@ -4842,18 +4799,18 @@ function CanvasInner(): React.JSX.Element {
               diagram={{
                 maxConnectionPointsPerSide: diagramMaxConnectionPointsPerSide,
                 preferencesDefault: preferences.maxConnectionPointsPerSide,
-                onChangeMaxConnectionPoints: updateDiagramMaxConnectionPointsPerSide,
+                onChangeMaxConnectionPoints: setDiagramMaxConnectionPointsPerSide,
                 fontFamily: diagramFontFamily,
                 preferencesFontFamily: preferences.defaultFontFamily,
-                onChangeFontFamily: updateDiagramFontFamily,
+                onChangeFontFamily: setDiagramFontFamily,
                 edgeLabelBackground: diagramEdgeLabelBackground,
-                onChangeEdgeLabelBackground: updateDiagramEdgeLabelBackground,
+                onChangeEdgeLabelBackground: setDiagramEdgeLabelBackground,
                 requiredTags,
                 usedTags,
                 onChangeRequiredTags: updateRequiredTags,
                 tagCascade,
                 gravityPresets,
-                onChangeGravityPresets: updateGravityPresets,
+                onChangeGravityPresets: setGravityPresets,
                 gravityPresetsUserDefault: preferences.gravityPresetsUserDefault,
                 onSetGravityPresetsUserDefault: (presets) =>
                   updatePreferences({ gravityPresetsUserDefault: presets }),

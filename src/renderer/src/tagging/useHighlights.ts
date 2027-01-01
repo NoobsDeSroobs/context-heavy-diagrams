@@ -35,7 +35,7 @@ export interface HighlightsState {
 }
 
 export function useHighlights(
-  { store, markDirty }: CanvasApi,
+  { store }: CanvasApi,
   nodes: Node[],
   edges: Edge[],
   requiredTags: RequiredTagDefinition[]
@@ -65,17 +65,15 @@ export function useHighlights(
           ? prev
           : [...prev, { key, value, color }]
       )
-      markDirty()
     },
-    [setHighlights, markDirty]
+    [setHighlights]
   )
 
   const updateHighlightColor = useCallback(
     (id: string, color: string) => {
       setHighlights((prev) => prev.map((h) => (highlightId(h) === id ? { ...h, color } : h)))
-      markDirty()
     },
-    [setHighlights, markDirty]
+    [setHighlights]
   )
 
   const removeHighlight = useCallback(
@@ -87,9 +85,8 @@ export function useHighlights(
         next.delete(id)
         return next
       })
-      markDirty()
     },
-    [setHighlights, markDirty]
+    [setHighlights]
   )
 
   // Takes a whole group out: every highlight of the key, and their enabled ids. The automatic resync
@@ -104,9 +101,8 @@ export function useHighlights(
         const kept = new Set([...prev].filter((id) => !doomed.has(id)))
         return kept.size === prev.size ? prev : kept
       })
-      markDirty()
     },
-    [highlights, setHighlights, markDirty]
+    [highlights, setHighlights]
   )
 
   const toggleHighlightEnabled = useCallback((id: string) => {
@@ -167,9 +163,8 @@ export function useHighlights(
         const filtered = new Set([...prev].filter((id) => nextIds.has(id)))
         return filtered.size === prev.size ? prev : filtered
       })
-      markDirty()
     },
-    [highlights, requiredTags, usedTags, setHighlights, markDirty]
+    [highlights, requiredTags, usedTags, setHighlights]
   )
 
   // Automatic resync (ADR 0025): every existing group's entries follow their source as it
@@ -190,9 +185,8 @@ export function useHighlights(
       if (!unchanged) resynced = candidate
     }
     if (resynced === highlights) return
-    store.quietly(() => setHighlights(resynced))
-    markDirty()
-  }, [highlights, requiredTags, usedTags, store, setHighlights, markDirty])
+    store.quietly('follows', () => setHighlights(resynced))
+  }, [highlights, requiredTags, usedTags, store, setHighlights])
 
   // A highlight that is gone, however it went, is not switched on any more.
   if (enabledHighlightIds.size > 0) {

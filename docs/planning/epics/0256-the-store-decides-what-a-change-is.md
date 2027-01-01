@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Built, awaiting merge.
 
 ## Goal
 
@@ -10,9 +10,9 @@ One place defines a change and one defines a step to undo, so that no edit can b
 
 ## Tasks
 
-- [ ] Remove the calls to `markDirty()` that the store already covers
-- [ ] A write that does not mark the diagram unsaved states why
-- [ ] Every change goes through the store, which decides what counts as unsaved and what becomes a step
+- [x] Remove the calls to `markDirty()` that the store already covers
+- [x] A write that does not mark the diagram unsaved states why
+- [x] Every change goes through the store, which decides what counts as unsaved and what becomes a step
 
 ## Notes
 
