@@ -33,6 +33,8 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **A crash, a power cut or a full disk during a save can no longer damage the diagram, a note or the preferences.** Each is written beside the old file and then put in its place. Before, being cut off left half a file.
 - **A diagram that does not open offers its unsaved changes back**, when a copy of them exists. Before, the copy lay unmentioned.
 - **The validator reports an edge that names a connection point its behaviour does not have.** It passed as valid, and the edge was not drawn.
+- **Showing another edge direction set no longer marks the diagram as changed.** Which set a diagram opens with is chosen with a button of its own in Diagram settings, and an export draws the set on screen.
+- **An open menu is drawn above undocked note windows**, and a note window's close button stays in its top row.
 
 ## 0.24.1 (2026-12-30)
 

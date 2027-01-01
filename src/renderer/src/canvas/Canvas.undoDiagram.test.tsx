@@ -4,6 +4,7 @@ import type { DiagramFile } from '@shared/diagram'
 import type { SaveDocumentRequest } from '@shared/document/documentSave'
 import { checkUndo } from './undoCheck'
 import {
+  chord,
   choose,
   diagramOf,
   elementMenu,
@@ -326,6 +327,54 @@ describe('renaming and deleting in the lists', () => {
       await directions()
       fireEvent.click(screen.getByTitle(/^Delete this reading/))
     })
+  })
+
+  it('showing another reading is nothing to undo or save, until it is made the one to open', async () => {
+    const saveDocument = vi.fn().mockResolvedValue({
+      status: 'saved',
+      hubWritten: true,
+      hubStamp: '2:2',
+      notes: {},
+      skippedMoves: [],
+      warnings: [],
+      conflicts: [],
+      remaining: { hub: false, nodeIds: [] },
+      deletedNotes: []
+    })
+    // No connections, which would be given their record for each set on opening.
+    await open(
+      diagramOf([entity('a', 'Billing', 0)], [], {
+        edgeDirectionSets: [
+          { id: 'd1', name: 'Data flow', style: {} },
+          { id: 'd2', name: 'Trigger', style: {} }
+        ],
+        activeEdgeDirectionSetId: 'd1'
+      }),
+      { saveDocument }
+    )
+    await directions()
+    const button = 'Open the diagram with this reading'
+    const saved = async (times: number): Promise<SaveDocumentRequest> => {
+      chord('s')
+      await waitFor(() => expect(saveDocument).toHaveBeenCalledTimes(times))
+      await act(async () => {})
+      return saveDocument.mock.calls[times - 1][0]
+    }
+    fireEvent.change(screen.getByRole('combobox', { name: 'Reading shown' }), {
+      target: { value: 'd2' }
+    })
+    expect(await saved(1)).toMatchObject({
+      writeHub: false,
+      diagram: { activeEdgeDirectionSetId: 'd1' }
+    })
+    click(button)
+    expect(screen.queryByRole('button', { name: button })).toBeNull()
+    expect(await saved(2)).toMatchObject({
+      writeHub: true,
+      diagram: { activeEdgeDirectionSetId: 'd2' }
+    })
+    chord('z')
+    expect(await saved(3)).toMatchObject({ diagram: { activeEdgeDirectionSetId: 'd1' } })
   })
 
   it('removing a highlight group', async () => {

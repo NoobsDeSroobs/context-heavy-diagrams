@@ -51,7 +51,7 @@ export type DiagramSource = {
 export function toDiagramFile(diagram: DiagramSource): DiagramFile {
   const { metadata, maxConnectionPointsPerSide, fontFamily, edgeLabelBackground, security } =
     diagram
-  const { activeEdgeDirectionSetId } = diagram
+  const { activeEdgeDirectionSetId, defaultEdgeDirectionSetId } = diagram
   const nodes = [...diagram.nodes]
   const edges = [...diagram.edges]
   const requiredTags = [...diagram.requiredTags]
@@ -92,9 +92,10 @@ export function toDiagramFile(diagram: DiagramSource): DiagramFile {
     maxConnectionPointsPerSide,
     fontFamily,
     edgeLabelBackground,
-    // serializeDiagram drops these below 2 sets — pass them through as-is.
+    // serializeDiagram drops these below 2 sets — pass them through as-is. The file's "active" set
+    // is the one it opens with; the one shown only says how to read `edges`.
     edgeDirectionSets: edgeDirectionSets.length > 0 ? edgeDirectionSets : undefined,
-    activeEdgeDirectionSetId,
+    activeEdgeDirectionSetId: defaultEdgeDirectionSetId,
     // serializeDiagram drops this when it carries nothing.
     security:
       security.threats.length > 0 || security.matrixEntityIds.length > 0 ? security : undefined,
@@ -197,6 +198,7 @@ export function fromDiagramFile(diagram: DiagramFile): {
   edgeLabelBackground: EdgeLabelBackground | undefined
   edgeDirectionSets: EdgeDirectionSet[]
   activeEdgeDirectionSetId: string | undefined
+  defaultEdgeDirectionSetId: string | undefined
   security: DiagramSecurity
   visibilitySets: VisibilitySet[]
   stories: Story[]
@@ -370,6 +372,7 @@ export function fromDiagramFile(diagram: DiagramFile): {
     edgeLabelBackground: cleanLabelBackground(diagram.edgeLabelBackground),
     edgeDirectionSets: directionSets.length >= 1 ? directionSets : [],
     activeEdgeDirectionSetId,
+    defaultEdgeDirectionSetId: activeEdgeDirectionSetId,
     security,
     visibilitySets: diagram.visibilitySets ?? [],
     stories: diagram.stories ?? [],

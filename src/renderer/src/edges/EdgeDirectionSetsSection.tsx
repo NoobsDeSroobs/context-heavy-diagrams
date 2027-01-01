@@ -10,6 +10,9 @@ interface EdgeDirectionSetsSectionProps {
   sets: EdgeDirectionSet[]
   activeId: string | undefined
   onSwitchActive: (id: string) => void
+  // The reading the diagram opens with; the one shown is only a way of looking at it.
+  defaultId: string | undefined
+  onSetDefault: (id: string) => void
   onCreate: () => void
   onDuplicate: (id: string) => void
   onRename: (id: string, name: string) => void
@@ -69,6 +72,8 @@ export default function EdgeDirectionSetsSection({
   sets,
   activeId,
   onSwitchActive,
+  defaultId,
+  onSetDefault,
   onCreate,
   onDuplicate,
   onRename,
@@ -101,7 +106,7 @@ export default function EdgeDirectionSetsSection({
     <>
       {sets.length >= 2 && (
         <label className="property-field">
-          <span className="property-field-label">Active reading</span>
+          <span className="property-field-label">Reading shown</span>
           <select
             className="property-select-field"
             value={activeId ?? baseId}
@@ -115,6 +120,15 @@ export default function EdgeDirectionSetsSection({
           </select>
         </label>
       )}
+      {sets.length >= 2 && (activeId ?? baseId) !== (defaultId ?? baseId) && (
+        <button
+          type="button"
+          className="required-tag-add"
+          onClick={() => onSetDefault(activeId ?? baseId)}
+        >
+          Open the diagram with this reading
+        </button>
+      )}
       <p className="required-tags-panel-hint">
         Each reading&rsquo;s style is the default for edges <em>drawn while it is active</em> and is
         what its legend row (panel + PNG export) shows. Editing an existing edge&rsquo;s style still
@@ -122,8 +136,8 @@ export default function EdgeDirectionSetsSection({
         {sets.length >= 2 && (
           <>
             {' '}
-            The first set is the <em>base</em>: edges are stored on disk in its orientation
-            whichever reading is active, so switching keeps file diffs small.
+            The diagram opens with <em>{(sets.find((s) => s.id === defaultId) ?? sets[0]).name}</em>
+            ; showing another one is not saved.
           </>
         )}
       </p>

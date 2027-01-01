@@ -76,6 +76,8 @@ export interface DiagramSettingsInput {
   edgeDirectionSets: EdgeDirectionSet[]
   activeEdgeDirectionSetId: string | undefined
   onSwitchEdgeDirectionSet: (id: string) => void
+  defaultEdgeDirectionSetId: string | undefined
+  onSetDefaultEdgeDirectionSet: (id: string) => void
   onCreateEdgeDirectionSet: () => void
   onDuplicateEdgeDirectionSet: (id: string) => void
   onRenameEdgeDirectionSet: (id: string, name: string) => void
@@ -107,6 +109,8 @@ export function useDiagramSettingsEntries({
   edgeDirectionSets,
   activeEdgeDirectionSetId,
   onSwitchEdgeDirectionSet,
+  defaultEdgeDirectionSetId,
+  onSetDefaultEdgeDirectionSet,
   onCreateEdgeDirectionSet,
   onDuplicateEdgeDirectionSet,
   onRenameEdgeDirectionSet,
@@ -231,6 +235,8 @@ export function useDiagramSettingsEntries({
           sets={edgeDirectionSets}
           activeId={activeEdgeDirectionSetId}
           onSwitchActive={onSwitchEdgeDirectionSet}
+          defaultId={defaultEdgeDirectionSetId}
+          onSetDefault={onSetDefaultEdgeDirectionSet}
           onCreate={onCreateEdgeDirectionSet}
           onDuplicate={onDuplicateEdgeDirectionSet}
           onRename={onRenameEdgeDirectionSet}

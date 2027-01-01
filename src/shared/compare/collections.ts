@@ -131,7 +131,7 @@ export function diffCollections(base: DiagramFile, next: DiagramFile): Collectio
       (e) => e.key,
       (e) => e.key
     ),
-    setting('Active direction set', base.activeEdgeDirectionSetId, next.activeEdgeDirectionSetId),
+    setting('Default direction set', base.activeEdgeDirectionSetId, next.activeEdgeDirectionSetId),
     setting(
       'Max connection points per side',
       base.maxConnectionPointsPerSide,

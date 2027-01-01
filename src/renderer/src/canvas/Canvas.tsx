@@ -641,6 +641,8 @@ function CanvasInner(): React.JSX.Element {
     setEdgeDirectionSets,
     activeEdgeDirectionSetId,
     setActiveEdgeDirectionSetId,
+    defaultEdgeDirectionSetId,
+    setDefaultEdgeDirectionSetId,
     switchEdgeDirectionSet,
     addEdgeDirectionSet,
     renameEdgeDirectionSet,
@@ -3005,6 +3007,7 @@ function CanvasInner(): React.JSX.Element {
           edgeLabelBackground: openedEdgeLabelBackground,
           edgeDirectionSets: openedEdgeDirectionSets,
           activeEdgeDirectionSetId: openedActiveEdgeDirectionSetId,
+          defaultEdgeDirectionSetId: openedDefaultEdgeDirectionSetId,
           security: openedSecurity,
           visibilitySets: openedVisibilitySets,
           stories: openedStories,
@@ -3030,6 +3033,7 @@ function CanvasInner(): React.JSX.Element {
           maxConnectionPointsPerSide: openedMaxConnectionPointsPerSide,
           edgeDirectionSets: openedEdgeDirectionSets,
           activeEdgeDirectionSetId: openedActiveEdgeDirectionSetId,
+          defaultEdgeDirectionSetId: openedDefaultEdgeDirectionSetId,
           security: openedSecurity,
           fontFamily: openedFontFamily,
           visibilitySets: openedVisibilitySets,
@@ -3087,6 +3091,7 @@ function CanvasInner(): React.JSX.Element {
         resetStories()
         setEdgeDirectionSets(openedEdgeDirectionSets)
         setActiveEdgeDirectionSetId(openedActiveEdgeDirectionSetId)
+        setDefaultEdgeDirectionSetId(openedDefaultEdgeDirectionSetId)
         setSecurity(openedSecurity)
         setHierarchyLoadNotes(openedHierarchyNotes)
         // The version that last wrote this file (ADR 0118): kept so a save does not
@@ -3200,6 +3205,7 @@ function CanvasInner(): React.JSX.Element {
       setHierarchyLoadNotes,
       setEdgeDirectionSets,
       setActiveEdgeDirectionSetId,
+      setDefaultEdgeDirectionSetId,
       setSecurity,
       setAlignDistributePanelOpen,
       setChangesDiff,
@@ -4848,6 +4854,8 @@ function CanvasInner(): React.JSX.Element {
                 edgeDirectionSets,
                 activeEdgeDirectionSetId,
                 onSwitchEdgeDirectionSet: switchEdgeDirectionSet,
+                defaultEdgeDirectionSetId,
+                onSetDefaultEdgeDirectionSet: setDefaultEdgeDirectionSetId,
                 onCreateEdgeDirectionSet: () => addEdgeDirectionSet(),
                 onDuplicateEdgeDirectionSet: (id) => addEdgeDirectionSet(id),
                 onRenameEdgeDirectionSet: renameEdgeDirectionSet,

@@ -115,7 +115,8 @@ const properties: Record<Property, Entry> = {
       ]
     })
   },
-  activeEdgeDirectionSetId: { view: top({ activeEdgeDirectionSetId: 'd2' }) },
+  // The set the diagram opens with. Which one is shown is not in the file.
+  activeEdgeDirectionSetId: { undone: top({ activeEdgeDirectionSetId: 'd2' }) },
   visibilitySets: { undone: top({ visibilitySets: [{ id: 'v', name: 'Later' }] }) },
   stories: { undone: top({ stories: [{ id: 'y', name: 'Tour', steps: [] }] }) },
 

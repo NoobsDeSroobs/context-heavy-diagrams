@@ -33,6 +33,8 @@ function input(over: Partial<DiagramSettingsInput> = {}): DiagramSettingsInput {
     edgeDirectionSets: [],
     activeEdgeDirectionSetId: undefined,
     onSwitchEdgeDirectionSet: vi.fn(),
+    defaultEdgeDirectionSetId: undefined,
+    onSetDefaultEdgeDirectionSet: vi.fn(),
     onCreateEdgeDirectionSet: vi.fn(),
     onDuplicateEdgeDirectionSet: vi.fn(),
     onRenameEdgeDirectionSet: vi.fn(),

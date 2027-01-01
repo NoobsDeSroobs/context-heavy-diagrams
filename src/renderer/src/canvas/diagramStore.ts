@@ -37,7 +37,10 @@ export interface DiagramState {
   fontFamily: string | undefined
   edgeLabelBackground: EdgeLabelBackground | undefined
   edgeDirectionSets: EdgeDirectionSet[]
+  // The set the edges are shown in, a way of looking at the diagram, and the one it opens with,
+  // which the file holds (as `activeEdgeDirectionSetId`).
   activeEdgeDirectionSetId: string | undefined
+  defaultEdgeDirectionSetId: string | undefined
   security: DiagramSecurity
   visibilitySets: VisibilitySet[]
   stories: Story[]
@@ -57,6 +60,7 @@ export function emptyDiagramState(): DiagramState {
     edgeLabelBackground: undefined,
     edgeDirectionSets: [],
     activeEdgeDirectionSetId: undefined,
+    defaultEdgeDirectionSetId: undefined,
     security: { threats: [], matrixEntityIds: [] },
     visibilitySets: [],
     stories: []

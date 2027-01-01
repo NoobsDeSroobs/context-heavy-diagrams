@@ -207,8 +207,15 @@ export function useImageExport(
         ? { ...n, width: n.measured.width, height: n.measured.height }
         : n
     )
-    // Exports draw the diagram, not its stories (ADR 0194).
-    const file = toDiagramFile({ ...store.get(), nodes: sized, stories: [] })
+    // Exports draw the diagram, not its stories (ADR 0194), in the direction set on screen (ADR
+    // 0201).
+    const state = store.get()
+    const file = toDiagramFile({
+      ...state,
+      nodes: sized,
+      stories: [],
+      defaultEdgeDirectionSetId: state.activeEdgeDirectionSetId
+    })
     return filterToVisible(file, hiddenSetIds)
   }, [store, nodes, hiddenSetIds])
 

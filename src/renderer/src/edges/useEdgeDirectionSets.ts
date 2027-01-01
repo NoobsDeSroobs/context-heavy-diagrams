@@ -16,6 +16,8 @@ export interface EdgeDirectionSetsState {
   setEdgeDirectionSets: React.Dispatch<React.SetStateAction<EdgeDirectionSet[]>>
   activeEdgeDirectionSetId: string | undefined
   setActiveEdgeDirectionSetId: React.Dispatch<React.SetStateAction<string | undefined>>
+  defaultEdgeDirectionSetId: string | undefined
+  setDefaultEdgeDirectionSetId: React.Dispatch<React.SetStateAction<string | undefined>>
   switchEdgeDirectionSet: (toId: string) => void
   addEdgeDirectionSet: (copyFromId?: string) => void
   renameEdgeDirectionSet: (id: string, name: string) => void
@@ -41,6 +43,11 @@ export function useEdgeDirectionSets({
     'activeEdgeDirectionSetId'
   )
 
+  const [defaultEdgeDirectionSetId, setDefaultEdgeDirectionSetId] = useDiagramField(
+    store,
+    'defaultEdgeDirectionSetId'
+  )
+
   const switchEdgeDirectionSet = useCallback(
     (toId: string) => {
       const fromId = activeEdgeDirectionSetId ?? edgeDirectionSets[0]?.id
@@ -49,13 +56,12 @@ export function useEdgeDirectionSets({
       const nodesById = new Map(graphRef.current.nodes.map((n) => [n.id, n]))
       const transform = (eds: Edge[]): Edge[] =>
         switchActiveDirectionSet(eds, setIds, fromId, toId, nodesById)
-      // Another way of looking at the diagram, not a change to it: no undo step. An undo shows the
-      // direction that is chosen now (see restoreState).
+      // Another way of looking at the diagram, not a change to it: no undo step, nothing to save. An
+      // undo shows the direction that is chosen now (see restoreState).
       store.quietly(() => {
         setEdges(transform)
         setActiveEdgeDirectionSetId(toId)
       })
-      markDirty()
     },
     [
       activeEdgeDirectionSetId,
@@ -63,8 +69,7 @@ export function useEdgeDirectionSets({
       graphRef,
       store,
       setEdges,
-      setActiveEdgeDirectionSetId,
-      markDirty
+      setActiveEdgeDirectionSetId
     ]
   )
 
@@ -104,14 +109,17 @@ export function useEdgeDirectionSets({
       }
       setEdgeDirectionSets(next)
       if (!activeEdgeDirectionSetId) setActiveEdgeDirectionSetId(next[0].id)
+      if (!defaultEdgeDirectionSetId) setDefaultEdgeDirectionSetId(next[0].id)
       markDirty()
     },
     [
       edgeDirectionSets,
       activeEdgeDirectionSetId,
+      defaultEdgeDirectionSetId,
       setEdges,
       setEdgeDirectionSets,
       setActiveEdgeDirectionSetId,
+      setDefaultEdgeDirectionSetId,
       markDirty
     ]
   )
@@ -163,15 +171,18 @@ export function useEdgeDirectionSets({
       }
       setEdgeDirectionSets(remaining)
       setActiveEdgeDirectionSetId(targetActive)
+      if (id === defaultEdgeDirectionSetId) setDefaultEdgeDirectionSetId(remaining[0]?.id)
       markDirty()
     },
     [
       edgeDirectionSets,
       activeEdgeDirectionSetId,
+      defaultEdgeDirectionSetId,
       graphRef,
       setEdges,
       setEdgeDirectionSets,
       setActiveEdgeDirectionSetId,
+      setDefaultEdgeDirectionSetId,
       markDirty
     ]
   )
@@ -181,6 +192,8 @@ export function useEdgeDirectionSets({
     setEdgeDirectionSets,
     activeEdgeDirectionSetId,
     setActiveEdgeDirectionSetId,
+    defaultEdgeDirectionSetId,
+    setDefaultEdgeDirectionSetId,
     switchEdgeDirectionSet,
     addEdgeDirectionSet,
     renameEdgeDirectionSet,
