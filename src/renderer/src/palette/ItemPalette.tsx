@@ -141,33 +141,35 @@ function StencilPaletteButton({
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
               />
-              {groups.map((group) => (
-                <div key={group}>
-                  <div className="item-palette-stencil-group">{group}</div>
-                  {shown
-                    .filter((k) => k.group === group)
-                    .map((k) => (
-                      <button
-                        key={k.id}
-                        type="button"
-                        role="option"
-                        aria-selected={k.id === kind.id}
-                        className="item-palette-stencil-option"
-                        onClick={() => {
-                          setKindId(k.id)
-                          setOpen(false)
-                          setFilter('')
-                          onAddStencil(k.id)
-                        }}
-                      >
-                        {k.name}
-                      </button>
-                    ))}
-                </div>
-              ))}
-              {shown.length === 0 && (
-                <div className="item-palette-stencil-none">Nothing matches</div>
-              )}
+              <div className="item-palette-stencil-scroll">
+                {groups.map((group) => (
+                  <div key={group}>
+                    <div className="item-palette-stencil-group">{group}</div>
+                    {shown
+                      .filter((k) => k.group === group)
+                      .map((k) => (
+                        <button
+                          key={k.id}
+                          type="button"
+                          role="option"
+                          aria-selected={k.id === kind.id}
+                          className="item-palette-stencil-option"
+                          onClick={() => {
+                            setKindId(k.id)
+                            setOpen(false)
+                            setFilter('')
+                            onAddStencil(k.id)
+                          }}
+                        >
+                          {k.name}
+                        </button>
+                      ))}
+                  </div>
+                ))}
+                {shown.length === 0 && (
+                  <div className="item-palette-stencil-none">Nothing matches</div>
+                )}
+              </div>
             </div>,
             document.body
           )

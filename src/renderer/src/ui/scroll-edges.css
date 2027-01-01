@@ -1,0 +1,125 @@
+/* No scroll bars: they take room from what is shown, and a wheel, a touchpad or the keys scroll
+   without one. */
+* {
+  scrollbar-width: none;
+}
+
+/* A wide table is hard to cross sideways without one. */
+.threat-matrix-view,
+.bulk-create-preview {
+  scrollbar-width: auto;
+}
+
+/* What says there is more is the content fading out at that edge. How far each edge fades follows
+   the scroll position; where nothing scrolls, there is no timeline and so no fade. */
+@property --fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-top {
+  from {
+    --fade-top: 0px;
+  }
+  to {
+    --fade-top: 24px;
+  }
+}
+@keyframes fade-bottom {
+  from {
+    --fade-bottom: 24px;
+  }
+  to {
+    --fade-bottom: 0px;
+  }
+}
+@keyframes fade-left {
+  from {
+    --fade-left: 0px;
+  }
+  to {
+    --fade-left: 24px;
+  }
+}
+@keyframes fade-right {
+  from {
+    --fade-right: 24px;
+  }
+  to {
+    --fade-right: 0px;
+  }
+}
+
+/* Every menu, panel, list and note that scrolls; scrollEdges.test.mjs finds one left out. The fade
+   takes the whole element with it, so it goes on what scrolls inside a box, never on a box with a
+   background or a border of its own. */
+.align-distribute-panel-body,
+.alert-dialog-message,
+.bulk-create-dialog .about-dialog-body,
+.changes-panel-body,
+.combo-select-scroll,
+.command-palette-list,
+.compare-list-rows,
+.compare-step-list,
+.conflict-dialog-list,
+.debug-log-body,
+.diagnostics-panel-body,
+.diagram-dock-scroll,
+.edge-direction-set-style-editor-body,
+.highlight-add-picker-list,
+.highlights-panel-body,
+.history-panel-body,
+.icon-browser-scroll,
+.item-palette-stencil-scroll,
+.layer-panel-body,
+.legend-panel-body,
+.notes-panel-preview,
+.notes-panel-textarea,
+.packs-window,
+.remove-data-dialog .about-dialog-body,
+.required-tags-panel-body,
+.settings-panel-body,
+.shortcuts-dialog-body,
+.stories-panel-body {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--fade-top),
+      #000 calc(100% - var(--fade-bottom)),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-left),
+      #000 calc(100% - var(--fade-right)),
+      transparent
+    );
+  mask-composite: intersect;
+  animation-name: fade-top, fade-bottom, fade-left, fade-right;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(self), scroll(self), scroll(self inline), scroll(self inline);
+  animation-range:
+    0px 24px,
+    calc(100% - 24px) 100%,
+    0px 24px,
+    calc(100% - 24px) 100%;
+}

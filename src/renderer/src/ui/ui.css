@@ -211,7 +211,8 @@
 .combo-select-list {
   position: fixed;
   z-index: 2000;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   background: var(--color-background-soft);
   border: 1px solid var(--ev-c-gray-1);
@@ -219,6 +220,11 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   padding: 3px;
   font-size: 12px;
+}
+
+.combo-select-scroll {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .combo-select-group {

@@ -22,6 +22,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Ctrl+Shift+D no longer duplicates**; Ctrl+D still does.
 - **Reverting from the compare window leaves moves, sizes and fonts as they are.** It takes back what the list shows as changed, and no longer also moves the element to where it was.
 - **Notes are saved with LF line endings.** A note with Windows line endings (CRLF) gets LF when you edit and save it.
+- **No scroll bars in menus, side panels, dialogs or notes.** What there is more of fades out at that edge; scroll with the wheel, a touchpad or the keys. Wide tables (the security matrix, the bulk create preview) keep theirs.
 
 ### Fixed
 

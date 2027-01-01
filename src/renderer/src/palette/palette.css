@@ -91,7 +91,8 @@
   z-index: 2000;
   box-sizing: border-box;
   padding: 6px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   background: var(--color-background-soft);
   border: 1px solid var(--ev-c-gray-2);
@@ -103,6 +104,11 @@
   width: 100%;
   box-sizing: border-box;
   margin-bottom: 4px;
+}
+
+.item-palette-stencil-scroll {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .item-palette-stencil-group {

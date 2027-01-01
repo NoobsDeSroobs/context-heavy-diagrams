@@ -31,12 +31,16 @@ body {
 .diagram-dock {
   flex: 0 0 auto;
   height: 100%;
-  overflow-y: auto;
   background: var(--color-background-soft);
   border-left: 1px solid var(--ev-c-gray-2);
   /* Above the toolbar, which floats over the canvas and, when long or in a narrow window, over
      this dock too. */
   z-index: 15;
+}
+
+.diagram-dock-scroll {
+  height: 100%;
+  overflow-y: auto;
 }
 
 /* An open menu goes above the dock in turn, and above the floating windows (z 60 and up). */

@@ -22,12 +22,18 @@
   position: fixed;
   z-index: 1200;
   max-height: 380px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   padding: 8px;
   background: var(--color-background-soft);
   border: 1px solid var(--ev-c-gray-1);
   border-radius: 6px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+
+.edge-direction-set-style-editor-body {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .edge-direction-set-style-editor-head {
