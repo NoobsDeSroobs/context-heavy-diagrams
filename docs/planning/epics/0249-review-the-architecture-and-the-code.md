@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress. What to look for and what counts as done agreed 2026-12-31. The architecture pass has written the [subdomain overview](../0249-subdomains.md), agreed 2027-01-01, and the [findings](../0249-findings.md). All twelve are marked: eleven to do, one later (finding 8, how links are followed). Three points there are still to be settled.
+In Progress. What to look for and what counts as done agreed 2026-12-31. The architecture pass has written the [subdomain overview](../0249-subdomains.md), agreed 2027-01-01, and the [findings](../0249-findings.md). All twelve are marked: eleven to do, one later (finding 8, how links are followed). The three points to discuss are settled. Next are the chosen changes.
 
 ## Goal
 
@@ -53,7 +53,7 @@ Design comes first and local readability second. Inside a sound structure, a sma
 ## Tasks
 
 - [x] Agree what the review looks for and what counts as done
-- [ ] Architecture pass: the subdomain overview, then the findings
+- [x] Architecture pass: the subdomain overview, then the findings
 - [ ] Make the chosen architecture changes
 - [ ] Code pass
 - [ ] Make the chosen code changes
