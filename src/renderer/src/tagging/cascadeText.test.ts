@@ -28,6 +28,22 @@ describe('pushLines', () => {
     ])
     expect(changedByPush(result)).toBe(1)
   })
+
+  it('says what a write can cost, and which diagram could not be written', () => {
+    const change = { created: ['gdpr'], updated: [], reset: 0, moved: 0, changed: true }
+    const result: PushResult = {
+      children: [
+        { path: 'main/a.chd', tags: ['gdpr'], change, open: true, newer: true },
+        { path: 'main/b.chd', tags: ['gdpr'], change, failed: 'read-only' }
+      ],
+      external: [],
+      unreadable: []
+    }
+    expect(pushLines(result)).toEqual([
+      'main/a.chd: adds gdpr (open in a window, perhaps with unsaved work; saved by a newer version: what this one does not know can be lost)',
+      'main/b.chd: not written: read-only'
+    ])
+  })
 })
 
 describe('pullLines', () => {

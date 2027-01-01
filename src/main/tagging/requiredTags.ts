@@ -1,5 +1,5 @@
 import { app, ipcMain } from 'electron'
-import { stampSavedWith } from '@shared/appVersion'
+import { isNewerThanApp, stampSavedWith } from '@shared/appVersion'
 import { readFile } from 'fs/promises'
 import { basename, dirname, extname, isAbsolute, join, relative } from 'path'
 import {
@@ -16,6 +16,8 @@ import {
   type PushResult
 } from '@shared/tagging/cascade'
 import { resolveLinkPath } from '../links/linkPaths'
+import { log, reasonOf } from '../log/log'
+import { findWindowForPath } from '../windows'
 
 function normalizePath(path: string): string {
   return process.platform === 'win32' ? path.toLowerCase() : path
@@ -97,12 +99,19 @@ async function readChildren(rootPath: string, relativePaths: string[]): Promise<
   return { children, external, unreadable }
 }
 
+interface Write {
+  path: string
+  diagram: DiagramFile
+  // Its entry in the result.
+  child: PushResult['children'][number]
+}
+
 // The push as it would be written, without writing it: the result for the person, and the files to
 // write. A diagram linked from two nodes is pushed the tags either node has a value for.
 async function planPush(
   rootPath: string,
   requests: PushRequest[]
-): Promise<{ result: PushResult; writes: { path: string; diagram: DiagramFile }[] }> {
+): Promise<{ result: PushResult; writes: Write[] }> {
   const { inside, external } = resolveLinks(
     rootPath,
     requests.map((r) => r.path)
@@ -116,7 +125,7 @@ async function planPush(
   }
 
   const result: PushResult = { children: [], external, unreadable: [] }
-  const writes: { path: string; diagram: DiagramFile }[] = []
+  const writes: Write[] = []
   for (const link of inside) {
     const tags = [...(tagsByFile.get(normalizePath(link.path))?.values() ?? [])]
     const none = { created: [], updated: [], reset: 0, moved: 0, changed: false }
@@ -130,13 +139,17 @@ async function planPush(
       continue
     }
     const pushed = pushToDiagram(diagram, tags)
-    result.children.push({
+    const child: Write['child'] = {
       path: link.display,
       tags: tags.map((t) => t.key),
       change: pushed.change
-    })
+    }
+    result.children.push(child)
     if (pushed.change.changed) {
+      child.open = findWindowForPath(link.path) !== undefined
+      child.newer = isNewerThanApp(diagram.savedWith, app.getVersion())
       writes.push({
+        child,
         path: link.path,
         diagram: {
           ...pushed.diagram,
@@ -165,7 +178,17 @@ export function registerRequiredTagsHandlers(): void {
     'requiredTags:push',
     async (_event, diagramPath: string, requests: PushRequest[]) => {
       const { result, writes } = await planPush(diagramPath, requests)
-      for (const write of writes) await writeWhole(write.path, serializeDiagram(write.diagram))
+      for (const write of writes) {
+        try {
+          await writeWhole(write.path, serializeDiagram(write.diagram))
+        } catch (error) {
+          write.child.failed = reasonOf(error)
+          log.warn(
+            `Required tags could not be pushed to ${write.child.path}: ${write.child.failed}`,
+            'Check that the file can be written, then push again.'
+          )
+        }
+      }
       return result
     }
   )

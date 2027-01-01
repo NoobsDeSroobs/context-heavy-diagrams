@@ -137,7 +137,16 @@ function withMetadata<T extends { metadata?: Record<string, MetadataEntry> }>(
 // What the main process reports for a push, planned or done. Paths are shown relative to the
 // parent diagram's folder. `external` links lie outside that folder and are never touched.
 export interface PushResult {
-  children: { path: string; tags: string[]; change: PushChange }[]
+  children: {
+    path: string
+    tags: string[]
+    change: PushChange
+    // Of a diagram the push changes: it is open in a window, or a newer version saved it.
+    open?: boolean
+    newer?: boolean
+    // Why it could not be written; the others are written all the same.
+    failed?: string
+  }[]
   external: string[]
   unreadable: string[]
 }
