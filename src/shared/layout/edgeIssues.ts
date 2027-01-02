@@ -19,7 +19,7 @@ import {
 } from '../drawing/model.ts'
 import { buildEdgePath } from '../geometry/edgePath.ts'
 import { flattenPath, pointAtRatio, type Point } from '../geometry/pathSampling.ts'
-import { labelChipSize } from '../layout/labelClearance.ts'
+import { labelChipSize } from './labelClearance.ts'
 import { LINE_HEIGHT_EM, measureText, wrapText } from '../drawing/textLayout.ts'
 import { DEFAULT_PREFERENCES } from '../preferences/preferences.ts'
 
@@ -166,10 +166,17 @@ function firstCrossing(a: DrawnEdge, b: DrawnEdge): Point | null {
 
 // `skipLabelOf` names the edges whose label is already reported as not fitting the gap between its
 // two elements (hiddenLabels), so the same label is not reported twice.
-export function edgeIssues(diagram: DiagramFile, skipLabelOf: ReadonlySet<string>): EdgeIssue[] {
+export function edgeIssues(
+  diagram: DiagramFile,
+  skipLabelOf: ReadonlySet<string>,
+  diagramFont?: string,
+  { forPerson = false }: { forPerson?: boolean } = {}
+): EdgeIssue[] {
   const nodes = layoutNodes(diagram)
-  const family = diagram.fontFamily ?? DEFAULT_FONT_FAMILY
-  const name = (n: LaidOutNode): string => shortName(n.node.data.label || n.node.id)
+  const family = diagramFont ?? diagram.fontFamily ?? DEFAULT_FONT_FAMILY
+  const name = (n: LaidOutNode): string =>
+    shortName(n.node.data.label || (forPerson ? 'unnamed' : n.node.id))
+  const named = (n: LaidOutNode): string => `"${name(n)}"` + (forPerson ? '' : ` (${n.node.id})`)
   const parentOf = (n: LaidOutNode): LaidOutNode | undefined => nodes.get(n.node.parentId ?? '')
   const isInside = (n: LaidOutNode, ancestorId: string): boolean => {
     for (let p = parentOf(n), hops = 0; p && hops < 200; p = parentOf(p), hops += 1) {
@@ -216,7 +223,8 @@ export function edgeIssues(diagram: DiagramFile, skipLabelOf: ReadonlySet<string
   const nameOfEdge = (e: DrawnEdge): string => {
     const from = nodes.get(e.laid.edge.source)
     const to = nodes.get(e.laid.edge.target)
-    return `edge ${e.id} (${from ? name(from) : e.laid.edge.source} to ${to ? name(to) : e.laid.edge.target})`
+    const ends = `${from ? name(from) : e.laid.edge.source} to ${to ? name(to) : e.laid.edge.target}`
+    return forPerson ? `the edge from ${ends}` : `edge ${e.id} (${ends})`
   }
   const issues: EdgeIssue[] = []
 
@@ -229,7 +237,7 @@ export function edgeIssues(diagram: DiagramFile, skipLabelOf: ReadonlySet<string
       if (boxesTouch(e.box, room) && pathHits(e.path, room)) {
         issues.push({
           kind: 'edge-through-element',
-          message: `${nameOfEdge(e)} is drawn across "${name(other)}" (${other.node.id})`,
+          message: `${nameOfEdge(e)} is drawn across ${named(other)}`,
           ids: [e.id, other.node.id]
         })
       }
@@ -258,7 +266,7 @@ export function edgeIssues(diagram: DiagramFile, skipLabelOf: ReadonlySet<string
       if (x > OVERLAP_PX && y > OVERLAP_PX) {
         issues.push({
           kind: 'label-over-element',
-          message: `${label} covers "${name(other)}" (${other.node.id}): move the element, the label along the edge, or the edge`,
+          message: `${label} covers ${named(other)}: move the element, the label along the edge, or the edge`,
           ids: [e.id, other.node.id]
         })
       }
@@ -270,7 +278,7 @@ export function edgeIssues(diagram: DiagramFile, skipLabelOf: ReadonlySet<string
       if (onTitle.x > OVERLAP_PX && onTitle.y > OVERLAP_PX) {
         issues.push({
           kind: 'label-over-container-title',
-          message: `${label} covers the title of "${name(container)}" (${container.node.id}): move the label along its edge`,
+          message: `${label} covers the title of ${named(container)}: move the label along its edge`,
           ids: [e.id, container.node.id]
         })
       }
@@ -285,7 +293,7 @@ export function edgeIssues(diagram: DiagramFile, skipLabelOf: ReadonlySet<string
       if (!fullyInside) {
         issues.push({
           kind: 'label-on-container-border',
-          message: `${label} sits on the border of "${name(container)}" (${container.node.id}): move the label along its edge so it lies wholly inside or outside, or leave more room`,
+          message: `${label} sits on the border of ${named(container)}: move the label along its edge so it lies wholly inside or outside, or leave more room`,
           ids: [e.id, container.node.id]
         })
       }

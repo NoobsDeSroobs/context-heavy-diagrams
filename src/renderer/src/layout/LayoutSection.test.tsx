@@ -1,31 +1,40 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import LayoutSection, { type LayoutEntry } from './LayoutSection'
+import type { LayoutIssue } from '@shared/layout/layoutIssues'
+import LayoutSection from './LayoutSection'
 
-const entry: LayoutEntry = {
-  edgeId: 'e1',
-  label: 'reads from',
-  sourceId: 'a',
-  targetId: 'b',
-  gap: 23.4,
-  needed: 74,
-  horizontal: true,
-  sourceName: 'Client',
-  targetName: 'API'
-}
+const crossing = (n: number): LayoutIssue => ({
+  kind: 'edge-crossing',
+  message: `the edge from A${n} to B and the edge from C to D cross`,
+  ids: [`e${n}`, 'f']
+})
 
 describe('LayoutSection', () => {
-  it('shows nothing when no label is hidden', () => {
-    const { container } = render(<LayoutSection entries={[]} onRevealEdge={() => {}} />)
+  it('shows nothing when there is no problem', () => {
+    const { container } = render(<LayoutSection issues={[]} onReveal={() => {}} />)
     expect(container.childElementCount).toBe(0)
   })
 
-  it('names the edge, the room it has and what it needs, and finds it on a click', () => {
-    const onRevealEdge = vi.fn()
-    render(<LayoutSection entries={[entry]} onRevealEdge={onRevealEdge} />)
-    expect(screen.getByText('Layout (1)')).toBeTruthy()
-    const row = screen.getByRole('button', { name: /reads from.*Client and API.*23 px.*74 px/ })
-    fireEvent.click(row)
-    expect(onRevealEdge).toHaveBeenCalledWith(entry)
+  it('groups by kind, and finds the elements of a row on a click', () => {
+    const onReveal = vi.fn()
+    const overlap: LayoutIssue = {
+      kind: 'overlap',
+      message: '"A" and "B" overlap',
+      ids: ['a', 'b']
+    }
+    render(<LayoutSection issues={[crossing(1), overlap]} onReveal={onReveal} />)
+    expect(screen.getByText('Layout (2)')).toBeTruthy()
+    expect(screen.getByText('Overlapping elements (1)')).toBeTruthy()
+    expect(screen.getByText('Crossing edges (1)')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /The edge from A1 to B/ }))
+    expect(onReveal).toHaveBeenCalledWith(['e1', 'f'])
+  })
+
+  it('folds a kind with many, and lists no more than fifty of it', () => {
+    const many = Array.from({ length: 60 }, (_, n) => crossing(n))
+    const { container } = render(<LayoutSection issues={many} onReveal={() => {}} />)
+    expect(container.querySelector('details')?.open).toBe(false)
+    expect(container.querySelectorAll('li')).toHaveLength(50)
+    expect(screen.getByText('And 10 more.')).toBeTruthy()
   })
 })

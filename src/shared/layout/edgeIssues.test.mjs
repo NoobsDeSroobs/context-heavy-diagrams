@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createEmptyDiagram } from '../diagram/index.ts'
-import { layoutIssues } from './inspect.ts'
-import { applyOperations } from './operations.ts'
-import { applyNamed } from './testNames.mjs'
+import { layoutIssues } from './layoutIssues.ts'
+import { applyOperations } from '../edit/operations.ts'
+import { applyNamed } from '../edit/testNames.mjs'
 
 let counter = 0
 const build = (...ops) =>

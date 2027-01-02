@@ -253,3 +253,9 @@
 .diagnostics-conformance-severity.severity-info {
   color: var(--ev-c-text-3);
 }
+
+.diagnostics-layout-kind {
+  cursor: pointer;
+  margin: 0 0 6px;
+  font-size: 12px;
+}

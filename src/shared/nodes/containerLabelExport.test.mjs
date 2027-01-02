@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_SVG_EXPORT_OPTIONS, renderDiagramSvg } from '../export/renderDiagram.ts'
 import { renderDiagramDrawio } from '../export/drawio.ts'
-import { layoutIssues } from '../edit/inspect.ts'
+import { layoutIssues } from '../layout/layoutIssues.ts'
 
 const options = { ...DEFAULT_SVG_EXPORT_OPTIONS, icons: new Map() }
 const lane = (data = {}, style) => ({

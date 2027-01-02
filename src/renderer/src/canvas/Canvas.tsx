@@ -11,7 +11,8 @@ import { pointSlides } from '@shared/geometry/springPoints'
 import { diagramSize } from '@shared/canvas/diagramSize'
 import { effectiveDiagramFont } from '@shared/styling/fontStack'
 import { checkDiagram } from '@shared/conformance/check'
-import { hiddenLabels } from '@shared/layout/labelClearance'
+import { layoutIssues } from '@shared/layout/layoutIssues'
+import { filterToVisible } from '@shared/visibility/filterToVisible'
 import { useConformance } from '../conformance/useConformance'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
@@ -104,7 +105,7 @@ import { noteWindowKey, useNoteWindows } from '../notes/useNoteWindows'
 import { useNoteLinks } from '../notes/useNoteLinks'
 import { useStackOrder, useWindowStack } from '../ui/useWindowStack'
 import DiagnosticsPanel from '../diagnostics/DiagnosticsPanel'
-import type { LayoutEntry } from '../layout/LayoutSection'
+import { useSettled } from '../ui/useSettled'
 import { sinceSaveSession } from '../document/sinceSave'
 import HighlightsPanel from '../tagging/HighlightsPanel'
 import SearchOverlay from '../search/SearchOverlay'
@@ -1262,22 +1263,24 @@ function CanvasInner(): React.JSX.Element {
     [setNodes, rfInstance]
   )
 
-  // Select one edge and frame the two elements it joins (a row of the Diagnostics layout section).
-  const revealEdge = useCallback(
-    (entry: LayoutEntry) => {
-      setNodes((nds) => nds.map((n) => (n.selected ? { ...n, selected: false } : n)))
-      setEdges((eds) =>
-        eds.map((e) =>
-          e.selected === (e.id === entry.edgeId) ? e : { ...e, selected: e.id === entry.edgeId }
+  // Selects what a layout problem of the Diagnostics panel is about, and frames it.
+  const revealIssue = useCallback(
+    (ids: string[]) => {
+      const wanted = new Set(ids)
+      const select = <T extends { id: string; selected?: boolean }>(list: T[]): T[] =>
+        list.map((el) =>
+          !!el.selected === wanted.has(el.id) ? el : { ...el, selected: wanted.has(el.id) }
         )
-      )
-      rfInstance.fitView({
-        nodes: [{ id: entry.sourceId }, { id: entry.targetId }],
-        duration: 300,
-        padding: 0.5
-      })
+      setNodes(select)
+      setEdges(select)
+      const { nodes, edges } = store.get()
+      const framed = new Set(nodes.filter((n) => wanted.has(n.id)).map((n) => n.id))
+      for (const edge of edges) {
+        if (wanted.has(edge.id)) framed.add(edge.source).add(edge.target)
+      }
+      rfInstance.fitView({ nodes: [...framed].map((id) => ({ id })), duration: 300, padding: 0.5 })
     },
-    [setNodes, setEdges, rfInstance]
+    [setNodes, setEdges, store, rfInstance]
   )
 
   const updateRequiredTags = useCallback(
@@ -3750,19 +3753,18 @@ function CanvasInner(): React.JSX.Element {
         : null,
     [checkedDiagram, conformance.metamodel]
   )
-  // Edge labels hidden behind the elements they join, measured in the font the canvas
-  // draws them in: the diagram's, else the personal default.
-  const layoutEntries = useMemo<LayoutEntry[]>(() => {
-    if (!checkedDiagram) return []
-    const names = new Map(checkedDiagram.nodes.map((n) => [n.id, n.data.label || n.id]))
-    return hiddenLabels(checkedDiagram.nodes, checkedDiagram.edges, effectiveFontFamily).map(
-      (hidden) => ({
-        ...hidden,
-        sourceName: names.get(hidden.sourceId) ?? hidden.sourceId,
-        targetName: names.get(hidden.targetId) ?? hidden.targetId
-      })
-    )
-  }, [checkedDiagram, effectiveFontFamily])
+  // The layout problems of what is on screen, measured in the font the canvas draws in. The check
+  // waits for the diagram to be still: on a large one it is too slow to run all through a drag.
+  const settledDiagram = useSettled(checkedDiagram, 300)
+  const layoutProblems = useMemo(
+    () =>
+      settledDiagram
+        ? layoutIssues(filterToVisible(settledDiagram, hiddenSetIds), effectiveFontFamily, {
+            forPerson: true
+          })
+        : [],
+    [settledDiagram, hiddenSetIds, effectiveFontFamily]
+  )
   // Unsaved note edits whose element is gone (ADR 0040): kept, listed in Diagnostics.
   const orphanedEdits = useMemo(
     () => orphanedNoteEdits(noteShadows, new Set(nodes.map((n) => n.id))),
@@ -4643,8 +4645,8 @@ function CanvasInner(): React.JSX.Element {
               }}
               conformance={conformance}
               conformanceResult={conformanceResult}
-              layoutEntries={layoutEntries}
-              onRevealEdge={revealEdge}
+              layoutIssues={layoutProblems}
+              onRevealIssue={revealIssue}
               iconPackProblems={iconPackProblems}
               onOpenIconPacks={() => void window.api.openIconPackManager()}
               orphanedEdits={orphanedEdits}

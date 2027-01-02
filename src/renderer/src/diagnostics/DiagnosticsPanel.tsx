@@ -1,6 +1,7 @@
 import type { CheckResult } from '@shared/conformance/check'
 import ConformanceSection from '../conformance/ConformanceSection'
-import LayoutSection, { type LayoutEntry } from '../layout/LayoutSection'
+import LayoutSection from '../layout/LayoutSection'
+import type { LayoutIssue } from '@shared/layout/layoutIssues'
 import type { ConformanceState } from '../conformance/useConformance'
 import type { OrphanedNoteEdit } from '@shared/document/documentSave'
 import OrphanedNotesSection from './OrphanedNotesSection'
@@ -61,9 +62,9 @@ interface DiagnosticsPanelProps {
   // The architecture check (ADR 0131): the chosen metamodel and what it found in the open diagram.
   conformance: ConformanceState
   conformanceResult: CheckResult | null
-  // Edge labels hidden behind the elements they join, and the action to find one.
-  layoutEntries: LayoutEntry[]
-  onRevealEdge: (entry: LayoutEntry) => void
+  // What is wrong with the layout of what is shown, and the way to the elements of one.
+  layoutIssues: LayoutIssue[]
+  onRevealIssue: (ids: string[]) => void
   // Installed icons this machine cannot draw (ADR 0188), and the way to the icon pack manager.
   iconPackProblems: IconPackProblems
   onOpenIconPacks: () => void
@@ -106,8 +107,8 @@ export default function DiagnosticsPanel({
   onRemove,
   conformance,
   conformanceResult,
-  layoutEntries,
-  onRevealEdge,
+  layoutIssues,
+  onRevealIssue,
   iconPackProblems,
   onOpenIconPacks,
   orphanedEdits,
@@ -118,7 +119,7 @@ export default function DiagnosticsPanel({
   const empty =
     entries.length === 0 &&
     missingFiles.length === 0 &&
-    layoutEntries.length === 0 &&
+    layoutIssues.length === 0 &&
     iconPackProblemCount(iconPackProblems) === 0 &&
     orphanedEdits.length === 0
 
@@ -203,7 +204,7 @@ export default function DiagnosticsPanel({
           onRevealNode={onRevealNode}
         />
 
-        <LayoutSection entries={layoutEntries} onRevealEdge={onRevealEdge} />
+        <LayoutSection issues={layoutIssues} onReveal={onRevealIssue} />
 
         <OrphanedNotesSection
           edits={orphanedEdits}
