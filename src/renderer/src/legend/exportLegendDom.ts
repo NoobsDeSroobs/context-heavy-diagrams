@@ -2,7 +2,8 @@ import type { IconRef } from '@shared/diagram'
 import { installedIconOf } from '@shared/icons/iconRefs'
 import { loadInstalledIconMarkup } from '../icons/installedIcons'
 import { markerUrl } from '../edges/markerIds'
-import { markerTrim } from '@shared/export/markerShapes'
+import { markerTrim } from '@shared/drawing/markerShapes'
+import { LEGEND_BOX } from '@shared/drawing/metrics'
 import { legendSwatchColor, type ExportLegendItem } from '@shared/legend/legendItems'
 import { STENCIL_SWATCH_SIZE, stencilSwatchSvgFor } from '@shared/stencils/swatch'
 import { dasharrayOf, dashPattern } from '@shared/styling/edgeDash'
@@ -86,7 +87,7 @@ function buildSwatch(
   columnWidth: number
 ): HTMLElement {
   const wrapper = document.createElement('span')
-  wrapper.style.cssText = `display: inline-flex; align-items: center; justify-content: center; width: ${columnWidth}px; min-height: 18px; flex: none;`
+  wrapper.style.cssText = `display: inline-flex; align-items: center; justify-content: center; width: ${columnWidth}px; min-height: ${LEGEND_BOX.rowHeight}px; flex: none;`
 
   const { swatch } = item
   if (swatch.kind === 'entity') {
@@ -171,14 +172,15 @@ export function buildLegendElement(
   colors: { text: string; background: string; border: string }
 ): HTMLDivElement {
   const container = document.createElement('div')
-  container.style.cssText = `display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 6px; background: ${colors.background}; border: 1px solid ${colors.border}; color: ${colors.text}; font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; width: max-content;`
+  const { rowGap, padX, padY, radius, fontSize } = LEGEND_BOX
+  container.style.cssText = `display: flex; flex-direction: column; gap: ${rowGap}px; padding: ${padY}px ${padX}px; border-radius: ${radius}px; background: ${colors.background}; border: 1px solid ${colors.border}; color: ${colors.text}; font: ${fontSize}px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; width: max-content;`
 
   const columnWidth = items.some((item) => item.swatch.kind === 'stencil')
-    ? Math.max(28, STENCIL_SWATCH_SIZE.width)
-    : 28
+    ? Math.max(LEGEND_BOX.swatchWidth, STENCIL_SWATCH_SIZE.width)
+    : LEGEND_BOX.swatchWidth
   for (const item of items) {
     const row = document.createElement('div')
-    row.style.cssText = 'display: flex; align-items: center; gap: 6px;'
+    row.style.cssText = `display: flex; align-items: center; gap: ${LEGEND_BOX.swatchGap}px;`
     row.appendChild(buildSwatch(item, iconMarkup, columnWidth))
     const label = document.createElement('span')
     label.textContent = item.label

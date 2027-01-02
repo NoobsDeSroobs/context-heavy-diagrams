@@ -15,7 +15,7 @@ import type { EdgeStyle, LinePoint, MetadataEntry } from '@shared/diagram'
 import { GATE_COLOR, GATE_HALF, GATE_WIDTH } from '@shared/crossings/crossings'
 import { buildEdgePath } from '@shared/geometry/edgePath'
 import { trimPath } from '@shared/geometry/trimPath'
-import { markerTrim } from '@shared/export/markerShapes'
+import { markerTrim } from '@shared/drawing/markerShapes'
 import { ratioNearest } from '@shared/geometry/pathSampling'
 import {
   PORTAL_COLOR,

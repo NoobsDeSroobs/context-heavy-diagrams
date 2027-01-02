@@ -8,7 +8,7 @@ import {
 import { placeLegend, type LegendCorner, type Rect } from '@shared/legend/legendPlacement'
 import type { ExportLegendItem } from '@shared/legend/legendItems'
 import { MARKER_ID } from '../edges/markerIds'
-import { MARKER_SHAPES } from '@shared/export/markerShapes'
+import { MARKER_SHAPES } from '@shared/drawing/markerShapes'
 
 export interface PngExportOptions {
   paddingPx: number

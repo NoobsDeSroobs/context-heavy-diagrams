@@ -14,7 +14,7 @@ import {
   layoutEdges,
   layoutNodes,
   type LaidOutNode
-} from '../export/model.ts'
+} from '../drawing/model.ts'
 import { automaticHandles } from '../geometry/autoAttach.ts'
 import { buildEdgePath, OUTWARD_DIRECTION } from '../geometry/edgePath.ts'
 import { flattenPath, type Point } from '../geometry/pathSampling.ts'

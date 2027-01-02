@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { MARKER_SHAPES } from '@shared/export/markerShapes'
+import { MARKER_SHAPES } from '@shared/drawing/markerShapes'
 import { DEFAULT_EDGE_MARKER_END, markerUrl } from './markerIds'
 
 // React Flow turns defaultEdgeOptions.markerEnd into `url('#<value>')` for an edge with no marker of

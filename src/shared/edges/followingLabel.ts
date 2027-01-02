@@ -1,6 +1,6 @@
 // A label that follows its edge: one line of text bent along the path, on a background that wraps the
 // letters (the shrinkwrap). This is the layout both the canvas and the SVG export draw from, so they
-// agree. It is pure: no DOM, and widths come from the shared estimate (export/textLayout.ts).
+// agree. It is pure: no DOM, and widths come from the shared estimate (drawing/textLayout.ts).
 //
 // Reading direction: the text always reads left to right, so a path that runs right to left is drawn
 // from its other end, and a vertical stretch reads bottom to top (as a container's label on its
@@ -8,7 +8,7 @@
 // not change with the direction set.
 
 import { flattenPath, reversePath, type Point } from '../geometry/pathSampling.ts'
-import { measureText, type FontSpec } from '../export/textLayout.ts'
+import { measureText, type FontSpec } from '../drawing/textLayout.ts'
 
 // "Above the line", as a multiple of the font size (15px at the default 12px font), and what a
 // Following label has when it sets no offset of its own.

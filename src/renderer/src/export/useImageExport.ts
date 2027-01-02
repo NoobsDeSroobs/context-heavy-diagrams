@@ -10,18 +10,17 @@ import type {
 import { buildExportLegendItems, stencilLegendRows } from '@shared/legend/legendItems'
 import { effectiveDiagramFont } from '@shared/styling/fontStack'
 import { directionSetLegendRow } from '../edges/edgeDirectionSets'
-import { toDiagramFile } from '../document/diagramConversion'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
 import type { AppPreferences } from '../preferences/preferences'
 import type { Theme } from '../styling/theme'
 import type { ImageExportChoice } from './ExportImageDialog'
-import { filterToVisible } from '@shared/visibility/filterToVisible'
 import { visibleFilter } from '@shared/visibility/visibility'
 import { setIdsOf } from '../visibility/hiding'
 import { buildDiagramSvg } from './exportSvg'
 import { buildDiagramDrawio } from './exportDrawio'
 import { buildDiagramHtml } from './exportHtml'
+import { shownDiagram, type Shown } from './shown'
 import { captureDiagramPng, resolveEffectiveBackgroundColor, rgbStringToHex } from './exportPng'
 
 export interface ImageExportInputs {
@@ -197,45 +196,46 @@ export function useImageExport(
     ]
   )
 
-  // The diagram as the file would hold it, for the exports that render from data (SVG, ADR 0124,
-  // and draw.io) instead of the DOM, so they need no deselecting, no mounting of
-  // off-screen elements and no waiting for a frame. A node that has no stored size is given the
-  // size React Flow measured for it.
-  const currentDiagram = useCallback(() => {
-    const sized = nodes.map((n) =>
-      n.width == null && n.measured?.width != null && n.measured.height != null
-        ? { ...n, width: n.measured.width, height: n.measured.height }
-        : n
-    )
-    // Exports draw the diagram, not its stories (ADR 0194), in the direction set on screen (ADR
-    // 0201).
-    const state = store.get()
-    const file = toDiagramFile({
-      ...state,
-      nodes: sized,
-      stories: [],
-      defaultEdgeDirectionSetId: state.activeEdgeDirectionSetId
-    })
-    return filterToVisible(file, hiddenSetIds)
-  }, [store, nodes, hiddenSetIds])
+  // The exports that render from data (SVG, ADR 0124, HTML and draw.io) instead of the DOM need no
+  // deselecting, no mounting of off-screen elements and no waiting for a frame.
+  const currentDiagram = useCallback(
+    () => shownDiagram(store.get(), hiddenSetIds),
+    [store, hiddenSetIds]
+  )
+
+  const currentlyShown = useCallback(
+    (): Shown => ({
+      theme,
+      enabledHighlightIds: [...enabledHighlightIds],
+      crossings: showCrossings,
+      animate: preferences.animateEdges !== 'off',
+      edgeStraightSegmentLength: preferences.edgeStraightSegmentLength,
+      portalMark: preferences.portalMark,
+      fontFamily: effectiveDiagramFont(diagramFontFamily, preferences.defaultFontFamily)
+    }),
+    [
+      theme,
+      enabledHighlightIds,
+      showCrossings,
+      preferences.animateEdges,
+      preferences.edgeStraightSegmentLength,
+      preferences.portalMark,
+      preferences.defaultFontFamily,
+      diagramFontFamily
+    ]
+  )
 
   const handleExportSvg = useCallback(
     async (choice: ImageExportChoice) => {
       try {
         const diagram = currentDiagram()
         const fileName = currentPath ? currentPath.split(/[\\/]/).pop()! : 'diagram.chd'
-        const svg = await buildDiagramSvg(diagram, {
-          theme,
+        const svg = await buildDiagramSvg(diagram, currentlyShown(), {
           paddingPx: choice.paddingPx,
           transparentBackground: choice.transparentBackground,
           backgroundColorHex: choice.backgroundColorOverride ?? exportPngEffectiveColorHex,
           legendCorner: choice.legendCorner,
-          enabledHighlightIds: [...enabledHighlightIds],
-          crossings: showCrossings,
-          edgeStraightSegmentLength: preferences.edgeStraightSegmentLength,
-          portalMark: preferences.portalMark,
           diagramPath: currentPath,
-          fontFamily: effectiveDiagramFont(diagramFontFamily, preferences.defaultFontFamily),
           title: fileName.replace(/\.chd$/, '')
         })
         await window.api.exportSvgToFile(svg, fileName.replace(/\.chd$/, '') + '.svg')
@@ -243,18 +243,7 @@ export function useImageExport(
         showAlert(`SVG export failed: ${error instanceof Error ? error.message : String(error)}`)
       }
     },
-    [
-      currentDiagram,
-      diagramFontFamily,
-      currentPath,
-      theme,
-      exportPngEffectiveColorHex,
-      enabledHighlightIds,
-      showCrossings,
-      preferences.edgeStraightSegmentLength,
-      preferences.portalMark,
-      preferences.defaultFontFamily
-    ]
+    [currentDiagram, currentlyShown, currentPath, exportPngEffectiveColorHex]
   )
 
   // draw.io export: no dialog, since a draw.io file has no padding, background or legend
@@ -266,11 +255,8 @@ export function useImageExport(
         /\.chd$/,
         ''
       )
-      const { xml, notes } = await buildDiagramDrawio(diagram, {
-        theme,
-        enabledHighlightIds: [...enabledHighlightIds],
+      const { xml, notes } = await buildDiagramDrawio(diagram, currentlyShown(), {
         diagramPath: currentPath,
-        fontFamily: effectiveDiagramFont(diagramFontFamily, preferences.defaultFontFamily),
         title: fileName
       })
       const saved = await window.api.exportDrawioToFile(xml, fileName + '.drawio')
@@ -281,14 +267,7 @@ export function useImageExport(
     } catch (error) {
       showAlert(`draw.io export failed: ${error instanceof Error ? error.message : String(error)}`)
     }
-  }, [
-    currentDiagram,
-    currentPath,
-    theme,
-    enabledHighlightIds,
-    diagramFontFamily,
-    preferences.defaultFontFamily
-  ])
+  }, [currentDiagram, currentlyShown, currentPath])
 
   // HTML export: no dialog either. The page is a snapshot of what is shown now, in the theme shown,
   // with the highlights, gates and edge animation as they are on the canvas.
@@ -299,15 +278,8 @@ export function useImageExport(
         /\.chd$/,
         ''
       )
-      const html = await buildDiagramHtml(diagram, {
-        theme,
-        enabledHighlightIds: [...enabledHighlightIds],
-        crossings: showCrossings,
-        animate: preferences.animateEdges !== 'off',
-        edgeStraightSegmentLength: preferences.edgeStraightSegmentLength,
-        portalMark: preferences.portalMark,
+      const html = await buildDiagramHtml(diagram, currentlyShown(), {
         diagramPath: currentPath,
-        fontFamily: effectiveDiagramFont(diagramFontFamily, preferences.defaultFontFamily),
         title: fileName,
         madeWith: `Context-Heavy Diagrams on ${new Date().toISOString().slice(0, 10)}`
       })
@@ -315,18 +287,7 @@ export function useImageExport(
     } catch (error) {
       showAlert(`HTML export failed: ${error instanceof Error ? error.message : String(error)}`)
     }
-  }, [
-    currentDiagram,
-    currentPath,
-    theme,
-    enabledHighlightIds,
-    showCrossings,
-    diagramFontFamily,
-    preferences.animateEdges,
-    preferences.edgeStraightSegmentLength,
-    preferences.portalMark,
-    preferences.defaultFontFamily
-  ])
+  }, [currentDiagram, currentlyShown, currentPath])
 
   // Refs can't be read during render (React lint rule, and genuinely
   // unsafe under concurrent rendering) — so ExportImageDialog's color-swatch

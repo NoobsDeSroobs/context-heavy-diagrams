@@ -1,5 +1,5 @@
 import type { Theme } from '../styling/theme.ts'
-import { paintColor } from '../export/color.ts'
+import { paintColor } from '../drawing/color.ts'
 import {
   arrowBandPath,
   HEAVY_BORDER_FACTOR,

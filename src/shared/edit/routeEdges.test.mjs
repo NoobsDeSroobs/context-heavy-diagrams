@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createEmptyDiagram } from '../diagram/index.ts'
-import { layoutEdges, layoutNodes } from '../export/model.ts'
+import { layoutEdges, layoutNodes } from '../drawing/model.ts'
 import { buildEdgePath } from '../geometry/edgePath.ts'
 import { flattenPath } from '../geometry/pathSampling.ts'
 import { segmentHits } from './edgeRouting.ts'

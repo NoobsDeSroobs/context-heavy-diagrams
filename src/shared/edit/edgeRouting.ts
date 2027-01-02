@@ -8,7 +8,7 @@ import {
   resolveBoxLook,
   resolveEdgeLabelLook,
   resolveLabelLook
-} from '../export/appearance.ts'
+} from '../drawing/appearance.ts'
 import {
   isEntityLike,
   layoutEdges,
@@ -16,11 +16,11 @@ import {
   orientEdges,
   type LaidOutEdge,
   type LaidOutNode
-} from '../export/model.ts'
+} from '../drawing/model.ts'
 import { buildEdgePath } from '../geometry/edgePath.ts'
 import { flattenPath, pointAtRatio, type Point } from '../geometry/pathSampling.ts'
 import { labelChipSize } from '../layout/labelClearance.ts'
-import { LINE_HEIGHT_EM, measureText, wrapText } from '../export/textLayout.ts'
+import { LINE_HEIGHT_EM, measureText, wrapText } from '../drawing/textLayout.ts'
 import { DEFAULT_PREFERENCES } from '../preferences/preferences.ts'
 
 export interface EdgeIssue {

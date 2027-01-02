@@ -1,15 +1,11 @@
 import type { DiagramFile } from '@shared/diagram'
-import type { Theme } from '@shared/styling/theme'
 import { renderDiagramDrawio, type DrawioExport } from '@shared/export/drawio'
 import { collectIconRefs, iconKey, type IconAsset } from '@shared/export/renderDiagram'
 import { loadIconAsset } from './iconAssets'
+import type { Shown } from './shown'
 
 export interface DrawioExportParams {
-  theme: Theme
-  enabledHighlightIds: string[]
   diagramPath: string | null
-  // The font the app draws this diagram in, when the diagram has none of its own.
-  fontFamily?: string
   title?: string
 }
 
@@ -17,6 +13,7 @@ export interface DrawioExportParams {
 // left out, not fatal, as in the SVG export.
 export async function buildDiagramDrawio(
   diagram: DiagramFile,
+  shown: Shown,
   params: DrawioExportParams
 ): Promise<DrawioExport> {
   const icons = new Map<string, IconAsset>()
@@ -27,10 +24,10 @@ export async function buildDiagramDrawio(
     })
   )
   return renderDiagramDrawio(diagram, {
-    theme: params.theme,
-    enabledHighlightIds: params.enabledHighlightIds,
+    theme: shown.theme,
+    enabledHighlightIds: shown.enabledHighlightIds,
     icons,
-    fontFamily: params.fontFamily,
+    fontFamily: shown.fontFamily,
     title: params.title
   })
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { EdgeDirectionSet, EdgeDirectionSetStyle, EdgeStyle } from '@shared/diagram'
 import { markerUrl } from './markerIds'
-import { markerTrim } from '@shared/export/markerShapes'
+import { markerTrim } from '@shared/drawing/markerShapes'
 import { DEFAULT_DIRECTION_SET_LEGEND_COLOR } from './edgeDirectionSets'
 import EdgeDirectionSetStyleEditor from './EdgeDirectionSetStyleEditor'
 
