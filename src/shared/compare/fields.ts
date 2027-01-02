@@ -24,9 +24,6 @@ export interface DescribeContext {
 export interface FieldSpec<T> {
   name: string
   category: FieldCategory
-  // The name this field has in the "changes since last save" list, when that list keeps one
-  // coarser field where this one is a part of it (the style bag).
-  covers?: string
   get: (el: T) => unknown
   // Lines for the hover card; absent means just "<name> changed".
   describe?: (before: unknown, after: unknown, ctx: DescribeContext) => string[]
@@ -151,7 +148,6 @@ function styleSpec<T extends { style?: object }>(
   return {
     name,
     category: 'style',
-    covers: 'style',
     get: (el) => (el.style as Record<string, unknown> | undefined)?.[key],
     describe: (b, a) => [`${name}: ${text(b)} → ${text(a)}`]
   }
@@ -196,7 +192,6 @@ function cosmeticLook<T extends { style?: object }>(keys: StyleKey[]): FieldSpec
   return {
     name: COSMETIC_LOOK,
     category: 'layout',
-    covers: 'style',
     get: (el) =>
       Object.fromEntries(Object.entries(el.style ?? {}).filter(([key]) => !counted.has(key)))
   }

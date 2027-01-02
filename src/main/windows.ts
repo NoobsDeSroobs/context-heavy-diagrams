@@ -479,8 +479,8 @@ export function registerWindowHandlers(): void {
   // Close-prompt choreography (ADR 0040): the "how to save" logic (flush drafts, pick a path if
   // none) stays in the renderer's save flow; main only shows the native three-button dialog and,
   // once the close is approved, removes the recovery file and lets the window close. `detail` (ADR
-  // 0102) is a one-line change count computed in the renderer by the diff engine the Changes panel
-  // uses; main only forwards it into the dialog (main owns dialog mechanics, the renderer owns what
+  // 0102) is a few lines on what changed, computed in the renderer by the comparison engine (ADR
+  // 0132); main only forwards it into the dialog (main owns dialog mechanics, the renderer owns what
   // to compute). Absent or empty means no detail line, e.g. a never-saved diagram with nothing to
   // summarize.
   ipcMain.handle('windows:requestCloseDecision', async (event, detail?: string) => {

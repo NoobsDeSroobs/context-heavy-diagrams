@@ -198,10 +198,11 @@ async function changed(change: Change): Promise<{
   const store = createDiagramStore()
   const put = <K extends keyof DiagramState>(key: K, from: DiagramState): void =>
     store.set(key, from[key])
-  store.quietly(() => fields.forEach((key) => put(key, before)))
+  store.quietly('file', () => fields.forEach((key) => put(key, before)))
   fields.forEach((key) => put(key, after))
   await Promise.resolve()
   expect(written(after), 'the property reaches the file').not.toBe(written(before))
+  expect(store.unsaved(), 'and leaves the file behind').toBe(true)
   return { store, was: written(before), is: written(after) }
 }
 

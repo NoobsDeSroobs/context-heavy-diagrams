@@ -52,7 +52,7 @@ Folder names are the feature names used in `shared/`, `renderer/src/` and `main/
 | 8 | `renderer/canvas` (the store and undo included), `alignment`, `layers`, `palette`, `properties`, `diagram-settings`, `history`, `bulk-create` (dialog) |
 | 9 | `extension/`, `src/cli` (each command a thin front door to the subdomain it serves), `resources/cli`, `resources/ai`, `ai` |
 | 10 | `conformance`, `diagnostics`, `renderer/layout`, `shared/layout/labelClearance.ts`, `shared/edit/inspect.ts` and `edgeRouting.ts`, the skill's `validate_chd.mjs` |
-| 11 | `compare`, `shared/document/changesSinceSave.ts`, `renderer/document/ChangesPanel.tsx`, `renderer/history` (comparing a step) |
+| 11 | `compare`, `renderer/document/sinceSave.ts`, `renderer/history` (comparing a step) |
 | 12 | `document`, `main/windows.ts` (one window per file), `log` |
 | 13 | `preferences`, `settings`, `features` (betas), `firstStart` |
 | 14 | `src/preload`, `main/offline*.ts`, `navigationGuard.ts`, `containedPath.ts`, `shared/icons/cleanIcon.ts`, `extension/lib/fileRules.mjs` and `guardedFs.mjs`, `removeData` |

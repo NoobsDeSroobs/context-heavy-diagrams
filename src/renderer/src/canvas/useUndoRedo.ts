@@ -56,7 +56,7 @@ export function useUndoRedo(
       list.some((el) => el.selected && unseen(el))
         ? list.map((el) => (el.selected && unseen(el) ? { ...el, selected: false } : el))
         : list
-    store.quietly(() => {
+    store.quietly('view', () => {
       store.set('nodes', deselect)
       store.set('edges', deselect)
     })

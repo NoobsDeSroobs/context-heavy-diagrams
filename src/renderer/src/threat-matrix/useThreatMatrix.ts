@@ -24,7 +24,7 @@ export interface ThreatMatrixState {
 // The Security Matrix persona's data (ADR 0082). Which persona is showing stays with the canvas;
 // the crawl below refreshes when it becomes the matrix.
 export function useThreatMatrix(
-  { store, graphRef, setNodes, markDirty, currentPath }: CanvasApi,
+  { store, graphRef, setNodes, currentPath }: CanvasApi,
   persona: 'diagram' | 'matrix'
 ): ThreatMatrixState {
   // Threat/risk model (ADR 0082) — same file-scoped / reset-on-load
@@ -43,9 +43,8 @@ export function useThreatMatrix(
   const updateSecurity = useCallback(
     (next: DiagramSecurity) => {
       setSecurity(next)
-      markDirty()
     },
-    [setSecurity, markDirty]
+    [setSecurity]
   )
 
   // Recursive rollup. The crawl walks each linked matrix entity's
@@ -94,9 +93,8 @@ export function useThreatMatrix(
           return { ...n, data }
         })
       )
-      markDirty()
     },
-    [setNodes, markDirty]
+    [setNodes]
   )
 
   // Removing a threat or an entity takes its assessments with it, in the one step.
@@ -119,9 +117,8 @@ export function useThreatMatrix(
         threats: cur.threats.filter((t) => t.id !== threatId),
         hiddenThreatIds: cur.hiddenThreatIds?.filter((id) => id !== threatId)
       }))
-      markDirty()
     },
-    [setNodes, setSecurity, markDirty]
+    [setNodes, setSecurity]
   )
 
   const removeSecurityEntity = useCallback(
@@ -139,9 +136,8 @@ export function useThreatMatrix(
         matrixEntityIds: cur.matrixEntityIds.filter((id) => id !== nodeId),
         hiddenEntityIds: cur.hiddenEntityIds?.filter((id) => id !== nodeId)
       }))
-      markDirty()
     },
-    [setNodes, setSecurity, markDirty]
+    [setNodes, setSecurity]
   )
 
   return {

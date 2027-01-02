@@ -57,8 +57,7 @@ export interface MenuInputs {
   toggleAlignDistributePanel: () => void
   tidySelected: () => void
   toggleDiagnosticsPanel: () => void
-  toggleChangesPanel: () => void
-  reviewDiskChanges: () => void
+  compareSinceSave: () => void
   openRevisionDialog: () => void
   compareWithHistoryStep: () => void
   toggleLayerPanel: () => void
@@ -147,8 +146,7 @@ export function useMenus(inputs: MenuInputs): {
     toggleAlignDistributePanel,
     tidySelected,
     toggleDiagnosticsPanel,
-    toggleChangesPanel,
-    reviewDiskChanges,
+    compareSinceSave,
     openRevisionDialog,
     compareWithHistoryStep,
     toggleLayerPanel,
@@ -412,12 +410,7 @@ export function useMenus(inputs: MenuInputs): {
               {
                 label: 'Changes since last save…',
                 accelerator: acceleratorFor('view.changesSinceLastSave'),
-                onSelect: toggleChangesPanel
-              },
-              {
-                label: 'Review changes on disk',
-                disabled: currentPath === null,
-                onSelect: reviewDiskChanges
+                onSelect: () => void compareSinceSave()
               },
               {
                 label: 'Compare with git revision…',

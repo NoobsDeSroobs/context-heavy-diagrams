@@ -199,6 +199,11 @@ function CompareCanvas({
             <span className="compare-swatch cmp-dim" />
             Unchanged or only moved
           </span>
+          {classification.layoutOnly.nodes + classification.layoutOnly.edges > 0 && (
+            <span className="compare-legend-item">
+              Only moved or restyled: {describeCount(classification.layoutOnly)}
+            </span>
+          )}
           <label className="compare-legend-item compare-legend-toggle">
             <input
               type="checkbox"
@@ -296,7 +301,8 @@ function CompareCanvas({
               items={items}
               currentKey={currentKey}
               reviewed={reviewed}
-              canRevert={session.diagramPath !== null}
+              canRevert={session.diagramPath !== null && !session.unread}
+              unread={session.unread}
               revertStates={revertStates}
               onSelect={focusItem}
               onToggleReviewed={toggleReviewed}

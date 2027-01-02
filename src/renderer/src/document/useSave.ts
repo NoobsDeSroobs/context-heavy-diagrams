@@ -38,8 +38,6 @@ import { askSaveAs } from './saveAsPrompt'
 
 export interface SaveInputs {
   nodes: Node[]
-  hubDirty: boolean
-  setHubDirty: React.Dispatch<React.SetStateAction<boolean>>
   noteShadows: Record<string, NoteShadow>
   setNoteShadows: React.Dispatch<React.SetStateAction<Record<string, NoteShadow>>>
   setReferenceWindows: React.Dispatch<React.SetStateAction<ReferenceWindowEntry[]>>
@@ -81,8 +79,6 @@ export function useSave(
   { store, setNodes, currentPath }: CanvasApi,
   {
     nodes,
-    hubDirty,
-    setHubDirty,
     noteShadows,
     setNoteShadows,
     setReferenceWindows,
@@ -127,6 +123,7 @@ export function useSave(
       const read = store.settle()
       // The version being written, also by the later rounds of a save that has to ask.
       const saving = store.get()
+      const savingRevision = store.revision()
       let savedNodes = nodesToSave
 
       // Save As: the references go where the plan puts them, and notes that were not
@@ -172,7 +169,7 @@ export function useSave(
         ? []
         : notesOfRemovedElements(savedNotePathsRef.current, savedNodes)
       const plan = planSave({
-        hubDirty: hubDirty || !!opts?.forceHub || newLocation,
+        hubDirty: store.unsaved() || !!opts?.forceHub || newLocation,
         newLocation,
         notes
       })
@@ -409,8 +406,10 @@ export function useSave(
           return { ...n, data }
         })
         const untouched = store.settle() === read
+        // A change made while the save ran is not in the file.
+        const nothingSince = store.revision() === savingRevision
         store.amend(rewrites(nodesToSave, unlinked))
-        store.quietly(() => {
+        store.quietly('file', () => {
           setNodes(unlinked)
         })
         if (ids.size > 0) {
@@ -435,7 +434,7 @@ export function useSave(
         }
         // The file holds what was read, with the links this save made.
         if (!aborted) store.saved(untouched ? store.settle() : read)
-        setHubDirty(false)
+        if (nothingSince) store.written()
         clearOutsideChanges()
         if (saveAs) {
           // The copy has its own images, and no notes the person did not ask for.
@@ -450,9 +449,7 @@ export function useSave(
     [
       store,
       setNodes,
-      hubDirty,
       noteShadows,
-      setHubDirty,
       setNoteShadows,
       setReferenceWindows,
       hubBaselineRef,

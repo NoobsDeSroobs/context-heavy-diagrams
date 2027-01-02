@@ -22,6 +22,8 @@ export interface CompareSession {
   restoreFrom?: Record<string, DiagramFile>
   // The edge direction set to draw, when it is not the one the later version opens with.
   drawnDirectionSetId?: string
+  // The later version is a file the editor has not read, so there is nothing to revert in it.
+  unread?: boolean
 }
 
 // The note changes of a session as another window sends them: whatever is not one is left out.

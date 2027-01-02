@@ -17,6 +17,7 @@ import {
   changedFields,
   restoreState,
   sameField,
+  sameInFile,
   selectionKey,
   type DiagramField
 } from './savedState'
@@ -75,12 +76,30 @@ export interface HistoryState {
   canRedo: boolean
 }
 
+// Why a write takes no undo step, which says whether it leaves the file behind.
+export type Quiet =
+  // Follows from another change, as points carried along do: the file is to hold it.
+  | 'follows'
+  // Another way of looking at the diagram, or of selecting in it.
+  | 'view'
+  // Read from the file, or just written to it.
+  | 'file'
+
 export interface DiagramStore {
   get: () => DiagramState
   subscribe: (listener: () => void) => () => void
   set: <K extends keyof DiagramState>(key: K, action: SetStateAction<DiagramState[K]>) => void
-  // For writes that follow from another change, or are not a change to the diagram: no step.
-  quietly: (writes: () => void) => void
+  // Writes that are no step to undo.
+  quietly: (why: Quiet, writes: () => void) => void
+  // Whether the diagram holds what its file does not. Note text has a mark of its own.
+  unsaved: () => boolean
+  // The file is known to differ: what opening repaired, or a recovered copy.
+  differs: () => void
+  // Counts the writes that left the file behind, so that a save can tell whether one came while it
+  // ran.
+  revision: () => number
+  // The file now holds the diagram.
+  written: () => void
   // Everything written between the two is one step, however long it takes. A write outside a
   // gesture belongs to a step that closes when the running task ends.
   begin: () => void
@@ -109,8 +128,6 @@ export interface DiagramStore {
   // Changes the elements of every step, for what has happened outside the diagram and cannot be
   // undone.
   amend: (rewrite: (nodes: Node[]) => Node[]) => void
-  // Called when the diagram is changed by a step, an undo or a redo.
-  onEdit: (listener: () => void) => () => void
   // Every version that can be gone to. The same object until something changes.
   versions: () => Versions
   // Undoes or redoes until the version at `index` of the list is the diagram.
@@ -151,6 +168,8 @@ export interface ToPresent {
 interface Mark {
   // Tells versions apart, also after the history has dropped some.
   point: number
+  // The same for two versions that hold the same diagram: a step for note text keeps the one before.
+  diagram: number
   at: number
   // The version the step that made it started from, and what that step changed (nothing yet while
   // the step is being made). Null where the history starts.
@@ -213,7 +232,9 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   let burst: { adjusted: string; at: number; selection: string } | null = null
   let gesture: 'gesture' | 'held' | null = null
   let stillHeld: () => boolean = () => true
-  let quiet = 0
+  let quiet: Quiet | null = null
+  let unsaved = false
+  let revision = 0
   // The state before the first write of the running task, so that a selection changed on the way
   // to an edit is undone with it.
   let taskStart: DiagramState | null = null
@@ -221,12 +242,15 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
   let flags: HistoryState = { canUndo: false, canRedo: false }
   // The version the diagram is now.
   let points = 0
-  let mark: Mark = { point: 0, at: now(), made: null }
+  let mark: Mark = { point: 0, diagram: 0, at: now(), made: null }
   const pins = new Set<number>()
   let lastSave: number | null = null
+  // The `diagram` of the version the file holds, and whether something with no version of its own
+  // has left the file behind since.
+  let onFile: number | null = null
+  let strayed = false
   let view: Versions | null = null
   const listeners = new Set<() => void>()
-  const editListeners = new Set<() => void>()
 
   const notify = (): void => {
     view = null
@@ -235,8 +259,9 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     if (canUndo !== flags.canUndo || canRedo !== flags.canRedo) flags = { canUndo, canRedo }
     for (const listener of listeners) listener()
   }
-  const edited = (): void => {
-    for (const listener of editListeners) listener()
+  const touch = (): void => {
+    unsaved = true
+    revision++
   }
   // The version left behind, as the step to or from it.
   const leaving = (of: DiagramState, fields: DiagramField[]): Entry => ({
@@ -244,8 +269,19 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     state: of,
     fields
   })
-  const arrive = ({ point, at, made }: Mark): void => {
-    mark = { point, at, made }
+  const arrive = ({ point, diagram, at, made }: Mark): void => {
+    mark = { point, diagram, at, made }
+  }
+  // A change that is no step: where the file holds the present version, it no longer does.
+  const stray = (): void => {
+    if (mark.diagram === onFile) strayed = true
+  }
+  // After an undo or a redo, the diagram is unsaved unless it is the version the file holds.
+  const walked = (fields: DiagramField[]): void => {
+    // A note's text is not the diagram: its own unsaved mark covers it.
+    if (fields.length === 0) return
+    touch()
+    unsaved = strayed || mark.diagram !== onFile
   }
   // Drops the oldest steps over the limit. A pinned version stays, and takes over what the step
   // dropped after it did, so that one undo still goes all the way back to it.
@@ -299,10 +335,10 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       past = past.slice(0, -1)
       if (whole.length > 0) {
         past = [...past, { ...first, fields: whole }]
-        mark = { point: mark.point, at: now(), made: { from: first.state, fields: whole } }
+        mark = { ...mark, at: now(), made: { from: first.state, fields: whole } }
       } else arrive(first)
     } else {
-      mark = { point: mark.point, at: now(), made: { from: before, fields } }
+      mark = { ...mark, at: now(), made: { from: before, fields } }
       past = trim([...past, { ...opened, fields }])
     }
     burst = adjusted === null ? null : { adjusted, at: now(), selection: selectionKey(state) }
@@ -339,7 +375,8 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     taskStart = null
     pins.clear()
     lastSave = null
-    mark = { point: ++points, at: now(), made: null }
+    onFile = null
+    mark = { point: ++points, diagram: points, at: now(), made: null }
   }
   const undo = (): void => {
     stop()
@@ -347,8 +384,7 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     const { hooks, fields } = past[past.length - 1]
     hooks?.undone()
     ;[past, future] = move(past, future)
-    // A note's text is not the diagram: its own unsaved mark covers it.
-    if (fields.length > 0) edited()
+    walked(fields)
     notify()
   }
   const redo = (): void => {
@@ -357,19 +393,21 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     const { hooks, fields } = future[future.length - 1]
     hooks?.redone()
     ;[future, past] = move(future, past)
-    if (fields.length > 0) edited()
+    walked(fields)
     notify()
   }
 
   const saved = (point = mark.point): void => {
     lastSave = point
+    onFile = [...past, ...future, mark].find((v) => v.point === point)?.diagram ?? null
     notify()
   }
 
   const build = (): Versions => ({
     list: [...past, { ...mark, state }, ...[...future].reverse()].map(
-      ({ point, at, made, state }) => ({
+      ({ point, diagram, at, made, state }) => ({
         point,
+        diagram,
         at,
         made,
         state,
@@ -399,22 +437,35 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       if (Object.is(value, state[key])) return
       const previous = state
       state = { ...state, [key]: value }
-      if (quiet > 0) {
+      if (quiet !== null) {
+        if (quiet === 'follows' && !sameInFile(key, previous, state)) {
+          touch()
+          stray()
+        }
         taskStart = null
         notify()
         return
       }
       taskStart ??= previous
       const changed = !sameField(key, previous, state)
+      if (!sameInFile(key, previous, state)) {
+        touch()
+        // Saved, but no step: what the matrix hides.
+        if (!changed) stray()
+      }
       if (changed) {
         if (!step) {
           step = { before: taskStart, redo: future }
           // Listed at once, so that Undo is offered while the gesture is still going.
           past = [...past, leaving(taskStart, [])]
-          mark = { point: ++points, at: mark.at, made: { from: taskStart, fields: [] } }
+          mark = {
+            point: ++points,
+            diagram: points,
+            at: mark.at,
+            made: { from: taskStart, fields: [] }
+          }
           future = []
         }
-        edited()
       } else if (burst && (key === 'nodes' || key === 'edges')) {
         // Selecting something else ends the burst, also when the first selection comes back.
         if (selectionKey(state) !== burst.selection) burst = null
@@ -422,13 +473,26 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       notify()
       closeWithTask()
     },
-    quietly: (writes) => {
-      quiet++
+    quietly: (why, writes) => {
+      const outer = quiet
+      quiet = why
       try {
         writes()
       } finally {
-        quiet--
+        quiet = outer
       }
+    },
+    unsaved: () => unsaved,
+    differs: () => {
+      strayed = true
+      touch()
+      notify()
+    },
+    revision: () => revision,
+    written: () => {
+      unsaved = false
+      strayed = false
+      notify()
     },
     begin: () => {
       if (gesture === 'gesture') return
@@ -478,7 +542,8 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
       const added = trim([...past, { ...leaving(state, []), hooks, notes: [note] }])
       past = added
       future = []
-      mark = { point: ++points, at: now(), made: { from: state, fields: [], note } }
+      // The diagram is the one before; only the note's text is new.
+      mark = { ...mark, point: ++points, at: now(), made: { from: state, fields: [], note } }
       gesture = during
       if (onDisk) saved()
       else notify()
@@ -514,11 +579,14 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
     replace: (writes, hooks) => {
       stop()
       const before = state
-      quiet++
+      unsaved = false
+      strayed = false
+      const outer = quiet
+      quiet = 'file'
       try {
         writes()
       } finally {
-        quiet--
+        quiet = outer
       }
       if (!hooks) {
         forget()
@@ -528,15 +596,11 @@ export function createDiagramStore(now: () => number = Date.now): DiagramStore {
         if (fields.length > 0) {
           past = trim([...past, { ...leaving(before, fields), hooks }])
           future = []
-          mark = { point: ++points, at: now(), made: { from: before, fields } }
+          mark = { point: ++points, diagram: points, at: now(), made: { from: before, fields } }
         }
         taskStart = null
       }
       notify()
-    },
-    onEdit: (listener) => {
-      editListeners.add(listener)
-      return () => editListeners.delete(listener)
     },
     versions: () => (view ??= build()),
     goTo: (index) => {

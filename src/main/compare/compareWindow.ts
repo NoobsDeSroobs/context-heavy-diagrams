@@ -82,6 +82,7 @@ function readSession(raw: unknown): CompareSession {
     notesContent: readNotesContent(value.notesContent),
     drawnDirectionSetId:
       typeof value.drawnDirectionSetId === 'string' ? value.drawnDirectionSetId : undefined,
+    unread: value.unread === true,
     restoreFrom: Object.fromEntries(
       Object.entries(value.restoreFrom ?? {}).map(([id, held]) => [id, asDiagram(held)])
     )
@@ -154,6 +155,9 @@ export function registerCompareHandlers(): void {
         !REVERT_CHANGES.includes(change)
       ) {
         return Promise.resolve({ ok: false, message: 'This comparison is no longer available.' })
+      }
+      if (session.unread) {
+        return Promise.resolve({ ok: false, message: 'Reload the file in the editor first.' })
       }
       if (session.diagramPath === null) {
         return Promise.resolve({ ok: false, message: 'This diagram has never been saved.' })

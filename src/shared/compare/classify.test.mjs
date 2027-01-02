@@ -4,11 +4,7 @@ import assert from 'node:assert/strict'
 import { classifyDiagrams, describeCount, flattenReview } from './classify.ts'
 import { diffCollections } from './collections.ts'
 import { makeEdgesDrawable } from './drawable.ts'
-import { EDGE_FIELDS, NODE_FIELDS } from './fields.ts'
-import {
-  EDGE_FIELDS as SAVE_EDGE_FIELDS,
-  NODE_FIELDS as SAVE_NODE_FIELDS
-} from '../document/changesSinceSave.ts'
+import { summarizeComparison } from './summary.ts'
 
 const node = (id, over = {}) => ({
   id,
@@ -22,21 +18,6 @@ const diagram = (nodes = [], edges = [], over = {}) => ({ version: 1, nodes, edg
 
 const statusOf = (c, id) => c.nodes.get(id)?.status
 const lines = (c, id, field) => c.nodes.get(id).fields.find((f) => f.field === field).lines
-
-// The review splits the style bag into the fields that carry meaning and a cosmetic rest; the
-// save list keeps it whole, so a part counts under the name it covers.
-const coveredNames = (fields) => [...new Set(fields.map((f) => f.covers ?? f.name))]
-
-test('the field lists cover the same fields as "changes since last save"', () => {
-  assert.deepEqual(
-    coveredNames(NODE_FIELDS),
-    SAVE_NODE_FIELDS.map((f) => f.name)
-  )
-  assert.deepEqual(
-    coveredNames(EDGE_FIELDS),
-    SAVE_EDGE_FIELDS.map((f) => f.name)
-  )
-})
 
 test('nothing changed: nothing is classified', () => {
   const d = diagram([node('a')], [edge('e', 'a', 'a')])
@@ -512,5 +493,31 @@ test('a new visibility set is listed as a diagram-level change', () => {
   assert.deepEqual(
     changes.map((x) => [x.name, x.added]),
     [['Visibility sets', ['Today']]]
+  )
+})
+
+test('what only moved is counted, and a stacking order the file left out is no move', () => {
+  const at = (x, over = {}) => node('a', { position: { x, y: 0 }, ...over })
+  const moved = classifyDiagrams(diagram([at(0), node('b')]), diagram([at(5), node('b')]))
+  assert.deepEqual(moved.review, [])
+  assert.deepEqual(moved.layoutOnly, { nodes: 1, edges: 0 })
+  assert.equal(summarizeComparison(moved), 'Only moved or restyled: 1 element')
+  const stacked = classifyDiagrams(diagram([at(0)]), diagram([at(0, { zIndex: 40 })]))
+  assert.deepEqual(stacked.layoutOnly, { nodes: 0, edges: 0 })
+})
+
+test('the summary says what was modified, added and removed, and what is not an element', () => {
+  const before = diagram([node('a'), node('gone')], [edge('e', 'a', 'gone')])
+  const after = diagram([node('a', { data: { label: 'Renamed' } }), node('new')], [], {
+    legend: [{ id: 'l', kind: 'fill', label: 'Ours' }]
+  })
+  assert.equal(
+    summarizeComparison(classifyDiagrams(before, after)),
+    [
+      'Modified: 1 element',
+      'Added: 1 element',
+      'Removed: 1 element, 1 connection',
+      'Also changed: Legend'
+    ].join('\n')
   )
 })

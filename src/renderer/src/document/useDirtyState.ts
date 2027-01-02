@@ -1,23 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { anyNoteDirty, type NoteShadow } from '@shared/document/documentSave'
+import type { DiagramStore } from '../canvas/diagramStore'
 
-// Unsaved-changes tracking (ADR 0040): markDirty is called at every site that mutates something
-// toDiagramFile() serializes, not derived from the undo stack, which covers only nodes/edges and
-// not requiredTags/highlights/legend/noteShadows. Session-only state (enabledHighlightIds,
-// panel-open flags, ...) never touches it.
-// Dirty state is per file (ADR 0040): the diagram, the "hub", has its own flag and each detail
-// note has one inside its shadow. `isDirty` (close prompt, autosave, reload confirms) is "any of
-// them".
-export function useDirtyState(): {
+// Dirty state is per file (ADR 0040): the diagram, the "hub", has its own mark, which its store
+// keeps, and each note has one inside its shadow. `isDirty` (close prompt, autosave, reload
+// confirms) is "any of them".
+export function useDirtyState(store: DiagramStore): {
   hubDirty: boolean
-  setHubDirty: React.Dispatch<React.SetStateAction<boolean>>
   noteShadows: Record<string, NoteShadow>
   setNoteShadows: React.Dispatch<React.SetStateAction<Record<string, NoteShadow>>>
   noteShadowsRef: React.MutableRefObject<Record<string, NoteShadow>>
   isDirty: boolean
-  markDirty: () => void
 } {
-  const [hubDirty, setHubDirty] = useState(false)
+  const hubDirty = useSyncExternalStore(store.subscribe, store.unsaved)
   // In-memory copies ("shadows") of the notes that are open or have
   // unsaved edits — content, baseline and dirty flag per note (documentSave.ts).
   // A note nobody has touched has no entry: it is just a file on disk.
@@ -29,6 +24,5 @@ export function useDirtyState(): {
   useEffect(() => {
     noteShadowsRef.current = noteShadows
   })
-  const markDirty = useCallback(() => setHubDirty(true), [])
-  return { hubDirty, setHubDirty, noteShadows, setNoteShadows, noteShadowsRef, isDirty, markDirty }
+  return { hubDirty, noteShadows, setNoteShadows, noteShadowsRef, isDirty }
 }

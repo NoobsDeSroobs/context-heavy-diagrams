@@ -6,8 +6,10 @@ import {
   type NoteShadow,
   type Stamp
 } from '@shared/document/documentSave'
-import { createEmptyDiagram, type DiagramFile } from '@shared/diagram'
-import { diffDiagrams, summarizeChanges } from '@shared/document/changesSinceSave'
+import { type DiagramFile } from '@shared/diagram'
+import { classifyDiagrams } from '@shared/compare/classify'
+import { summarizeComparison } from '@shared/compare/summary'
+import { sinceSaveSession } from './sinceSave'
 import { showAlert } from '../ui/alerts'
 import type { CanvasApi } from '../canvas/canvasApi'
 import type { DiagramState } from '../canvas/diagramStore'
@@ -34,7 +36,7 @@ export interface WindowLifecycleInputs {
 // How this window starts (the diagram it was opened with, recovery of an unexpected close) and
 // ends (autosave snapshots, the close prompt, files dropped on it), ADR 0040.
 export function useWindowLifecycle(
-  { store, rfInstance, markDirty, currentPath }: CanvasApi,
+  { store, rfInstance, currentPath }: CanvasApi,
   {
     isDirty,
     nodes,
@@ -73,9 +75,8 @@ export function useWindowLifecycle(
             'Unsaved changes from an unexpected close were found for this diagram. Recover them?'
           )
         ) {
-          loadDiagramIntoCanvas(path, recovered.diagram)
+          loadDiagramIntoCanvas(path, recovered.diagram, undefined, { recovered: true })
           setNoteShadows(shadowsFromSnapshot(recovered))
-          markDirty()
         } else {
           window.api.deleteRecoverySnapshot(path, sessionIdRef.current)
         }
@@ -94,9 +95,8 @@ export function useWindowLifecycle(
           return
         loadDiagramIntoCanvas(path, recovered.diagram, stamp, { recovered: true })
         setNoteShadows(shadowsFromSnapshot(recovered))
-        markDirty()
       })
-  }, [loadDiagramIntoCanvas, markDirty, setNoteShadows, sessionIdRef])
+  }, [loadDiagramIntoCanvas, setNoteShadows, sessionIdRef])
 
   // A window created by the startup orphan scan (recovery.ts) — a diagram
   // that crashed before ever being saved, so there's no path for the
@@ -105,11 +105,10 @@ export function useWindowLifecycle(
   // path, marked dirty) rather than treated as already-saved content.
   useEffect(() => {
     return window.api.onRecoveredOrphan((snapshot) => {
-      loadDiagramIntoCanvas(null, snapshot.diagram)
+      loadDiagramIntoCanvas(null, snapshot.diagram, undefined, { recovered: true })
       setNoteShadows(shadowsFromSnapshot(snapshot))
-      markDirty()
     })
-  }, [loadDiagramIntoCanvas, markDirty, setNoteShadows])
+  }, [loadDiagramIntoCanvas, setNoteShadows])
 
   // Periodic autosave (ADR 0040) — every 5 s (was 60 s; an edit made and then
   // killed within the minute was simply lost), but only while isDirty AND only if
@@ -159,7 +158,7 @@ export function useWindowLifecycle(
     closeCheckStateRef.current = { isDirty, currentPath, nodes }
   })
 
-  // One-line change-count for the close-prompt's native dialog —
+  // What was changed, for the close prompt's native dialog —
   // reads the same autosaveStateRef the autosave snapshot uses,
   // for the same "don't rebind this listener on every nodes/edges change"
   // reason. Best-effort: any failure (e.g. an unreadable file) just omits
@@ -167,11 +166,15 @@ export function useWindowLifecycle(
   const buildCloseChangesSummary = useCallback(async (): Promise<string | undefined> => {
     const s = autosaveStateRef.current
     try {
-      const saved = s.currentPath
-        ? ((await window.api.rereadDiagramForDiff(s.currentPath)) ?? createEmptyDiagram())
-        : createEmptyDiagram()
-      const current = toDiagramFile(store.get())
-      return summarizeChanges(diffDiagrams(saved, current)) || undefined
+      const session = await sinceSaveSession(
+        s.currentPath,
+        toDiagramFile(store.get()),
+        s.noteShadows
+      )
+      if (!session) return undefined
+      const notes = new Map(Object.entries(session.notesContent ?? {}))
+      const compared = classifyDiagrams(session.base, session.next, { notesContent: notes })
+      return summarizeComparison(compared) || undefined
     } catch {
       return undefined
     }

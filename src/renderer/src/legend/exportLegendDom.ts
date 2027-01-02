@@ -119,6 +119,9 @@ function buildSwatch(
       const span = document.createElement('span')
       span.style.cssText = 'display: block; width: 20px; height: 20px;'
       span.innerHTML = resolved.markup
+      // The icon's file may state a size of its own.
+      span.querySelector('svg')?.setAttribute('width', '100%')
+      span.querySelector('svg')?.setAttribute('height', '100%')
       wrapper.appendChild(span)
     } else if (resolved?.type === 'img') {
       const img = document.createElement('img')

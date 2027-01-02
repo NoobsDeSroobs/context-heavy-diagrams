@@ -58,7 +58,7 @@ export interface StoriesState {
 // are the same thing seen from two places. The editor previews a step only while its panel is open
 // (`panelOpen`): closing the panel puts the hidden sets back as they were before the preview.
 export function useStories(
-  { setNodes, setEdges, markDirty }: CanvasApi,
+  { setNodes, setEdges }: CanvasApi,
   stories: Story[],
   setStories: React.Dispatch<React.SetStateAction<Story[]>>,
   visibilitySets: VisibilitySet[],
@@ -135,11 +135,10 @@ export function useStories(
   const edit = useCallback(
     (changed: Story, at: number) => {
       setStories((prev) => prev.map((s) => (s.id === changed.id ? changed : s)))
-      markDirty()
       setStep(at)
       preview(changed, at)
     },
-    [setStories, markDirty, preview]
+    [setStories, preview]
   )
 
   const addStory = useCallback(
@@ -149,13 +148,12 @@ export function useStories(
       if (nameTaken(stories, trimmed)) return `A story named "${trimmed}" already exists.`
       const made: Story = { id: newStoryId(stories), name: trimmed, steps: [] }
       setStories((prev) => [...prev, made])
-      markDirty()
       setStoryId(made.id)
       setStep(0)
       preview(made, 0)
       return null
     },
-    [stories, setStories, markDirty, preview]
+    [stories, setStories, preview]
   )
 
   const renameStory = useCallback(
@@ -166,10 +164,9 @@ export function useStories(
       setStories((prev) =>
         prev.map((s) => (s.id === id && s.name !== trimmed ? { ...s, name: trimmed } : s))
       )
-      markDirty()
       return null
     },
-    [stories, setStories, markDirty]
+    [stories, setStories]
   )
 
   const deleteStory = useCallback(
@@ -183,11 +180,10 @@ export function useStories(
         return
       }
       setStories((prev) => prev.filter((s) => s.id !== id))
-      markDirty()
       setStoryId(null)
       setStep(0)
     },
-    [stories, setStories, markDirty]
+    [stories, setStories]
   )
 
   // A new step goes after the one the editor is on (at the start when it is on Start), and is the one

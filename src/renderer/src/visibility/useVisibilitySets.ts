@@ -48,7 +48,7 @@ export interface VisibilitySetsState {
 // is drawn and who can be selected, so it is not an edit; making, renaming and deleting a set, and
 // joining or leaving one, are.
 export function useVisibilitySets(
-  { rfInstance, setNodes, setEdges, markDirty }: CanvasApi,
+  { rfInstance, setNodes, setEdges }: CanvasApi,
   nodes: Node[],
   edges: Edge[],
   visibilitySets: VisibilitySet[],
@@ -106,10 +106,9 @@ export function useVisibilitySets(
       if (nameTaken(visibilitySets, trimmed)) return `A set named "${trimmed}" already exists.`
       const listed = [...nodes, ...edges].flatMap((el) => setIdsOf(el) ?? [])
       setVisibilitySets((prev) => [...prev, { id: newSetId(prev, listed), name: trimmed }])
-      markDirty()
       return null
     },
-    [nodes, edges, visibilitySets, setVisibilitySets, markDirty]
+    [nodes, edges, visibilitySets, setVisibilitySets]
   )
 
   const renameSet = useCallback(
@@ -120,10 +119,9 @@ export function useVisibilitySets(
       setVisibilitySets((prev) =>
         prev.map((s) => (s.id === id && s.name !== trimmed ? { ...s, name: trimmed } : s))
       )
-      markDirty()
       return null
     },
-    [visibilitySets, setVisibilitySets, markDirty]
+    [visibilitySets, setVisibilitySets]
   )
 
   const members = useMemo(() => {
@@ -193,9 +191,8 @@ export function useVisibilitySets(
         next.delete(id)
         return next
       })
-      markDirty()
     },
-    [members, visibilitySets, setNodes, setEdges, setVisibilitySets, setHiddenSetIds, markDirty]
+    [members, visibilitySets, setNodes, setEdges, setVisibilitySets, setHiddenSetIds]
   )
 
   // Puts the selected nodes and edges into a set, or takes them out. If that leaves a selected

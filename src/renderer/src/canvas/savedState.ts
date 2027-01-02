@@ -71,6 +71,11 @@ export function sameField(key: keyof DiagramState, a: DiagramState, b: DiagramSt
   }
 }
 
+// Whether the file would differ. Stricter than `sameField`: what the matrix hides is saved, though
+// changing it is no edit.
+export const sameInFile = (key: keyof DiagramState, a: DiagramState, b: DiagramState): boolean =>
+  key === 'security' ? sameValue(a.security, b.security) : sameField(key, a, b)
+
 export type DiagramField = keyof DiagramState
 
 export function changedFields(a: DiagramState, b: DiagramState): DiagramField[] {

@@ -12,7 +12,7 @@ const node = (id: string, label = id): Node => ({
 function setup(): { store: DiagramStore; wait: (ms: number) => void } {
   let now = 1000
   const store = createDiagramStore(() => now)
-  store.quietly(() => store.set('nodes', [node('a')]))
+  store.quietly('file', () => store.set('nodes', [node('a')]))
   return { store, wait: (ms) => (now += ms) }
 }
 
@@ -199,8 +199,7 @@ describe('the step of a note', () => {
 
   it('changes nothing in the diagram, and calls its hooks both ways', () => {
     const { store } = setup()
-    const edited = vi.fn()
-    store.onEdit(edited)
+    const left = store.revision()
     const own = hooks()
     store.aside({ nodeId: 'a', reloaded: false, before: '', after: 'x' }, own)
     expect(store.versions().list[1].made?.note).toEqual({
@@ -215,7 +214,7 @@ describe('the step of a note', () => {
     expect(store.get()).toEqual(before)
     expect(own.undone).toHaveBeenCalledOnce()
     expect(own.redone).toHaveBeenCalledOnce()
-    expect(edited).not.toHaveBeenCalled()
+    expect(store.revision()).toBe(left)
   })
 
   it('removes what was ahead, as any change does', async () => {

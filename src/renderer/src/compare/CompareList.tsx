@@ -28,6 +28,8 @@ interface CompareListProps {
   // A revert is made in the editor window of the same file, so a comparison of an unsaved diagram
   // has none to offer.
   canRevert: boolean
+  // The file on disk is shown before it is reloaded.
+  unread?: boolean
   revertStates: ReadonlyMap<string, RevertState>
   onSelect: (item: ReviewItem) => void
   onToggleReviewed: (item: ReviewItem) => void
@@ -74,6 +76,13 @@ function touchesNoteText(item: ReviewItem): boolean {
   return item.change.fields.some((f) => f.field === 'Note file content')
 }
 
+// With nothing else changed, a revert would have nothing to do.
+function onlyNoteText(item: ReviewItem): boolean {
+  const { status, fields } = item.change
+  if (status === 'added' || status === 'removed') return false
+  return fields.every((f) => f.field === 'Note file content')
+}
+
 function revertTitle(item: ReviewItem): string {
   const where = 'in the editor window (Ctrl+Z there undoes it)'
   const note = touchesNoteText(item) ? " The note's text is not restored." : ''
@@ -101,6 +110,7 @@ export default function CompareList({
   currentKey,
   reviewed,
   canRevert,
+  unread,
   revertStates,
   onSelect,
   onToggleReviewed,
@@ -164,6 +174,12 @@ export default function CompareList({
           <progress max={items.length} value={done} />
         </div>
       )}
+      {unread && (
+        <p className="compare-list-hint">
+          This is what the file on disk would change. In the editor window, Reload takes it in and
+          Ignore keeps your version.
+        </p>
+      )}
       {canRevert && items.length > 0 && (
         <p className="compare-list-hint">
           A revert is made in the editor window of this diagram. If that window still shows the
@@ -213,7 +229,7 @@ export default function CompareList({
                       ))}
                     </span>
                   </button>
-                  {canRevert && (
+                  {canRevert && !onlyNoteText(item) && (
                     <button
                       type="button"
                       className="compare-row-revert"
