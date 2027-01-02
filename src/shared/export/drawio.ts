@@ -30,11 +30,12 @@ import {
   type LabelLook,
   type LineLook,
   type Paint
-} from './appearance.ts'
+} from '../drawing/appearance.ts'
+import { ICON_SIZE } from '../drawing/metrics.ts'
 import { isolateIcon } from '../icons/isolate.ts'
 import { iconParts } from './iconMarkup.ts'
 import { iconKey, type IconAsset } from './renderDiagram.ts'
-import { layoutEdges, layoutNodes, orientEdges, type LaidOutNode } from './model.ts'
+import { layoutEdges, layoutNodes, orientEdges, type LaidOutNode } from '../drawing/model.ts'
 
 // draw.io (diagrams.net) export: a diagram turned into the mxGraph XML of a `.drawio` file by a pure
 // function, so the app and `chd export` produce the same file (docs/architecture/export.md). The file is plain,
@@ -63,8 +64,6 @@ export interface DrawioExport {
 }
 
 export const DEFAULT_DRAWIO_EXPORT_OPTIONS = { theme: 'dark' } as const
-
-const ICON_SIZE = 18
 
 // ---- output helpers -------------------------------------------------------------------------
 

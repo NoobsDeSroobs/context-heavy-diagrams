@@ -1,7 +1,5 @@
 import type { DiagramFile } from '@shared/diagram'
-import type { Theme } from '@shared/styling/theme'
 import type { LegendCorner } from '@shared/legend/legendPlacement'
-import type { PortalMarkKind } from '@shared/portals/portals'
 import {
   collectIconRefs,
   defaultLegendItems,
@@ -10,25 +8,17 @@ import {
   type IconAsset
 } from '@shared/export/renderDiagram'
 import { loadIconAsset } from './iconAssets'
+import type { Shown } from './shown'
 
 export interface SvgExportParams {
-  theme: Theme
   paddingPx: number
   transparentBackground: boolean
   // The fill when not transparent: the canvas's own background (the dialog previews it) or the colour
   // picked in the dialog.
   backgroundColorHex: string
   legendCorner: LegendCorner
-  enabledHighlightIds: string[]
-  edgeStraightSegmentLength: number
   diagramPath: string | null
   title?: string
-  // The font the app draws this diagram in, when the diagram has none of its own.
-  fontFamily?: string
-  // Gates where an edge goes through the border of a container, as on the canvas.
-  crossings?: boolean
-  // How a portal's gap is marked, the person's preference.
-  portalMark?: PortalMarkKind
 }
 
 // Resolves every icon the diagram draws, then renders. A pack's icon is cleaned markup, drawn
@@ -36,9 +26,10 @@ export interface SvgExportParams {
 // user-supplied SVG may contain script). An icon that cannot be read is left out, not fatal.
 export async function buildDiagramSvg(
   diagram: DiagramFile,
+  shown: Shown,
   params: SvgExportParams
 ): Promise<string> {
-  const legendItems = defaultLegendItems(diagram, params.enabledHighlightIds)
+  const legendItems = defaultLegendItems(diagram, shown.enabledHighlightIds)
   const icons = new Map<string, IconAsset>()
   await Promise.all(
     collectIconRefs(diagram, legendItems).map(async (icon) => {
@@ -47,17 +38,17 @@ export async function buildDiagramSvg(
     })
   )
   return renderDiagramSvg(diagram, {
-    theme: params.theme,
+    theme: shown.theme,
     paddingPx: params.paddingPx,
     background: params.transparentBackground ? 'transparent' : { color: params.backgroundColorHex },
     legend:
       legendItems.length > 0 ? { items: legendItems, corner: params.legendCorner } : undefined,
-    enabledHighlightIds: params.enabledHighlightIds,
-    edgeStraightSegmentLength: params.edgeStraightSegmentLength,
+    enabledHighlightIds: shown.enabledHighlightIds,
+    edgeStraightSegmentLength: shown.edgeStraightSegmentLength,
     icons,
-    fontFamily: params.fontFamily,
+    fontFamily: shown.fontFamily,
     title: params.title,
-    crossings: params.crossings,
-    portalMark: params.portalMark
+    crossings: shown.crossings,
+    portalMark: shown.portalMark
   })
 }

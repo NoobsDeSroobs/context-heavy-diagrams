@@ -2,8 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_SVG_EXPORT_OPTIONS, renderDiagramSvg } from '../export/renderDiagram.ts'
-import { layoutNodes } from '../export/model.ts'
-import { layoutIssues } from '../edit/inspect.ts'
+import { layoutNodes } from '../drawing/model.ts'
+import { layoutIssues } from '../layout/layoutIssues.ts'
 import { STENCIL_KINDS, STENCIL_MARK_PATHS } from './kinds.ts'
 
 const render = (diagram) =>

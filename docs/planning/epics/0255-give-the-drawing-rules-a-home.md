@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Built, awaiting merge.
 
 ## Goal
 
@@ -10,11 +10,13 @@ How things look is said in one place, and an export cannot drift from the canvas
 
 ## Tasks
 
-- [ ] Move the drawing rules out of `shared/export` to a folder of their own
-- [ ] Make an export a stateless processor: a read-only diagram, what is being shown and the drawing rules in, the output out
-- [ ] A test that reads the CSS and compares the values typed in both places
-- [ ] The documents that name the old place
+- [x] Move the drawing rules out of `shared/export` to a folder of their own
+- [x] Make an export a stateless processor: a read-only diagram, what is being shown and the drawing rules in, the output out
+- [x] A test that reads the CSS and compares the values typed in both places
+- [x] The documents that name the old place
 
 ## Notes
 
 - Where the design starts: the source of truth moves out of the export. "What is being shown" is, for example, the highlight that is on.
+- The PNG export stays a picture of the screen; the SVG, HTML and draw.io exports take the diagram as shown and what is shown. They import the drawing rules and do not get them passed in.
+- "Read-only" is held by a test that renders a frozen diagram, not by read-only types.

@@ -3,7 +3,8 @@
 // it knows, the path and the fingerprint.
 import type { DiagramFile } from '../diagram/index.ts'
 import { betaAnswer } from '../features/features.ts'
-import { describeDiagram, layoutIssues } from './inspect.ts'
+import { layoutIssues } from '../layout/layoutIssues.ts'
+import { describeDiagram } from './inspect.ts'
 import { groupMessages } from './issues.ts'
 import type { OperationResult } from './model.ts'
 

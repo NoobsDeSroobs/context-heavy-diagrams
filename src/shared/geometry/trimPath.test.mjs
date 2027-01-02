@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { trimPath } from './trimPath.ts'
-import { markerTrim } from '../export/markerShapes.ts'
+import { markerTrim } from '../drawing/markerShapes.ts'
 
 test('nothing to trim, or a string it cannot read, comes back unchanged', () => {
   assert.equal(trimPath('M0,0 L10,0', 0, 0), 'M0,0 L10,0')

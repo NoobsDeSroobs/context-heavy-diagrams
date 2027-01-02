@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createEmptyDiagram } from '../diagram/index.ts'
-import { describeDiagram, layoutIssues } from './inspect.ts'
+import { describeDiagram } from './inspect.ts'
+import { layoutIssues } from '../layout/layoutIssues.ts'
 import { applyOperations } from './operations.ts'
 import { applyNamed } from './testNames.mjs'
 

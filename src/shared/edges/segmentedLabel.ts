@@ -13,7 +13,7 @@
 // measured with the same shared estimate, so the canvas and the exports break at the same places.
 
 import { pointAtRatio, type Point } from '../geometry/pathSampling.ts'
-import { measureText, type FontSpec } from '../export/textLayout.ts'
+import { measureText, type FontSpec } from '../drawing/textLayout.ts'
 import {
   baselineShift,
   layoutFollowingLabel,

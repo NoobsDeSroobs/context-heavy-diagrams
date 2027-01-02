@@ -85,8 +85,18 @@ import {
   type LabelLook,
   type LineLook,
   type Paint
-} from './appearance.ts'
-import { MARKER_SHAPES, MARKER_STROKE_WIDTH, markerTrim } from './markerShapes.ts'
+} from '../drawing/appearance.ts'
+import {
+  BEHAVIOUR_RADIUS,
+  EDGE_LABEL,
+  EDGE_LABEL_ACROSS,
+  EDGE_LABEL_DOWN,
+  ELEMENT_PADDING_X,
+  ELEMENT_RADIUS,
+  ICON_SIZE,
+  LEGEND_BOX
+} from '../drawing/metrics.ts'
+import { MARKER_SHAPES, MARKER_STROKE_WIDTH, markerTrim } from '../drawing/markerShapes.ts'
 import { trimPath } from '../geometry/trimPath.ts'
 import {
   PORTAL_COLOR,
@@ -102,7 +112,7 @@ import {
   type PortalMarkKind,
   type PortalSplit
 } from '../portals/portals.ts'
-import { plainColor } from './color.ts'
+import { plainColor } from '../drawing/color.ts'
 import { isolateIcon } from '../icons/isolate.ts'
 import { iconParts } from './iconMarkup.ts'
 import {
@@ -121,8 +131,8 @@ import {
   legendSwatchColor
 } from '../legend/legendItems.ts'
 import { placeLegend, type LegendCorner, type Rect } from '../legend/legendPlacement.ts'
-import { layoutEdges, layoutNodes, orientEdges, type LaidOutNode } from './model.ts'
-import { LINE_HEIGHT_EM, measureText, wrapText, type FontSpec } from './textLayout.ts'
+import { layoutEdges, layoutNodes, orientEdges, type LaidOutNode } from '../drawing/model.ts'
+import { LINE_HEIGHT_EM, measureText, wrapText, type FontSpec } from '../drawing/textLayout.ts'
 
 // SVG export (ADR 0124): a diagram file turned into native SVG elements by a pure function, so the
 // app and the `chd export` command produce the same image and neither needs a display. Everything
@@ -279,7 +289,7 @@ function stencilShape(
   let out =
     kind.shape === 'circle'
       ? `<circle cx="${num(cx)}" cy="${num(cy)}" r="${num(radius)}"${paint}/>`
-      : `<rect x="${num(x + inset)}" y="${num(y + inset)}" width="${num(width - inset * 2)}" height="${num(height - inset * 2)}" rx="4"${paint}/>`
+      : `<rect x="${num(x + inset)}" y="${num(y + inset)}" width="${num(width - inset * 2)}" height="${num(height - inset * 2)}" rx="${BEHAVIOUR_RADIUS}"${paint}/>`
   const doubled = stencilDoubleBorder(kind, ending)
   if (kind.shape === 'circle' && doubled && look.stroke) {
     const inner = Math.max(0, radius - strokeWidth - (small ? 1.5 * zoom : DOUBLE_BORDER_GAP))
@@ -472,8 +482,6 @@ function blockWidthOf(lines: string[], font: FontSpec): number {
 
 // ---- icons ----------------------------------------------------------------------------------
 
-const ICON_SIZE = 18
-
 // A pack's icon is drawn as a nested <svg> with its own viewBox and the colours it sets; a shape in
 // `currentColor` takes the text colour of the export (ADR 0188).
 // `use` numbers this drawing, so two drawings of one icon never share an id.
@@ -541,14 +549,7 @@ class Extent {
 
 // ---- the legend -----------------------------------------------------------------------------
 
-const LEGEND_FONT: FontSpec = { size: 12, weight: 'normal' }
-const LEGEND_PAD_X = 10
-const LEGEND_PAD_Y = 8
-const LEGEND_ROW_HEIGHT = 18
-const LEGEND_ROW_GAP = 4
-const LEGEND_SWATCH_WIDTH = 28
-const LEGEND_SWATCH_GAP = 6
-const LEGEND_MARGIN = 16
+const LEGEND_FONT: FontSpec = { size: LEGEND_BOX.fontSize, weight: 'normal' }
 
 // A legend with a behaviour in it has a wider swatch column and taller rows for the behaviours, so
 // their larger swatches fit as they do in the legend panel; one without keeps the plain sizes.
@@ -559,12 +560,12 @@ function legendMetrics(items: ExportLegendItem[]): {
   const stencils = items.some((item) => item.swatch.kind === 'stencil')
   return {
     swatchWidth: stencils
-      ? Math.max(LEGEND_SWATCH_WIDTH, STENCIL_SWATCH_SIZE.width)
-      : LEGEND_SWATCH_WIDTH,
+      ? Math.max(LEGEND_BOX.swatchWidth, STENCIL_SWATCH_SIZE.width)
+      : LEGEND_BOX.swatchWidth,
     rowHeights: items.map((item) =>
       item.swatch.kind === 'stencil'
-        ? Math.max(LEGEND_ROW_HEIGHT, Math.ceil(STENCIL_SWATCH_SIZE.height) + 2)
-        : LEGEND_ROW_HEIGHT
+        ? Math.max(LEGEND_BOX.rowHeight, Math.ceil(STENCIL_SWATCH_SIZE.height) + 2)
+        : LEGEND_BOX.rowHeight
     )
   }
 }
@@ -574,8 +575,8 @@ function legendSize(items: ExportLegendItem[]): { width: number; height: number 
   const { swatchWidth, rowHeights } = legendMetrics(items)
   const rows = rowHeights.reduce((sum, h) => sum + h, 0)
   return {
-    width: Math.ceil(LEGEND_PAD_X * 2 + swatchWidth + LEGEND_SWATCH_GAP + textWidth) + 2,
-    height: LEGEND_PAD_Y * 2 + rows + (items.length - 1) * LEGEND_ROW_GAP + 2
+    width: Math.ceil(LEGEND_BOX.padX * 2 + swatchWidth + LEGEND_BOX.swatchGap + textWidth) + 2,
+    height: LEGEND_BOX.padY * 2 + rows + (items.length - 1) * LEGEND_BOX.rowGap + 2
   }
 }
 
@@ -588,18 +589,18 @@ function drawLegend(
 ): string {
   const tokens = PAGE_TOKENS[options.theme]
   const parts: string[] = [
-    `<rect x="${num(at.x + 0.5)}" y="${num(at.y + 0.5)}" width="${size.width - 1}" height="${size.height - 1}" rx="6" fill="${tokens.soft}" stroke="${tokens.border}"/>`
+    `<rect x="${num(at.x + 0.5)}" y="${num(at.y + 0.5)}" width="${size.width - 1}" height="${size.height - 1}" rx="${LEGEND_BOX.radius}" fill="${tokens.soft}" stroke="${tokens.border}"/>`
   ]
   const textLook: LabelLook = { font: LEGEND_FONT, fill: tokens.text, align: 'start' }
   const { swatchWidth, rowHeights } = legendMetrics(items)
-  const columnX = at.x + 1 + LEGEND_PAD_X
-  let nextRowTop = at.y + 1 + LEGEND_PAD_Y
+  const columnX = at.x + 1 + LEGEND_BOX.padX
+  let nextRowTop = at.y + 1 + LEGEND_BOX.padY
   items.forEach((item, i) => {
     const rowTop = nextRowTop
     const rowHeight = rowHeights[i]
-    nextRowTop += rowHeight + LEGEND_ROW_GAP
+    nextRowTop += rowHeight + LEGEND_BOX.rowGap
     // The plain swatches are 28 wide and sit in the middle of a wider column.
-    const swatchX = columnX + (swatchWidth - LEGEND_SWATCH_WIDTH) / 2
+    const swatchX = columnX + (swatchWidth - LEGEND_BOX.swatchWidth) / 2
     const cy = rowTop + rowHeight / 2
     const { swatch } = item
     if (swatch.kind === 'entity') {
@@ -650,7 +651,7 @@ function drawLegend(
       textLines(
         [item.label],
         textLook,
-        columnX + swatchWidth + LEGEND_SWATCH_GAP,
+        columnX + swatchWidth + LEGEND_BOX.swatchGap,
         measureText(item.label, LEGEND_FONT),
         rowTop + (rowHeight - LEGEND_FONT.size * LINE_HEIGHT_EM) / 2
       )
@@ -821,7 +822,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
       )
     } else if (look.fill || look.stroke) {
       const inset = look.stroke ? sw / 2 : 0
-      const rx = Math.max(0, 6 - inset)
+      const rx = Math.max(0, ELEMENT_RADIUS - inset)
       parts.push(
         body(
           `<rect x="${num(x + inset)}" y="${num(y + inset)}" width="${num(width - inset * 2)}" height="${num(height - inset * 2)}" rx="${num(rx)}"${paintAttrs('fill', look.fill)}${paintAttrs('stroke', look.stroke)}` +
@@ -891,7 +892,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
           : drawn
       )
     } else {
-      const padding = 8
+      const padding = ELEMENT_PADDING_X
       // An arrow's band takes room on the left, so the label is centred in what is left.
       const insets = kind === 'stencil' ? stencilLabelInsets(node.data.kind) : { left: 0, right: 0 }
       const available = Math.max(0, width - sw * 2 - padding * 2 - insets.left - insets.right)
@@ -1136,15 +1137,22 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
         const lines = wrapText(label, 0, labelLook.font)
         const lineHeight = labelLook.font.size * LINE_HEIGHT_EM
         const textWidth = blockWidthOf(lines, labelLook.font)
-        const chipWidth = Math.max(8, textWidth) + 12 + 2
-        const chipHeight = Math.max(labelLook.font.size, lines.length * lineHeight) + 2 + 2
+        const chipWidth = Math.max(EDGE_LABEL.minTextWidth, textWidth) + EDGE_LABEL_ACROSS
+        const chipHeight =
+          Math.max(labelLook.font.size, lines.length * lineHeight) + EDGE_LABEL_DOWN
         const left = at.x - chipWidth / 2
         const top = at.y - chipHeight / 2
         // A changed connection's label loses its border, as in the compare window.
         const border = status ? '' : ` stroke="${tokens.border}"`
         labels.push(
-          `<g class="chd-edge-label${marked(status).className}" data-id="${esc(edge.id)}"${marked(status).opacity}><rect x="${num(left + 0.5)}" y="${num(top + 0.5)}" width="${num(chipWidth - 1)}" height="${num(chipHeight - 1)}" rx="4" fill="${tokens.soft}"${border}/>` +
-            textLines(lines, labelLook, left + 7, textWidth, top + 2) +
+          `<g class="chd-edge-label${marked(status).className}" data-id="${esc(edge.id)}"${marked(status).opacity}><rect x="${num(left + 0.5)}" y="${num(top + 0.5)}" width="${num(chipWidth - 1)}" height="${num(chipHeight - 1)}" rx="${EDGE_LABEL.radius}" fill="${tokens.soft}"${border}/>` +
+            textLines(
+              lines,
+              labelLook,
+              left + EDGE_LABEL_ACROSS / 2,
+              textWidth,
+              top + EDGE_LABEL_DOWN / 2
+            ) +
             '</g>'
         )
         extent.rect(left, top, chipWidth, chipHeight)
@@ -1172,7 +1180,7 @@ export function renderDiagramSvg(diagram: DiagramFile, options: SvgExportOptions
   const legendItems = options.legend?.items ?? []
   if (options.legend && legendItems.length > 0) {
     const size = legendSize(legendItems)
-    const placement = placeLegend(bounds, size, options.legend.corner, LEGEND_MARGIN, obstacles)
+    const placement = placeLegend(bounds, size, options.legend.corner, LEGEND_BOX.margin, obstacles)
     bounds = placement.bounds
     legendSvg = drawLegend(legendItems, placement.position, size, options, nextIconUse)
   }

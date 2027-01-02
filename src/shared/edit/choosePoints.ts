@@ -8,7 +8,7 @@ import type {
   DiagramFile,
   DiagramNode
 } from '../diagram/index.ts'
-import { isEntityLike, layoutNodes, type LaidOutNode } from '../export/model.ts'
+import { isEntityLike, layoutNodes, type LaidOutNode } from '../drawing/model.ts'
 import {
   effectiveConnectionPoints,
   effectivePointsForSide,

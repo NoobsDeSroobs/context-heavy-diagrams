@@ -294,3 +294,21 @@ test('nudging with the arrow keys', { timeout: 60000 }, async (t) => {
   )
   assert.ok(after.x > before.x)
 })
+
+test('shift-clicking selects no text of the window', { timeout: 60000 }, async (t) => {
+  const app = await open(t, twoEntities())
+  await app.page.getByText('View', { exact: true }).click()
+  await app.page.getByText(/^Diagnostics/).click()
+  const selected = () => app.page.evaluate(() => window.getSelection().toString())
+
+  // A click low in the panel, then a Shift+click on the canvas.
+  const panel = app.page.locator('.diagnostics-panel-body')
+  const box = await panel.boundingBox()
+  await app.page.mouse.click(box.x + box.width - 20, box.y + box.height - 20)
+  // Empty canvas: a Shift+click on an element does not stretch a selection.
+  const pane = await app.page.locator('.react-flow__pane').boundingBox()
+  await app.page.keyboard.down('Shift')
+  await app.page.mouse.click(pane.x + 60, pane.y + 80)
+  await app.page.keyboard.up('Shift')
+  assert.equal(await selected(), '')
+})

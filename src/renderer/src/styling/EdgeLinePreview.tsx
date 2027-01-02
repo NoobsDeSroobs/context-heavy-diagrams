@@ -1,7 +1,7 @@
 import type { EdgeStyle } from '@shared/diagram'
 import { EDGE_STYLE_DEFAULTS } from '@shared/styling/styleDefaults'
 import { dasharrayOf, dashPattern } from '@shared/styling/edgeDash'
-import { markerTrim } from '@shared/export/markerShapes'
+import { markerTrim } from '@shared/drawing/markerShapes'
 import { markerUrl } from '../edges/markerIds'
 
 // What a line looks like, drawn as the line itself: its colour, thickness, dashes and both ends, with

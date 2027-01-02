@@ -10,8 +10,8 @@ import {
   REMOVED_OUTLINE_DASH,
   STATUS_COLOR
 } from '../compare/marks.ts'
-import { plainColor } from './color.ts'
-import type { LineLook } from './appearance.ts'
+import { plainColor } from '../drawing/color.ts'
+import type { LineLook } from '../drawing/appearance.ts'
 
 // What to mark, by element and connection id; everything not named is unchanged.
 export interface CompareMarks {

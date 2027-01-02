@@ -17,12 +17,12 @@ import { COSMETIC_COLOR, STATUS_COLOR, STATUS_ORDER } from '../compare/marks.ts'
 import type { Compared } from '../compare/report.ts'
 import type { PortalMarkKind } from '../portals/portals.ts'
 import type { Theme } from '../styling/theme.ts'
-import { DEFAULT_FONT_FAMILY, PAGE_TOKENS } from './appearance.ts'
-import { paintColor } from './color.ts'
+import { DEFAULT_FONT_FAMILY, PAGE_TOKENS } from '../drawing/appearance.ts'
+import { paintColor } from '../drawing/color.ts'
 import { compareMarksOf } from './compareMarks.ts'
 import { SVG_MARK_ATTRIBUTE } from './exportMark.ts'
 import { escapeXml, renderDiagramSvg, type IconAsset } from './renderDiagram.ts'
-import { measureText, wrapText, type FontSpec } from './textLayout.ts'
+import { measureText, wrapText, type FontSpec } from '../drawing/textLayout.ts'
 
 // A comparison of two versions of a diagram as one still picture: what the compare window shows,
 // without its buttons (ADR 0201). The legend and the notices on top, the marked drawing on the left

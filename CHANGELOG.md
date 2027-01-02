@@ -14,6 +14,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Undo and redo show what they did.** Every element and connection that changes or comes back flashes, a setting such as the legend is named, and the view moves there if it is off screen.
 - **Undo and redo say so when they change something hidden** by a visibility set.
 - **Choose how many steps Undo keeps** (Preferences, Canvas, Undo steps): 100 by default, up from 50, and from 10 to 1000.
+- **Diagnostics lists the layout problems an assistant is told of**, not only edge labels without room: overlaps, elements outside their container, edges across elements, crossing edges, labels over things and more, grouped by kind. Click one to find it. Only what is shown is checked.
 
 ### Changed
 
@@ -30,7 +31,9 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Fixed
 
+- **Shift+click no longer highlights the text of the whole window.** Text in the panels can no longer be selected; typed fields, notes and dialogs still can, and Diagnostics has a Copy button.
 - **A large icon in the legend is shown at the size of the others**, in the panel and in a picture with the legend.
+- **A very large diagram with very many layout problems can be checked.** `chd` and the Claude Desktop extension failed on it.
 - **Undoing after a save no longer points an element at a note file that has been renamed.**
 - **A crash or power cut can no longer damage the copy of your unsaved changes.** The copy used to be written over the previous one, so being cut off while writing it left nothing to restore.
 - **Deleting a visibility set can be undone as a whole**, the set and not only which elements were in it.

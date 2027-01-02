@@ -3,7 +3,7 @@
 // HTML exports draw from the same layout.
 
 import type { Point } from '../geometry/pathSampling.ts'
-import { LINE_HEIGHT_EM, measureText, type FontSpec } from '../export/textLayout.ts'
+import { LINE_HEIGHT_EM, measureText, type FontSpec } from '../drawing/textLayout.ts'
 import { baselineShift, round, type FollowingLayout, type FollowingRun } from './followingLabel.ts'
 import type {
   EdgeLabelBackground,

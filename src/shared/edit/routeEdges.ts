@@ -14,14 +14,14 @@ import {
   layoutEdges,
   layoutNodes,
   type LaidOutNode
-} from '../export/model.ts'
+} from '../drawing/model.ts'
 import { automaticHandles } from '../geometry/autoAttach.ts'
 import { buildEdgePath, OUTWARD_DIRECTION } from '../geometry/edgePath.ts'
 import { flattenPath, type Point } from '../geometry/pathSampling.ts'
 import type { Side } from '../geometry/side.ts'
 import { DEFAULT_PREFERENCES } from '../preferences/preferences.ts'
 import { choosePoints } from './choosePoints.ts'
-import { edgeIssues, segmentHits, type Rect } from './edgeRouting.ts'
+import { edgeIssues, segmentHits, type Rect } from '../layout/edgeIssues.ts'
 import { MAX_POINTS_PER_SIDE } from './model.ts'
 
 // How far a lane keeps from an element, and the straight piece an edge leaves its element by.

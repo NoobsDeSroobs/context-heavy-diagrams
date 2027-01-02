@@ -6,7 +6,7 @@ import {
   layoutSegmentedLabel,
   routeCorners
 } from './segmentedLabel.ts'
-import { measureText } from '../export/textLayout.ts'
+import { measureText } from '../drawing/textLayout.ts'
 
 const font = { size: 12, weight: 'normal' }
 // A step route: right 200, down 100, right 200 (the label's middle is on the vertical stretch).

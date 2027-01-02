@@ -46,7 +46,7 @@ Folder names are the feature names used in `shared/`, `renderer/src/` and `main/
 | 2 | `notes`, `references`, `links`, `threat-matrix` (the scores summed through links included); `tagging` (metadata, required tags) |
 | 3 | `main/tagging/requiredTags.ts`, `shared/tagging/cascade.ts`, `renderer/tagging/useTagCascade.ts` |
 | 4 | `legend`, `visibility`, `stories`, `search` (through links included); `tagging` (highlights); edge direction sets in `renderer/edges`; the matrix in `threat-matrix` |
-| 5 | `shared/geometry`, `styling`, `icons`, `portals`, `crossings`; `shared/edges` (labels); in `shared/export`: `model`, `appearance`, `textLayout`, `color`, `markerShapes`; the components in `renderer/nodes` and `renderer/edges` |
+| 5 | `shared/geometry`, `styling`, `icons`, `portals`, `crossings`; `shared/edges` (labels); in `shared/drawing`: `model`, `appearance`, `textLayout`, `color`, `markerShapes`; the components in `renderer/nodes` and `renderer/edges` |
 | 6 | the rest of `export`; `src/cli/pngRender.ts` |
 | 7 | `shared/edit`, `shared/layout` (layered and nested), `shared/edges/carryPoints.ts`, `shared/bulk-create`; for the person, `containerRemoval`, `hierarchy`, `clipboard`, `nodeFields` and `resetElement` in `renderer/canvas`, and parts of `Canvas.tsx` |
 | 8 | `renderer/canvas` (the store and undo included), `alignment`, `layers`, `palette`, `properties`, `diagram-settings`, `history`, `bulk-create` (dialog) |

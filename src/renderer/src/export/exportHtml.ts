@@ -1,6 +1,4 @@
 import type { DiagramFile } from '@shared/diagram'
-import type { Theme } from '@shared/styling/theme'
-import type { PortalMarkKind } from '@shared/portals/portals'
 import { renderDiagramHtml } from '@shared/export/html'
 import {
   collectIconRefs,
@@ -9,17 +7,10 @@ import {
   type IconAsset
 } from '@shared/export/renderDiagram'
 import { loadIconAsset } from './iconAssets'
+import type { Shown } from './shown'
 
 export interface HtmlExportParams {
-  theme: Theme
-  enabledHighlightIds: string[]
-  crossings: boolean
-  animate: boolean
-  edgeStraightSegmentLength: number
-  portalMark?: PortalMarkKind
   diagramPath: string | null
-  // The font the app draws this diagram in, when the diagram has none of its own.
-  fontFamily?: string
   title: string
   madeWith?: string
 }
@@ -47,9 +38,10 @@ async function loadNotes(
 // not fatal, as in the other exports.
 export async function buildDiagramHtml(
   diagram: DiagramFile,
+  shown: Shown,
   params: HtmlExportParams
 ): Promise<string> {
-  const legendItems = defaultLegendItems(diagram, params.enabledHighlightIds)
+  const legendItems = defaultLegendItems(diagram, shown.enabledHighlightIds)
   const icons = new Map<string, IconAsset>()
   await Promise.all(
     collectIconRefs(diagram, legendItems).map(async (icon) => {
@@ -58,15 +50,9 @@ export async function buildDiagramHtml(
     })
   )
   return renderDiagramHtml(diagram, {
-    theme: params.theme,
+    ...shown,
     icons,
     notes: await loadNotes(diagram, params.diagramPath),
-    enabledHighlightIds: params.enabledHighlightIds,
-    crossings: params.crossings,
-    animate: params.animate,
-    edgeStraightSegmentLength: params.edgeStraightSegmentLength,
-    portalMark: params.portalMark,
-    fontFamily: params.fontFamily,
     title: params.title,
     madeWith: params.madeWith
   })

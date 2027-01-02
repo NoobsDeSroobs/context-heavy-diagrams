@@ -9,8 +9,8 @@ import { getBezierPath, getStraightPath, Position } from '@xyflow/system'
 import { parseDiagram } from '../diagram/index.ts'
 import { bezierPath, buildEdgePath } from '../geometry/edgePath.ts'
 import { flattenPath, pointAtRatio } from '../geometry/pathSampling.ts'
-import { flipRgbLightness, paintColor, parseCssColor } from './color.ts'
-import { measureText, wrapText } from './textLayout.ts'
+import { flipRgbLightness, paintColor, parseCssColor } from '../drawing/color.ts'
+import { measureText, wrapText } from '../drawing/textLayout.ts'
 import {
   DEFAULT_SVG_EXPORT_OPTIONS,
   defaultLegendItems,

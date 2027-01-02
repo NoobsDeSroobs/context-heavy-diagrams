@@ -854,3 +854,11 @@ When an epic is done and confirmed, add an entry here (newest at the bottom) and
 ### 0249: Review the architecture
 
 *Done* (2027-01-01). The architecture was judged against the purpose, the design principles and the decisions, from a model of fifteen [subdomains](0249-subdomains.md) agreed first; the [findings](0249-findings.md) came from reading the code, nothing was run. Of twelve, eleven were marked do and one later (how links are followed, [0258](epics/later/0258-one-way-to-follow-links.md)). They became entries in [fixes](fixes.md) and epics 0251 to 0256; no code was changed here. The code pass became an epic of its own ([0257](epics/0257-review-the-code.md)). Settled on the way: the security matrix's hidden rows and columns stay saved, and a text element has no note and no link.
+
+### 0252: One answer to "what have I changed?"
+
+*Done* (2027-01-02, for 0.25.0). The changes side panel and its own comparison are gone. **View → Changes → Changes since last save…** opens the compare window, and the close prompt uses the same engine (`shared/compare`), so neither can say nothing changed when something did. "Review changes on disk" left the menu; the button on the banner stays. An element only moved or restyled is counted, not listed, so it cannot be put back on its own from there.
+
+### 0256: The store decides what a change is
+
+*Done* (2027-01-02, for 0.25.0). One place defines a change and a step to undo: the store that holds the diagram. Scattered calls to mark it unsaved are gone, and a write without an undo step states why. Testing by hand added two things: undoing back to the saved version clears the unsaved mark, and the review of a file changed outside the app offers no revert, which did nothing there (picking what to keep is parked as [0260](epics/later/0260-pick-what-to-keep-from-an-outside-change.md)).

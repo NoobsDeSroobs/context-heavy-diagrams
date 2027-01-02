@@ -15,7 +15,7 @@ import { themeAdaptiveColor } from '../styling/themeAdaptiveColor'
 import { LINE_STYLE_DEFAULTS } from '@shared/styling/styleDefaults'
 import { markerUrl } from '../edges/markerIds'
 import { trimPath } from '@shared/geometry/trimPath'
-import { markerTrim } from '@shared/export/markerShapes'
+import { markerTrim } from '@shared/drawing/markerShapes'
 import {
   buildBendablePath,
   nearestSegmentIndex,

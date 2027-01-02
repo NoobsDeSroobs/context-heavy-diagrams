@@ -4,12 +4,13 @@
 // a generated copy of this file (scripts/build-cli.mjs), and the app's Diagnostics panel imports it.
 //
 // The width of the text comes from the same per-character estimate the SVG export wraps with
-// (export/textLayout.ts, ADR 0124), because no font file is available to a command-line check and an
+// (drawing/textLayout.ts, ADR 0124), because no font file is available to a command-line check and an
 // estimate gives the same answer on every computer. The chip around the text is the one the canvas
 // and the export draw: 12px of padding and border across, 4px down, at the edge's label position.
 //
 // The inputs are what a parsed .chd holds, not yet validated, so every field is read defensively.
-import { LINE_HEIGHT_EM, measureText, wrapText, type FontSpec } from '../export/textLayout.ts'
+import { LINE_HEIGHT_EM, measureText, wrapText, type FontSpec } from '../drawing/textLayout.ts'
+import { EDGE_LABEL, EDGE_LABEL_ACROSS, EDGE_LABEL_DOWN } from '../drawing/metrics.ts'
 import { EDGE_STYLE_DEFAULTS } from '../styling/styleDefaults.ts'
 
 export interface ClearanceNode {
@@ -87,9 +88,6 @@ const CENTRED_TOLERANCE = 0.05
 const TARGET_LINE_PX = 20
 
 // The chip's own padding and border: 6px + 1px each side across, 1px + 1px each side down.
-const CHIP_ACROSS_PX = 14
-const CHIP_DOWN_PX = 4
-const CHIP_MIN_TEXT_PX = 8
 
 const PLAIN_SIDES = new Set(['left', 'right', 'top', 'bottom'])
 
@@ -116,8 +114,8 @@ export function labelChipSize(label: string, font: FontSpec): { width: number; h
   const textWidth = Math.max(0, ...lines.map((line) => measureText(line, font)))
   const lineHeight = font.size * LINE_HEIGHT_EM
   return {
-    width: Math.max(CHIP_MIN_TEXT_PX, textWidth) + CHIP_ACROSS_PX,
-    height: Math.max(font.size, lines.length * lineHeight) + CHIP_DOWN_PX
+    width: Math.max(EDGE_LABEL.minTextWidth, textWidth) + EDGE_LABEL_ACROSS,
+    height: Math.max(font.size, lines.length * lineHeight) + EDGE_LABEL_DOWN
   }
 }
 

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Edge, Node } from '@xyflow/react'
 import { createEmptyDiagram, parseDiagram, type DiagramFile } from '@shared/diagram'
-import { layoutIssues } from '@shared/edit/inspect'
+import { layoutIssues } from '@shared/layout/layoutIssues'
 import { tidySelection } from './tidy'
 
 // The example diagrams as the canvas holds them, with the containers and texts taken out as a person
