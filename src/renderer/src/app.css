@@ -8,6 +8,20 @@ body,
 
 body {
   overflow: hidden;
+  /* Otherwise a Shift+click, which selects elements here, also stretches a text selection across
+     every panel. */
+  user-select: none;
+}
+
+/* What is typed or written to be read and copied. */
+input,
+textarea,
+[contenteditable='true'],
+pre,
+code,
+.notes-panel-preview,
+.about-dialog-body {
+  user-select: text;
 }
 
 /* A strip above the app shell, such as the first-start icon pack question, takes its line and

@@ -31,6 +31,7 @@ What changed for people using the tool, one entry per minor or major release. Th
 
 ### Fixed
 
+- **Shift+click no longer highlights the text of the whole window.** Text in the panels can no longer be selected; typed fields, notes and dialogs still can, and Diagnostics has a Copy button.
 - **A large icon in the legend is shown at the size of the others**, in the panel and in a picture with the legend.
 - **A very large diagram with very many layout problems can be checked.** `chd` and the Claude Desktop extension failed on it.
 - **Undoing after a save no longer points an element at a note file that has been renamed.**

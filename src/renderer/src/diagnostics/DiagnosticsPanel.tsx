@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { CheckResult } from '@shared/conformance/check'
 import ConformanceSection from '../conformance/ConformanceSection'
 import LayoutSection from '../layout/LayoutSection'
@@ -8,6 +9,7 @@ import OrphanedNotesSection from './OrphanedNotesSection'
 import IconPacksSection from './IconPacksSection'
 import { iconPackProblemCount, type IconPackProblems } from './iconPackProblems'
 import SizeSection from './SizeSection'
+import { diagnosticsText } from './diagnosticsText'
 import type { DiagramSize } from '@shared/canvas/diagramSize'
 
 // One diagram element (node, or a legend entry) that references a file on
@@ -123,11 +125,30 @@ export default function DiagnosticsPanel({
     iconPackProblemCount(iconPackProblems) === 0 &&
     orphanedEdits.length === 0
 
+  const text = diagnosticsText({
+    entries,
+    missingFiles,
+    iconPackProblems,
+    conformanceResult,
+    layoutIssues,
+    orphanedEdits
+  })
+  const [copied, setCopied] = useState('')
+  const copy = (): void => {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => setCopied(text))
+      .catch(() => setCopied(''))
+  }
+
   return (
     <div className="diagnostics-panel">
       <div className="diagnostics-panel-toolbar">
         <span className="diagnostics-panel-title">Diagnostics</span>
         <div className="notes-panel-spacer" />
+        <button type="button" title="Copy the list as text" onClick={copy} disabled={!text}>
+          {text && copied === text ? 'Copied' : 'Copy'}
+        </button>
         <button type="button" onClick={onRecheck}>
           Recheck
         </button>
