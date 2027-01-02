@@ -251,6 +251,40 @@ describe('what leaves the file behind', () => {
     hiddenThreatIds: hidden
   })
 
+  it('is not an undo or a redo that arrives at what the file holds', async () => {
+    const { store } = setup()
+    store.saved()
+    await act(() => rename(store, 'a', 'A'))
+    store.undo()
+    expect(store.unsaved()).toBe(false)
+    store.redo()
+    expect(store.unsaved()).toBe(true)
+    store.saved()
+    store.written()
+    store.undo()
+    expect(store.unsaved()).toBe(true)
+    store.redo()
+    expect(store.unsaved()).toBe(false)
+  })
+
+  it('stays, back at the saved version, when something with no step came after the save', async () => {
+    const { store } = setup()
+    store.saved()
+    store.quietly('follows', () => move(store, 'a', 5))
+    await act(() => rename(store, 'a', 'A'))
+    store.undo()
+    expect(store.unsaved()).toBe(true)
+  })
+
+  it('stays when opening repaired the diagram, whatever is undone', async () => {
+    const { store } = setup()
+    store.replace(() => store.differs())
+    store.saved()
+    await act(() => rename(store, 'a', 'A'))
+    store.undo()
+    expect(store.unsaved()).toBe(true)
+  })
+
   it('is an edit, and an undo or a redo of one', async () => {
     const { store } = setup()
     expect(store.unsaved()).toBe(false)

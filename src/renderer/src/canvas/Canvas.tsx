@@ -1244,6 +1244,7 @@ function CanvasInner(): React.JSX.Element {
       next: onDisk,
       diagramPath: currentPath,
       title: `Review changes: ${currentPath.split(/[/\\]/).pop()} (this window → file on disk)`,
+      unread: true,
       drawnDirectionSetId: shownDirectionSetId()
     })
   }, [currentPath, buildCurrentDiagram, shownDirectionSetId])

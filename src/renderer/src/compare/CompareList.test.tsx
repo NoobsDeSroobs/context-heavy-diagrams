@@ -96,6 +96,28 @@ describe('the revert of a row', () => {
   })
 })
 
+describe('a file on disk that is not reloaded yet', () => {
+  it('says how to take it in, and offers no revert', () => {
+    render(
+      <CompareList
+        items={[item]}
+        currentKey={null}
+        reviewed={new Set()}
+        canRevert={false}
+        unread
+        revertStates={new Map()}
+        onSelect={vi.fn()}
+        onToggleReviewed={vi.fn()}
+        onRevert={vi.fn()}
+        onPrevious={vi.fn()}
+        onNext={vi.fn()}
+      />
+    )
+    expect(screen.getByText(/Reload takes it in/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Revert' })).toBeNull()
+  })
+})
+
 describe('the width of the changes list', () => {
   it('can be changed with the handle, and goes back on a double-click', () => {
     const { container } = render(

@@ -1,7 +1,7 @@
 import { cleanup, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { CompareSession } from '@shared/compare/session'
-import { diagramOf, entity, measureElements, menu, open, select, tap } from './undoFixtures'
+import { chord, diagramOf, entity, measureElements, menu, open, select, tap } from './undoFixtures'
 
 // "What have I changed?": the menu and the close prompt answer with the one comparison.
 
@@ -47,6 +47,17 @@ describe('changes since the last save', () => {
     menu('View', 'Changes', 'Changes since last save…')
     await screen.findByText('The saved file could not be read, so there is nothing to compare.')
     expect(openCompareWindow).not.toHaveBeenCalled()
+  })
+
+  it('is nothing after undoing back to the saved version', async () => {
+    const canvas = await opened()
+    await removeFirst(canvas.container)
+    chord('z')
+    await waitFor(() =>
+      expect(canvas.container.querySelectorAll('.react-flow__node')).toHaveLength(2)
+    )
+    await canvas.requestClose()
+    expect(canvas.api.requestCloseDecision).not.toHaveBeenCalled()
   })
 
   it('is what the close prompt tells', async () => {

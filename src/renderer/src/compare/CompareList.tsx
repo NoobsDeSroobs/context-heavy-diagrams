@@ -28,6 +28,8 @@ interface CompareListProps {
   // A revert is made in the editor window of the same file, so a comparison of an unsaved diagram
   // has none to offer.
   canRevert: boolean
+  // The file on disk is shown before it is reloaded.
+  unread?: boolean
   revertStates: ReadonlyMap<string, RevertState>
   onSelect: (item: ReviewItem) => void
   onToggleReviewed: (item: ReviewItem) => void
@@ -108,6 +110,7 @@ export default function CompareList({
   currentKey,
   reviewed,
   canRevert,
+  unread,
   revertStates,
   onSelect,
   onToggleReviewed,
@@ -170,6 +173,12 @@ export default function CompareList({
           {done} of {items.length} reviewed
           <progress max={items.length} value={done} />
         </div>
+      )}
+      {unread && (
+        <p className="compare-list-hint">
+          This is what the file on disk would change. In the editor window, Reload takes it in and
+          Ignore keeps your version.
+        </p>
       )}
       {canRevert && items.length > 0 && (
         <p className="compare-list-hint">

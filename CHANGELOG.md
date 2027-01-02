@@ -22,12 +22,15 @@ What changed for people using the tool, one entry per minor or major release. Th
 - **Steps are what you did.** A field is one step from entering it to leaving it, a change that changes nothing takes no step, and moving or resizing the same things again within five seconds joins the last step. Undo selects again what the change was made to.
 - **Removing a missing file's reference in Diagnostics acts at once**, and Undo takes it back. The list of removals staged until the next save is gone.
 - **Ctrl+Shift+D no longer duplicates**; Ctrl+D still does.
+- **Undoing back to the saved version clears the unsaved mark.**
+- **Review changes, for a file changed outside the app, no longer offers Revert or Remove.** They did nothing there. Reload takes the file in, Ignore keeps your version.
 - **Reverting from the compare window leaves moves, sizes and fonts as they are.** It takes back what the list shows as changed, and no longer also moves the element to where it was.
 - **Notes are saved with LF line endings.** A note with Windows line endings (CRLF) gets LF when you edit and save it.
 - **No scroll bars in menus, side panels, dialogs or notes.** What there is more of fades out at that edge; scroll with the wheel, a touchpad or the keys. Wide tables (the security matrix, the bulk create preview) keep theirs.
 
 ### Fixed
 
+- **A large icon in the legend is shown at the size of the others**, in the panel and in a picture with the legend.
 - **Undoing after a save no longer points an element at a note file that has been renamed.**
 - **A crash or power cut can no longer damage the copy of your unsaved changes.** The copy used to be written over the previous one, so being cut off while writing it left nothing to restore.
 - **Deleting a visibility set can be undone as a whole**, the set and not only which elements were in it.

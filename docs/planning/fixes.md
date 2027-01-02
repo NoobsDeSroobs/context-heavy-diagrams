@@ -8,6 +8,7 @@ Known issues and improvements that stand alone, a few lines each. Delete an entr
 
 - **Three decision records are partly out of date.** Reword them once the changes to how edits are handled are done ([epic 0251](epics/0251-one-set-of-rules-for-a-change.md)), so it is done once. The maintainer writes the wording. Line numbers are as of 2027-01-02.
   - [0040](../decisions/0040-unsaved-work-and-outside-changes-are-never-lost-or-silently-overwritten.md), line 28: a change without an undo step is no longer marked where it is made.
+  - 0040, lines 12 and 20: an undo or a redo that arrives at the saved version now clears the unsaved mark.
   - [0126](../decisions/0126-code-is-organised-by-feature-and-what-features-share-is-explicit.md), line 7: names `pushSnapshot` and `markDirty`, which are gone.
   - 0126, lines 10 and 19: `Canvas` no longer holds the only copy of the state.
   - 0126, line 11: the store also sets the unsaved mark.

@@ -24,6 +24,13 @@
   height: 28px;
 }
 
+/* An installed icon is drawn inline, at whatever size its file states. */
+.legend-swatch-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* A behaviour's swatch is drawn on a 28 by 16 box; shown larger so the mark inside a small shape can
    be told apart. The viewBox scales shape, border and mark together. The size is
    STENCIL_SWATCH_SIZE (swatch.ts), which the exported legends use too. */
